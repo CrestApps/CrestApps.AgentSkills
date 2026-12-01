@@ -43,10 +43,10 @@ Base path `api/commerce/v1` (with a tenant prefix first, such as `shop/api/comme
 
 ## Setup checklist
 
-- **OpenAPI.** With `OrchardCore.OpenApi` on, the description is at `/openapi/v1.json`; Swagger UI `/swagger`, Scalar `/scalar/v1`, ReDoc `/redoc`. Only users with **View OpenAPI Content** can read it unless anonymous access is allowed. See `orchardcore-openapi`. Generate typed clients with NSwag (`nswag openapi2tsclient`, `nswag openapi2csclient`) and add the token headers yourself.
+- **OpenAPI.** With `OrchardCore.OpenApi` on, the description is at `/openapi/v1.json`; Swagger UI `/swagger`, Scalar `/scalar/v1`, ReDoc `/redoc`. Only users with the `ViewOpenApiContent` permission (**Access view content endpoints**) can read it unless anonymous access is allowed. See `orchardcore-openapi`. Generate typed clients with NSwag (`nswag openapi2tsclient`, `nswag openapi2csclient`) and add the token headers yourself.
 - **Sign-in.** Enable the OpenID authorization server, token validation and management (see `orchardcore-openid`). Token validation must name this tenant, or every token call answers `401`.
   - Apps people sign in to: authorization code flow with PKCE, public client, scopes `openid`, `profile`, `roles` (staff permissions are evaluated from the `roles` claim), and `offline_access` for refresh tokens.
-  - Servers: client credentials flow, confidential client, with **Client Credentials Roles** holding only the permissions needed.
+  - Servers: client credentials flow, confidential client, with **Client credentials roles** holding only the permissions needed.
 - **CORS** for a browser storefront on another origin (`OrchardCore.Cors`): allow methods `GET, POST, PUT, PATCH, DELETE`; headers `Authorization, Content-Type, X-Cart-Token, X-Checkout-Token, Idempotency-Key`; expose `X-Cart-Token, X-Checkout-Token, Location`; credentials off.
 
 ## Callers and permissions

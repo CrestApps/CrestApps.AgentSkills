@@ -75,7 +75,7 @@ A host configured through settings lists the same names:
 }
 ```
 
-- `AICompletionService` carries the AI clients' `gen_ai.*` spans and metrics only while **Enable OpenTelemetry** is on under **Settings → Artificial Intelligence** (General card).
+- `AICompletionService` carries the AI clients' `gen_ai.*` spans and metrics only while **Enable OpenTelemetry** is on under **Settings > Artificial Intelligence** (**General** card).
 - Other libraries (OpenAI SDK, SignalR, MCP and A2A SDKs, Npgsql, Polly) are not collected by default; add their names to `OrchardCore:OpenTelemetry:Tracing:Sources` or `Metrics:Meters`.
 - Locally, the Aspire AppHost sets `OTEL_EXPORTER_OTLP_ENDPOINT`. Without it, run the standalone Aspire dashboard (`mcr.microsoft.com/dotnet/aspire-dashboard`, OTLP on `4317`) and set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317` and `OTEL_SERVICE_NAME`.
 - Turn `IncludeTenantName` off to limit metric series on hosts with many tenants. Spans and logs carry the tenant either way.

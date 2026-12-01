@@ -69,7 +69,7 @@ profile.Put(new MemoryMetadata
 
 With a positive past-messages count, messages that fall outside the window are no longer simply dropped:
 
-- Once six or more have fallen out unsummarized, the utility deployment folds them into a running summary stored on the `AIChatSession` or `ChatInteraction` as `AIConversationMemory` (`Summary`, `SummarizedMessageCount`, `UpdatedUtc`), about every three turns. Usage purpose `AIUsagePurposes.ConversationSummarization`.
+- Once six or more have fallen out unsummarized, the utility deployment folds them into a running summary stored on the `AIChatSession` or `ChatInteraction` as `AIConversationMemory` (`Summary`, `SummarizedMessageCount`, `UpdatedUtc`), about every three turns. Usage purpose `AIUsagePurposes.ConversationSummarization`. On a `ChatInteraction` the handler does not save the interaction itself: it sets `AICompletionContextKeys.SaveInteractionAfterTurn` and the hub saves the summary on the interaction read again after the answer, so no second interaction is added.
 - Messages not yet summarized are shown verbatim, and up to three older turns that share terms with the current message are recalled word for word, all in an "Earlier in This Conversation" system block.
 - With tools enabled the model can call `search_conversation`, which reads only the older messages placed on the current `AIInvocationScope`, never a store.
 - Clearing the history restarts the summary; a failed summary keeps the previous one. Conversation privacy redacts or strips the summary with the transcript.

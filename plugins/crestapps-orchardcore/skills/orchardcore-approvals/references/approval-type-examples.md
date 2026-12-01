@@ -144,19 +144,28 @@ Deciding calls `IsNamedAsync`; notices, **Waiting for me** and the approver coun
 
 ```csharp
 using CrestApps.OrchardCore.Approvals.Models;
+using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
 
 public sealed class ExpensePolicyCategoryDisplayDriver : DisplayDriver<ApprovalPolicy>
 {
+    internal readonly IStringLocalizer S;
+
+    public ExpensePolicyCategoryDisplayDriver(IStringLocalizer<ExpensePolicyCategoryDisplayDriver> stringLocalizer)
+    {
+        S = stringLocalizer;
+    }
+
     public override bool CanHandleModel(ApprovalPolicy policy)
         => policy.Type == "Expense";
 
+    // The policy editor groups its fields in cards; this one joins the policy's Conditions card.
     public override IDisplayResult Edit(ApprovalPolicy policy, BuildEditorContext context)
         => Initialize<ExpensePolicyCategoryViewModel>("ExpensePolicyCategory_Edit", model =>
         {
             model.Category = policy.TryGet<ExpensePolicyCategory>(out var category) ? category.Category : null;
-        }).Location("Content:3");
+        }).Location(l => l.Zone("Content", "3").Card(S["Conditions"], "30"));
 
     public override async Task<IDisplayResult> UpdateAsync(ApprovalPolicy policy, UpdateEditorContext context)
     {
@@ -196,7 +205,7 @@ public override async Task<bool> MatchesAsync(ApprovalPolicy policy, ApprovalSub
 }
 ```
 
-The policy editor's own shapes are `ApprovalPolicyFields_Edit` (`Content:1`), `ApprovalPolicyConditions_Edit` (`Content:2`, types with conditions) and `ApprovalPolicyStages_Edit` (`Content:10`). Each card of the **Add approval policy** dialog is `ApprovalPolicyType_Link` with the alternate `ApprovalPolicyType_Link__{Name}`.
+The policy editor's own shapes declare their cards: `ApprovalPolicyFields_Edit` (`Content:1`, card **The policy**), `ApprovalPolicyUsage_Edit` (`Content:1`, card **When it is used**), `ApprovalPolicyConditions_Edit` (`Content:2`, card **Conditions**, types with conditions), `ApprovalPolicyStages_Edit` (`Content:10`, card **Stages**) and `ApprovalPolicyRules_Edit` (`Content:11`, card **Built-in rules**). A type's own fields go between `Content:2` and `Content:9`, in one of these cards or a card of their own; never write card markup in the view. Each card of the **Add approval policy** dialog is `ApprovalPolicyType_Link` with the alternate `ApprovalPolicyType_Link__{Name}`.
 
 ## Show the record on the request page
 

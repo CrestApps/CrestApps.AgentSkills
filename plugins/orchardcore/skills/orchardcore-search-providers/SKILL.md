@@ -238,12 +238,12 @@ public static class OpenSearchPermissions
 {
     public static readonly Permission ManageOpenSearchIndexes = new(
         "ManageOpenSearchIndexes",
-        LocalizationSource.Create("Manage OpenSearch Indexes", typeof(OpenSearchPermissions)),
+        LocalizationSource.Create("Manage OpenSearch indexes", typeof(OpenSearchPermissions)),
         [IndexingPermissions.ManageIndexes]);
 
     public static readonly Permission QueryOpenSearchApi = new(
         "QueryOpenSearchApi",
-        LocalizationSource.Create("Query OpenSearch Api", typeof(OpenSearchPermissions)),
+        LocalizationSource.Create("Query OpenSearch API", typeof(OpenSearchPermissions)),
         [ManageOpenSearchIndexes]);
 }
 

@@ -119,7 +119,7 @@ An upgrade product item then carries `"ClassifiedUpgradePart": { "Kind": 0, "Day
 | `account/listings` | `ClassifiedsOwn` | Owner's listings with status, **Renew** and one button per upgrade (`ClassifiedsOwn` shape) |
 | `account/listings/{id}/renew`, `account/listings/{id}/upgrade/{productId}` | `ClassifiedRenew`, `ClassifiedUpgrade` | Renew, or add an upgrade to the cart |
 | `listings` | `ClassifiedsSearch` | Search by type, words and distance with a Leaflet and OpenStreetMap map loaded from cdnjs (`ClassifiedsSearch` shape) |
-| Admin **Content > Posted listings** (`classifieds`) | | Moderation list by status with **Approve** and **Reject** (`ModerateClassifieds`) |
+| Admin **Content > Posted Listings** (`classifieds`) | | Moderation list by status with **Approve** and **Reject** (`ModerateClassifieds`) |
 
 The owner's page is added to the storefront account menu as **My listings** (see `orchardcore-commerce` for the `commerce-account` menu).
 
@@ -128,7 +128,7 @@ The owner's page is added to the storefront account menu as **My listings** (see
 | Symptom | Check |
 |---|---|
 | Visitors cannot post | They must be signed in with `PostClassifieds` (granted to Authenticated by default) |
-| Listing never appears | `RequireApproval` is on. Approve it under **Content > Posted listings** |
+| Listing never appears | `RequireApproval` is on. Approve it under **Content > Posted Listings** |
 | Listing disappears after an owner edit | Edits to a type that needs approval send it back for approval |
 | Upgrade refused in the cart | The listing on the line must belong to the buyer |
 | Listings never expire | `ClassifiedsBackgroundTask` runs only for tenants that have served a request |

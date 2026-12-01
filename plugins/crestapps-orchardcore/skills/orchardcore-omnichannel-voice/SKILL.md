@@ -233,7 +233,7 @@ also integrate with Contact Center Voice Media.
 | `crestapps.voice.ai.turn.duration` | `outcome` | Turn-based loop: final transcript to reply audio |
 | `crestapps.voice.media.streams`, `crestapps.voice.media.stream.lost` | `provider` | Live media streams |
 
-Spans: `crestapps.voice.ai.session` (children `crestapps.voice.ai.session.setup`, `.reconnect`, `.handover` and `crestapps.voice.ai.voicemail`) and `crestapps.voice.ai.turn`. Transcripts are never logged or tagged; log event ids are 18500-18999. The per-call cost estimate uses the AI deployment's prices plus the carrier's per-minute price from the **Costs** tab of **Settings → Communication → Telephony** (`TelephonyCostSettings`, see `orchardcore-telephony`).
+Spans: `crestapps.voice.ai.session` (children `crestapps.voice.ai.session.setup`, `.reconnect`, `.handover` and `crestapps.voice.ai.voicemail`) and `crestapps.voice.ai.turn`. Transcripts are never logged or tagged; log event ids are 18500-18999. The per-call cost estimate uses the AI deployment's prices plus the carrier's per-minute price from the **Costs** tab of **Settings > Communication > Telephony** (`TelephonyCostSettings`, see `orchardcore-telephony`).
 
 ## Upgrading from 2.x
 

@@ -14,6 +14,7 @@ This skill is the server-side completion and orchestration surface. Persisted co
 ## Guidelines
 
 - CrestApps.Core exposes `IAICompletionService` (namespace `CrestApps.Core.AI.Completions`), not `IChatCompletionService`. It returns Microsoft.Extensions.AI `ChatResponse` and `ChatResponseUpdate`.
+- Never hold a store transaction across an AI call in server code: commit through `IStoreCommitter` before a long completion and read entries again afterwards, as the chat hubs do (see `crestapps-core-chat-interactions`).
 - Resolve the `AIDeployment` first, through a slot: `ResolveSlotAsync(AIDeploymentSlotNames.Chat, ...)` for answers and `ResolveUtilityOrDefaultAsync(...)` for background work. Do not construct provider clients in application code.
 - Pass an `AICompletionContext` for the system message, sampling, tool selection, data source, and model parameters.
 - Use `IOrchestrator.ExecuteStreamingAsync(...)` when the request needs a profile's tools, agents, RAG, MCP connections, or progressive tool scoping.
@@ -190,7 +191,7 @@ public sealed class ProfileRunner
 }
 ```
 
-`IOrchestratorResolver.Resolve(null)` returns the default orchestrator. Tools registered with `RequireApproval()` are left out of this run, because nothing here can answer an approval; only AG-UI chat runs (which set `AICompletionContextKeys.ToolApprovalSupported`) offer them. The built-in `AIChatResponseHandler` follows the same steps, storing the chat session or interaction on `AIInvocationScope.Current` before the build.
+`IOrchestratorResolver.Resolve(null)` returns the default orchestrator. A tool that requires an approval (`.RequireApproval()`, or a `Destructive`, `External` or `Security` kind) does not run in this run, because nothing here can answer an approval: the model gets a "was not run" result instead. Only AG-UI chat runs (which set `AICompletionContextKeys.ToolApprovalSupported`) pause for an approval, unless the profile's `AIToolApprovalSettings` lets the kind run without asking. The built-in `AIChatResponseHandler` follows the same steps, storing the chat session or interaction on `AIInvocationScope.Current` before the build.
 
 ## Choose the Surface
 

@@ -59,7 +59,7 @@ You are an Orchard Core expert. The CrestApps Recipes module publishes JSON Sche
 
 ### Schema-aware JSON import
 
-With the feature enabled, the Orchard Core **Deployment > JSON Import** screen is replaced (through a view location expander) by a Monaco editor fed with `RecipeSchemaService.GetRecipeSchemaAsync()`, so administrators get autocomplete and validation for every registered step.
+With the feature enabled, the Orchard Core **Tools > Deployments > JSON Import** screen is replaced (through a view location expander) by a Monaco editor fed with `RecipeSchemaService.GetRecipeSchemaAsync()`, so administrators get autocomplete and validation for every registered step.
 
 ## Retrieve schemas in application code
 

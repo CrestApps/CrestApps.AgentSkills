@@ -142,6 +142,13 @@
                   ],
                   "description": "How often taxes are deposited, such as Monthly or SemiWeekly."
                 },
+                "Categories": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The tax categories the registration covers when the employer has several in one jurisdiction, such as IncomeTax or Unemployment; empty for any."
+                },
                 "Rates": {
                   "type": "array",
                   "items": {
@@ -172,6 +179,13 @@
               ]
             },
             "description": "The employer\u0027s tax registrations."
+          },
+          "WorkJurisdictions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The tax jurisdictions where the employer\u0027s people work when their pay profile names no work site team (or the team has none), such as US-MI and US-MI-DETROIT."
           },
           "Status": {
             "type": "string",

@@ -225,21 +225,16 @@ await _workforceEvents.RaiseAsync(
 
 ## Staff Editor Card View
 
-Workers are edited in the staff editor, whose cards have one field a row, like Workforce's `WorkforceStaffFields_Edit`:
+Workers are edited in the staff editor. The driver names the card in its placement (`.Card(S["Uniform"], "90")`), so the view renders only the fields, one a row, like Workforce's `WorkforceStaffFields_Edit`:
 
 ```cshtml
 @model WorkerUniformViewModel
 
-<div class="card text-bg-theme mb-3">
-    <div class="card-header">@T["Uniform"]</div>
-    <div class="card-body">
-        <div class="ocat-wrapper">
-            <label asp-for="Size" class="ocat-label">@T["Size"]</label>
-            <div class="ocat-end">
-                <input asp-for="Size" class="form-control" style="max-width: 10rem" />
-                <span asp-validation-for="Size" class="text-danger"></span>
-            </div>
-        </div>
+<div class="ocat-wrapper">
+    <label asp-for="Size" class="ocat-label">@T["Size"]</label>
+    <div class="ocat-end">
+        <input asp-for="Size" class="form-control" style="max-width: 10rem" />
+        <span asp-validation-for="Size" class="text-danger"></span>
     </div>
 </div>
 ```

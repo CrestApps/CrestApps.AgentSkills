@@ -96,7 +96,7 @@ Refunds observed at the gateway (for example from the Stripe dashboard) flow thr
 
 ### Settings and connection
 
-**Settings > Payments > Stripe** (group `stripe`, permission `ManageStripeSettings`). Choose **Enable Production** (off is test mode), paste the secret and publishable keys, **Save**, then **Connect**: the key is verified, the account id stored, a webhook to `/stripe/webhook` created with its signing secret, and the site domain registered for wallets (skipped on `localhost`). **Disconnect** deletes the provisioned webhook and clears stored credentials. `StripeSettings`: `IsLive`, `Live|Test` + `PublishableKey`, `PrivateSecret`, `WebhookSecret`, `AccountId`, `WebhookId`. Secrets are data-protected.
+**Settings > Payments > Stripe** (group `stripe`, permission `ManageStripeSettings`). Choose **Enable production** (off is test mode), paste the secret and publishable keys, **Save**, then **Connect**: the key is verified, the account id stored, a webhook to `/stripe/webhook` created with its signing secret, and the site domain registered for wallets (skipped on `localhost`). **Disconnect** deletes the provisioned webhook and clears stored credentials. `StripeSettings`: `IsLive`, `Live|Test` + `PublishableKey`, `PrivateSecret`, `WebhookSecret`, `AccountId`, `WebhookId`. Secrets are data-protected.
 
 After upgrading, click **Connect** again so the auto-provisioned webhook subscribes to the newer events (subscription lifecycle, refunds, disputes).
 
@@ -168,7 +168,7 @@ stripe listen --forward-to https://localhost:5001/stripe/webhook --skip-verify
 stripe trigger payment_intent.succeeded
 ```
 
-Paste the printed `whsec_` into **Test Webhook Signing Secret** (Advanced) or set `CrestApps_Stripe:Test:WebhookSecret`. For automated tests without Stripe use the Test payments provider (`orchardcore-checkout`). On several nodes enable `OrchardCore.Redis.Lock` and `OrchardCore.Redis.Cache` so locks and payment signals are shared.
+Paste the printed `whsec_` into **Test webhook signing secret** (Advanced) or set `CrestApps_Stripe:Test:WebhookSecret`. For automated tests without Stripe use the Test payments provider (`orchardcore-checkout`). On several nodes enable `OrchardCore.Redis.Lock` and `OrchardCore.Redis.Cache` so locks and payment signals are shared.
 
 ## Upgrading from 2.x
 
@@ -183,7 +183,7 @@ Paste the printed `whsec_` into **Test Webhook Signing Secret** (Advanced) or se
 
 | Symptom | Fix |
 | --- | --- |
-| Settings page denied to a role with **Manage Stripe Settings** | Fixed in 3.0 by `AddSiteSettingsPermission`; update |
+| Settings page denied to a role with **Manage Stripe settings** | Fixed in 3.0 by `AddSiteSettingsPermission`; update |
 | Renewals or cancellations never recorded | Click **Connect** again to re-provision the webhook events |
 | Webhook returns 400 | Wrong signing secret for the mode, or a configured secret shadowing a provisioned one |
 | Card form missing | Publishable key not set for the active mode |

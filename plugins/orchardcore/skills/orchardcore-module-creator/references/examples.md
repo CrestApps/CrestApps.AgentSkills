@@ -97,8 +97,8 @@ public class RatingPartViewModel
 
 <div class="rating-display">
     <span class="stars">@Model.Stars / 5</span>
-    <span class="review-count">(@Model.ReviewCount reviews)</span>
-    <span class="average">Average: @Model.AverageRating.ToString("F1")</span>
+    <span class="review-count">@T["({0} reviews)", Model.ReviewCount]</span>
+    <span class="average">@T["Average: {0}", Model.AverageRating.ToString("F1")]</span>
 </div>
 ```
 
@@ -107,14 +107,14 @@ public class RatingPartViewModel
 @model Contoso.Rating.ViewModels.RatingPartViewModel
 
 <div class="ocat-wrapper" asp-validation-class-for="Stars">
-    <label asp-for="Stars" class="ocat-label">Stars (1-5)</label>
+    <label asp-for="Stars" class="ocat-label">@T["Stars (1-5)"]</label>
     <div class="ocat-end">
         <input asp-for="Stars" type="number" min="1" max="5" class="form-control" />
     </div>
 </div>
 
 <div class="ocat-wrapper" asp-validation-class-for="ReviewCount">
-    <label asp-for="ReviewCount" class="ocat-label">Review Count</label>
+    <label asp-for="ReviewCount" class="ocat-label">@T["Review count"]</label>
     <div class="ocat-end">
         <input asp-for="ReviewCount" type="number" min="0" class="form-control" />
     </div>
@@ -125,13 +125,15 @@ public class RatingPartViewModel
 
 ## Example: Admin Controller Module
 
-A module with admin pages.
+A module with admin pages. The create page renders an editor built by the display drivers of its view model, so its fields are grouped in cards.
 
 ### Controllers/AdminController.cs
 ```csharp
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OrchardCore.Admin;
+using OrchardCore.DisplayManagement;
+using OrchardCore.DisplayManagement.ModelBinding;
 
 namespace Contoso.YourModule.Controllers;
 
@@ -139,10 +141,17 @@ namespace Contoso.YourModule.Controllers;
 public sealed class AdminController : Controller
 {
     private readonly IAuthorizationService _authorizationService;
+    private readonly IDisplayManager<YourViewModel> _displayManager;
+    private readonly IUpdateModelAccessor _updateModelAccessor;
 
-    public AdminController(IAuthorizationService authorizationService)
+    public AdminController(
+        IAuthorizationService authorizationService,
+        IDisplayManager<YourViewModel> displayManager,
+        IUpdateModelAccessor updateModelAccessor)
     {
         _authorizationService = authorizationService;
+        _displayManager = displayManager;
+        _updateModelAccessor = updateModelAccessor;
     }
 
     public async Task<IActionResult> Index()
@@ -155,14 +164,30 @@ public sealed class AdminController : Controller
         return View();
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(YourViewModel model)
+    public async Task<IActionResult> Create()
     {
         if (!await _authorizationService.AuthorizeAsync(User, YourModulePermissions.ManageYourFeature))
         {
             return Forbid();
         }
+
+        var model = new YourViewModel();
+        model.Editor = await _displayManager.BuildEditorAsync(model, _updateModelAccessor.ModelUpdater, isNew: true);
+
+        return View(model);
+    }
+
+    [HttpPost, ActionName(nameof(Create))]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreatePost()
+    {
+        if (!await _authorizationService.AuthorizeAsync(User, YourModulePermissions.ManageYourFeature))
+        {
+            return Forbid();
+        }
+
+        var model = new YourViewModel();
+        model.Editor = await _displayManager.UpdateEditorAsync(model, _updateModelAccessor.ModelUpdater, isNew: true);
 
         if (!ModelState.IsValid)
         {
@@ -170,11 +195,54 @@ public sealed class AdminController : Controller
         }
 
         // Create logic here
-        
+
         return RedirectToAction(nameof(Index));
     }
 }
 ```
+
+### ViewModels/YourViewModel.cs and Drivers/YourViewModelDisplayDriver.cs
+```csharp
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.Extensions.Localization;
+using OrchardCore.DisplayManagement;
+using OrchardCore.DisplayManagement.Handlers;
+using OrchardCore.DisplayManagement.Views;
+
+public class YourViewModel
+{
+    public string Name { get; set; }
+
+    [BindNever]
+    public IShape Editor { get; set; }
+}
+
+public sealed class YourViewModelDisplayDriver : DisplayDriver<YourViewModel>
+{
+    internal readonly IStringLocalizer S;
+
+    public YourViewModelDisplayDriver(IStringLocalizer<YourViewModelDisplayDriver> stringLocalizer)
+    {
+        S = stringLocalizer;
+    }
+
+    public override IDisplayResult Edit(YourViewModel model, BuildEditorContext context)
+        => Initialize<YourViewModel>("YourItemGeneral_Edit", m => m.Name = model.Name)
+            .Location(l => l.Zone("Content", "1").Card(S["General"], "10"));
+
+    public override async Task<IDisplayResult> UpdateAsync(YourViewModel model, UpdateEditorContext context)
+    {
+        await context.Updater.TryUpdateModelAsync(model, Prefix, m => m.Name);
+
+        return Edit(model, context);
+    }
+
+    protected override void BuildPrefix(YourViewModel model, string htmlFieldPrefix)
+        => Prefix = htmlFieldPrefix ?? string.Empty;
+}
+```
+
+Register it with `services.AddDisplayDriver<YourViewModel, YourViewModelDisplayDriver>();`. `Views/YourViewModel.Edit.cshtml` renders the cards with `@await DisplayAsync(Model.Content)`, and `Views/YourItemGeneral.Edit.cshtml` holds the `ocat-*` rows (see `orchardcore-admin-edit-views`).
 
 ### Views/Admin/Index.cshtml
 ```html
@@ -182,12 +250,8 @@ public sealed class AdminController : Controller
     <breadcrumb name="YourModule" title="@T["Your Module"]" />
 </zone>
 
-<div class="card">
-    <div class="card-body">
-        <p>@T["Your module content here."]</p>
-        <a asp-action="Create" class="btn btn-primary">@T["Create New"]</a>
-    </div>
-</div>
+<p>@T["Your module content here."]</p>
+<a asp-action="Create" class="btn btn-primary" role="button">@T["Add item"]</a>
 ```
 
 ### Views/Admin/Create.cshtml
@@ -195,15 +259,19 @@ public sealed class AdminController : Controller
 @model YourViewModel
 
 <zone Name="Title">
-    <breadcrumb name="YourModuleCreate" title="@T["New item"]">
+    <breadcrumb name="YourModuleCreate" title="@T["New Item"]">
         <breadcrumb-item id="YourModule" action="Index" controller="Admin" area="Contoso.YourModule" permission="@YourModulePermissions.ManageYourFeature.Name">@T["Your Module"]</breadcrumb-item>
     </breadcrumb>
 </zone>
 
+<div asp-validation-summary="ModelOnly"></div>
 <form asp-action="Create" method="post" class="no-multisubmit">
-    @Html.ValidationSummary()
-    @* fields *@
-    <button type="submit" class="btn btn-primary">@T["Save"]</button>
+    @await DisplayAsync(Model.Editor)
+
+    <div class="action-bar-bottom">
+        <a asp-action="Index" class="btn btn-secondary cancel" role="button">@T["Cancel"]</a>
+        <button type="submit" class="btn btn-primary save">@T["Save"]</button>
+    </div>
 </form>
 ```
 

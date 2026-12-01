@@ -137,7 +137,7 @@ await notifications.SendAsync(
             new ChatNotificationAction
             {
                 Name = ChatNotificationActionNames.CancelTransfer,
-                Label = T["Cancel Transfer"].Value,
+                Label = T["Cancel transfer"].Value,
                 CssClass = "btn-outline-danger",
                 Icon = "fa-solid fa-xmark",
             },

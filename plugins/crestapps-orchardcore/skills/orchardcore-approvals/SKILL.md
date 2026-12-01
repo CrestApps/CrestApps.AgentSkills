@@ -160,7 +160,7 @@ Payroll seeds `PayRunApproval` (type `PayRun`, one stage of `Permission` `Approv
 }
 ```
 
-Policies are matched by id, then by `Name`. The `ApprovalRequests` step (entries `Requests`, each needs `SubjectKind` and `SubjectId`) imports history only and skips an existing `ItemId`. Deployment steps **Approval policies** and **Approval requests** write the same shapes (category Approvals).
+Policies are matched by id, then by `Name`. The `ApprovalRequests` step (entries `Requests`, each needs `SubjectKind` and `SubjectId`) imports history only and skips an existing `ItemId`. Deployment steps **Approval Policies** and **Approval Requests** write the same shapes (category Approvals).
 
 ## Admin Menu and Who Sees What
 

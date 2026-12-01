@@ -8,7 +8,7 @@ Knowledge Base articles are content items, so the AI data sources pipeline turns
 |---|---|---|
 | Knowledge Base | `CrestApps.OrchardCore.KnowledgeBase` | The articles |
 | Elasticsearch | `OrchardCore.Elasticsearch` | The content index of the `KnowledgeArticle` type |
-| AI Data Sources - Elasticsearch | `CrestApps.OrchardCore.AI.DataSources.Elasticsearch` | **AI Knowledge Base Index (Elasticsearch)** and the **Search Index Profile** data source (enables AI Data Sources and Indexing) |
+| AI Data Sources - Elasticsearch | `CrestApps.OrchardCore.AI.DataSources.Elasticsearch` | **AI knowledge base index (Elasticsearch)** and the **Search Index Profile** data source (enables AI Data Sources and Indexing) |
 | AI Data Sources - Azure AI Search | `CrestApps.OrchardCore.AI.DataSources.AzureAI` | The same on Azure AI Search |
 | AI Chat | `CrestApps.OrchardCore.AI.Chat` | Admin chat and the **Artificial Intelligence Chat** widget |
 | Widgets, Layers | `OrchardCore.Widgets`, `OrchardCore.Layers` | Placing the chat widget |
@@ -46,7 +46,7 @@ Orchard Core's content index and the CrestApps AI data sources read separate sec
 
 | Piece | Settings that matter |
 |---|---|
-| Content index (**Content in Elasticsearch**) | Content types: `KnowledgeArticle` only. **Index Latest version** off (drafts stay out). **Store Source Data** on: the document reader reads each hit's `_source`. |
+| Content index (**Content in Elasticsearch**) | Content types: `KnowledgeArticle` only. **Index latest version** off (drafts stay out). **Store source data** on: the document reader reads each hit's `_source`. |
 | Article full text | The type's full-text settings (display text and body by default). Add `{{ Model.Content.KnowledgeArticlePart.Summary }}` as a custom full-text template to include the summary. |
 | AI knowledge base index | Its embedding deployment, fixed when created. Holds the chunks and embeddings. |
 | Data source (**Search Index Profile**) | Source: the content index. Destination: the knowledge base index. Content field `Content.ContentItem.FullText`, title field a display text field, key field empty (the document id, which is the content item id). |

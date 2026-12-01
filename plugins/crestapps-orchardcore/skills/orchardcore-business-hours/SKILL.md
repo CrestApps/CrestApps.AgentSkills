@@ -55,7 +55,7 @@ Category **Organization**. Features that need it pull it in: Service Levels (`Cr
 
 | Menu | Routes | Permission |
 |---|---|---|
-| **Content → Business Hours** | `Admin/business-hours`, `Admin/business-hours/create`, `Admin/business-hours/edit/{id}`, `Admin/business-hours/clone/{id}`, `Admin/business-hours/delete/{id}` (shared admin list, List and Grid layouts) | `ManageBusinessHoursSchedules` |
+| **Content > Business Hours** | `Admin/business-hours`, `Admin/business-hours/create`, `Admin/business-hours/edit/{id}`, `Admin/business-hours/clone/{id}`, `Admin/business-hours/delete/{id}` (shared admin list, List and Grid layouts) | `ManageBusinessHoursSchedules` |
 
 | Permission | Display name | Default role |
 |---|---|---|
@@ -241,7 +241,7 @@ With `OrchardCore.Workflows` on, **Check Business Hours** (`CheckBusinessHoursTa
 
 ## Upgrading From Contact Center Calendars
 
-Before CrestApps.OrchardCore 3.0, Contact Center kept its own calendars under **Interaction Center → Management → Business hours** with `ManageContactCenterBusinessHours`. Now:
+Before CrestApps.OrchardCore 3.0, Contact Center kept its own calendars under **Interaction Center > Management > Business hours** with `ManageContactCenterBusinessHours`. Now:
 
 - Contact Center Business Hours (`CrestApps.OrchardCore.ContactCenter.BusinessHours`) depends on Business Hours and keeps no calendars. Its upgrade copies each calendar to a schedule with the **same id** (a duplicate name gets a number, such as *Support (2)*), so every queue's and entry point's `BusinessHoursCalendarId`, dialer profile's `CallingCalendarId` and activity load's calendar keeps working.
 - Roles that held `ManageContactCenterBusinessHours` or `ManageContactCenter` get `ManageBusinessHoursSchedules`.

@@ -5,7 +5,7 @@ Extension dialing lets one on-platform user call another by a short number (for 
 ## The Extension Registry
 
 - A tenant-scoped, provider-neutral map from a dialed number to an Orchard user (`TelephonyExtension`, indexed by `TelephonyExtensionIndex`). Providers translate the resolved user into their own live endpoint, so extensions survive a provider switch.
-- Managed under **Interaction Center → Management → Extensions** (admin routes `telephony/extensions`, `telephony/extension/create`) with the `ManageTelephonyExtensions` permission.
+- Managed under **Interaction Center > Management > Extensions** (admin routes `telephony/extensions`, `telephony/extension/create`) with the `ManageTelephonyExtensions` permission.
 - Fields: **Extension number** (unique per tenant), **User**, optional **Display name**. The entry name is built from the number and display name so list search matches either. There is no enabled state; delete an extension to stop it ringing.
 - Services: `ITelephonyExtensionManager`, `ITelephonyExtensionStore`, `ITelephonyExtensionResolver`, and `ITelephonyExtensionDirectory`.
 - The list renders through the Orchard Core `AdminList` shape with name `TelephonyExtensions` and grid columns `Name`, `Number`, `User`, plus select and actions columns. Add a column with an `IAdminListColumnsProvider` for that list name (see `orchardcore-admin-lists`).

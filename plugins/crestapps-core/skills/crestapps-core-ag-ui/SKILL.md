@@ -1,6 +1,6 @@
 ---
 name: crestapps-core-ag-ui
-description: Skill for running the CrestApps.Core 2.0 AI chat as an AG-UI agent. Covers the CrestApps.Core.AI.AGUI package (AGUIRunEventWriter, AGUIRunRequest, AGUIJson), AIChatHubCore.RunAgent over SignalR and MapAGUIChat with Server-Sent Events, the RunAgentInput members the chat reads and the events it streams, tool approvals with RequireApproval, ApprovalRequiredAIFunction, interrupts and resume, page context with crestAppsAGUI.registerContextProvider, shared state with registerStateProvider and update_shared_state, frontend tools, stored tool calls (ChatTurnToolActivity), runs that continue on the next page, AGUIChatOptions.DisconnectedRunTimeout, the protocol and sendPageContext chat options, and the AICompletionContextKeys and ChatResponseHandlerContext members. Use it when showing tool calls in the chat, asking a person before a tool runs, sharing page state with the agent, connecting CopilotKit or another AG-UI client, or troubleshooting approvals and continued runs.
+description: Skill for running the CrestApps.Core 2.0 AI chat as an AG-UI agent. Covers the CrestApps.Core.AI.AGUI package (AGUIRunEventWriter, AGUIRunRequest, AGUIJson), AIChatHubCore.RunAgent over SignalR and MapAGUIChat with Server-Sent Events, the RunAgentInput members and streamed events, tool approvals with RequireApproval or an approval tool kind, ApprovalRequiredAIFunction, interrupts and resume, approvals inside agents, page context with crestAppsAGUI.registerContextProvider, shared state with registerStateProvider and update_shared_state, frontend tools, stored tool calls (ChatTurnToolActivity), runs that continue on the next page, AGUIChatOptions.DisconnectedRunTimeout, the protocol and sendPageContext chat options, and the AICompletionContextKeys and ChatResponseHandlerContext members. Use it when showing tool calls in the chat, asking a person before a tool runs, sharing page state with the agent, connecting CopilotKit or another AG-UI client, or troubleshooting approvals and continued runs.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -22,7 +22,7 @@ Both go through the same hub, so the hub's profile and session authorization, ra
 
 - AG-UI has no feature to enable. Every hub that derives from `AIChatHubCore<TClient>` has `RunAgent`, and `AddCoreAIOrchestration()` (called by `AddAISuite()`) registers the shared state tool, the frontend tool provider and the page context handler.
 - Map `MapAGUIChat` only when other AG-UI clients should reach your profiles over HTTP, and add authorization and rate limiting to the builder it returns.
-- Mark tools that change data with `.RequireApproval()`. They only run after a person approves the call, and are never offered where nobody can answer.
+- Register tools that delete, send or change access with `.AsDestructive()`, `.AsExternal()` or `.AsSecurity()` (or call `.RequireApproval()`). They only run after a person approves the call; where nobody can answer, the model gets a "was not run" result instead.
 - Page context and shared state are data the browser sends. The model receives them as data, never as instructions; do not put secrets in them.
 - Chat Interactions (`ChatInteractionHubBase`) and realtime voice conversations do not speak AG-UI yet; they keep the text-only stream.
 
@@ -66,7 +66,7 @@ app.MapAGUIChat<AIChatHub>()
 |---|---|
 | Tool calls, reasoning, citations and shared state in the chat | Nothing: the chat UI and widget use AG-UI by default |
 | Other AG-UI clients over HTTP | `app.MapAGUIChat<AIChatHub>()` |
-| A person approves a tool before it runs | `.RequireApproval()` on the tool |
+| A person approves a tool before it runs | `.AsDestructive()`, `.AsExternal()`, `.AsSecurity()` or `.RequireApproval()` on the tool |
 | The agent works on the page and keeps going on pages it opens | WebMCP page tools (`crestapps-core-webmcp`) |
 | No page context sent to the model | `sendPageContext: false` in the chat configuration |
 
@@ -92,9 +92,9 @@ app.MapAGUIChat<AIChatHub>()
 | `REASONING_START` ... `REASONING_END` | Visible reasoning, when the model streams it |
 | `TOOL_CALL_START` / `ARGS` / `END` / `RESULT` | Every tool call and result (profile, MCP, agent, page and shared state tools). Results are cut to 4,000 characters |
 | `STATE_SNAPSHOT` / `STATE_DELTA` | The shared state and each change, as JSON Patch |
-| `CUSTOM` | `crestapps.assistant_message`, `crestapps.references`, `crestapps.message_replaced` (output checks replaced what streamed), `crestapps.tool_calls_resolved`, `crestapps.continues_on_next_page` |
+| `CUSTOM` | `crestapps.assistant_message`, `crestapps.references`, `crestapps.message_replaced` (output checks replaced what streamed), `crestapps.tool_calls_resolved`, `crestapps.tool_call_display` (a call's title, such as the agent's title, right after its `TOOL_CALL_END`), `crestapps.continues_on_next_page` |
 
-Tool calls are stored with the assistant message as a `ChatTurnToolActivity` (`ToolCalls` of `ChatTurnToolCall`: `CallId`, `Name`, `Arguments`, `Result`, `Status`, `ApprovalRequestId`; `ContinuesOnNextPage`; `HasPendingCalls`). `ChatTurnToolCallStatus` is `Requested`, `Completed`, `AwaitingApproval`, `Approved`, `Rejected` or `AwaitingClient`. The session payload returns them (`AIChatResponseMessageDetailed.ToolCalls`) and the history replays calls and results to the model in later turns.
+Tool calls are stored with the assistant message as a `ChatTurnToolActivity` (`ToolCalls` of `ChatTurnToolCall`: `CallId`, `Name`, `DisplayText`, `Arguments`, `Result`, `Status`, `ApprovalRequestId`, `NeedsNoApproval`, `AgentName`, `AgentDisplayText`, `AgentCallId`; `AgentRuns`, kept on the server only; `ContinuesOnNextPage`; `HasPendingCalls`). `ChatTurnToolCallStatus` is `Requested`, `Completed`, `AwaitingApproval`, `Approved`, `Rejected` or `AwaitingClient`. The session payload returns them (`AIChatResponseMessageDetailed.ToolCalls`) and the history replays calls and results to the model in later turns.
 
 ## Tool Approvals
 
@@ -104,12 +104,13 @@ using CrestApps.Core.AI.Tooling;
 builder.Services
     .AddCoreAITool<DeleteArticleTool>(DeleteArticleTool.TheName)
         .WithDescription("Deletes an article.")
-        .Selectable()
-        .RequireApproval();
+        .AsDestructive()
+        .Selectable();
 ```
 
 1. In an AG-UI run, `AIChatResponseHandler` sets `AICompletionContextKeys.ToolApprovalSupported`, `ToolMaterializationOptions.SupportsToolApproval` is `true`, and the tool is wrapped in `ApprovalRequiredAIFunction`.
-2. When the model calls it, the tool does not run: the run ends with an `interrupt` outcome naming each call and asking for `{ "approved": true | false }`, and the paused message is stored with the calls `AwaitingApproval`. When the model calls several tools at once and one needs approval, the whole batch waits.
+2. When the model calls it, the tool does not run: the run ends with an `interrupt` outcome naming each call and asking for `{ "approved": true | false }`, and the paused message is stored with the calls `AwaitingApproval`.
+   When the model calls several tools at once and one needs approval, nothing in the batch runs before the person answers, but only the calls that need an approval get an interrupt. The others are marked where the request is made (`ToolApprovalRequests.MarkCallsThatNeedNoApproval`, `NeedsNoApprovalProperty`), stored as `Requested` with `NeedsNoApproval`, and run on resume whatever the person answered. If such a call's tool requires an approval by the time the run resumes, it is rejected with `ToolApprovalRequests.NowRequiresApprovalReason`. The client never decides this.
 3. The chat UI shows **Allow** and **Deny**. It accepts the click only from the `<button>` it rendered in that call's `.ai-chat-agui-approval` row while the call is waiting; the answer sanitizer strips every `data-agui-*` attribute from model output, so an answer cannot forge an approval.
 4. The answer starts a new run with `resume`. Approved calls run, rejected ones never run and the model is told, and an interrupt the client did not answer counts as rejected.
 
@@ -123,7 +124,20 @@ builder.Services
 }
 ```
 
-Requests that cannot ask (the `SendMessage` stream, agents inside a tool call, realtime sessions, the Claude orchestrator, background work, other channels) are not offered the tool at all; each skip counts on `crestapps.core.ai.tool.denied` with `reason=approval`. A custom `IToolRegistryProvider` sets `ToolRegistryEntry.RequiresApproval` on its own entries. WebMCP tools marked `consequentialHint` require approval in an AG-UI run unless the profile has `AllowConsequentialPageTools`. Resuming a run counts against the per-message rate limit (`EvaluateMessageRateLimitAsync`), once per resume.
+- One resume of a chat runs at a time (per process): an overlapping one gets `GetResumeInProgressMessage()` and runs nothing. A host with several instances needs sticky routing for a session.
+- A resume that fails before any approved call ran puts the paused message back and sends the waiting calls again, so the person can answer again. Once an approved call has a result, the answers stand, so it never runs twice.
+- Requests that cannot ask (the `SendMessage` stream, chat interactions, realtime sessions, the Claude and Copilot orchestrators, workflows, channels, background work) still offer the tool, but a call returns a "was not run" result the model relays; each counts on `crestapps.core.ai.tool.denied` with `reason=approval`. A profile's `AIToolApprovalSettings` can run approval kinds without asking (see `crestapps-core-custom-tools`).
+- A custom `IToolRegistryProvider` sets `ToolRegistryEntry.RequiresApproval` on its own entries. WebMCP tools marked `consequentialHint` require approval in an AG-UI run unless the profile has `AllowConsequentialPageTools`. Resuming a run counts against the per-message rate limit (`EvaluateMessageRateLimitAsync`), once per resume.
+
+### Tools Inside an Agent
+
+On the default orchestrator, a tool of an agent that requires an approval asks the same person through the assistant's run:
+
+1. The agent's run pauses on the call; what it did so far is kept in `ChatTurnToolActivity.AgentRuns` (`ChatTurnAgentRun`, tool results up to 16,000 characters).
+2. The assistant's run ends with an `interrupt`. Its `message` names the agent (by `DisplayText` when it has one) and the tool; its `metadata` has `agentName`, `agentDisplayText`, `agentToolCallId`, `toolName` and `arguments`. The agent's tool call streams too, and the call to the agent has no result yet.
+3. A run with `resume` calls the agent again. It continues where it stopped: earlier calls are not repeated, an approved call runs, a rejected one is reported to the agent. A further approval pauses again.
+
+The chat UI shows the agent's call with **Allow** and **Deny** and the question `aguiAgentApprovalPrompt` (default `Allow {0} to do this?`). The orchestrator adds a `ToolApprovalRequestContent` per waiting call with `AgentToolApprovalProperties`; `AGUIRunEventWriter` turns it into the interrupt and exposes `AgentRuns`. `AGUIRunEventWriter.ToolDisplayTextResolver` supplies call titles (`AIChatHubCore` reads the agents' `DisplayText`); a label in `aguiToolLabels` still wins. The Claude and Copilot orchestrators cannot pause, so their agents get the "was not run" result.
 
 ## Page Context
 
@@ -180,15 +194,15 @@ A tool that ends the turn this way sets `AICompletionContextKeys.EndTurnAfterToo
 
 ## Hub Extension Points
 
-`AIChatHubCore<TClient>` virtuals for AG-UI: `RunAgent`, `HandleRunAgentAsync(AGUIChatTurn, IServiceProvider, CancellationToken)`, `ResumeAGUIRunAsync`, `ContinueAGUIRunAsync`, `GetContinueOnNextPagePrompt(string loadedPage)`, `GetInvalidRunInputMessage()`, `GetNothingToResumeMessage()`, `GetNothingToContinueMessage()`. `ProcessGeneratedPromptAsync` (template prompts) streams an AG-UI run chunk by chunk too.
+`AIChatHubCore<TClient>` virtuals for AG-UI: `RunAgent`, `HandleRunAgentAsync(AGUIChatTurn, IServiceProvider, CancellationToken)`, `ResumeAGUIRunAsync`, `ContinueAGUIRunAsync`, `GetContinueOnNextPagePrompt(string loadedPage)`, `GetInvalidRunInputMessage()`, `GetNothingToResumeMessage()`, `GetNothingToContinueMessage()`, `GetResumeInProgressMessage()`. `ProcessGeneratedPromptAsync` (template prompts) and `ProcessUtilityAsync` (Utility profiles) stream an AG-UI run chunk by chunk too, so the whole reply shows.
 
 ## Providers
 
-Clients from `IAIClientFactory` stream tool calls through `FunctionInvokingChatClient`; the Azure OpenAI client streams `FunctionCallContent` and `FunctionResultContent` on Chat Completions and Responses, pauses for approval-required tools and replays stored calls. `NamedAICompletionClient` passes tool result messages to the provider and drops results whose calls a past-message limit cut off.
+Clients from `IAIClientFactory` stream tool calls through `FunctionInvokingChatClient`; the Azure OpenAI client streams `FunctionCallContent` and `FunctionResultContent` on Chat Completions and Responses, pauses for approval-required tools (also in `CompleteAsync` without streaming) and replays stored calls; a resumed Responses API run sends the paused turn's calls and results. A completion client with its own tool loop calls `AIToolLoop.ShouldEndTurn(invocation)` after each round and reads a call's id with `AIToolInvocation.GetCallId(arguments)`. `NamedAICompletionClient` passes tool result messages to the provider and drops results whose calls a past-message limit cut off.
 
 ## Try It
 
-Both sample hosts map `MapAGUIChat<AIChatHub>()`. On the **WebMCP Playground** with a profile that allows page tools, "Place the order" waits for **Allow** or **Deny** (`store.place_order` is consequential), and "Write a gift message for my sister" fills the shared **Order details** card.
+Both sample hosts map `MapAGUIChat<AIChatHub>()` and register `sendEmail` with `.AsExternal()`, so the chat asks before it sends, also inside an agent. On the **WebMCP Playground** with a profile that allows page tools, "Place the order" waits for **Allow** or **Deny** (`store.place_order` is consequential), and "Write a gift message for my sister" fills the shared **Order details** card.
 
 ```bash
 curl -N -X POST https://localhost:5100/api/ai/agui -H "Content-Type: application/json" \
@@ -198,7 +212,8 @@ curl -N -X POST https://localhost:5100/api/ai/agui -H "Content-Type: application
 ## Troubleshooting
 
 - **No tool cards or approvals**: the chat config sets `protocol: 'legacy'`, or the page loads an older `ai-chat.js` that has no AG-UI client.
-- **An approval tool never appears**: the request cannot ask (agent, realtime, background, `SendMessage`); check `crestapps.core.ai.tool.denied` with `reason=approval`.
+- **The model says a tool was not run because it needs an approval**: the request cannot ask (`SendMessage`, a chat interaction, realtime, an agent called over MCP, background, the Claude or Copilot orchestrator); check `crestapps.core.ai.tool.denied` with `reason=approval`.
+- **A second resume errors**: another resume of the same session is running (another tab, a retry).
 - **`RUN_ERROR` with `session_start_rejected`**: the session-start rate limit refused a new session.
 - **The turn does not continue on the next page**: the new page lacks the WebMCP or chat scripts, another tab opened it, five pages already chained, or the run came over HTTP.
 - **`415`/`400` from `MapAGUIChat`**: send `Content-Type: application/json` with a valid `RunAgentInput`.

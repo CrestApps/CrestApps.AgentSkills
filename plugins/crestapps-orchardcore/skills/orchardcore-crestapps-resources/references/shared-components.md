@@ -102,9 +102,41 @@ Renders the shapes of a record page's `Content` zone grouped into sections by th
 - Place a shape in a section with `PageSectionPlacement.Location(section, position)` (`Content:{position}#{section}`).
 - Shape properties: `Zone`, `Page`, `DefaultSection` (default `Overview`), `KeyPrefix` (default `section-`) and `PageId` (default `page-sections`).
 
-## Templated email editor (`TemplatedEmailTemplatesEditor` shape)
+## Templated email editor (`TemplatedEmailLayoutEditor` and `TemplatedEmailTemplateEditor` shapes)
 
-The view for `TemplatedEmailTemplatesEditorViewModel` (`CrestApps.OrchardCore.Core.Emails`): an optional `Layout` (HTML with `{{ Content }}` where each email goes) and one fieldset per templated email. A module's settings display driver fills and reads the model; field names are relative to the driver's prefix.
+`TemplatedEmailTemplatesEditor` (`CrestApps.OrchardCore.Core.Emails`) edits a module's templated emails: an optional `Layout` (HTML with `{{ Content }}` where each email goes) and, per kind, **Use my template**, **Subject** and **Body**. Since #1376 the single `TemplatedEmailTemplatesEditor` shape is gone: a settings driver renders the `LayoutShapeType` shape (`TemplatedEmailLayoutEditor`, with an optional `Introduction`) in a layout card and one `TemplateShapeType` shape (`TemplatedEmailTemplateEditor`, the entry at `Index`) per kind, each in a card titled after the kind. `Build` fills the model and `Apply` reads it back, checking every part with the restricted Liquid the emails render with. Field names are relative to the driver's prefix.
+
+```csharp
+var kinds = _emailOptions.GetKinds(MyConstants.EmailGroup).ToList();
+
+void Fill(TemplatedEmailTemplatesEditorViewModel model, int index)
+{
+    TemplatedEmailTemplatesEditor.Build(model, kinds, settings.Templates, settings.Layout, _localizerFactory);
+    model.Index = index;
+}
+
+var results = new List<IDisplayResult>
+{
+    Initialize<TemplatedEmailTemplatesEditorViewModel>(TemplatedEmailTemplatesEditor.LayoutShapeType, model =>
+    {
+        Fill(model, 0);
+        model.Introduction = S["Write the emails customers get. {{ Content }} is the email as the module builds it."];
+    }).Location(l => l.Zone("Content", "5").Card(S["Email layout"], "50"))
+    .OnGroup(SettingsGroupId),
+};
+
+for (var i = 0; i < kinds.Count; i++)
+{
+    var index = i;
+
+    results.Add(Initialize<TemplatedEmailTemplatesEditorViewModel>(TemplatedEmailTemplatesEditor.TemplateShapeType, model => Fill(model, index))
+        .Differentiator(kinds[i].Name)
+        .Location(l => l.Zone("Content", "5").Card(_localizerFactory.Localize(kinds[i].Title).Value, (51 + index).ToString(CultureInfo.InvariantCulture)))
+        .OnGroup(SettingsGroupId));
+}
+
+return Combine(results.ToArray());
+```
 
 ## List management `minimumSelection`
 

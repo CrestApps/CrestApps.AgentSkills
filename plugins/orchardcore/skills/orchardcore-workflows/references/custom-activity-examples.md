@@ -238,7 +238,7 @@ Set `editor.Multiline = true` for values that span several lines (a code editor 
 @model ActivityViewModel<ApproveOrderTask>
 
 <header>
-    <h4>@Model.Activity.GetTitleOrDefault(() => T["Approve order"])</h4>
+    <h4>@Model.Activity.GetTitleOrDefault(() => T["Approve Order"])</h4>
 </header>
 <span>@T["Approve when <em>{0}</em>", Model.Activity.Condition.Expression]</span>
 ```
@@ -246,7 +246,7 @@ Set `editor.Multiline = true` for values that span several lines (a code editor 
 `Views/Items/ApproveOrderTask.Fields.Thumbnail.cshtml` (activities pane card):
 
 ```cshtml
-<h4 class="card-title">@T["Approve order"]</h4>
+<h4 class="card-title">@T["Approve Order"]</h4>
 <p>@T["Approve or reject an order with a condition."]</p>
 ```
 

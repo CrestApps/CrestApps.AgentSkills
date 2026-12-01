@@ -99,7 +99,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension g
 | Menu | Routes (under `Admin/`) | Permission |
 |---|---|---|
 | **Workforce > Contact Center Agents** | `workforce/agents` | `ManageWorkers` |
-| **Workforce > Adherence > Real-time**, **Exceptions** | `workforce/adherence`, `workforce/adherence/exceptions`, `workforce/adherence/worker/{workerId}` | `ViewWorkforceAdherence` |
+| **Workforce > Adherence > Real-Time**, **Exceptions** | `workforce/adherence`, `workforce/adherence/exceptions`, `workforce/adherence/worker/{workerId}` | `ViewWorkforceAdherence` |
 | **Workforce > Adherence > Rule Sets** | `workforce/adherence/rule-sets` | `ManageWorkforceAdherence` |
 | **Workforce > Forecasting > Intraday** | `workforce/intraday` | `ManageWorkforceForecasts` |
 | **Workforce > Forecasting > Forecasts**, **Planning Groups**, **Capacity Plans**, **Forecast Events** | `workforce/forecasts`, `workforce/forecasting/planning-groups`, `workforce/capacity-plans`, `workforce/forecasting/events` | `ManageWorkforceForecasts` |

@@ -28,11 +28,23 @@
             "description": "Whether the path issues certificates."
           },
           "join": {
-            "type": [
-              "string",
-              "integer"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "All",
+                  "Any"
+                ]
+              },
+              {
+                "type": "integer",
+                "enum": [
+                  0,
+                  1
+                ]
+              }
             ],
-            "description": "All (0) or Any (1)."
+            "description": "Whether every requirement must be met (All, 0) or any one of them (Any, 1). Defaults to All."
           },
           "initialRequirements": {
             "type": "array",
@@ -103,11 +115,25 @@
             "description": "What renews it; empty means the first-certificate requirements."
           },
           "referenceDate": {
-            "type": [
-              "string",
-              "integer"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "CompletionDate",
+                  "ExpiryDate",
+                  "FixedDate"
+                ]
+              },
+              {
+                "type": "integer",
+                "enum": [
+                  0,
+                  1,
+                  2
+                ]
+              }
             ],
-            "description": "CompletionDate (0), ExpiryDate (1) or FixedDate (2)."
+            "description": "The date a certificate\u0027s expiry is worked out from: CompletionDate (0), ExpiryDate (1) or FixedDate (2). Defaults to CompletionDate."
           },
           "fixedMonth": {
             "type": "integer",

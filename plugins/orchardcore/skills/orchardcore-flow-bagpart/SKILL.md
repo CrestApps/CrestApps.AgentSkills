@@ -26,7 +26,7 @@ You are an Orchard Core expert. Generate code and configuration for composing pa
 - `FlowPart` and `BagPart` display shapes use `{PartName}` as their differentiator.
 - To hide or move a whole FlowPart or BagPart editor row in the admin UI, use `ContentPart_Edit` with differentiator `{ContentType}-{PartName}`.
 - Inner shapes such as `FlowPart_Edit` and `BagPart_Edit` target only the inner editor content, not the wrapper.
-- The **Blocks Editor** provides a modal-based content type picker as an alternative to the default dropdown. Enable it by setting the editor to `Blocks`. Picker categories and thumbnails come from `WithCategory()` / `WithThumbnailPath()` on the contained types (see `orchardcore-content-types`).
+- The **Blocks** editor provides a modal-based content type picker as an alternative to the default dropdown. Enable it by setting the editor to `Blocks`. Picker categories and thumbnails come from `WithCategory()` / `WithThumbnailPath()` on the contained types (see `orchardcore-content-types`).
 - If any contained item has a `LiquidPart`, `LiquidField`, or `FacebookPluginPart`, editing or publishing the container requires the `ManageLiquidTemplates` permission; unauthorized saves (admin, Content API, remote publishing) are rejected in full.
 - Nested HTML and Markdown are stored unsanitized; render nested items through display management, or sanitize explicitly, instead of writing `HtmlBodyPart.Html` with `raw`.
 - Always wrap recipe JSON in `{ "steps": [...] }`.
@@ -163,12 +163,12 @@ await _contentDefinitionManager.AlterTypeDefinitionAsync("AgencyPage", type => t
 
 ### Blocks Editor Settings (BagPart)
 
-When the Blocks Editor is enabled, the following additional settings are available:
+When the **Blocks** editor is enabled, the following additional settings are available:
 
 | Setting          | Description                                                           |
 |------------------|-----------------------------------------------------------------------|
-| Add Button Text  | Custom text for the "Add" button. Defaults to "Add Block".            |
-| Modal Title Text | Custom title for the content type picker modal. Defaults to "Select Block". |
+| Add button text  | Custom text for the add button. Defaults to "Add block".            |
+| Modal title text | Custom title for the content type picker modal. Defaults to "Select Block". |
 
 ### Hiding Empty Flows and Bags
 
@@ -376,3 +376,11 @@ See `orchardcore-content-fields` for a complete editor example.
   ]
 }
 ```
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Flow Part: Build Pages From Widgets](https://www.youtube.com/watch?v=kuIT3d1zubg)
+- [Bag Part: Embed Content Items Inside a Content Item](https://www.youtube.com/watch?v=EBz1f1Bgcgw)
+- [Flow and Bag Parts: Templates and Alternates for Their Widgets](https://www.youtube.com/watch?v=bWLqMEdn8ec)

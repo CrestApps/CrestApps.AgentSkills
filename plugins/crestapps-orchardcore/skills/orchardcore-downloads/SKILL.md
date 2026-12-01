@@ -31,14 +31,14 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension g
 |---|---|
 | Feature ID | `CrestApps.OrchardCore.Downloads` |
 | Content part | `DigitalFilesPart` (`Files`, `DownloadLimit`, `LinkLifetimeDays`) |
-| File store | `IProtectedFileStore<DigitalDownloadFiles>` (`CrestApps.OrchardCore.FileStorage`: `SaveAsync`, `FindAsync`, `OpenAsync`, `DeleteAsync`, returning `ProtectedFile`), registered with `services.AddProtectedFileArea<DigitalDownloadFiles>(DownloadsConstants.StoreFolder)`; folder `App_Data/.../DigitalFiles/{fileId}/{fileName}`. `IDigitalFileStore`, `DigitalFileStore` and `StoredDigitalFile` were removed; stored files are unchanged |
+| File store | `IProtectedFileStore<DigitalDownloadFiles>` (`CrestApps.OrchardCore.FileStorage`: `SaveAsync`, `FindAsync`, `OpenAsync`, `DeleteAsync`, returning `ProtectedFile`), registered with `services.AddProtectedFileArea<DigitalDownloadFiles>(DownloadsConstants.StoreFolder)`; area folder `DigitalFiles/{fileId}/{fileName}`, under `App_Data/Sites/{tenant}` by default or in Azure Blob Storage (below). `IDigitalFileStore`, `DigitalFileStore` and `StoredDigitalFile` were removed; stored files are unchanged |
 | Entitlements | `DownloadEntitlement` in collection `Downloads`, `DownloadEntitlementIndex` |
 | Service | `DownloadService` (`GrantAsync`, `ListAsync`, `CreateUrlAsync`, `ResolveAsync`, `RecordDownloadAsync`, `RevokeOrderAsync`, `RevokeAsync`, `ResetAsync`) |
 | Site settings | `DownloadSettings` (group `downloads`, **Settings > Commerce > Downloads**): `DownloadLimit` 5, `LinkLifetimeDays` 30 |
 | Order seams | `DownloadOrderEventHandler` (`OrderLineGrantHandlerBase<DigitalFilesPart>`), `IOrderEmailSectionProvider`, `OrderDownloadsDisplayDriver` |
 | Permission | `ManageDigitalDownloads` ("Manage digital files and downloads"; Administrator, Store manager), also guards the settings group |
 | Recipe step | `DigitalFiles` (needs `OrchardCore.Recipes.Core`) |
-| Report | **Downloads** under Reports > Commerce and the **Digital Downloads** dashboard widget (with `CrestApps.OrchardCore.Reports`) |
+| Report | **Downloads** under **Reports > Commerce** and the **Digital Downloads** dashboard widget (with `CrestApps.OrchardCore.Reports`) |
 | Report Builder | **Downloads** data source (`Downloads`) with `DownloadEntitlements` (`ManageDigitalDownloads`; file store ids and links never exposed); recipe `DownloadsReportBuilderReports` adds an editable copy to the **Store** group |
 | Sample recipe | Digital downloads sample: a Digital Product type, two ebooks with PDFs, an Ebooks listing, coupons WELCOME10 and EBOOKS5 |
 
@@ -49,6 +49,36 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension g
 The part editor uploads each file straight to the store through `POST /Admin/downloads/files/upload` (up to 1 GB, `ManageDigitalDownloads`), then saving the product keeps the ids the store knows. `GET /Admin/downloads/files/{fileId}` opens a stored file for staff. Removing a file from a product does not delete it, so past orders keep their downloads.
 
 When an `IFileEventHandler` refuses a file, or the scanner cannot be reached, nothing is kept and the upload answers `400` with the reason.
+
+## Storing Files in Azure Blob Storage
+
+A scaled-out site (several App Service instances or containers) or a container without persistent `App_Data` must keep protected files in one shared store. Enable **Protected Files - Azure Blob Storage** (`CrestApps.OrchardCore.ProtectedFiles.Azure`, no dependencies, no admin screen): every protected file area (digital downloads, and Learning's packages, coursework, xAPI attachments, evidence and QTI feedback images) moves to one blob container, each area in a folder of its own below `BasePath`. Configure the `CrestApps:ProtectedFiles:AzureBlobStorage` shell section in the web project's `appsettings.json`:
+
+```json
+{
+  "OrchardCore": {
+    "CrestApps": {
+      "ProtectedFiles": {
+        "AzureBlobStorage": {
+          "ConnectionString": "",
+          "ContainerName": "protected-files",
+          "BasePath": "{{ ShellSettings.Name }}",
+          "CreateContainer": true
+        }
+      }
+    }
+  }
+}
+```
+
+| Setting | Notes |
+|---|---|
+| `ConnectionString`, `ContainerName` | Required. Without either, the feature logs an error and files stay in `App_Data`. `ContainerName` supports Liquid (`protected-files-{{ ShellSettings.Name }}` for a container per tenant) |
+| `BasePath` | Optional folder in the container, Liquid supported; areas sit below it, such as `Contoso/DigitalFiles` |
+| `CreateContainer` | Default `true`: created at tenant start, without public access |
+| `RemoveContainer`, `RemoveFilesFromBasePath` | Remove the container, or only the `BasePath` contents (shared container), when the tenant is deleted |
+
+Files already in `App_Data` are not moved: copy each area folder to the container first, keeping the layout (`App_Data/Sites/Contoso/DigitalFiles/{id}/{file}` becomes `{BasePath}/DigitalFiles/{id}/{file}`, AzCopy per area). Keep the container private: downloads are served only by `/downloads/{token}` after the entitlement check. A module's own area follows the tenant's storage automatically once registered with `AddProtectedFileArea<TArea>(folder)`; `ProtectedFileAreaStore` (registered through `AddTenantFileStore`) is the seam to keep every area in another `IFileStore`.
 
 ## Granting and Revoking
 
@@ -105,3 +135,5 @@ A product type for downloads uses `ProductPart` with product type `Digital` plus
 | Link answers `410` | The entitlement expired, was used up, or the order was canceled or fully refunded. Use **Give downloads back** |
 | Guest gets no links | Enable Customers so checkout collects the guest's email |
 | `DigitalFiles` step error | The product must exist (run after `Content`), bytes must be valid base64 and at most 10 MB |
+| Files missing on some instances | Protected files are in each instance's `App_Data`; enable **Protected Files - Azure Blob Storage** and copy the existing files to the container |
+| Azure feature on but files still local | `ConnectionString` or `ContainerName` missing; see the log |

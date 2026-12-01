@@ -128,6 +128,7 @@ host-registered keyed `SecretClient`). The two are independent:
 | Consumers | Any configuration key | Settings that reference a secret by `*SecretName`, and `ISecretManager` |
 | Entry names | `--`/`---` encoded configuration keys | Prefix, tenant, and name with a hash, plus ownership tags |
 | Managed in | Azure only | Orchard admin (**Tools → Security → Secrets**) |
+| Missing or invalid configuration | Throws at startup | Logs an error; the tenant keeps running without the `AzureKeyVault` store |
 
 Credentials supplied through configuration (including this provider), such as
 `OrchardCore--Email--Smtp--Password`, still work in 4.0 but log a

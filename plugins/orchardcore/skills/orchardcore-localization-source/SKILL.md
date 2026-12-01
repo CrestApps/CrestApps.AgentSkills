@@ -24,7 +24,8 @@ You are an Orchard Core expert. Generate code that declares translatable text wh
 - Store sources in `static readonly` fields (or static get-only properties). They are safe to share across instances, tenants, and cultures.
 - Translate with `IStringLocalizerFactory.Localize()` for text and attributes, and `IHtmlLocalizerFactory.Localize()` only for trusted translation markup. The display call site picks the encoding, not the declaration.
 - Do not use a generic type as `Type`; its `FullName` does not make a usable PO context.
-- Always decorate every instance property of type `LocalizationSource` with `[JsonIgnore]` (`System.Text.Json.Serialization`), on any class, record, override, descriptor or provider, even one you never expect to save. A source must never be serialized or deserialized: it would lose its `Type` (its PO context) on the way back, and `[JsonIgnore]` is not inherited by overrides, so repeat it on each one. Keep the persisted data a plain `string` key and map it to a static source at display time.
+- Always decorate every instance property of type `LocalizationSource` with `[JsonIgnore]` (`System.Text.Json.Serialization`), on any class, record, override, descriptor or provider, even one you never expect to save. A source is a static declaration owned by code, never serialized or deserialized (its `Type` can't be serialized, and creating a type from a name read from a document isn't safe). `[JsonIgnore]` is not inherited by overrides, so repeat it on each one; static properties don't need it. Keep the persisted data a plain `string` key and map it to a static source at display time.
+- The `LocalizationSourceJsonConverter` of earlier 4.0 previews was removed. Orchard Core's own serializers (YesSql documents, `JOptions`, MVC and SignalR) drop every property holding a `LocalizationSource`, or an array, collection or dictionary of sources, from their contract with `LocalizationSourceJsonModifier` (`OrchardCore.Json.Serialization`), so it is neither written nor read, even from a document that still has the value. Add the same exclusion to your own `JsonSerializerOptions` with `options.IgnoreLocalizationSources()` (`OrchardCore.Json.Extensions`), before the options are used. `[JsonIgnore]` keeps the property out of every other serializer.
 - All C# classes must use the `sealed` modifier, except View Models.
 
 ### Why Deferred Sources Exist
@@ -199,6 +200,7 @@ Members and types marked `[SkipLocalizationExtraction]` (namespace `OrchardCore.
 | `Permission.Description` | Constructor argument; built-in permissions use `LocalizationSource.Create(description, typeof(DeclaringType))` | Roles editor, admin menu link and placeholder node permission pickers, menu item permission picker |
 | `DeploymentStep.Category`, `DeploymentStep.Title` | Read-only virtual properties overridden to return shared sources (`CommonLocalizationSources` or the module's `*LocalizationSources` class); `[JsonIgnore]` on each override, never persisted | Deployment plan page (step picker groups) and the step add and edit screens |
 | `PermissionTemplate.Description` | A source with `{0}`, formatted into a context-free description by `CreateDynamicPermission(...)` | Roles editor (through Data Localization) |
+| `NotificationTypeDescriptor`, workflow `ActivityOutputDescriptor`, `ActivityProvidedValue`, `WorkflowGlobalValue`, expression provider and variable type descriptors | Instance properties marked `[JsonIgnore]` | Notification preferences, Workflows designer |
 | `IDataSource.DisplayName`, `Description` (and `DataSourceDescriptor`) | `static abstract` interface properties, for example `public static LocalizationSource DisplayName { get; } = LocalizationSource.Create<MyDataSource>("Orders");` | Data source pickers |
 | `IDataFileFormat.DisplayName` (and `DataFileFormatDescriptor`) | Same pattern | File format pickers |
 | `IDataPipelineStepType.DisplayName`, `Description` (and `DataPipelineStepTypeDescriptor`) | Same pattern | Data Pipelines designer and run views |
@@ -284,8 +286,15 @@ The category is translated with `msgctxt "OrchardCore.Localization.CommonLocaliz
 | A permission description stays in English with a PO entry | The source has no `Type`, or `msgctxt` does not equal the type's full name. |
 | A permission translation from Data Localization stopped working | The built-in description now has a `Type`; translate it with a PO file. |
 | Placeholders appear unformatted | Pass the arguments to `Localize()`/`Plural()`, not to `Create()`. |
-| A deployment plan or other saved document holds label text such as `"Content"`, or a label read back is untranslated | A `LocalizationSource` property (for example a `Category` or `Title` override) lacks `[JsonIgnore]`. System.Text.Json writes a source as its `Value` and reads it back without its `Type`, so it is never translated with its PO context. Add `[JsonIgnore]` to every `LocalizationSource` property. |
+| An older saved document still holds label text such as `"Content"` | Written by an earlier 4.0 preview, whose converter wrote a source as its `Value`. Orchard Core's serializers now ignore it on read and drop it on the next save; the label is always read from code. |
+| A custom serializer (your own `JsonSerializerOptions`, a cache, an API response) throws on or writes a `LocalizationSource` | Add `[JsonIgnore]` to every instance `LocalizationSource` property (and each override), or call `options.IgnoreLocalizationSources()` on those options. |
 | A deployment step category or title lost its translation after upgrading | Its PO entry still uses the step-type `msgctxt`; use `OrchardCore.Localization.CommonLocalizationSources` or the module's `*LocalizationSources` class. |
 | `OCLOC101` on a declaration | Add the context: `Create<T>(value)` or `Create(value, typeof(T))`. |
 | Plural form is wrong in a language with several forms | The source has no `Type`, so the English rule applied. |
 | HTML tags appear escaped | Use `IHtmlLocalizerFactory.Localize()` for trusted markup. |
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Localize a Module: Strings, Plurals and Extraction](https://www.youtube.com/watch?v=Vm9EqEN3KBI)

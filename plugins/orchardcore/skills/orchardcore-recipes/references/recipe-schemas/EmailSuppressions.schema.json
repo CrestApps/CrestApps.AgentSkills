@@ -1,0 +1,52 @@
+{
+  "type": "object",
+  "description": "Adds email addresses to the suppression list, matched by address. An address already on the list keeps its first reason, so running the step twice adds nothing.",
+  "properties": {
+    "name": {
+      "type": "string",
+      "const": "EmailSuppressions",
+      "description": "Recipe step discriminator. Must be \u0027EmailSuppressions\u0027."
+    },
+    "Suppressions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "description": "An email address the business no longer sends to.",
+        "properties": {
+          "Address": {
+            "type": "string",
+            "description": "The email address."
+          },
+          "Reason": {
+            "type": "string",
+            "enum": [
+              "HardBounce",
+              "RepeatedSoftBounces",
+              "Complaint",
+              "Manual"
+            ],
+            "default": "Manual",
+            "description": "Why the address is suppressed."
+          },
+          "Detail": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the mail server or the provider said, or a note."
+          }
+        },
+        "required": [
+          "Address"
+        ],
+        "additionalProperties": true
+      },
+      "description": "The addresses to suppress."
+    }
+  },
+  "required": [
+    "name",
+    "Suppressions"
+  ],
+  "additionalProperties": true
+}

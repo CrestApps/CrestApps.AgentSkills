@@ -441,3 +441,9 @@ public sealed class Migrations : DataMigration
 3. **Independent child items with their own URLs under a parent** → Use `ListPart`.
 4. **Referencing existing items in many-to-many relationships** → Use `ContentPickerField`.
 5. **Categorizing or tagging content for filtering and grouping** → Use `Taxonomies`.
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Content Picker and User Picker Fields: Relate Content Items](https://www.youtube.com/watch?v=6a2SSz2Ky60)

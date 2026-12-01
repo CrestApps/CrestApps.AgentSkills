@@ -1,6 +1,6 @@
 ---
 name: orchardcore-contact-center
-description: Skill for enabling, configuring, extending and operating the CrestApps Orchard Core Contact Center module that orchestrates work between the Omnichannel CRM and Telephony. Covers the CrestApps.OrchardCore.ContactCenter features (Agents, AgentEntitlements, BusinessHours, Queues, IntervalStatistics, Dialer, Dialer.Paced, EntryPoints, InboundVoice, Voice, Voice.Media, Recording, SecureCapture, Supervision, RealTime), presence, routing, Preview, Power, Progressive and Predictive dialing with compliance screening, entry points and IVR, voicemail, recording governance, the Agent Workspace, agent bar and Live dashboard with live AI calls, recipe steps, configuration, workflows, reports and data sets, health checks and runbooks. Use it for Contact Center, call center, ACD, dialer or IVR work. Strong matches include IContactCenterEventHandler, IActivityRoutingStrategy, IContactCenterWorkStateService, IContactCenterVoiceProvider, ISecureCaptureTokenSink, ContactCenterHub, and ContactCenterPermissions.
+description: Skill for enabling, configuring, extending and operating the CrestApps Orchard Core Contact Center module that orchestrates work between the Omnichannel CRM and Telephony. Covers the CrestApps.OrchardCore.ContactCenter features (Agents, AgentEntitlements, BusinessHours, Queues, IntervalStatistics, Dialer, Dialer.Paced, EntryPoints, InboundVoice, Voice, Voice.Media, Recording, SecureCapture, Supervision, RealTime), presence, routing, Preview, Power, Progressive and Predictive dialing with compliance screening, voice, text and email entry points, IVR, voicemail, recording governance, the Agent Workspace, agent bar and Live dashboard, recipe steps, configuration, workflows, reports, health checks and runbooks. Use it for Contact Center, call center, ACD, dialer or IVR work. Strong matches include IContactCenterEventHandler, IActivityRoutingStrategy, IContactCenterWorkStateService, IContactCenterVoiceProvider, ISecureCaptureTokenSink, ContactCenterHub, and ContactCenterPermissions.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -38,7 +38,7 @@ You are an Orchard Core expert. Generate accurate feature selections, recipes, c
 | Contact Center Agent Entitlements | `CrestApps.OrchardCore.ContactCenter.AgentEntitlements` | Agents | Restricts which queues and campaigns an agent may join. Disabled means any agent may join any queue |
 | Contact Center Business Hours | `CrestApps.OrchardCore.ContactCenter.BusinessHours` | `CrestApps.OrchardCore.BusinessHours` | The open-hours gate (`IBusinessHoursService`, `IBusinessHoursGate`) that queues, entry points, the dialer and automated Omnichannel sends use to read Business Hours schedules (edited under **Content → Business Hours**). It keeps no calendars of its own |
 | Contact Center Work Distribution | `CrestApps.OrchardCore.ContactCenter.Queues` | Agents, Business Hours | Queues, queue groups, skills, reservations, routing strategies |
-| Contact Center Interval Statistics | `CrestApps.OrchardCore.ContactCenter.IntervalStatistics` | Queues | 15-minute queue and agent statistics (`IIntervalStatisticsReader`), the **Queue intervals** and **Agent intervals** report data sets, and **Interaction Center → Management → Interval statistics** |
+| Contact Center Interval Statistics | `CrestApps.OrchardCore.ContactCenter.IntervalStatistics` | Queues | 15-minute queue and agent statistics (`IIntervalStatisticsReader`), the **Queue intervals** and **Agent intervals** report data sets, and **Interaction Center → Management → Interval Statistics** |
 | Contact Center Outbound Dialer | `CrestApps.OrchardCore.ContactCenter.Dialer` | Voice, Queues | Dialer profiles, callbacks, Preview batches, mandatory compliance gate, manual soft-phone screening |
 | Contact Center Paced Dialing | `CrestApps.OrchardCore.ContactCenter.Dialer.Paced` | Dialer | Power, Progressive and Predictive pacing, pacing cycle records, dialer health |
 | Provider Webhook Inbox | `CrestApps.OrchardCore.ContactCenter.ProviderInbox` | none | Dependency-only durable at-least-once webhook inbox, shipped by the `CrestApps.OrchardCore.Webhooks` module (category Webhooks) |
@@ -56,7 +56,7 @@ Activated automatically (no feature ID):
 
 | Capability | Active when |
 |---|---|
-| Agent Workspace (**My workspace**) and docked agent bar | Agents + Real-Time + Voice + `CrestApps.OrchardCore.Telephony.SoftPhone.Core` |
+| Agent Workspace (**My Workspace**) and docked agent bar | Agents + Real-Time + Voice + `CrestApps.OrchardCore.Telephony.SoftPhone.Core` |
 | Contact Center soft-phone projection (**Work** tab, presence menu) | Voice + Real-Time + Telephony soft phone |
 | Provider voice adapter (Telnyx, Asterisk) | Provider module + Contact Center Voice |
 | Provider media adapter | Provider module + Voice Media |
@@ -154,6 +154,8 @@ Paced calls connect to the agent without an **Answer** click: the agent stays `R
 
 An entry point picks omnichannel addresses (`AddressIds`) and routes them to a queue, a specific agent (personal line) or an AI voice agent (`TargetType` `Queue`, `Agent`, `AIAgent`), with priority, business hours, closed action (`HoldInQueue`, `Voicemail`, `Overflow`, `Reject`), welcome and closed messages, and an optional IVR menu. Inbound calls flow provider webhook → durable inbox → `IVoiceContactCenterCallRouter` → activity and interaction → queue → reservation → offer → `POST Admin/contact-center/voice/offer/accept`.
 
+Entry points are per channel (`Channel` `Phone`, `SMS` or `Email`; channels are offered by features through `services.AddEntryPointChannel(...)`). A **Text messages** or **Email** entry point routes a number's or address's conversations in the messaging workspace with **Shared pool** or **Routed** distribution and auto-replies; an email entry point's **General** card names its **Addresses** instead of **Numbers**. With SMS or Email Omnichannel Automation, `services.AddEntryPointAIAgentChannel(channel)` adds **AI agent** to **Route to**, so the AI answers the first text or email (see `orchardcore-omnichannel-sms` and `orchardcore-omnichannel-messaging`). The editor groups its fields in the **General**, **Routing**, **Hours**, **Welcome and IVR menu** and **Voicemail** cards; a driver adding to it declares its card, for example `.Location(l => l.Zone("Content", "2").Card(S["Routing"], "2"))`.
+
 ### AI voice agent
 
 An entry point with `TargetType` `AIAgent` and `TargetAIProfileId` answers with an automated voice conversation from `CrestApps.OrchardCore.Omnichannel.Voice` (see `orchardcore-omnichannel-voice`). With **Voice Media** enabled and a realtime-capable conversation deployment, the call runs as live speech-to-speech; otherwise it uses the turn-based loop. The **Hand Off to Live Agent** workflow task (and the model's own transfer tool) seat the caller in a queue.
@@ -174,20 +176,20 @@ Every change is an immutable `InteractionEvent` published through `IContactCente
 
 | Menu | Feature |
 |---|---|
-| **Interaction Center → Management → Agent states** | Agents |
-| **Interaction Center → Management → Agent entitlements** | Agent Entitlements |
-| **Content → Business Hours** (schedules from the Business Hours module; the old **Interaction Center → Management → Business hours** page is gone) | Business Hours (`CrestApps.OrchardCore.BusinessHours`) |
-| **Interaction Center → Management → Queues**, **Queue groups** | Queues |
+| **Interaction Center → Management → Agent States** | Agents |
+| **Interaction Center → Management → Agent Entitlements** | Agent Entitlements |
+| **Content → Business Hours** (schedules from the Business Hours module; the old **Interaction Center → Management → Business Hours** page is gone) | Business Hours (`CrestApps.OrchardCore.BusinessHours`) |
+| **Interaction Center → Management → Queues**, **Queue Groups** | Queues |
 | **Content → Skills** (the old Contact Center skills page redirects there; `ManageContactCenterSkills` still manages them) | Skills catalog |
-| **Interaction Center → Management → Interval statistics** | Interval Statistics |
+| **Interaction Center → Management → Interval Statistics** | Interval Statistics |
 | **Interaction Center → Management → Dialer Profiles** | Dialer |
-| **Interaction Center → Management → Inbound entry points** | Entry Points |
+| **Interaction Center → Management → Inbound Entry Points** (channels **Voice calls**, **Text messages**, **Email**) | Entry Points |
 | **Interaction Center → Management → Voice Media** | Contact Center |
-| **Interaction Center → My workspace**, **My voicemail greeting** | Agent Workspace glue |
-| **Interaction Center → Live dashboard** (with the **Live AI calls** panel) | Supervision |
-| **Interaction Center → Shared voicemail** | Inbound Voice |
-| **Interaction Center → Call recordings** | Call Recording |
-| **Settings → Contact Center** (group `contactcenter`) | Tabs from Voice, Recording, Secure Capture and Channel Endpoints |
+| **Interaction Center → My Workspace**, **My Voicemail Greeting** | Agent Workspace glue |
+| **Interaction Center → Live Dashboard** (with the **Live AI calls** panel) | Supervision |
+| **Interaction Center → Shared Voicemail** | Inbound Voice |
+| **Interaction Center → Call Recordings** | Call Recording |
+| **Settings → Contact Center** (group `contactcenter`) | Tabs **External transfer destinations** (Voice), **Recording governance** (cards **Recording**, **Recording disclosure**, **Retention**, **Agent secure pause**), **Secure data capture** and **Default numbers** (Channel Endpoints) |
 | **Reports** (Executive, Operations, Queue & Routing, Agent Performance, Workforce & Payroll, CRM & Campaigns, Compliance & Audit) | Queues + Reports |
 
 Campaigns, channel endpoints, subject flows and dispositions are Omnichannel screens (see `orchardcore-omnichannel-management`).
@@ -200,7 +202,7 @@ Campaigns, channel endpoints, subject flows and dispositions are Omnichannel scr
 | `ManageInteractions`, `ViewInteractions` | Agent and Supervisor get `ViewInteractions` | Interaction access, generic voice ingress, recording erasure |
 | `ManageContactCenterAgents`, `ManageContactCenterQueues`, `ManageContactCenterQueueGroups`, `ManageContactCenterSkills`, `ManageContactCenterDialer`, `ManageContactCenterVoiceMedia` | Administrator | Configuration screens |
 | `ManageBusinessHoursSchedules` (`BusinessHoursPermissions`, Business Hours module) | Administrator | **Content → Business Hours**. Replaces the removed `ManageContactCenterBusinessHours`; the upgrade grants it to roles that held that permission or `ManageContactCenter` |
-| `ContactCenterSignIntoQueues` | Agent | Sign in, presence, My workspace, My voicemail greeting |
+| `ContactCenterSignIntoQueues` | Agent | Sign in, presence, **My Workspace**, **My Voicemail Greeting** |
 | `ContactCenterSecurePauseRecording`, `ContactCenterInitiateSecureCapture` | Agent | Pause recording or start a secure capture on own live interaction |
 | `MonitorContactCenter` | Supervisor | Live dashboard, listen, whisper, barge, message, dependency probe |
 | `ContactCenterInterveneInCalls` | Supervisor | Take over, end, transfer, record, set agent state, Free agent |
@@ -281,8 +283,8 @@ Contact Center is new in 3.0. Code from 3.0 previews or neighboring modules must
 - Dialpad was removed; use Telnyx (`orchardcore-telephony-telnyx`) or Asterisk (`orchardcore-telephony-asterisk`). Remove `CrestApps.OrchardCore.Telephony.Admin` from recipes.
 - Play voice media through `IVoiceMediaProvisioningService.ResolveAsync(...)` instead of reading `VoiceMediaItem.MediaReference`. `VoiceMediaItem` gains `MasterStorageReference`, `ContentType` and `ProviderReferences`.
 - Admin lists render through Orchard Core `AdminList`. A driver that adds a shape to a Contact Center row must also place it for `SummaryAdminGrid` (see `orchardcore-admin-lists`).
-- `crestapps-bootstrap-select` was removed; views use Orchard Core's `bootstrap-select` resource (also for the **Call recordings** list filters).
-- Admin create and edit forms (queues, entry points, dialer profiles, and the rest) render their actions in Orchard Core's sticky bottom action bar (`<div class="action-bar-bottom">`) instead of an `ocat-wrapper` row: **Cancel** first, then secondary actions such as **Delete** (`action-bar-secondary`), and **Save** (`btn-primary`) last. Buttons that only had a confirm message now ask through the confirm dialog. Update theme overrides and UI tests. Less used buttons move into the bar's ellipsis menu when **Settings → Admin → Actions layout** is **Menu**.
+- `crestapps-bootstrap-select` was removed; views use Orchard Core's `bootstrap-select` resource (also for the **Call Recordings** list filters).
+- Admin create and edit forms (queues, entry points, dialer profiles, and the rest) render their actions in Orchard Core's sticky bottom action bar (`<div class="action-bar-bottom">`) instead of an `ocat-wrapper` row: **Cancel** first, then secondary actions such as **Delete** (`action-bar-secondary`), and **Save** (`btn-primary`) last. Buttons that only had a confirm message now ask through the confirm dialog. Update theme overrides and UI tests. Less used buttons move into the bar's ellipsis menu when **Actions layout** (under **Appearance** on **Settings → Admin**) is **Menu**.
 - Contact Center business-hours calendars became Business Hours schedules (`orchardcore-business-hours`). A data migration copies each calendar to a schedule with the same id, so queues, entry points, dialer profiles and loads keep their hours. `BusinessHoursCalendar`, `IBusinessHoursCalendarManager`, `IBusinessHoursCalendarStore`, the calendar index, the admin page and `ManageContactCenterBusinessHours` are gone; the `ContactCenterBusinessHoursCalendar` recipe step is read only for older recipes, so write `BusinessHoursSchedules` instead.
 - `RoutingDecisionMade` repeats are coalesced. Sum `ActivityRoutingDecisionEventData.OccurrenceCount` and read `LastSeenUtc`.
 - The provider webhook inbox moved to the Webhooks module: `IProviderWebhookInbox`, `IProviderWebhookInboxHandler`, `IProviderWebhookIngressLimiter` and their models are in namespace `CrestApps.OrchardCore.Webhooks` (package `CrestApps.OrchardCore.Webhooks.Abstractions`), and a handler's `ReplaySafety` is a `WebhookHandlerReplaySafety` with the same values as `ContactCenterHandlerReplaySafety`. The feature ID and the `CrestApps:ContactCenter:WebhookIngress` section are unchanged.
@@ -317,7 +319,7 @@ Full diagnostics and runbooks are in [references/production-support.md](referenc
 
 - `orchardcore-omnichannel`, `orchardcore-omnichannel-management` - contacts, activities, campaigns, subject flows, dispositions, channel endpoints
 - `orchardcore-omnichannel-voice` - automated AI voice conversations
-- `orchardcore-omnichannel-messaging` - queue-routed SMS threads that share queues and agent profiles
+- `orchardcore-omnichannel-messaging` - queue-routed SMS and email conversations, routing rules and AI email automation, sharing queues and agent profiles
 - `orchardcore-telephony`, `orchardcore-telephony-telnyx`, `orchardcore-telephony-asterisk` - soft phone, providers, recording storage
 - `orchardcore-signalr`, `orchardcore-websockets` - real-time transport and media stream sockets
 - `orchardcore-dnc-registry`, `orchardcore-phone-numbers` - do-not-call screening and E.164 handling

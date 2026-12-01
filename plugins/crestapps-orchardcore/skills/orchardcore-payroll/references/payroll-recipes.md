@@ -86,8 +86,9 @@ Workforce's `WorkforceTimeClock` step still reads its older `PayPeriods` and `Pa
           "ContactPhone": "+1 512 555 0100",
           "Registrations": [
             { "Jurisdiction": "US", "Agency": "Internal Revenue Service", "AccountId": "12-3456789", "DepositFrequency": "Monthly" },
-            { "Jurisdiction": "US-TX", "Agency": "Texas Workforce Commission", "AccountId": "99-999999-9", "DepositFrequency": "Quarterly", "Rates": [ { "EffectiveFrom": "2026-01-01", "Rate": 2.7 } ] }
+            { "Jurisdiction": "US-TX", "Agency": "Texas Workforce Commission", "AccountId": "99-999999-9", "DepositFrequency": "Quarterly", "Categories": [ "Unemployment" ], "Rates": [ { "EffectiveFrom": "2026-01-01", "Rate": 2.7 } ] }
           ],
+          "WorkJurisdictions": [ "US", "US-TX" ],
           "Status": "Active"
         }
       ]
@@ -135,7 +136,8 @@ Workforce's `WorkforceTimeClock` step still reads its older `PayPeriods` and `Pa
 
 - `TaxId` is given in clear and protected by the step. Other profile keys: `StaffMemberId`, `EmployerId`, `PayScheduleId`, `BackupWithholding`, `Tipped`, `LegalName`, `WorkSiteTeamId`, `DefaultAllocation`, `RetroPayFrom`.
 - Pay item keys: `PayCodeId` or `PayCode`, `Amount` or `Percent`, `StartDate`, `EndDate`, `Goal`, `PaidTowardGoal`, `PeriodMaximum`, `YearMaximum`, `ArrearsBalance`, `Note`.
-- The **Pay profiles** deployment step writes both steps, nothing when run without a user, and tax ids only with **Include the tax ids** and `ViewTaxIds` (each recorded as a reveal).
+- Without Multiple Employers, a profile (and a pay run) may leave out `EmployerId` and `EmployerName`: the company is filled in. A state or city election uses the state certificate fields (`Exemptions`, `SpecialExemptions`, `HeadOfHousehold`, `Allowances`, `ExtraWithholding`, `Exempt`).
+- The **Pay Profiles** deployment step writes both steps, nothing when run without a user, and tax ids only with **Include the tax ids** and `ViewTaxIds` (each recorded as a reveal).
 
 ## Garnishments, deposits, filings and history
 
@@ -171,8 +173,40 @@ Workforce's `WorkforceTimeClock` step still reads its older `PayPeriods` and `Pa
 ```
 
 - Garnishment `Type`: `Support`, `FederalTaxLevy`, `StateTaxLevy`, `Bankruptcy`, `StudentLoan`, `Creditor`, `Other`; `Status`: `Active`, `Suspended`, `Completed`, `Released`; `PaymentMethod`: `Check`, `BankAccount` (with `PayeeBankAccountId`), `Outside`. Also `Percent`, `LimitPercent`, `ProtectedWeeklyAmount`, `ExemptAmount`, `TotalOwed`, `Priority`, `EndDate`, `PayeeAddress`, `Notes`. Required: `ProfileId`, `PayCodeId`, `StartDate`.
-- `PayrollFilings` (`Filings`: `EmployerId`, `Form`, `Year`, `Quarter`, `Status`, `Boxes`, `People`, `FiledOn`, `Reference`, `AmendsId`) is written by the **Tax deposits and filings** deployment step; people's wage statements only with **Include people's wage statements** and `ViewTaxIds`.
-- `PayrollPayHistory` (`Statements`) imports final statements into a paid, read-only historical run per employer and pay date; tax lines need `TaxableWages`. The opt-in **Pay history** deployment step exports them.
+- `PayrollFilings` (`Filings`: `EmployerId`, `Form`, `Year`, `Quarter`, `Status`, `Boxes`, `People`, `FiledOn`, `Reference`, `AmendsId`) is written by the **Tax Deposits and Filings** deployment step; people's wage statements only with **Include people's wage statements** and `ViewTaxIds`.
+- `PayrollPayHistory` (`Statements`) imports final statements into a paid, read-only historical run per employer and pay date; tax lines need `TaxableWages`. The opt-in **Pay History** deployment step exports them.
+
+### Importing pay history from code
+
+The step calls `IPayHistoryImporter` (`CrestApps.OrchardCore.Payroll.Abstractions`, `PayHistoryImporter` in Core), which an app calls too, such as from a background job bringing over another system's statements. It writes to the stores directly, so pay run and statement observers aren't told; the changes commit with the unit of work.
+
+```csharp
+using CrestApps.OrchardCore.Payroll.Models;
+using CrestApps.OrchardCore.Payroll.Services;
+
+public sealed class LegacyPayrollImport
+{
+    private readonly IPayHistoryImporter _importer;
+
+    public LegacyPayrollImport(IPayHistoryImporter importer)
+    {
+        _importer = importer;
+    }
+
+    public async Task<int> ImportAsync(IEnumerable<PayStatement> statements, CancellationToken cancellationToken)
+    {
+        var entries = statements.Select(statement => new PayHistoryEntry
+        {
+            Statement = statement,
+        });
+
+        var result = await _importer.ImportAsync(entries, importedBy: "legacy-import", cancellationToken);
+
+        // result.Skipped counts statements already there; result.Errors says why a statement was refused.
+        return result.Imported.Count;
+    }
+}
+```
 
 ## Shipped recipes
 
@@ -185,6 +219,8 @@ Workforce's `WorkforceTimeClock` step still reads its older `PayPeriods` and `Pa
 | `PayrollJournalExport` | Draft pipeline: journal entries grouped by pay date, employer, account and department to CSV |
 | `PayrollW2Efw2` | Draft pipeline writing W-2 wage records as an SSA EFW2 file (`efw2` format) |
 | `PayrollT4Xml` | Draft pipeline writing T4 slips as CRA T4 XML (`t4xml` format) |
+| `PayrollUnitedStatesTaxForms` | The federal tax forms (941, 940, 945, W-2 and W-3, 1099-NEC and 1096) as Taxation tax forms; running it again puts back the shipped fields |
+| `PayrollCanadaTaxForms` | The T4 and RL-1 slips and summaries as Taxation tax forms |
 
 Run one from **Tools > Recipes**, or from another recipe:
 

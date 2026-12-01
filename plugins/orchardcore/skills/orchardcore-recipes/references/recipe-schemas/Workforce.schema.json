@@ -160,20 +160,21 @@
             "type": "boolean",
             "description": "Whether the team is in use."
           },
+          "address": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": true,
+            "description": "Where the team works: addressLine1, addressLine2, city, region, postalCode, country (two-letter code) and the other address parts."
+          },
           "location": {
             "type": [
               "null",
               "object"
             ],
-            "description": "Where the team works from.",
+            "description": "The coordinates of the team\u0027s site; found from its address when left empty.",
             "properties": {
-              "address": {
-                "type": [
-                  "null",
-                  "string"
-                ],
-                "description": "The address as one line."
-              },
               "latitude": {
                 "type": [
                   "null",
@@ -187,6 +188,13 @@
                   "number"
                 ],
                 "description": "The longitude, in degrees."
+              },
+              "address": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "Older recipes kept the address here, as one line. It becomes the team\u0027s addressLine1 when the team has no address."
               }
             },
             "additionalProperties": true
@@ -367,12 +375,12 @@
             "format": "date",
             "description": "The date of birth, used by the minor labor rules."
           },
-          "managerWorkerId": {
+          "managerId": {
             "type": [
               "null",
               "string"
             ],
-            "description": "The id of the worker this worker reports to."
+            "description": "The id of the staff member this worker reports to. Older recipes that name it managerWorkerId are still read."
           },
           "primaryTeamId": {
             "type": [
@@ -470,6 +478,13 @@
             },
             "additionalProperties": true
           },
+          "workLocation": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the place the worker works at, such as an office, store or depot."
+          },
           "contractedHoursPerWeek": {
             "type": [
               "null",
@@ -477,26 +492,111 @@
             ],
             "description": "The hours a week the worker is contracted for."
           },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The kinds of work the worker does, by capability key, such as Technician."
+          },
+          "properties": {
+            "type": "object",
+            "description": "What other features keep on the worker, by the name of the settings object; it replaces the stored properties. WorkforceStaffSettings holds the scheduling values, as the Workforce deployment step writes them.",
+            "properties": {
+              "WorkforceStaffSettings": {
+                "type": "object",
+                "description": "The worker\u0027s scheduling values.",
+                "properties": {
+                  "minHoursPerWeek": {
+                    "type": [
+                      "null",
+                      "number"
+                    ],
+                    "description": "The fewest hours a week the worker should be scheduled."
+                  },
+                  "maxHoursPerWeek": {
+                    "type": [
+                      "null",
+                      "number"
+                    ],
+                    "description": "The most hours a week the worker may be scheduled."
+                  },
+                  "maxHoursPerDay": {
+                    "type": [
+                      "null",
+                      "number"
+                    ],
+                    "description": "The most hours a day the worker may be scheduled."
+                  },
+                  "availability": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "description": "A weekly window of availability.",
+                      "properties": {
+                        "day": {
+                          "type": "string",
+                          "enum": [
+                            "Sunday",
+                            "Monday",
+                            "Tuesday",
+                            "Wednesday",
+                            "Thursday",
+                            "Friday",
+                            "Saturday"
+                          ],
+                          "description": "The day of the week."
+                        },
+                        "start": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d(\\.\\d\u002B)?)?$",
+                          "description": "When the window starts."
+                        },
+                        "end": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d(\\.\\d\u002B)?)?$",
+                          "description": "When the window ends."
+                        },
+                        "preference": {
+                          "type": "string",
+                          "enum": [
+                            "Unavailable",
+                            "Available",
+                            "Preferred"
+                          ],
+                          "description": "Whether the worker is unavailable, available or prefers to work then. Defaults to Available."
+                        }
+                      },
+                      "additionalProperties": true
+                    },
+                    "description": "The worker\u0027s weekly availability; empty means any time."
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "additionalProperties": true
+          },
           "minHoursPerWeek": {
             "type": [
               "null",
               "number"
             ],
-            "description": "The fewest hours a week the worker should be scheduled."
+            "description": "Shorthand for properties.WorkforceStaffSettings.minHoursPerWeek, which it wins over."
           },
           "maxHoursPerWeek": {
             "type": [
               "null",
               "number"
             ],
-            "description": "The most hours a week the worker may be scheduled."
+            "description": "Shorthand for properties.WorkforceStaffSettings.maxHoursPerWeek, which it wins over."
           },
           "maxHoursPerDay": {
             "type": [
               "null",
               "number"
             ],
-            "description": "The most hours a day the worker may be scheduled."
+            "description": "Shorthand for properties.WorkforceStaffSettings.maxHoursPerDay, which it wins over."
           },
           "availability": {
             "type": "array",
@@ -539,7 +639,7 @@
               },
               "additionalProperties": true
             },
-            "description": "The worker\u0027s weekly availability."
+            "description": "Shorthand for properties.WorkforceStaffSettings.availability, which it wins over."
           }
         },
         "additionalProperties": true,

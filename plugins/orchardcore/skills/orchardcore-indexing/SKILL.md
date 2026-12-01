@@ -436,3 +436,10 @@ The admin dashboard under **Search** > **Indexes** provides:
 - Reset or rebuild existing indexes.
 - View provider-specific options.
 - Configure which data types to index (e.g., content types).
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Indexes: Create, Rebuild and Reset Search Indexes](https://www.youtube.com/watch?v=GAAOSocJXcE)
+- [Indexing in Code: Index Your Own Data and Fields](https://www.youtube.com/watch?v=48Q3ElxZqAA)

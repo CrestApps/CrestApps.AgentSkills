@@ -34,7 +34,8 @@
             "description": "The form, such as US-941 or US-W2."
           },
           "Year": {
-            "type": "integer"
+            "type": "integer",
+            "description": "The year the filing is for."
           },
           "Quarter": {
             "type": "integer",
@@ -46,7 +47,8 @@
               "Draft",
               "Filed",
               "Amended"
-            ]
+            ],
+            "description": "Draft (prepared and open to preparing again), Filed (never changed again) or Amended (corrected by a later filing). Defaults to Draft."
           },
           "Boxes": {
             "type": "object",
@@ -57,6 +59,7 @@
           },
           "People": {
             "type": "array",
+            "description": "Each person\u0027s statement of a form that has one per person, such as a wage statement.",
             "items": {
               "type": "object",
               "properties": {
@@ -81,6 +84,13 @@
                   ],
                   "description": "The name as printed."
                 },
+                "Address": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The address lines as printed."
+                },
                 "TaxIdHint": {
                   "type": [
                     "null",
@@ -88,12 +98,58 @@
                   ],
                   "description": "The last characters of the tax id."
                 },
+                "Jurisdiction": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "description": "The jurisdiction the statement is for, when a person has one statement per jurisdiction, such as a T4 slip per province."
+                },
                 "Boxes": {
                   "type": "object",
                   "additionalProperties": {
                     "type": "number"
                   },
                   "description": "The form\u0027s boxes, by number."
+                },
+                "JurisdictionAmounts": {
+                  "type": "array",
+                  "description": "The wages and income tax of each jurisdiction below the country on the statement, such as a W-2\u0027s state and local boxes (15 to 20).",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "Jurisdiction": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "description": "The jurisdiction, such as US-MI or US-MI-DETROIT."
+                      },
+                      "Name": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "description": "The jurisdiction\u0027s name as printed."
+                      },
+                      "AccountId": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "description": "The employer\u0027s account id with the jurisdiction."
+                      },
+                      "Wages": {
+                        "type": "number",
+                        "description": "The wages taxed by the jurisdiction."
+                      },
+                      "Tax": {
+                        "type": "number",
+                        "description": "The income tax withheld for the jurisdiction."
+                      }
+                    },
+                    "additionalProperties": true
+                  }
                 }
               }
             }
@@ -103,7 +159,8 @@
               "null",
               "string"
             ],
-            "format": "date"
+            "format": "date",
+            "description": "The day it was filed."
           },
           "Reference": {
             "type": [

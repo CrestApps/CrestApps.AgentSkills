@@ -127,7 +127,7 @@ public sealed class Startup : StartupBase
 ## Configure it through the admin UI
 
 1. Enable **Enhanced Roles**.
-2. Navigate to **Design → Content Definition → Content Types** and edit the target type.
+2. Navigate to **Design > Content Definition > Content Types** and edit the target type.
 3. Add the **Role Picker** part.
 4. Set its display name, hint, required setting, selection mode, and excluded role names.
 5. Save the content definition.

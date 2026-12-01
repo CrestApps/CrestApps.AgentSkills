@@ -29,7 +29,7 @@ Two handler pipelines prepare every AI request:
 
 | Completion handler | Adds |
 |---|---|
-| `AIProfileCompletionContextBuilderHandler` | Profile system message, sampling, deployments, prompt templates, tools, agents, chat and utility model parameters |
+| `AIProfileCompletionContextBuilderHandler` | Profile system message, sampling, deployments, prompt templates, tools, agents, chat and utility model parameters; `RunningAgentName` for an agent profile; the `ToolApprovalPolicy` from `AIToolApprovalSettings` |
 | `ChatInteractionCompletionContextBuilderHandler` | The same for a `ChatInteraction` |
 | `AIPersonaCompletionContextBuilderHandler` | In `BuiltAsync`, prepends the linked persona block and stores it under `AICompletionContextKeys.Persona` (when personas are enabled) |
 | `AIToolInstanceCompletionContextBuilderHandler` | `ToolInstanceNames` from `AIToolInstanceMetadata` (when tool instances are enabled) |

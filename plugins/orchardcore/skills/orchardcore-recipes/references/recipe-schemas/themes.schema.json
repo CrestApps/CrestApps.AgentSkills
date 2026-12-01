@@ -14,6 +14,7 @@
         "TheAgencyTheme",
         "TheBlogTheme",
         "TheComingSoonTheme",
+        "TheOldAdmin",
         "TheTheme"
       ],
       "description": "The theme ID to use for the front-end site."
@@ -26,6 +27,7 @@
         "TheAgencyTheme",
         "TheBlogTheme",
         "TheComingSoonTheme",
+        "TheOldAdmin",
         "TheTheme"
       ],
       "description": "The theme ID to use for the admin dashboard."

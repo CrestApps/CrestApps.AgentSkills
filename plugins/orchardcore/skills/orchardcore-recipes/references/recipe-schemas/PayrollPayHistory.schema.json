@@ -95,7 +95,8 @@
               "Final",
               "Paid",
               "Voided"
-            ]
+            ],
+            "description": "The statement\u0027s status: Final (imported as Paid), Paid or Voided. A statement without one is refused as a draft."
           },
           "Lines": {
             "type": "array",
@@ -112,7 +113,8 @@
                     "Reimbursement",
                     "Memo",
                     "Tax"
-                  ]
+                  ],
+                  "description": "What kind of line it is."
                 },
                 "PayCodeId": {
                   "type": [
@@ -154,7 +156,8 @@
                   "enum": [
                     "Employee",
                     "Employer"
-                  ]
+                  ],
+                  "description": "Who pays the tax."
                 },
                 "Hours": {
                   "type": [
@@ -189,13 +192,15 @@
                 "Type",
                 "Amount"
               ]
-            }
+            },
+            "description": "The statement\u0027s lines: earnings, deductions, contributions and taxes."
           },
           "Payments": {
             "type": "array",
             "items": {
               "type": "object"
-            }
+            },
+            "description": "How the net pay was paid: Method, BankAccountId, Amount and Reference, such as a check number."
           },
           "Snapshot": {
             "type": "object",
@@ -204,7 +209,8 @@
         },
         "required": [
           "EmployerId",
-          "PayDate"
+          "PayDate",
+          "Status"
         ]
       }
     }

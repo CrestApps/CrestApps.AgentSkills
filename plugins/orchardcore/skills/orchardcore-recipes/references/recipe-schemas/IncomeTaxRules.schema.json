@@ -42,6 +42,27 @@
             "type": "boolean",
             "description": "Match the jurisdiction by where the person works when that is known, never by where they live (Canada\u0027s province of employment)."
           },
+          "Residency": {
+            "type": "string",
+            "enum": [
+              "Any",
+              "Resident",
+              "Nonresident"
+            ],
+            "description": "Whose home or place of work a rule below a country applies to: Any (default), Resident (home in the jurisdiction) or Nonresident (works there, home not there)."
+          },
+          "ExclusiveGroup": {
+            "type": "string",
+            "description": "A group of rules of which only one applies to a person: the applicable one with the lowest GroupPriority, such as US-MI-CITY for Michigan\u0027s city taxes."
+          },
+          "GroupPriority": {
+            "type": "integer",
+            "description": "The rule\u0027s place in its ExclusiveGroup; lower wins."
+          },
+          "ElectionsFrom": {
+            "type": "string",
+            "description": "The jurisdiction whose election the rule reads when it isn\u0027t its own, such as US-MI for a Michigan city that takes the state certificate\u0027s exemptions."
+          },
           "IncomeKinds": {
             "type": "array",
             "items": {
@@ -69,11 +90,11 @@
           },
           "Source": {
             "type": "string",
-            "description": "The kind of rule, which decides the fields its editor shows: FlatRate, ShareOfTax, TaxTable, FixedAmount, or one a country pack adds, such as UnitedStatesFormW4, CanadaFederal, CanadaProvincial or QuebecTP1015. Omitted, it comes from the method and the share."
+            "description": "The kind of rule, which decides the fields its editor shows: FlatRate, ShareOfTax, TaxTable, FixedAmount, or one a country pack adds, such as UnitedStatesFormW4, UnitedStatesStateCertificate, CanadaFederal, CanadaProvincial or QuebecTP1015. Omitted, it comes from the method and the share."
           },
           "Method": {
             "type": "string",
-            "description": "A Taxation calculation method (Percentage, FixedAmount, TaxTable, Progressive or Threshold) or a withholding method a country pack adds, such as UnitedStatesFormW4, CanadaFederal, CanadaProvincial or QuebecTP1015."
+            "description": "A Taxation calculation method (Percentage, FixedAmount, TaxTable, Progressive or Threshold) or a withholding method a country pack adds, such as UnitedStatesFormW4, UnitedStatesStateCertificate, CanadaFederal, CanadaProvincial or QuebecTP1015."
           },
           "Rate": {
             "type": [
@@ -81,6 +102,10 @@
               "number"
             ],
             "description": "The rate as a percent, such as 6.2."
+          },
+          "RateFromRegistration": {
+            "type": "boolean",
+            "description": "Use the payer\u0027s own rate instead of Rate: the rate its registration with the jurisdiction has on the pay date, such as an unemployment insurance rate. Rate applies when the registration has none."
           },
           "FixedAmount": {
             "type": [
@@ -121,6 +146,20 @@
             ],
             "description": "The most tax taken in a calendar year, such as a contribution\u0027s maximum."
           },
+          "ExemptionAllowance": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "For a flat rate rule: what each exemption claimed (Exemptions of the election of ElectionsFrom, or of the rule\u0027s own jurisdiction) lowers a year\u0027s income by, such as a city\u0027s 600."
+          },
+          "DeductedTaxCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For UnitedStatesStateCertificate: the codes of the employee\u0027s taxes of the same pay deducted from the income withheld on, up to the DeductedTaxesLimit parameter, such as US-SS-EE, US-MED-EE and US-MED-ADD."
+          },
           "ShareOfTaxCode": {
             "type": "string",
             "description": "The code of another tax of the same pay this rule is a share of, such as the employer\u0027s share of a contribution."
@@ -137,14 +176,14 @@
             "additionalProperties": {
               "type": "string"
             },
-            "description": "A withholding method\u0027s Taxation tax table ids, by the method\u0027s key (for UnitedStatesFormW4: Single, MarriedFilingJointly, HeadOfHousehold and each with .Step2)."
+            "description": "A withholding method\u0027s Taxation tax table ids, by the method\u0027s key (for UnitedStatesFormW4: Single, MarriedFilingJointly, HeadOfHousehold and each with .Step2; for UnitedStatesStateCertificate: Brackets)."
           },
           "Parameters": {
             "type": "object",
             "additionalProperties": {
               "type": "number"
             },
-            "description": "A withholding method\u0027s amounts, by the method\u0027s key (for UnitedStatesFormW4: AdjustmentMarriedFilingJointly and Adjustment)."
+            "description": "A withholding method\u0027s amounts, by the method\u0027s key (for UnitedStatesFormW4: AdjustmentMarriedFilingJointly, Adjustment and NonresidentAlienAddition; for UnitedStatesStateCertificate, all yearly and optional: NoTaxThreshold, StandardDeduction, HeadOfHouseholdDeduction, FirstExemption, AdditionalExemption, SpecialExemption and DeductedTaxesLimit)."
           },
           "Annualize": {
             "type": "boolean",
@@ -198,6 +237,22 @@
           "Enabled": {
             "type": "boolean",
             "description": "Whether the rule is in use."
+          },
+          "VerifiedBy": {
+            "type": "string",
+            "description": "Who checked the rule against the agency\u0027s publications. Kept only with VerifiedUtc; any later change clears both."
+          },
+          "VerifiedUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "When the rule was checked (UTC); omit it to import the rule as not verified."
+          },
+          "VerificationSource": {
+            "type": "string",
+            "description": "What the rule was checked against, such as Michigan Form 446 (2026)."
           }
         },
         "required": [

@@ -1,6 +1,6 @@
 ---
 name: orchardcore-site-settings
-description: Skill for accessing and extending Orchard Core site settings. Covers ISiteService, ISite built-in properties, General settings with page size selection, code-defined settings groups with SiteDisplayDriver, per-group permissions with AddSiteSettingsPermission and SettingsPermissions, options built from site settings that refresh without a shell release through IOptionsMonitor and IOptionsUpdateNotifier, tenant reload with IShellReleaseManager, Liquid Site accessor and PermittedSiteProperties, the Settings recipe step, and deployment steps. Use this skill when requests mention Orchard Core Site Settings, Reading or Updating Site Settings, Creating a Settings Group, settings-backed options, Page Size Selection, or closely related Orchard Core implementation, upgrade, or troubleshooting work. Strong matches include OrchardCore.Settings, ISiteService, SiteDisplayDriver, ManageGeneralSettings, AddSiteSettingsPermission, AddSignalOptionsChangeTokenSource, PagerOptions, SettingsLiquidOptions.
+description: Skill for accessing and extending Orchard Core site settings. Covers ISiteService, ISite built-in properties, General settings with page size selection and its split editor shapes, code-defined settings groups with SiteDisplayDriver and editor cards, per-group permissions with AddSiteSettingsPermission and SettingsPermissions, options built from site settings that refresh without a shell release through IOptionsMonitor and IOptionsUpdateNotifier, tenant reload with IShellReleaseManager, the Liquid Site accessor and PermittedSiteProperties, the Settings recipe step, and deployment steps. Use this skill when requests mention Orchard Core Site Settings, Reading or Updating Site Settings, Creating a Settings Group, settings-backed options, Page Size Selection, or related upgrade or troubleshooting work. Strong matches include OrchardCore.Settings, ISiteService, SiteDisplayDriver, ManageGeneralSettings, AddSiteSettingsPermission, AddSignalOptionsChangeTokenSource, PagerOptions, SettingsLiquidOptions.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -20,6 +20,7 @@ You are an Orchard Core expert. Generate code and configuration for reading site
 - Read a section with `site.TryGet<TSettings>(out var settings)` or `site.GetOrCreate<TSettings>()`; `site.As<T>()` is obsolete. `ISiteService.GetSettingsAsync<T>()` is a shortcut.
 - A code-defined settings group is a plain POCO class (not a `ContentPart`) edited by a `SiteDisplayDriver<TSettings>` with a unique `SettingsGroupId`.
 - Register a permission for the group with `AddSiteSettingsPermission(groupId, permission)` **and** check that permission in both `EditAsync` and `UpdateAsync` of the driver.
+- Place every editor shape of a settings group in a card with a localized, sentence case title: `.Location(l => l.Zone("Content", "5").Card(S["Social links"], "10"))`. Return one shape per card with `Combine(...)` for a longer form; views render rows only, never card markup (see `orchardcore-admin-edit-views`).
 - When services consume the settings through options, prefer the 4.0 `IOptionsMonitor<TOptions>` refresh pipeline over a shell release: register `AddSignalOptionsChangeTokenSource<TOptions>()`, call `IOptionsUpdateNotifier.RequestUpdate<TOptions>()` from the driver, and read `IOptionsMonitor<TOptions>.CurrentValue`.
 - Use `IShellReleaseManager.RequestRelease()` plus `context.AddTenantReloadWarningWrapper()` only when the change affects service registration, middleware, or other state that is built once per shell. Do not gate `RequestRelease()` on `ModelState.IsValid`; the settings controller only releases after a successful save.
 - Admin-defined (no code) settings sections use the `CustomSettings` stereotype; see `orchardcore-custom-settings`.
@@ -104,6 +105,8 @@ public async Task UpdateBaseUrlAsync(string newBaseUrl)
 
 The **General** group (`/Admin/Settings/general`) requires `ManageGeneralSettings`; the **Debugging** group requires `ManageDebuggingSettings`. `ManageSettings` implies both.
 
+Since 4.0 the general settings render one shape per card: `Settings_Edit__Site` (**Site** tab, **General** card), `Settings_Edit__TimeZone` (**Regional settings** card), `Settings_Edit__Pagination` (**Pagination** card), `Settings_Edit__Resources` (**Resources** tab, **Scripts and stylesheets** card) and `Settings_Edit__Cache` (**Cache** tab, **Dynamic cache** card), with the templates `Settings-Site.Edit.cshtml`, `Settings-TimeZone.Edit.cshtml`, `Settings-Pagination.Edit.cshtml`, `Settings-Resources.Edit.cshtml` and `Settings-Cache.Edit.cshtml`. Overrides of the former single template must be split accordingly.
+
 With **Page size selection** enabled, the shared `Pager` and `PagerSlim` shapes render an **Items per page** selector (`Pager_PageSizeSelector` shape, receives `PageSizes` and `CurrentPageSize`) on admin and front-end lists. The value travels as the `pageSize` query string and is honored only when it is one of `PageSizeOptions`. Custom listings opt into the same validation through `PagerOptions`:
 
 ```csharp
@@ -179,12 +182,16 @@ public sealed class SocialMediaSettingsDisplayDriver : SiteDisplayDriver<SocialM
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IAuthorizationService _authorizationService;
 
+    internal readonly IStringLocalizer S;
+
     public SocialMediaSettingsDisplayDriver(
         IHttpContextAccessor httpContextAccessor,
-        IAuthorizationService authorizationService)
+        IAuthorizationService authorizationService,
+        IStringLocalizer<SocialMediaSettingsDisplayDriver> stringLocalizer)
     {
         _httpContextAccessor = httpContextAccessor;
         _authorizationService = authorizationService;
+        S = stringLocalizer;
     }
 
     protected override string SettingsGroupId
@@ -201,7 +208,7 @@ public sealed class SocialMediaSettingsDisplayDriver : SiteDisplayDriver<SocialM
         {
             model.FacebookUrl = settings.FacebookUrl;
             model.ShowSocialLinks = settings.ShowSocialLinks;
-        }, settings).Location("Content:5")
+        }, settings).Location(l => l.Zone("Content", "5").Card(S["Social links"], "10"))
         .OnGroup(SettingsGroupId);
     }
 
@@ -370,14 +377,18 @@ public sealed class WeatherSettingsDisplayDriver : SiteDisplayDriver<WeatherSett
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IAuthorizationService _authorizationService;
 
+    internal readonly IStringLocalizer S;
+
     public WeatherSettingsDisplayDriver(
         IOptionsUpdateNotifier optionsUpdateNotifier,
         IHttpContextAccessor httpContextAccessor,
-        IAuthorizationService authorizationService)
+        IAuthorizationService authorizationService,
+        IStringLocalizer<WeatherSettingsDisplayDriver> stringLocalizer)
     {
         _optionsUpdateNotifier = optionsUpdateNotifier;
         _httpContextAccessor = httpContextAccessor;
         _authorizationService = authorizationService;
+        S = stringLocalizer;
     }
 
     protected override string SettingsGroupId
@@ -394,7 +405,7 @@ public sealed class WeatherSettingsDisplayDriver : SiteDisplayDriver<WeatherSett
         {
             model.ApiKey = settings.ApiKey;
             model.Units = settings.Units;
-        }, settings).Location("Content:5")
+        }, settings).Location(l => l.Zone("Content", "5").Card(S["Weather service"], "10"))
         .OnGroup(SettingsGroupId);
     }
 
@@ -471,7 +482,7 @@ public override async Task<IDisplayResult> EditAsync(ISite site, MySettings sett
     return Initialize<MySettingsViewModel, MySettings>("MySettings_Edit", static (model, settings) =>
     {
         model.Enabled = settings.Enabled;
-    }, settings).Location("Content:5")
+    }, settings).Location(l => l.Zone("Content", "5").Card(S["General"], "10"))
     .OnGroup(SettingsGroupId);
 }
 
@@ -564,6 +575,7 @@ Use the **Site Settings** deployment step to export the built-in settings, and `
 - Permission descriptions: `new Permission("Name", "Description")` is `[Obsolete]`; use `LocalizationSource.Create("Description", typeof(DeclaringType))` so the roles editor shows PO translations.
 - Liquid: the site salt was removed from Liquid output, so `{{ Site.SiteSalt }}` now only returns `[REDACTED]`, and `{{ Site.Properties.X }}` is empty until `X` is listed in `OrchardCore:Liquid:PermittedSiteProperties`.
 - `site.As<T>()` is obsolete; use `TryGet<T>()` or `GetOrCreate<T>()`.
+- Settings editors are grouped in cards: add `.Card(S["..."], "10")` to the location of each editor shape and remove any card or heading markup from the views. Overrides of the general settings must target the split `Settings_Edit__*` shapes.
 - `BaseUrl` and `CdnBaseUrl` are validated: the editor rejects relative URLs, a `BaseUrl` that isn't `http`/`https`, and any query string or fragment. Both are normalized through `Uri.AbsoluteUri`, so a host-only value gains a trailing `/`; build URLs with `new Uri(new Uri(site.BaseUrl), path)` or trim the slash instead of concatenating `site.BaseUrl + "/path"`. A recipe or code that sets a non-absolute value now throws.
 
 See `references/site-settings-examples.md` for complete examples.

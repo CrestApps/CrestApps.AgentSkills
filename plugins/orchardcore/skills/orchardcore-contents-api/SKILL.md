@@ -415,3 +415,9 @@ services.Configure<ContentsAdminListFilterOptions>(options =>
     options.DefaultTermNames.Add("Product", "producttext");
 });
 ```
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Call the Orchard Core API With Client Credentials](https://www.youtube.com/watch?v=zNSX-FCHeh4)

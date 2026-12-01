@@ -29,7 +29,7 @@ It builds on Orchard Core's SEO module (`orchardcore-seo` keeps meta tags, Open 
 | Products | `Product` nodes with their `Offer` or `AggregateOffer` |
 | Reviews | `aggregateRating` from approved reviews |
 
-- Settings live under **Settings → Search → Search Engine Optimization → Advanced SEO** and need **Manage the advanced SEO settings** (`ManageAdvancedSeoSettings`, Administrator by default).
+- Settings live under **Settings > Search > Search Engine Optimization > Advanced SEO** and need **Manage the advanced SEO settings** (`ManageAdvancedSeoSettings`, Administrator by default).
 - A content item is described on its page only when its type has the **Schema.org** part (and the item's **Publish no structured data about this item** is off), or has a self-describing part such as `ProductPart`. Other pages still describe the site. NLWeb answers describe every item.
 - URLs are absolute, built from the site's **Base URL** setting or the request. The script is built when the theme's `Layout` shape renders, so views and Liquid templates can still describe the page. Values are HTML-escaped so they cannot close the script element.
 

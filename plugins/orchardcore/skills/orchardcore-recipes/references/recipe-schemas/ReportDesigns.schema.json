@@ -6,6 +6,14 @@
       "const": "ReportDesigns",
       "description": "Recipe step discriminator. Must be \u0027ReportDesigns\u0027."
     },
+    "DefaultOwnerUserName": {
+      "type": "string",
+      "description": "The user name of the user who owns the views and reports that name no owner the site knows. A name that is not a user of the site is skipped."
+    },
+    "OwnedBySuperUser": {
+      "type": "boolean",
+      "description": "Whether the site\u0027s super user owns the views and reports that name no owner the site knows, when DefaultOwnerUserName names none. During setup, this is the super user setup is creating."
+    },
     "Groups": {
       "type": "array",
       "items": {
@@ -252,6 +260,77 @@
                         "RelativeDate"
                       ],
                       "description": "The control that renders an exposed filter."
+                    },
+                    "optionSource": {
+                      "type": [
+                        "null",
+                        "object"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "Data",
+                            "DataSet",
+                            "List"
+                          ],
+                          "description": "Where a drop-down or multi-select filter takes its choices from: the values in the report\u0027s data, the rows of another data set, or a typed list."
+                        },
+                        "source": {
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "description": "The data source of the data set that lists the choices, such as Users."
+                        },
+                        "dataSet": {
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "description": "The data set that lists the choices, such as Users or a content type."
+                        },
+                        "valueField": {
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "description": "The field of that data set holding the value the filter compares, such as UserId."
+                        },
+                        "textField": {
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "description": "The field of that data set holding the text people see, such as UserName."
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": "string",
+                                "description": "The value the filter compares."
+                              },
+                              "text": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "The text people see; the value when empty."
+                              }
+                            },
+                            "additionalProperties": true
+                          },
+                          "description": "The typed choices of a List."
+                        }
+                      },
+                      "description": "Where a drop-down or multi-select filter takes its choices from; null for the values in the report\u0027s data."
+                    },
+                    "allowExclude": {
+                      "type": "boolean",
+                      "description": "Whether the people who run the report may turn an exposed multi-select filter around, to keep the rows without the values they pick."
                     }
                   },
                   "additionalProperties": true,
@@ -356,6 +435,30 @@
                         "Table"
                       ],
                       "description": "The direction a showAs calculation runs in a pivot."
+                    },
+                    "link": {
+                      "type": [
+                        "null",
+                        "object"
+                      ],
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "description": "The address template: {value} is the cell\u0027s value and {columnId} the value of another column of the row. Values are URL-encoded unless the whole address is one placeholder. Only site paths and http, https, mailto and tel addresses become links."
+                        },
+                        "text": {
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "description": "The text template, with the same placeholders filled with the values as shown; the cell\u0027s value when empty."
+                        },
+                        "openInNewTab": {
+                          "type": "boolean",
+                          "description": "Whether the link opens in a new browser tab."
+                        }
+                      },
+                      "description": "Turns the column\u0027s cells into links, like a URL action, or null for plain values."
                     }
                   },
                   "additionalProperties": true,
@@ -410,7 +513,7 @@
               "null",
               "string"
             ],
-            "description": "The user name of the view\u0027s owner, written by a deployment plan so the owner is found on a site where they have another user id. When neither this nor ownerId names an owner, the person who runs the recipe owns the view."
+            "description": "The user name of the view\u0027s owner, written by a deployment plan so the owner is found on a site where they have another user id. When neither this nor ownerId names an owner, the owner the step\u0027s DefaultOwnerUserName or OwnedBySuperUser names owns the view, else the person who runs the recipe."
           },
           "author": {
             "type": [
@@ -661,6 +764,77 @@
                         "RelativeDate"
                       ],
                       "description": "The control that renders an exposed filter."
+                    },
+                    "optionSource": {
+                      "type": [
+                        "null",
+                        "object"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "Data",
+                            "DataSet",
+                            "List"
+                          ],
+                          "description": "Where a drop-down or multi-select filter takes its choices from: the values in the report\u0027s data, the rows of another data set, or a typed list."
+                        },
+                        "source": {
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "description": "The data source of the data set that lists the choices, such as Users."
+                        },
+                        "dataSet": {
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "description": "The data set that lists the choices, such as Users or a content type."
+                        },
+                        "valueField": {
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "description": "The field of that data set holding the value the filter compares, such as UserId."
+                        },
+                        "textField": {
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "description": "The field of that data set holding the text people see, such as UserName."
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": "string",
+                                "description": "The value the filter compares."
+                              },
+                              "text": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "The text people see; the value when empty."
+                              }
+                            },
+                            "additionalProperties": true
+                          },
+                          "description": "The typed choices of a List."
+                        }
+                      },
+                      "description": "Where a drop-down or multi-select filter takes its choices from; null for the values in the report\u0027s data."
+                    },
+                    "allowExclude": {
+                      "type": "boolean",
+                      "description": "Whether the people who run the report may turn an exposed multi-select filter around, to keep the rows without the values they pick."
                     }
                   },
                   "additionalProperties": true,
@@ -765,6 +939,30 @@
                         "Table"
                       ],
                       "description": "The direction a showAs calculation runs in a pivot."
+                    },
+                    "link": {
+                      "type": [
+                        "null",
+                        "object"
+                      ],
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "description": "The address template: {value} is the cell\u0027s value and {columnId} the value of another column of the row. Values are URL-encoded unless the whole address is one placeholder. Only site paths and http, https, mailto and tel addresses become links."
+                        },
+                        "text": {
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "description": "The text template, with the same placeholders filled with the values as shown; the cell\u0027s value when empty."
+                        },
+                        "openInNewTab": {
+                          "type": "boolean",
+                          "description": "Whether the link opens in a new browser tab."
+                        }
+                      },
+                      "description": "Turns the column\u0027s cells into links, like a URL action, or null for plain values."
                     }
                   },
                   "additionalProperties": true,
@@ -997,6 +1195,77 @@
                               "RelativeDate"
                             ],
                             "description": "The control that renders an exposed filter."
+                          },
+                          "optionSource": {
+                            "type": [
+                              "null",
+                              "object"
+                            ],
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "Data",
+                                  "DataSet",
+                                  "List"
+                                ],
+                                "description": "Where a drop-down or multi-select filter takes its choices from: the values in the report\u0027s data, the rows of another data set, or a typed list."
+                              },
+                              "source": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "The data source of the data set that lists the choices, such as Users."
+                              },
+                              "dataSet": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "The data set that lists the choices, such as Users or a content type."
+                              },
+                              "valueField": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "The field of that data set holding the value the filter compares, such as UserId."
+                              },
+                              "textField": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "The field of that data set holding the text people see, such as UserName."
+                              },
+                              "items": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "value": {
+                                      "type": "string",
+                                      "description": "The value the filter compares."
+                                    },
+                                    "text": {
+                                      "type": [
+                                        "null",
+                                        "string"
+                                      ],
+                                      "description": "The text people see; the value when empty."
+                                    }
+                                  },
+                                  "additionalProperties": true
+                                },
+                                "description": "The typed choices of a List."
+                              }
+                            },
+                            "description": "Where a drop-down or multi-select filter takes its choices from; null for the values in the report\u0027s data."
+                          },
+                          "allowExclude": {
+                            "type": "boolean",
+                            "description": "Whether the people who run the report may turn an exposed multi-select filter around, to keep the rows without the values they pick."
                           }
                         },
                         "additionalProperties": true,
@@ -1101,6 +1370,30 @@
                               "Table"
                             ],
                             "description": "The direction a showAs calculation runs in a pivot."
+                          },
+                          "link": {
+                            "type": [
+                              "null",
+                              "object"
+                            ],
+                            "properties": {
+                              "url": {
+                                "type": "string",
+                                "description": "The address template: {value} is the cell\u0027s value and {columnId} the value of another column of the row. Values are URL-encoded unless the whole address is one placeholder. Only site paths and http, https, mailto and tel addresses become links."
+                              },
+                              "text": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "The text template, with the same placeholders filled with the values as shown; the cell\u0027s value when empty."
+                              },
+                              "openInNewTab": {
+                                "type": "boolean",
+                                "description": "Whether the link opens in a new browser tab."
+                              }
+                            },
+                            "description": "Turns the column\u0027s cells into links, like a URL action, or null for plain values."
                           }
                         },
                         "additionalProperties": true,
@@ -1249,6 +1542,10 @@
                   "type": "boolean",
                   "description": "Whether a table of a grouped report shows subtotal rows after each group of its leading dimensions."
                 },
+                "allowSorting": {
+                  "type": "boolean",
+                  "description": "Whether the people who run the report may sort a table by clicking a column header."
+                },
                 "stacked": {
                   "type": "boolean",
                   "description": "Whether a bar or area chart stacks its series."
@@ -1368,6 +1665,10 @@
             "default": true,
             "description": "Whether the people who run the report may export it."
           },
+          "runOnRequest": {
+            "type": "boolean",
+            "description": "Whether the report opens with its filters only and shows data once the viewer clicks Run Report. Exports, workflows and dashboard widgets always run it."
+          },
           "ownerId": {
             "type": [
               "null",
@@ -1380,7 +1681,7 @@
               "null",
               "string"
             ],
-            "description": "The user name of the report\u0027s owner, written by a deployment plan so the owner is found on a site where they have another user id. When neither this nor ownerId names an owner, the person who runs the recipe owns the report."
+            "description": "The user name of the report\u0027s owner, written by a deployment plan so the owner is found on a site where they have another user id. When neither this nor ownerId names an owner, the owner the step\u0027s DefaultOwnerUserName or OwnedBySuperUser names owns the report, else the person who runs the recipe."
           },
           "author": {
             "type": [

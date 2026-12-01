@@ -304,7 +304,7 @@ using OrchardCore.DisplayManagement.Manifest;
 )]
 ```
 
-Override the admin branding (logo area of the top bar) by creating `Views/AdminBranding.cshtml` in your admin theme:
+Override the admin branding (rendered once and written at the top of the menu and in the top bar, so no `id` attributes) by creating `Views/AdminBranding.cshtml` in your admin theme:
 
 ```cshtml
 @using Microsoft.Extensions.Options
@@ -319,13 +319,34 @@ Override the admin branding (logo area of the top bar) by creating `Views/AdminB
 </a>
 ```
 
-Rebrand the admin menu colors from the admin theme's stylesheet (Orchard Core 4.0):
+Admin colors come from an admin scheme. Ship one with the theme's setup recipe (see `orchardcore-admin-schemes`), and keep CSS for tokens that schemes don't set:
 
-```css
-:root {
-    --oc-admin-accent-rgb: 73, 80, 87;
-    --oc-admin-accent-strong-color: #343a40;
-    --oc-admin-menu-bg-color: #f1f3f5;
-    --oc-admin-menu-border-color: #dee2e6;
+```json
+{
+  "steps": [
+    {
+      "name": "AdminSchemes",
+      "Schemes": [
+        {
+          "ItemId": "crestapps",
+          "Name": "CrestApps",
+          "Primary": "#1f6f8b",
+          "Deep": "#123c4c",
+          "Ink": "#081a21",
+          "Accent": "#5bc0de"
+        }
+      ],
+      "DefaultSchemeId": "crestapps"
+    }
+  ]
 }
 ```
+
+```css
+/* wwwroot/css/admin.css, loaded after TheAdmin's style */
+:root {
+    --ta-font-size-page-title: 1.5rem;
+}
+```
+
+Use `BaseTheme = "TheOldAdmin"` instead to keep the look TheAdmin had before admin schemes.

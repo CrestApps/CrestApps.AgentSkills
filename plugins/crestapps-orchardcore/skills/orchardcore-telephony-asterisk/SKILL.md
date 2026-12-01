@@ -44,7 +44,7 @@ You are an Orchard Core expert. Generate accurate configuration, recipes, and tr
 
 | Provider | Technical name | Configured by | Available when |
 |---|---|---|---|
-| Asterisk | `Asterisk` | **Settings → Communication → Telephony → Asterisk** (`AsteriskSettings`) | Enabled and `BaseUrl`, `UserName`, password and `ApplicationName` are set |
+| Asterisk | `Asterisk` | **Settings > Communication > Telephony**, **Asterisk** tab (`AsteriskSettings`) | Enabled and `BaseUrl`, `UserName`, password and `ApplicationName` are set |
 | Default Asterisk | `Default Asterisk` | Shell configuration section `CrestApps:Asterisk:Default` (`DefaultAsteriskOptions`) | `BaseUrl`, `UserName`, `Password`, and `ApplicationName` all have values, on every tenant that enables the module |
 
 Both contribute to `TelephonyProviderOptions` through `AsteriskProviderOptionsConfigurations`. Saving the settings or importing them calls `IOptionsUpdateNotifier.RequestUpdate<TelephonyProviderOptions>()`, so the provider map refreshes without a tenant restart. Enabling **Asterisk** with no default provider makes it the default; disabling it while it is the default clears the default.

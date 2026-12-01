@@ -21,8 +21,10 @@ You are an Orchard Core expert. Generate admin menus, custom admin node types, a
 - Built-in node types: **Link Admin Node**, **Placeholder Admin Node**, **Content Types Admin Node**, and **Lists Admin Node**.
 - A disabled menu is not shown; a disabled node hides itself and all descendants.
 - Use deployment plans to export admin menus as `AdminMenu` recipe steps.
-- The menu and node edit pages follow the admin action bar order: **Cancel** first, then secondary actions (`action-bar-secondary`: **Edit Admin Nodes** on a menu, **Delete** on a node), then the `btn-primary` **Save** (on a node a split button with **Save and continue**) last. Custom node editors (`{Node}.Fields.TreeEdit.cshtml`) contribute rows only, never buttons (see `orchardcore-admin-edit-views`).
-- The permission picker of the Link and Placeholder node editors loads its `admin-menu-permission-picker` style with `depends-on="vue-multiselect"`; a custom node editor reusing the picker must require `vue-multiselect` the same way.
+- The menu and node edit pages follow the admin action bar order: **Cancel** first, then secondary actions (`action-bar-secondary`: **Edit admin nodes** on a menu, **Delete** on a node), then the `btn-primary` **Save** (on a node a split button with **Save and continue**) last. Custom node editors (`{Node}.Fields.TreeEdit.cshtml`) contribute rows only, never buttons (see `orchardcore-admin-edit-views`).
+- The **Permissions** picker of the Link and Placeholder node editors is a `bootstrap-select` `<select multiple data-permission-picker>` (with `data-live-search`, `data-show-selected-tags` and `data-values-input` pointing at the hidden `SelectedPermissionNames` input), loaded with `<style asp-name="bootstrap-select" at="Head">` and `<script asp-name="bootstrap-select" at="Foot">`. The `admin-menu-permission-picker` style, the `admin-menu-permission-picker-created` event, the `permission-picker` JavaScript localizations and `AdminMenuJSLocalizer` were removed (OC #20303); overrides of `LinkAdminNode.Fields.TreeEdit.cshtml` or `PlaceholderAdminNode.Fields.TreeEdit.cshtml` must be updated from the new views.
+- In the admin menu editor, each node (`MenuItem.TreeSummary`) puts its **Edit** and **Delete** buttons in its `Actions` zone and its **Enable** or **Disable** action in its `ActionsMenu` zone, rendered with `AdminListActions`, so they follow **Settings → Admin → Appearance → Actions layout** (Buttons or Menu).
+- The menu create and edit pages render `Model.Editor` built by drivers of `AdminMenuCreateViewModel` and `AdminMenuEditViewModel` (a **General** card), and node editors place their shape in a card (**Link**, **Placeholder**) with a **Position** card added by `AdminNodePositionDisplayDriver`.
 - Permissions live in the static `OrchardCore.AdminMenu.AdminMenuPermissions` class (`OrchardCore.AdminMenu.Abstractions`).
 - Custom admin node types require a node class, a display driver, a navigation builder, and views; register them with `services.AddAdminNode<TNode, TBuilder, TDriver>()`.
 - Store non-view admin node classes in an `AdminNodes` folder by convention; admin node views must live in `Views/Items/`.
@@ -192,6 +194,7 @@ To restrict a node by permissions, store permission names on the node and resolv
 ### Custom Admin Node Display Driver
 
 ```csharp
+using Microsoft.Extensions.Localization;
 using OrchardCore.AdminMenu.Models;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
@@ -201,6 +204,13 @@ namespace MyModule.AdminNodes;
 
 public sealed class CustomAdminNodeDriver : DisplayDriver<MenuItem, CustomAdminNode>
 {
+    internal readonly IStringLocalizer S;
+
+    public CustomAdminNodeDriver(IStringLocalizer<CustomAdminNodeDriver> stringLocalizer)
+    {
+        S = stringLocalizer;
+    }
+
     public override IDisplayResult Display(CustomAdminNode model, BuildDisplayContext context)
     {
         return Combine(
@@ -218,7 +228,7 @@ public sealed class CustomAdminNodeDriver : DisplayDriver<MenuItem, CustomAdminN
             viewModel.LinkText = model.LinkText;
             viewModel.LinkUrl = model.LinkUrl;
             viewModel.IconClass = model.IconClass;
-        }).Location("Content");
+        }).Location(l => l.Zone("Content").Card(S["Custom link"], "10"));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(CustomAdminNode model, UpdateEditorContext context)
@@ -235,7 +245,7 @@ public sealed class CustomAdminNodeDriver : DisplayDriver<MenuItem, CustomAdminN
 }
 ```
 
-Views: `Views/Items/CustomAdminNode.Fields.TreeSummary.cshtml`, `CustomAdminNode.Fields.TreeThumbnail.cshtml`, and `CustomAdminNode.Fields.TreeEdit.cshtml`. Node editors use full width; do not apply `ocat-*` classes to them.
+Views: `Views/Items/CustomAdminNode.Fields.TreeSummary.cshtml`, `CustomAdminNode.Fields.TreeThumbnail.cshtml`, and `CustomAdminNode.Fields.TreeEdit.cshtml`. The `TreeEdit` view renders `ocat-*` rows only (see `orchardcore-admin-edit-views`); its card comes from the driver's placement.
 
 ### Custom Admin Node View Model
 

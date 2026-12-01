@@ -77,6 +77,66 @@
               "string"
             ],
             "description": "When the registration ends."
+          },
+          "Filing": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "description": "How often the registration files its returns and when they are due (Tax Returns), or none.",
+            "properties": {
+              "Frequency": {
+                "type": "string",
+                "enum": [
+                  "Monthly",
+                  "Quarterly",
+                  "Annual"
+                ],
+                "description": "How often a return is filed."
+              },
+              "DueMonthsAfterPeriod": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 12,
+                "description": "How many months after the period\u0027s last month a return is due. Default 1."
+              },
+              "DueDay": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 31,
+                "description": "The day of that month a return is due; a day past the month\u0027s end is its last day. Default 20."
+              },
+              "MoveToNextBusinessDay": {
+                "type": "boolean",
+                "description": "Whether a due date on a weekend moves to the Monday after. Default true."
+              },
+              "Form": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The return form of the periodic returns, or none for the generic form."
+              },
+              "AnnualForm": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The form of a yearly reconciliation return filed besides the periodic ones, or none."
+              },
+              "AnnualDueMonthsAfterYear": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 12,
+                "description": "The month after the year the annual return is due in. Default 1."
+              },
+              "AnnualDueDay": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 31,
+                "description": "The day of that month the annual return is due. Default 31."
+              }
+            }
           }
         },
         "additionalProperties": true,

@@ -1,6 +1,6 @@
 # Extending the Work Order Page and Editor
 
-The work order page (`work-orders/view/{id}`) builds `IDisplayManager<WorkOrderPanels>` with the `Detail` display type and renders the panels' Content zone. The editor (`work-orders/new/{typeId}` and `work-orders/edit/{id}`) builds `IDisplayManager<WorkOrder>`; the built-in fields are the `WorkOrderFields_Edit` shape at `Content:1`. The pages, routes, permissions and stored fields are unchanged by your drivers.
+The work order page (`work-orders/view/{id}`) builds `IDisplayManager<WorkOrderPanels>` with the `Detail` display type and renders the panels' Content zone. The editor (`work-orders/new/{typeId}` and `work-orders/edit/{id}`) builds `IDisplayManager<WorkOrder>`; the built-in fields are six shapes in `Content:1`, each in its own card: `WorkOrderFields_Edit` (**Details**, 10), `WorkOrderWho_Edit` (**Who**, 20), `WorkOrderWhere_Edit` (**Where**, 30), `WorkOrderWhen_Edit` (**When**, 40), `WorkOrderAssets_Edit` (**Assets**, 50) and `WorkOrderLines_Edit` (**Lines**, 60). The pages, routes, permissions and stored fields are unchanged by your drivers.
 
 Reference `CrestApps.OrchardCore.WorkOrders.Abstractions` (for `WorkOrder`, `WorkOrderPanels`) from your module.
 
@@ -92,7 +92,7 @@ public sealed class PermitNumberDisplayDriver : DisplayDriver<WorkOrder>
         => Initialize<PermitNumberViewModel>("WorkOrderPermit_Edit", async model =>
         {
             model.PermitNumber = await _permits.GetAsync(workOrder.ItemId);
-        }).Location("Content:5");
+        }).Location(l => l.Zone("Content", "5").Card(S["Permit"], "70"));
 
     public override async Task<IDisplayResult> UpdateAsync(WorkOrder workOrder, UpdateEditorContext context)
     {
@@ -119,18 +119,16 @@ public class PermitNumberViewModel
 }
 ```
 
-`Views/WorkOrderPermit_Edit.cshtml` (one field a line, inside a card, like the built-in sections):
+`Views/WorkOrderPermit_Edit.cshtml` (fields only; the driver places it in the **Permit** card):
 
 ```cshtml
 @model PermitNumberViewModel
 
-<div class="card mb-3">
-    <div class="card-body">
-        <div class="mb-3">
-            <label asp-for="PermitNumber" class="form-label">@T["Permit number"]</label>
-            <input asp-for="PermitNumber" class="form-control" />
-            <span asp-validation-for="PermitNumber"></span>
-        </div>
+<div class="ocat-wrapper">
+    <label asp-for="PermitNumber" class="ocat-label">@T["Permit number"]</label>
+    <div class="ocat-end">
+        <input asp-for="PermitNumber" class="form-control" />
+        <span asp-validation-for="PermitNumber" class="text-danger"></span>
     </div>
 </div>
 ```

@@ -88,7 +88,8 @@ if (validation.Succeeded)
 | Chat model and background model | `ChatDeploymentName`, `UtilityDeploymentName` (utility falls back to chat) |
 | System prompt and sampling | `AIProfileMetadata` |
 | Reusable prompt fragments | `PromptTemplateMetadata.Templates` (`TemplateId` plus `Parameters`) |
-| Tools and agents | `FunctionInvocationMetadata.Names`, `AgentInvocationMetadata.Names`, `AIToolInstanceMetadata.ToolInstanceNames` |
+| Tools and agents | `FunctionInvocationMetadata.Names`, `AgentInvocationMetadata.Names`, `AIToolInstanceMetadata.ToolInstanceNames` (a stored tool name that is an alias resolves to the renamed tool) |
+| Run approval tools without asking | `AIToolApprovalSettings` via `AlterSettings<AIToolApprovalSettings>(...)` (`Kinds` rules, `SetRunAllWithoutAsking(true)`); see `crestapps-core-custom-tools` |
 | Model parameters | `AIDeploymentParametersMetadata` (`Values` for chat, `UtilityValues` for utility) |
 | Persona | `AIPersonaMetadata` (or top-level `PersonaId` in profile JSON) |
 | Voice and chat mode | `ChatModeProfileSettings` via `WithSettings(...)` |

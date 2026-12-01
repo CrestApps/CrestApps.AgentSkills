@@ -188,3 +188,9 @@ multi-instance guidance.
 - Use the feature ID `OrchardCore.Media.Azure.ImageCache` in recipes. The obsolete `OrchardCore.Media.Azure.ImageSharpImageCache` ID only enables the new feature.
 - `ImageSharpBlobImageCacheOptions` is now `MediaBlobImageCacheOptions`, and the cache is an `IResizedImageCache` used by the built-in NetVips pipeline (no ImageSharp.Web).
 - Gen2 accounts now get atomic moves and real directories automatically; set `UseHierarchicalNamespace` when connecting with a container-scoped SAS.
+
+## Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Azure Media Storage: Keep Media in Azure Blob Storage](https://www.youtube.com/watch?v=SqUaSbUri9g)

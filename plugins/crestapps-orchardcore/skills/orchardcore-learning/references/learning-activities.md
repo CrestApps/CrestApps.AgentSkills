@@ -6,9 +6,9 @@ Supporting detail for `orchardcore-learning`. Each module adds a course item kin
 |---|---|---|---|---|
 | Learning Classes | `CrestApps.OrchardCore.Learning.Classes` | Learning, Scheduling (`CrestApps.OrchardCore.Scheduling`) | `LearningClass` (`TitlePart`, `ClassPart`, `CourseItemPart`) | `Class` |
 | Learning Coursework | `CrestApps.OrchardCore.Learning.Coursework` | Learning, Learning Gradebook | `CourseworkLesson` (`TitlePart`, `HtmlBodyPart`, `CourseworkPart`, `CourseItemPart`), `Rubric` (`TitlePart`, `RubricPart`) | `Coursework` |
-| Learning Surveys | `CrestApps.OrchardCore.Learning.Surveys` | Learning | `FeedbackSurvey`, `Choice` (`TitlePart`, `HtmlBodyPart`, `SurveyPart`, `CourseItemPart`) | `Survey` |
+| Learning Surveys | `CrestApps.OrchardCore.Learning.Surveys` | Learning, Surveys (`CrestApps.OrchardCore.Surveys`) | `FeedbackSurvey`, `Choice` (`TitlePart`, `HtmlBodyPart`, `CourseSurveyPart`, `CourseItemPart`) | `Survey` |
 
-None of these modules adds a Learning menu entry: their pages are linked from the item's editor.
+None of these modules adds a Learning menu entry: their pages are linked from the item's editor (for surveys, the Surveys designer and reports).
 
 ## Classes
 
@@ -39,7 +39,7 @@ A class is attended in dated sessions that belong to Scheduling; Learning keeps 
 
 ## Coursework
 
-Work learners hand in as text and/or files, graded against a rubric or out of points; the grade counts in the course grade and waits in **Learning > Grading** beside quiz attempts.
+Work learners hand in as text and/or files, graded against a rubric or out of points; the grade counts in the course grade and waits in **Learning > Grading** beside quiz attempts (see `orchardcore-learning-assessments`).
 
 | `CourseworkPart` | Meaning |
 |---|---|
@@ -53,7 +53,7 @@ Work learners hand in as text and/or files, graded against a rubric or out of po
 - New items are gradable with completion mode `Graded`; `Submitted` completes on hand-in and a later grade still counts (a changed outcome flags the completed enrollment for review).
 - Rubric scoring: one level per criterion, total of chosen points over the sum of best levels, as a percentage (`RubricScoring.Score`).
 - `ISubmissionService.SubmitAsync` accepts work only under the signed-in learner's active enrollment; files go to the protected file store first. Form: `POST /learning/coursework/{courseworkId}/submit`; files open at `/learning/coursework/submissions/{id}/files/{fileId}`.
-- `GradeAsync` reports a staff result through `ILearnerProgressService.RecordResultAsync`. Regrading or returning graded work needs **Override grades** and a reason; nobody grades their own work. Grading rights follow `GradingScope` (**Grade assessments**, or course Graders, Instructors and Assistants with **Manage the courses you teach**).
+- `GradeAsync` reports a staff result through `ILearnerProgressService.RecordResultAsync`. Regrading or returning graded work needs **Override grades** and a reason; nobody grades their own work. Grading rights follow `GradingScope` (**Grade the work of every course**, or course Graders, Instructors and Assistants with **Manage the courses you teach**).
 - Coursework adds no permission. Submissions page: `/Admin/learning/coursework/{courseworkId}/submissions`; grading page: `/Admin/learning/coursework/submissions/{id}`.
 - Behind IIS raise `requestLimits maxAllowedContentLength` to the largest hand-in (all files at the max size plus 16 MB).
 
@@ -62,22 +62,21 @@ Work learners hand in as text and/or files, graded against a rubric or out of po
 | Workflows | **Coursework Submitted** and **Coursework Graded** events (input `SubmissionId`, `UserId`, `CourseworkId`, `CourseId`, `EnrollmentId`, `Attempt`, `Status`, `Late`, `Score`, `Points`, `MaxPoints`, `SubmittedUtc`, `Actor`; graded adds `Regraded`, `PreviousScore`, `Reason`); **Return Coursework For Resubmission** task (`SubmissionId`, `Feedback`, Liquid; outcomes Done and Failed) |
 | Notifications | **Coursework graded** (`LearningCourseworkGraded`), **Coursework returned** (`LearningCourseworkReturned`) |
 | Data source | `LearningCoursework` with a **Submissions** data set (no text, files, feedback or e-mail), needs **View learning reports** |
-| Recipe and deployment | `LearningSubmissions` step with a `Submissions` array (people as `UserName`, `GraderUserName`, `ReturnedByUserName`); the **Learning coursework submissions (learner records)** deployment step is opt-in, can be limited to one coursework item and needs **Export learner records**. Files never travel. |
+| Recipe and deployment | `LearningSubmissions` step with a `Submissions` array (people as `UserName`, `GraderUserName`, `ReturnedByUserName`); the **Learning Coursework Submissions (Learner Records)** deployment step is opt-in, can be limited to one coursework item and needs **Export learner records**. Files never travel. |
 | Extension | `services.AddSubmissionObserver<T>()`; submissions reach the grading list through `IGradingQueueSource` |
 
 ## Surveys
 
-Feedback surveys and choices (Moodle Feedback and Choice) are never scored. Kind `Survey`, completion modes `Submitted` (default), `Viewed`, `MarkedDone`.
+Feedback surveys and choices (Moodle Feedback and Choice) each own a survey of the Surveys module, which holds the questions, logic, anonymity, close date and totals (see `orchardcore-surveys`). Kind `Survey`, completion modes `Submitted` (default), `Viewed`, `MarkedDone`; the kind produces no grade.
 
-| `SurveyPart` | Meaning |
-|---|---|
-| `Questions` | `Id` (stable), `Text`, `Type` (`SingleChoice`, `MultipleChoice`, `Rating` 1 to 5, `Text`), `Options` (up to 50), `Required`; a `Choice` (`SurveyPartSettings.SingleQuestion`) has exactly one choice question |
-| `Anonymous` | Totals list written answers without names |
-| `AllowChangeAnswer` | Answer again until close |
-| `CloseUtc` | Stops taking answers |
-| `ResultsVisibility` | `Never`, `AfterAnswer`, `AfterClose`, `Always` |
+| Type | `CourseSurveyPartSettings.SingleQuestion` | Survey template |
+|---|---|---|
+| `FeedbackSurvey` | `false` | **Course feedback** (kind `Survey`, seeded from `Migrations/course-feedback-template.recipe.json`, name `course-feedback`; edit it under **Surveys > Templates**; without it new items start blank) |
+| `Choice` | `true` | **Poll** (kind `Poll`) |
 
-- `ISurveyResponseService.AnswerAsync` writes one `SurveyResponse` per learner and survey (collection `LearningSurveyResponses`, `SurveyResponseIndex`) under a lock, then reports `Submitted`. Refusals are `SurveyErrors` (`NotSurvey`, `NotEnrolled`, `AccessEnded`, `NotAvailableYet`, `Closed`, `AlreadyAnswered`, `Required`, `InvalidAnswer`, `Busy`).
-- The player posts to `learning/surveys/{surveyId}/answer` (route `LearningSurveyAnswer`), one field per question named `q.<questionId>`; needs **Access learning**.
-- Totals page: `/Admin/learning/surveys/{surveyId}/results` (route `LearningSurveyResults`) for **Manage courses** or course staff with **Manage the courses you teach**.
-- No recipe step, data source or workflow events for responses; personal data erasure deletes responses.
+- `CourseSurveyPart` holds only `SurveyId`. `CourseSurveyPartHandler` creates the survey on the first save (owner `Content:{item id}`, signed-in audience, no public web link, a total limit of one completed response per learner); a copied item gets a copy of the original's survey. The editor shows the survey's status, question count and published version, with **Edit questions**, **Access and settings** and **Totals** (the Surveys **Survey Results** report filtered to the survey). Learners can answer once the survey is published.
+- The survey panel (`CourseSurveyPartLearnerDisplayDriver`) posts to `POST learning/surveys/{itemId}/start` (`acceptStatement` when the survey has a statement); `ILearningSurveyService.StartAsync` starts or continues the response on the Surveys runner (`/s/r/{response id}`), whose context is the learner's enrollment (`LearningEnrollment:{id}`), or the course (`LearningCourse:{id}`) for an anonymous survey. **Change your answers** reopens the finished response when the answered version allows it.
+- `LearningSurveyResultObserver` records the item as **Submitted** once a response is completed (`CourseSurveyResultProvider`). An anonymous survey records completion only, by the day (`CourseItemResult.AnonymousDayUtc`), and only for a completion the learner caused; one submitted without the learner's request is recorded on their next visit (`AnonymousCourseSurveyCompletions`) or, after their access ended, by the upkeep for `RecentlyExpiredHours` (`AnonymousCompletionsAccessEndedObserver`).
+- Removing an item removes its survey in a deferred task (`LearningOwnedSurveyContentHandler`): deleted without responses, closed and archived with them.
+- **Upgrade from the first release**: the migration replaces the old `SurveyPart` (now the Surveys embed part's name) with `CourseSurveyPart`, builds each survey from the old questions (`LegacyCourseSurveyUpgrade`), carries anonymity, the close date and change of answer, publishes the survey with the item and drops the `LearningSurveyResponses_SurveyResponseIndex` table. Old responses are not carried over.
+- Responses, their recipe steps, data sets, workflow events, webhooks and personal data are the Surveys ones; `LearningSurveyResponseFieldProvider` adds `CourseId`, `CourseTitle` and `EnrollmentId` to the `SurveyResponses` data set.

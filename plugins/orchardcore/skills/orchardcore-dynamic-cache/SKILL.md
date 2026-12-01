@@ -299,9 +299,9 @@ public sealed class TenantCacheContextProvider : ICacheContextProvider
 
 ### Cache Options
 
-Dynamic Cache has four modes configurable in **General Settings**:
+Dynamic Cache has four modes, set by **Cache mode** on the **Cache** tab (**Dynamic cache** card) of **Settings > General**:
 
-- **From environment** (default): Enables in `Production` ASP.NET Core environment only.
+- **From environment — enabled in Production, disabled otherwise** (default): Enables in `Production` ASP.NET Core environment only.
 - **Enabled**: Always enabled.
 - **Disabled**: Always disabled.
 - **Enabled with cache debug mode**: Enabled with HTML comments logging cache context metadata for troubleshooting.

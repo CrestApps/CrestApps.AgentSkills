@@ -4,7 +4,7 @@ The `WorkforceForecasting` and `WorkforceAdherence` steps read camelCase propert
 
 ## The Workforce for Contact Center Sample
 
-This is the module's `WorkforceContactCenterSample` recipe, trimmed of its header. After running it, give agents the Customer Care team under **Contact Center > Agents**, then make a forecast under **Workforce > Forecasting**.
+This is the module's `WorkforceContactCenterSample` recipe, trimmed of its header. After running it, give agents the Customer Care team under **Workforce > Contact Center Agents**, then make a forecast under **Workforce > Forecasting**.
 
 ```json
 {

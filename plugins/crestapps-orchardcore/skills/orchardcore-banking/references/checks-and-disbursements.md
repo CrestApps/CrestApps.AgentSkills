@@ -45,19 +45,91 @@ The editor's **Check designer** draws the check at 612 by 264 points and posts t
 
 ## The check register
 
-`CheckRecord`: `BankAccountId` (a business account), `BankAccountName`, `Number`, `Payee` (`PartyRef`), `PayeeName`, `PayeeAddress`, `Amount`, `Currency` (the account's), `CheckDate` (`DateOnly`), `Memo`, `SourceKind`, `SourceId`, `AccessScope`, `Status`, the dates of each change, `ReissuedById`/`ReissueOfId`, `PrintRunId`, `IsHistorical`. It never holds an account number.
+`CheckRecord`: `BankAccountId` (a business account), `BankAccountName`, `Number`, `Numbering`, `Payee` (`PartyRef`), `PayeeName`, `PayeeAddress`, `Amount`, `Currency` (the account's), `CheckDate` (`DateOnly`), `Memo`, `SourceKind`, `SourceId`, `AccessScope`, `Status`, the dates of each change (`VoidedOn` in the business's calendar, `ClearedOn`, `ClearedFrom`), `ReissuedById`/`ReissueOfId`, `PrintRunId`, `IsSpoiled`/`SpoiledForId` (a misprinted sheet), `IsHistorical`, `Properties`. It never holds an account number. The newer fields are document properties only: older checks read as `Numbering` `Next` with no void date, and no migration is needed.
 
 | From | To (`CheckStatuses.Transitions`) |
 |---|---|
+| `Queued` | `Printed` (only by a print run, which numbers it), `Voided` |
 | `Issued` | `Printed`, `Voided`, `Reissued` |
 | `Printed` | `Voided`, `StopPayment`, `Cleared`, `Reissued`, `Stale` |
 | `StopPayment`, `Stale` | `Voided`, `Reissued`, `Cleared` |
 | `Reissued` | `Cleared` (flagged **Paid after reissue**) |
-| `Voided`, `Cleared` | none |
+| `Voided`, `Cleared` | none (`UnclearAsync` returns a cleared check to `ClearedFrom`, `Printed` for one cleared before that was kept) |
 
-`ICheckService`: `IssueAsync(CheckIssueRequest)`, `GetNextNumberAsync`, `SetNextNumberAsync`, `MarkPrintedAsync(checks, printRunId)`, `MarkReprintedAsync`, `VoidAsync`, `ReissueAsync` (new number, dated today in the site time zone), `StopPaymentAsync`, `MarkClearedAsync(check, clearedOn)`, `MarkStaleAsync`, `MarkStaleChecksAsync(ageInDays)`. Issuing refuses an account another party owns, a closed or failed account, one without numbers, another currency and a non-positive amount. Historical checks are never printed or reissued.
+### Numbering and print runs
 
-Printing returns one PDF (`Cache-Control: no-store`) for the whole print run. The check line of every check is laid out before anything is drawn, and the account number is read once per bank account per run as an audited Banking reveal.
+`CheckIssueRequest.Numbering` (`CheckNumbering`, kept on the check):
+
+| Value | Means |
+|---|---|
+| `Next` (default) | The next number of the account's series (`Checks:{bankAccountId}`, from 1001), skipping numbers hand-written checks took. `Issued` until it prints. **Next numbers** sets the series when new stock is loaded. |
+| `AtPrint` | Pre-printed stock with its own numbers: `Queued` with `Number` 0 until a print run numbers it. |
+| `Handwritten` | A check already written, with `CheckIssueRequest.Number` (refused when the account already has it): recorded `Printed`, never printed or reprinted by the site. |
+
+A print run of queued checks: `ValidatePrintRunAsync(checks, firstNumber)` (all queued, not history, one bank account, no number of the run already used), `ICheckPrinter.PrintAsync(layout, checks, printRunId, firstNumber)` prints them with their sheets' numbers without saving, then `ConfirmPrintRunAsync(CheckPrintRunRequest)` (`Checks` in print order, `FirstNumber`, `MisprintedCheckIds`, `PrintRunId`) saves each as `Printed` with its sheet's number, keeps each misprinted sheet's number as a new voided spoiled check (no `SourceId`, change kind `Spoiled`) while its check stays queued, and moves the series past the run. It returns `CheckPrintRunResult` (`Printed`, `Spoiled`, `Errors`), saves nothing when it refuses, and holds the lock `CheckService.NumbersLockKey(bankAccountId)` (a second confirmation waits up to 10 seconds, then is refused). **Print queued checks** (`banking/checks/print-run`) lists an account's queued checks with its default layout and next number; **Continue** shows **Download the checks** and **Record as printed** with the misprinted sheets ticked.
+
+### ICheckService
+
+`IssueAsync(CheckIssueRequest)`, `UpdateAsync(check, CheckDetails, reason)`, `GetNextNumberAsync`, `SetNextNumberAsync`, `ValidatePrintRunAsync`, `ConfirmPrintRunAsync`, `MarkPrintedAsync(checks, printRunId)` (issued checks), `MarkReprintedAsync` (a check the site printed, with a reason), `VoidAsync(check, reason)` (today, or the check date when it is later) and `VoidAsync(check, reason, voidedOn)` (returns a `CheckResult`; a date before the check date is refused), `ReissueAsync` (new check dated today in the site time zone), `StopPaymentAsync`, `MarkClearedAsync(check, clearedOn)` and `ClearAsync` (returns a `CheckResult`), `UnclearAsync(check, reason)`, `MarkStaleAsync`, `MarkStaleChecksAsync(ageInDays)`. Issuing refuses an account another party owns, a closed or failed account, an account that is not checking or savings, another currency and a non-positive amount; an account without numbers is fine. Historical checks are never printed or reissued.
+
+`UpdateAsync` edits a check that hasn't printed (`CheckStatuses.CanEdit`: `Queued` or `Issued`, not history, not spoiled): `CheckDetails` holds `Payee`, `PayeeName`, `PayeeAddress`, `Amount` (rounded to the currency), `CheckDate`, `Memo` and `Properties` (`null` keeps the check's). The bank account, number, numbering and source never change: void and write a new check. The **Edit** action (`banking/checks/edit/{id}`) builds the check's editor (`IDisplayManager<CheckRecord>`, `isNew: false`) on a copy, so a refused edit changes nothing; with Audit Trail on it records **Check edited** with the values before and after.
+
+Printing returns one PDF (`Cache-Control: no-store`) for the whole print run. The check line of every check is laid out before anything is drawn, and the account number is read once per bank account per run as an audited Banking reveal. The bulk actions are **Print with the account's default layout** and **Print with** a layout's name; **Reprint** asks for the layout and a reason.
+
+### Taking part in writing and changing checks
+
+Every `IssueAsync` (from **Write a check**, from a module that pays by check such as Payroll, and from a reissue) goes through the `ICheckWriteHandler`s (`AddCheckWriteHandler<T>()`, or derive from `CheckWriteHandlerBase`):
+
+1. `WritingAsync(CheckWritingContext)` runs before Banking checks the request: change `context.Request` (its `SourceKind`, `SourceId`, `AccessScope`, amount, `Properties`) or `Refuse(error)`. `context.ReissueOf` is the check a reissue replaces. Do nothing here that can't be undone.
+2. Banking checks and saves the check; `Request.Properties` are copied to the check (a reissue carries the replaced check's).
+3. `WrittenAsync(CheckWrittenContext)` runs after the save, in the same unit of work and before the observers: post the payment to your books. An exception fails the request.
+
+A replayed idempotent request (same `SourceKind`, `SourceId` and `IdempotencyKey`) returns the existing check and asks no handler. **Write a check** is built from `DisplayDriver<CheckRecord>`s (`isNew: true`): your driver validates its fields, keeps them in `Properties` (`check.Put(...)`) and may set `Payee`, `SourceKind`, `SourceId` and `AccessScope`; a draft with a source kind the user may not manage is forbidden.
+
+```csharp
+using CrestApps.OrchardCore.Banking.Checks.Models;
+using CrestApps.OrchardCore.Banking.Checks.Services;
+
+public sealed class ExpenseLinesCheckWriteHandler : CheckWriteHandlerBase
+{
+    private readonly IExpenseLedger _ledger;
+
+    public ExpenseLinesCheckWriteHandler(IExpenseLedger ledger)
+    {
+        _ledger = ledger;
+    }
+
+    public override Task WritingAsync(CheckWritingContext context, CancellationToken cancellationToken = default)
+    {
+        var request = context.Request;
+
+        // Leave the checks of other modules, such as paychecks, alone.
+        if (!string.IsNullOrEmpty(request.SourceKind) && request.SourceKind != "WrittenCheck")
+        {
+            return Task.CompletedTask;
+        }
+
+        if (context.ReissueOf is null && _ledger.IsClosed(request.CheckDate))
+        {
+            context.Refuse("The books are closed for that date.");
+        }
+
+        request.SourceKind = "WrittenCheck";
+
+        return Task.CompletedTask;
+    }
+
+    // A reissue moves the existing entry to the new check instead of posting again.
+    public override Task WrittenAsync(CheckWrittenContext context, CancellationToken cancellationToken = default)
+        => context.Request.SourceKind == "WrittenCheck"
+            ? _ledger.PostAsync(context.Check, context.ReissueOf, cancellationToken)
+            : Task.CompletedTask;
+}
+
+// services.AddCheckWriteHandler<ExpenseLinesCheckWriteHandler>();
+```
+
+Before a void, reissue, clear, un-clear or edit is saved, `CheckService` asks every `ICheckChangeHandler` (`AddCheckChangeHandler<T>()`, `ChangingAsync(CheckChangingContext)`: `Check` as it is, `Kind`, `NewStatus`, `VoidedOn`, `ClearedOn`, `Reason`, and for `Updated` the new `Details`). `Refuse(error)` stops it: nothing is saved, no observer is told, and the error comes back in the `CheckResult`. This is where the paid module reverses its payment on the void date or refuses a date in a closed period. `ICheckObserver`s are told after the save (`CheckChange.VoidedOn`, `ClearedOn`, and `PreviousDetails` for an edit).
 
 The United States check line (`UnitedStatesCheckMicrFormat`): amount field positions 1 to 12 blank; account number ending at 15 with the on-us symbol at 14; routing number between transit symbols at 43 and 33; on a business check the check number (six digits or more) between on-us symbols from 45. Other countries register `ICheckMicrFormat` with `AddCheckMicrFormat<T>()`; other languages of the amount line register `IAmountInWords` with `AddAmountInWords<T>()`.
 
@@ -87,7 +159,7 @@ The United States check line (`UnitedStatesCheckMicrFormat`): amount field posit
 
 ### Positive pay
 
-The **Checks: positive pay file** recipe (`ChecksPositivePay`) enables Checks and `OrchardCore.DataPipelines` and adds a draft pipeline that reads the `CheckRegister` data set rows changed since the last successful run (**Read only new rows** on `ModifiedUtc`) and writes a CSV. Publish it under **Tools > Data Pipelines**, add the bank's SFTP or web API step, and schedule it from a workflow timer. A fixed-width bank layout is an `IDataFileFormat`.
+The **Checks: positive pay file** recipe (`ChecksPositivePay`) enables Checks and `OrchardCore.DataPipelines` and adds a draft pipeline that reads the `CheckRegister` data set rows changed since the last successful run (**Read only new rows** on `ModifiedUtc`), leaving out `Queued` checks (no number yet), and writes a CSV. Publish it under **Tools > Data Pipelines**, add the bank's SFTP or web API step, and schedule it from a workflow timer. A fixed-width bank layout is an `IDataFileFormat`.
 
 ## Disbursements
 
@@ -170,7 +242,7 @@ Add your own with `AddDisbursementProvider<T>()` (see [banking-extensions.md](ba
 
 - `NachaOriginSettings` (in the business account's `Properties`, card **Bank file (ACH)**): `Enabled`, `ImmediateDestination`, `ImmediateDestinationName`, `ImmediateOrigin`, `ImmediateOriginName`, `CompanyName`, `CompanyIdentification`, `CompanyEntryDescription`, `IncludeOffset`.
 - **Prenotes**: **Check with > Test entry (prenote)** (`NachaPrenoteVerifier`) records a zero-amount disbursement (`IsPrenote`, source kind `Prenote`) from the first business account set up for bank files and moves the account to `VerificationSent`. A settled batch without return verifies it; a return fails it (`NachaPrenoteObserver`).
-- **Return and change files**: **Banking > Disbursement Batches > Import a return file** reads type 99 (returns) and type 98 (notices of change) addenda.
+- **Return and change files**: **Import a return file** on **Banking > Disbursement Batches** reads type 99 (returns) and type 98 (notices of change) addenda.
 - **Read a disbursement batch file** (`ReadDisbursementBatchFile`, with Data Pipelines on): the bank files of batches released since the last successful run, for the SFTP, FTP, web API or email destinations. The publisher needs `ManageDisbursements` and must be allowed every disbursement of a batch. The watermark moves only on success. Each file sent is logged and, with Audit Trail, recorded as **Bank file sent**.
 
 ```json
@@ -205,7 +277,7 @@ Add your own with `AddDisbursementProvider<T>()` (see [banking-extensions.md](ba
 ## Workflow event inputs
 
 - **Bank Account Changed / Status Changed**: `BankAccountId`, `Name`, `OwnerKind`, `OwnerId`, `Status`, `PreviousStatus`, `Reason`, `Changes`, `Actor`. A reveal starts neither.
-- **Check events**: `CheckId`, `Number`, `BankAccountId`, `PayeeName`, `Amount`, `Currency`, `CheckDate`, `SourceKind`, `SourceId`, `Status`, `Change` (`Reprinted` on a reprint), `ReplacedById`, `Reason`, `Actor`.
+- **Check events** (Check Issued also for a queued or recorded check, Check Edited, Check Printed also for each check of a print run, Check Voided also for a spoiled sheet with `Change` = `Spoiled`, Check Cleared, Check Uncleared...): `CheckId`, `Number`, `BankAccountId`, `PayeeName`, `Amount`, `Currency`, `CheckDate`, `SourceKind`, `SourceId`, `Status`, `Change` (`Reprinted` on a reprint), `ReplacedById`, `Reason`, `Actor`, `VoidedOn`, `ClearedOn` (`yyyy-MM-dd`).
 - **Disbursement events**: `DisbursementId`, `PayeeName`, `Amount`, `Currency`, `Method`, `Status`, `Change`, `SourceKind`, `SourceId`, `BatchId`, `TraceNumber`, `FailureCode`, `FailureReason`, `IsPrenote`, `EffectiveDate`, `Actor`.
 - **Batch events**: `BatchId`, `Provider`, `SourceBankAccountId`, `SourceBankAccountName`, `EffectiveDate`, `Count`, `TotalAmount`, `Currency`, `Status`, `PreviousStatus`, `SourceKind`, `AccessScope`, `FileName`, `ProviderReference`, `Change`, `Reason`, `Settled`, `Actor`.
 - **Disbursement Returns Applied**: `Returned`, `Problems`, `ProblemMessages`, `Actor`.

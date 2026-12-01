@@ -24,9 +24,9 @@ You are an Orchard Core expert. Generate configuration and code for CrestApps we
 
 ### Setup
 
-1. Create a knowledge base index under **Search > Indexing** with an embedding deployment.
-2. Under **Artificial Intelligence > Data Sources**, choose **Add Data Source**, pick **Web**, and select the destination index.
-3. Under **Artificial Intelligence > Web Crawlers**, choose **Add Web Crawler**, pick **Sitemap**, and fill the fields below.
+1. Create a knowledge base index under **Search > Indexes** with an embedding deployment.
+2. Under **Artificial Intelligence > Data Sources**, choose **Add data source**, pick **Web**, and select the destination index.
+3. Under **Artificial Intelligence > Web Crawlers**, choose **Add web crawler**, pick **Sitemap**, and fill the fields below.
 4. Use **Synchronize now** in the row's **Actions** menu, or wait for the hourly task.
 5. Attach the Web data source to an AI profile or chat interaction on its **Knowledge** tab.
 
@@ -60,7 +60,7 @@ The **Web crawlers** deployment step (**Artificial Intelligence** category) expo
 | Field | Stored as | Notes |
 |---|---|---|
 | **Name** | `WebCrawler.DisplayText` | Required |
-| **Target Web data source** | `WebCrawler.AIDataSourceId` | Required; several crawlers may target one data source |
+| **Target web data source** | `WebCrawler.AIDataSourceId` | Required; several crawlers may target one data source |
 | **Enabled** | `WebCrawler.Enabled` | Disabled crawlers are skipped by the hourly task and by a full data source sync |
 | **Re-index interval (minutes)** | `WebCrawler.ReindexIntervalMinutes` | Empty uses the default (24 hours); honored to the nearest hour |
 

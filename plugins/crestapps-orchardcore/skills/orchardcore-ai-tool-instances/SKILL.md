@@ -19,7 +19,7 @@ An AI tool instance is a function an administrator creates from a developer-regi
 
 ## Guidelines
 
-- Enable `CrestApps.OrchardCore.AI.ToolInstances` (depends on `CrestApps.OrchardCore.AI`). It adds **Artificial Intelligence → Tool Instances**.
+- Enable `CrestApps.OrchardCore.AI.ToolInstances` (depends on `CrestApps.OrchardCore.AI`). It adds **Artificial Intelligence > Tool Instances**.
 - The **Name** is unique and cannot change after creation, because it derives the function name: `tool_instance_` plus the sanitized name, with a short hash suffix when sanitizing changed the name or it is too long. The MCP allow-list accepts either the name or the function name.
 - The **Description** is what the model uses to choose between instances of the same source. Describe the concrete purpose.
 - Secrets are encrypted with ASP.NET Core Data Protection. Leaving a secret field empty when editing keeps the stored value.
@@ -79,7 +79,7 @@ for no limit). Details are in `orchardcore-ai-conversations`.
 Turns one existing AI data source into a callable vector search, so the model searches a knowledge base only when it decides to (unlike a data source attached to a profile, which retrieves on every turn).
 
 - `DataSourceId` (required), `RetrievalMode` (`Chunk` or `Hierarchical`), `Strictness` (1-5), `TopNDocuments` (3-20), and an OData `Filter` validated on save.
-- Empty strictness or document count reads the site defaults from **Settings → Artificial Intelligence → Data Sources**.
+- Empty strictness or document count reads the site defaults from the **Data sources** card of **Settings > Artificial Intelligence**.
 - The model supplies one to three search phrases, embedded with the same embedding deployment the index was built with. Results carry `[doc:N]` citations.
 - There is no "restrict answers to retrieved data" option. Attach the data source to the profile when answers must be grounded. See `orchardcore-ai-data-sources`.
 
@@ -87,13 +87,13 @@ Turns one existing AI data source into a callable vector search, so the model se
 
 | Surface | Where | Storage |
 |---|---|---|
-| AI Profile | **Capabilities** tab, **Tool Instances** | `AIToolInstanceMetadata` |
+| AI Profile | **Capabilities** tab, **Tool instances** | `AIToolInstanceMetadata` |
 | AI Profile Template (Profile source) | **Capabilities** tab | Copied to profiles created from the template |
-| Chat Interaction | **Capabilities** tab | Carried over by **Chat with Preset Settings** |
-| Post-session processing | **Data Processing & Metrics → Capabilities** | Separate from the live selection |
+| Chat Interaction | **Capabilities** tab | Carried over by **Chat with preset settings** |
+| Post-session processing | **Data processing & metrics** tab, **Post-session processing** card | Separate from the live selection |
 | AI Completion using Direct Config task | **Capabilities** tab (needs Chat Interactions and Workflows) | The task's embedded interaction |
-| MCP Server | **Settings → Artificial Intelligence → MCP Server**, **Tool instances** | `McpServerOptions.Tools` |
-| WebMCP | **Settings → Artificial Intelligence → WebMCP**, or a content item's **WebMCP tools** part | See [orchardcore-ai-webmcp](../orchardcore-ai-webmcp/SKILL.md) |
+| MCP Server | **Settings > Artificial Intelligence**, **Exposed tools** card, **Tool instances** | `McpServerOptions.Tools` |
+| WebMCP | **Settings > Artificial Intelligence**, **Exposed tools** card, or a content item's **WebMCP tools** part | See [orchardcore-ai-webmcp](../orchardcore-ai-webmcp/SKILL.md) |
 
 Selectors list only the instances the editing user may access. To expose documentation sites to external AI agents, select their instances on the MCP Server card (`orchardcore-ai-mcp-server`).
 
@@ -212,7 +212,7 @@ public sealed class WeatherToolStartup : StartupBase
     {
         services.AddAIToolInstanceSource<WeatherToolInstanceSource>("weather", entry =>
         {
-            entry.DisplayName = S["Weather Lookup"];
+            entry.DisplayName = S["Weather lookup"];
             entry.Description = S["Looks up the forecast for a configured region."];
         });
 
@@ -244,7 +244,7 @@ Derive from `AIToolInstancesDisplayDriverBase<TModel>` (`CrestApps.OrchardCore.A
 
 | Symptom | Check |
 |---|---|
-| A source is missing from **Add Tool Instance** | Its feature is disabled (data source search needs `CrestApps.OrchardCore.AI.DataSources`). |
+| A source is missing from **Add tool instance** | Its feature is disabled (data source search needs `CrestApps.OrchardCore.AI.DataSources`). |
 | Recipe import fails for an instance | `Source` is not registered on the target tenant. |
 | The model never calls the instance | The description is vague, or the instance is not selected on the profile or interaction. |
 | First documentation search is slow | The sitemap or index is crawled on first use; later searches use the cache. |

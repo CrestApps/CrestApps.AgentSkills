@@ -28,7 +28,7 @@ You are an Orchard Core expert. Generate recipes and code that give AI profiles,
 
 | Item | Detail |
 |---|---|
-| Admin catalog | **Artificial Intelligence → Personas** (`ai/personas`, `ai/persona/create`, `ai/persona/edit/{id}`), guarded by `ManageAIPersonas` |
+| Admin catalog | **Artificial Intelligence > Personas** (`ai/personas`, `ai/persona/create`, `ai/persona/edit/{id}`), guarded by `ManageAIPersonas` |
 | Admin list | Orchard Core `AdminList` named `AIPersonas` (columns `Name`, `Details`, `Actions`); see `orchardcore-admin-lists` |
 | Pickers | **AI persona** on the profile and Profile template **Instructions** tab, the chat interaction **Settings** panel, and the **AI completion with configuration** workflow task (needs `CrestApps.OrchardCore.AI.Chat.Interactions` and `OrchardCore.Workflows`) |
 | Chat UI | Assistant name and avatar on assistant messages and the typing indicator in AI Chat, both widgets and Chat Interactions |
@@ -106,7 +106,7 @@ Business rules come last, so they win any conflict with the persona's personalit
 - A persona `Language` sets the listening language of a spoken conversation when nothing else does, and turn-based calls speak and listen in it (`es-MX` listens for `es`). If the provider refuses the voice or language, the line is spoken again without the persona.
 - A live speech-to-speech call also takes the persona `Language`: the caller is transcribed in its language part and the model is told to keep to it (`RealtimeOrchestrationRequest.SpeechLanguage`). Without a language the model hears and answers in whatever language the caller speaks.
 - The conclusion and handoff-summary prompts of AI calls (`voice-conclusion-analysis`, `voice-handoff-summary`) take a `Language` variable, the English name of the persona's language, so summaries and agent briefings are written in the call's language.
-- On the profile editor, an empty **Voice** shows **Use persona voice (...)** when the persona has one. ElevenLabs and Cartesia voice ids can be copied from **Artificial Intelligence > Voice library**.
+- On the profile editor, an empty **Voice** shows **Use persona voice (...)** when the persona has one. ElevenLabs and Cartesia voice ids can be copied from **Artificial Intelligence > Voice Library**.
 - Privacy redaction keeps the persona's `AssistantName` (the persona the conversation started with and the one its profile links now) through `AIPersonaNamePrivacyHandler`.
 
 See `orchardcore-ai-realtime-voice` and `orchardcore-telephony` for the call side.

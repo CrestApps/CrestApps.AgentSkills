@@ -267,7 +267,7 @@ Building a provider (contracts, registration with `services.AddCalendarProvider<
 
 ## Dashboard Widget
 
-With `OrchardCore.AdminDashboard` on, add **Manage Dashboard > Add Widget > Calendar**. The `CalendarWidget` content type (stereotype `DashboardWidget`, `TitlePart` + `CalendarWidgetPart`) stores `Source` (`MyCalendars`, `Type`, `Calendars`), `CalendarType`, `CalendarIds` and `View` (`Agenda`, `Day`, `Week`, `Month`). Each viewer sees only calendars they may open (FreeBusy ones as busy blocks); users without **Use calendars** see a message. Widgets are content items, so they travel with the `Content` step.
+With `OrchardCore.AdminDashboard` on, select **Manage dashboard**, then **Add widget** and **Calendar**. The `CalendarWidget` content type (stereotype `DashboardWidget`, `TitlePart` + `CalendarWidgetPart`) stores `Source` (`MyCalendars`, `Type`, `Calendars`), `CalendarType`, `CalendarIds` and `View` (`Agenda`, `Day`, `Week`, `Month`). Each viewer sees only calendars they may open (FreeBusy ones as busy blocks); users without **Use calendars** see a message. Widgets are content items, so they travel with the `Content` step.
 
 ## Workflows
 

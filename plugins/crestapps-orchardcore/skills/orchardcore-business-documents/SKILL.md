@@ -163,7 +163,7 @@ PDF logos are read only from the media library (PNG or JPEG checked from content
 
 ## Number series
 
-Formatted, gap-free numbers come from `INumberSeries` (`CrestApps.OrchardCore.Numbering`, in `CrestApps.OrchardCore.Abstractions`; registered with `services.AddNumberSequence()` from YesSql.Core). A feature registers each series it issues so **Settings > Business documents > Number series** lists it:
+Formatted, gap-free numbers come from `INumberSeries` (`CrestApps.OrchardCore.Numbering`, in `CrestApps.OrchardCore.Abstractions`; registered with `services.AddNumberSequence()` from YesSql.Core). A feature registers each series it issues so **Settings > Business Documents > Number Series** lists it:
 
 ```csharp
 services.AddNumberSequence();
@@ -202,7 +202,7 @@ document.Number = number.Text;
 
 ## Recipes and deployment
 
-The `BusinessDocumentTemplates` step (entries in `Templates`) creates or updates templates by `ItemId`; the **Document templates** deployment step exports them in the same shape, without the created, modified and owner members. `PaperSize` is `0` (Default), `1` (Letter) or `2` (A4). With CrestApps Recipes on, the step and the `NumberSeriesSettings` site settings are described to the recipe schema.
+The `BusinessDocumentTemplates` step (entries in `Templates`) creates or updates templates by `ItemId`; the **Document Templates** deployment step exports them in the same shape, without the created, modified and owner members. `PaperSize` is `0` (Default), `1` (Letter) or `2` (A4). With CrestApps Recipes on, the step and the `NumberSeriesSettings` site settings are described to the recipe schema.
 
 ```json
 {
@@ -230,8 +230,8 @@ The `BusinessDocumentTemplates` step (entries in `Templates`) creates or updates
 
 | Menu | Permission |
 |---|---|
-| **Settings > Business documents > Document templates** | `ManageBusinessDocumentTemplates` (Manage business document templates) |
-| **Settings > Business documents > Number series** (site settings group `number-series`) | `ManageNumberSeries` (Manage number series), registered for that settings group |
+| **Settings > Business Documents > Document Templates** | `ManageBusinessDocumentTemplates` (Manage business document templates) |
+| **Settings > Business Documents > Number Series** (site settings group `number-series`) | `ManageNumberSeries` (Manage number series), registered for that settings group |
 
 Both are granted to Administrator by default.
 

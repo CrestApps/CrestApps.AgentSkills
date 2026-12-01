@@ -18,7 +18,7 @@ You are an Orchard Core expert. Generate configuration, recipes, and extension c
 - The Claude feature depends on `CrestApps.OrchardCore.AI`; enable the feature rather than treating it as an OpenAI-compatible connection.
 - `ClaudeOptionsConfiguration` binds shell configuration from `CrestApps:AI:Claude`, then overlays tenant `ClaudeSettings`.
 - Tenant `BaseUrl` and `DefaultModel` override corresponding shell values only when populated.
-- Use **Settings → Artificial Intelligence → Claude** to set tenant authentication, API key, base URL, and default model.
+- Use the **Authentication** card of **Settings > Artificial Intelligence** to set tenant authentication, API key, base URL, and default model.
 - API-key authentication stores `ProtectedApiKey` encrypted with ASP.NET Core Data Protection. Never put a production Anthropic key in a recipe, source file, or committed configuration.
 - Claude is considered configured only when its authentication type is `ApiKey` and an encrypted API key exists.
 - `ClaudeSettingsDisplayDriver` exposes the tenant settings editor and `ClaudeModelSelectListFactory` obtains models from the configured Claude endpoint.
@@ -88,8 +88,8 @@ CrestApps.Core reads `ClaudeOptions` through `IOptionsSnapshot<ClaudeOptions>`, 
 ### Configure Tenant Settings
 
 1. Enable **AI Claude Orchestrator**.
-2. Go to **Settings → Artificial Intelligence → Claude**.
-3. Set authentication to **API Key**.
+2. Go to **Settings > Artificial Intelligence** and open the **Authentication** card (Claude section).
+3. Set **Authentication type** to **API key**.
 4. Enter the Anthropic API key, base URL, and default model.
 5. Save the settings. The editor protects the API key before it is persisted.
 6. Reopen the profile or interaction editor and select a discovered Claude model.
@@ -174,9 +174,9 @@ The module registers `ClaudePermissionProvider` and the `ManageClaudeSettings` p
 
 Assign the permission through a role only to trusted operators:
 
-1. Go to **Security → Roles**.
+1. Go to **Access Control > Roles**.
 2. Edit the operations role.
-3. Grant **Manage Claude Settings**.
+3. Grant **Manage Claude settings** (`ManageClaudeSettings`).
 4. Do not grant the permission to ordinary profile authors unless they must manage tenant credentials.
 
 ### Key Implementation Types
@@ -190,7 +190,7 @@ Assign the permission through a role only to trusted operators:
 | `AIProfileClaudeDisplayDriver` | Adds Claude settings to an AI Profile editor |
 | `AIProfileTemplateClaudeDisplayDriver` | Adds Claude settings to a profile-template editor |
 | `ChatInteractionClaudeDisplayDriver` | Adds Claude settings to a Chat Interaction editor |
-| `ClaudePermissionProvider` | Provides `ManageClaudeSettings`, which `AddSiteSettingsPermission` also accepts for the **Settings → Artificial Intelligence** group |
+| `ClaudePermissionProvider` | Provides `ManageClaudeSettings`, which `AddSiteSettingsPermission` also accepts for the **Settings > Artificial Intelligence** group |
 | `ClaudeChatInteractionSettingsHandler` | CrestApps.Core handler that saves the interaction's Claude fields |
 
 ### Security Checklist

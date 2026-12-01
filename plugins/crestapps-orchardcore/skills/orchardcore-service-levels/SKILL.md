@@ -49,19 +49,19 @@ Category **Organization**. Tickets (`CrestApps.OrchardCore.Tickets`) depends on 
 |---|---|
 | `CrestApps.OrchardCore.ServiceLevels.Abstractions` | `ServiceLevelPolicy`, `ServiceLevelTarget`, `ServiceLevelTimer`, `ServiceLevelTimerState`, `ServiceLevelMetrics`, `ServiceLevelStart`, `ServiceLevelOption`, `IServiceLevelTracker`, `IServiceLevelObserver`, `IServiceLevelScopeProvider`, `IServiceLevelPolicyManager`, `IServiceLevelPolicyUsageProvider`, `IServiceLevelTimerAccessProvider`, registration helpers |
 | `CrestApps.OrchardCore.ServiceLevels.Core` | YesSql stores and indexes (collection `ServiceLevels`), `DefaultServiceLevelTracker`, `ServiceLevelClock`, `ServiceLevelMonitor`, `ServiceLevelTargetGrid`, `ServiceLevelPriorityKeys`, `ServiceLevelScheduleObserver`, `AddServiceLevelsCore()` |
-| `CrestApps.OrchardCore.ServiceLevels` (module) | **Content → Service Levels**, policy editor, monitor background task, migration, recipe and deployment step, data set |
+| `CrestApps.OrchardCore.ServiceLevels` (module) | **Content > Service Levels**, policy editor, monitor background task, migration, recipe and deployment step, data set |
 
 ## Admin UI and Permission
 
 | Menu | Controller | Permission |
 |---|---|---|
-| **Content → Service Levels** | `PoliciesController` (shared admin list) | `ManageServiceLevelPolicies` |
+| **Content > Service Levels** | `PoliciesController` (shared admin list) | `ManageServiceLevelPolicies` |
 
 | Permission | Display name | Default role |
 |---|---|---|
 | `ManageServiceLevelPolicies` | Manage service level policies | Administrator |
 
-**Add Policy** opens the editor of the only registered scope, or lists the scopes when there are several. The editor (`IDisplayManager<ServiceLevelPolicy>`) shows a grid of minutes per metric and priority plus an **Any other priority** row (targets with an empty `Priority`). The scope is fixed once the policy exists.
+**Add policy** opens the editor of the only registered scope, or lists the scopes when there are several. The editor (`IDisplayManager<ServiceLevelPolicy>`) shows a grid of minutes per metric and priority plus an **Any other priority** row (targets with an empty `Priority`). The scope is fixed once the policy exists.
 
 ## Policies
 
@@ -174,7 +174,7 @@ A complete scope, observer, usage provider, timer access provider and tracker ca
 |---|---|
 | Policy refused on save or import | Unknown `Scope` (feature that registers it is off), `HoursScheduleId` names no schedule or one never open, invalid `ItemId`, name over 255 characters. |
 | Targets missing after import | `Priority` must be the scope's key or a priority's exact name; an unknown name is not rekeyed. |
-| No warnings or breaches fire | The **Service levels** background task is disabled under **Tools → Background Tasks**, or no observer is registered for your scope. |
+| No warnings or breaches fire | The **Service levels** background task is disabled under **Tools > Background Tasks**, or no observer is registered for your scope. |
 | Due time ignores nights and weekends | The policy has no `HoursScheduleId`, or the schedule is disabled (unknown schedules count around the clock). |
 | Can't delete a policy | It has running or paused timers, or a usage provider reports it (a ticket desk, ticket type or work order type names it). |
 | **No business hours** shown on a record | The schedule was changed to never open; the timer counts around the clock until it opens again. |

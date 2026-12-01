@@ -127,6 +127,7 @@ For a provider that is always available, `services.AddTelephonyProvider<TProvide
 
 ```csharp
 using CrestApps.OrchardCore.Telephony;
+using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement.Entities;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
@@ -139,9 +140,14 @@ public sealed class MyPbxSettingsDisplayDriver : SiteDisplayDriver<MyPbxSettings
 {
     private readonly IOptionsUpdateNotifier _optionsUpdateNotifier;
 
-    public MyPbxSettingsDisplayDriver(IOptionsUpdateNotifier optionsUpdateNotifier)
+    internal readonly IStringLocalizer S;
+
+    public MyPbxSettingsDisplayDriver(
+        IOptionsUpdateNotifier optionsUpdateNotifier,
+        IStringLocalizer<MyPbxSettingsDisplayDriver> stringLocalizer)
     {
         _optionsUpdateNotifier = optionsUpdateNotifier;
+        S = stringLocalizer;
     }
 
     protected override string SettingsGroupId
@@ -152,7 +158,7 @@ public sealed class MyPbxSettingsDisplayDriver : SiteDisplayDriver<MyPbxSettings
         {
             model.IsEnabled = settings.IsEnabled;
             model.BaseUrl = settings.BaseUrl;
-        }).Location("Content:10#My PBX")
+        }).Location(l => l.Zone("Content", "10").Tab(S["My PBX"]).Card(S["Connection"], "10"))
         .OnGroup(SettingsGroupId);
 
     public override async Task<IDisplayResult> UpdateAsync(ISite site, MyPbxSettings settings, UpdateEditorContext context)

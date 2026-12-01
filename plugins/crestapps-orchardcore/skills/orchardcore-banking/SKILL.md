@@ -1,6 +1,6 @@
 ---
 name: orchardcore-banking
-description: Skill for the CrestApps Orchard Core Banking module (Bank Accounts, Checks, Disbursements, Direct Deposit) and the Plaid module. Covers bank accounts with protected numbers, routing checks, verification and the audited reveal, IBankAccountService, link providers, verifiers, usages and observers, check layouts with the MICR line, the check register, printing, void, reissue, stop payment, stale checks and positive pay, disbursements recorded once by an idempotency key and released in batches through providers, Nacha ACH files, prenotes, return and change files, ISourceAccess, Plaid Link with the secret in Orchard Secrets, recipe and deployment steps, data sets, workflow activities and permissions. Use this skill when requests mention bank accounts, paying by check or direct deposit, ACH files, payouts or Plaid in CrestApps. Strong matches include BankAccount, IBankAccountService, ICheckService, IDisbursementService, IDisbursementProvider, NachaOriginSettings and PlaidSettings.
+description: Skill for the CrestApps Orchard Core Banking module (Bank Accounts, Checks, Disbursements, Direct Deposit) and the Plaid module. Covers bank accounts of every kind with protected or optional numbers, verification and the audited reveal, IBankAccountService and its extension points, check layouts with the MICR line, the check register, numbering from a series, at print or by hand, print runs, editing before print, void dates, un-clear, check write and change handlers, voucher sections, positive pay, disbursements recorded once by an idempotency key and released in batches, Nacha ACH files, prenotes, return files, ISourceAccess, Plaid Link and the shared Plaid seams, recipe and deployment steps, data sets, workflows and permissions. Use this skill when requests mention bank accounts, paying by check or direct deposit, ACH files, payouts or Plaid in CrestApps. Strong matches include BankAccount, IBankAccountService, ICheckService, ICheckWriteHandler, IDisbursementService, IPlaidClient and PlaidSettings.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -15,7 +15,8 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension c
 
 ### Guidelines
 
-- Install `CrestApps.OrchardCore.Banking` (and `CrestApps.OrchardCore.Plaid` when needed) in the web/startup project. Reference `CrestApps.OrchardCore.Banking.Abstractions` (models, contracts, `Add*` registration helpers) or `CrestApps.OrchardCore.Banking.Core` from your own module, never the module project.
+- Install `CrestApps.OrchardCore.Banking` (and `CrestApps.OrchardCore.Plaid` when needed) in the web/startup project. Reference `CrestApps.OrchardCore.Banking.Abstractions` (models, contracts, `Add*` registration helpers) or `CrestApps.OrchardCore.Banking.Core` from your own module, never the module project. A module that needs Plaid references `CrestApps.OrchardCore.Plaid.Abstractions`.
+- A module that books a check's payment adds a `DisplayDriver<CheckRecord>` for its fields and an `ICheckWriteHandler`, and refuses or follows voids, clears and edits with an `ICheckChangeHandler`; it needs no page of its own.
 - Write account numbers and statuses only through `IBankAccountService` (`ApplyNumbers`, `TrySetStatus`, `ChangeStatusAsync`, `ApplyLink`). A new routing or account number always moves the account back to `Unverified`; only a `Verified` account receives payments (`CanReceivePayments()`).
 - `IBankAccountService`, `ICheckService` and `IDisbursementService` check no permission: authorize the user first.
 - Never log, return or store an account number in clear text. `RevealAccountNumberAsync` is the only read, and it is always recorded.
@@ -63,14 +64,17 @@ A `BankAccount` (`CrestApps.OrchardCore.Banking.Models`) is a YesSql document in
 | `Name` | Listed name, such as "Payroll funding". |
 | `Owner` | `PartyRef(Kind, Id)`: a staff member, user, account or any party kind. Empty for the business's own accounts. |
 | `HolderName`, `BankName` | Name on the account; the bank's name. |
-| `Kind` | `Checking` or `Savings`. |
+| `Kind` | `Checking`, `Savings`, `CreditCard`, `LineOfCredit`, `Cash` or `Other` (stored as numbers, so existing values keep their meaning). `BankAccountKinds.IsDeposit(kind)` is true for checking and savings only: ACH files send from and to deposit accounts only, and checks are drawn only on them (`BankAccountKinds.CanDrawChecks`). The other kinds name accounts a business keeps books for, such as a credit card or petty cash. |
 | `Country`, `Currency` | ISO codes. The country picks the routing validator. |
 | `RoutingNumber` | No spaces or dashes. |
 | `AccountNumber` | A `ProtectedValue` (purpose `Banking.AccountNumber`) with at most the last four characters as a hint (`••••6789`). |
+| `AccountNumberLastFour` | The last one to four characters of a number the site doesn't hold (an account imported from a system that knew only them). Only identifies the account; nothing is paid or printed from it. `ApplyNumbers` with a full number clears it; `BankAccountNumbers.Masked` and `LastDigits` show either one. |
 | `Status`, `StatusChangedUtc`, `StatusReason`, `VerifiedUtc`, `VerificationMethod` | Verification state. |
 | `Properties` | Other features' settings, such as `NachaOriginSettings`. |
 
 Status moves follow `BankAccountStatuses.Transitions`: `Unverified`, `VerificationSent`, `Verified`, `Failed` move among each other; `Closed` is final.
+
+Numbers are required for a payee's account (one with an `Owner`) and on a person's own account page. One of the business's own accounts may be saved without them, known by its last four digits or by nothing, until something needs them: printing the check line on blank stock (`CheckPrinter` refuses and names the account), a bank file, or a disbursement from or to it (`IDisbursementService.CreateAsync` refuses). Checks can still be issued on it, queued for pre-printed stock or recorded as written by hand.
 
 ### IBankAccountService
 
@@ -100,15 +104,15 @@ Code samples for a verifier, a usage, an observer, a disbursement provider, a ch
 
 ## Checks, Disbursements and Direct Deposit
 
-- **Checks** keeps `CheckLayout`s (stock, form, field positions in points, calibration, MICR settings, payer, signatures) and a register of `CheckRecord`s numbered per bank account from `INumberSequence` series `Checks:{bankAccountId}` (starting at 1001). `ICheckService` issues, prints, reprints, voids, reissues, stops, clears and marks stale. Signature images and the MICR font live in an encrypted tenant file store, never in the media library.
+- **Checks** keeps `CheckLayout`s (stock, form, field positions in points, calibration, MICR settings, payer, signatures) and a register of `CheckRecord`s. A check is numbered from the account's series `Checks:{bankAccountId}` (`CheckNumbering.Next`, starting at 1001), at print for pre-printed stock (`AtPrint`: `Queued` with number 0 until a print run numbers it), or recorded as written by hand (`Handwritten`, with its own number, `Printed` and never printed by the site). `ICheckService` issues, edits a check waiting to print (`UpdateAsync`), runs print runs, prints, reprints, voids on a date, reissues, stops, clears, un-clears and marks stale. Every issue passes through the `ICheckWriteHandler`s, and every void, reissue, clear, un-clear and edit through the `ICheckChangeHandler`s, which may refuse it. Signature images and the MICR font live in an encrypted tenant file store, never in the media library. A business account's default layout is its **Checks** card (`BankAccountCheckSettings.DefaultLayoutId`).
 - **Disbursements** records a `Disbursement` once per idempotency key (`IDisbursementService.CreateAsync`), batches pending ones by provider, source account, currency, source kind and scope (`CreateBatchAsync`), and releases them (`ReleaseBatchAsync`). Built-in providers: **Printed check** (`Check`, when Checks is on) and **Paid outside the system** (`Manual`).
 - **Direct Deposit** adds the **Bank file (ACH)** provider (`Nacha`, method `Ach`, US dollars only), the `NachaOriginSettings` card (**Bank file (ACH)**) on the business's bank account, the prenote verifier, the return and change file import, and the **Read a disbursement batch file** pipeline step (`ReadDisbursementBatchFile`).
 
-Statuses, layouts, the MICR line, providers, batches, returns and the full workflow input lists are in [references/checks-and-disbursements.md](references/checks-and-disbursements.md).
+Statuses, numbering and print runs, write and change handlers, layouts, the MICR line, providers, batches, returns and the full workflow input lists are in [references/checks-and-disbursements.md](references/checks-and-disbursements.md).
 
 ## Plaid
 
-Plaid is Banking's first link provider. Settings (`PlaidSettings`: `Environment` `Sandbox` or `Production`, `ClientId`, `SecretName`) hold only the name of an Orchard secret. Setup, the link flow, tokenized account numbers, the signed webhook and the CSP entries are in [references/plaid.md](references/plaid.md).
+Plaid is Banking's first link provider, and a tenant's one Plaid setup that other modules share (a bank transaction feed, for example) through `CrestApps.OrchardCore.Plaid.Abstractions`: `IPlaidClient` (calls with the tenant's credentials, including `/accounts/get`, `/transactions/sync` and `/item/webhook/update`), `IPlaidLinkSite` (link token requests with this tenant's webhook URL), `IPlaidWebhookHandler` (`AddPlaidWebhookHandler<T>()`, every verified webhook) and `IPlaidCredentialsProvider` (`AddPlaidCredentialsProvider<T>()`, keys from the host). Settings (`PlaidSettings`: `Environment` `Sandbox` or `Production`, `ClientId`, `SecretName`) hold only the name of an Orchard secret. Setup, the link flow, tokenized account numbers, the signed webhook, the shared seams and the CSP entries are in [references/plaid.md](references/plaid.md).
 
 ```json
 {
@@ -129,7 +133,7 @@ Plaid is Banking's first link provider. Settings (`PlaidSettings`: `Environment`
 |---|---|---|
 | **Banking > Bank Accounts** | Bank Accounts | `ManageBankAccounts` |
 | **Banking > My Bank Accounts** | Bank Accounts | `ManageOwnBankAccounts` |
-| **Banking > Checks** (register, **Write a check**, **Next numbers**) | Checks | `ViewCheckRegister` (actions `ManageChecks`) |
+| **Banking > Checks** (register, **Write a check**, **Print queued checks**, **Next numbers**) | Checks | `ViewCheckRegister` (actions `ManageChecks`) |
 | **Banking > Check Layouts** | Checks | `ManageCheckLayouts` |
 | **Banking > Disbursements** | Disbursements | `ViewDisbursements` (actions `ManageDisbursements`) |
 | **Banking > Disbursement Batches** (release, download, mark paid, cancel, **Import a return file**, **Reopen after checking**) | Disbursements | `ManageDisbursements` |
@@ -145,7 +149,7 @@ The Plaid secret itself is added under **Tools > Security > Secrets**.
 | `ManageOwnBankAccounts` | Bank Accounts | One's own accounts (owned by the user or a party the user is); no status, no reveal. |
 | `RevealBankAccountNumbers` | Bank Accounts | Security critical. Every reveal is an Audit Trail event. |
 | `ManageCheckLayouts` | Checks | Security critical. |
-| `ManageChecks` | Checks | Security critical. Write, print, reprint, void, reissue, stop, clear, next numbers. Implies `ViewCheckRegister`. |
+| `ManageChecks` | Checks | Security critical. Write, edit before print, print and print runs, reprint, void, reissue, stop, clear, mark not cleared, next numbers. Implies `ViewCheckRegister`. |
 | `ViewCheckRegister` | Checks | The register and the Check register data set. |
 | `ManageDisbursements` | Disbursements | Security critical. Record, batch, release, return files. Implies `ViewDisbursements`. |
 | `ViewDisbursements` | Disbursements | The list and the Disbursements data set. |
@@ -157,9 +161,9 @@ Administrators get all of them by default.
 
 | Step | Entries | Deployment step | Notes |
 |---|---|---|---|
-| `BankAccounts` | `Accounts` | **Bank accounts** (`IncludeSensitiveData` writes numbers; needs `RevealBankAccountNumbers`, each number recorded as a reveal) | Matched by `ItemId`. Numbers are read in clear text and protected with the importing site's keys. A status is kept only with numbers. |
-| `CheckLayouts` | `Layouts` | **Check layouts** | Matched by id then name; files are not exported. |
-| `CheckRegister` | `Checks` | **Check register** (opt-in, needs `ViewCheckRegister`) | Imported checks are history (`IsHistorical`); an existing bank account and number is skipped. |
+| `BankAccounts` | `Accounts` | **Bank Accounts** (`IncludeSensitiveData` writes numbers; needs `RevealBankAccountNumbers`, each number recorded as a reveal) | Matched by `ItemId`. Numbers are read in clear text and protected with the importing site's keys. A status is kept only with numbers. `Properties` carry `BankAccountCheckSettings`. |
+| `CheckLayouts` | `Layouts` | **Check Layouts** | Matched by id then name; files are not exported. |
+| `CheckRegister` | `Checks` | **Check Register** (opt-in, needs `ViewCheckRegister`) | Imported checks are history (`IsHistorical`) with their `Numbering`, `VoidedOn` and `IsSpoiled`; an existing bank account and number is skipped; a `Queued` check is refused. |
 | `Disbursements` | `Disbursements` | **Disbursements** (opt-in, needs `ViewDisbursements`) | History only; an existing idempotency key is skipped. No account number is written. |
 
 ```json
@@ -219,7 +223,7 @@ With Data Pipelines Core on:
 | Data source | Data set | Permission | Notes |
 |---|---|---|---|
 | `Banking` | `BankAccounts` | `ManageBankAccounts` | Last digits only; numbers are never columns. |
-| `Checks` | `CheckRegister` | `ViewCheckRegister` | Date column is the indexed `ModifiedUtc`; restricted by source access. Feeds positive pay. |
+| `Checks` | `CheckRegister` | `ViewCheckRegister` | Date column is the indexed `ModifiedUtc`; restricted by source access; numbering, spoiled flag and void date columns. Feeds positive pay (queued checks left out). |
 | `Disbursements` | `Disbursements` | `ViewDisbursements` | Restricted by source access; no account number. |
 
 ## Workflow Activities
@@ -227,7 +231,7 @@ With Data Pipelines Core on:
 | Feature | Events | Tasks |
 |---|---|---|
 | Bank Accounts | Bank Account Changed, Bank Account Status Changed (setting **Status**) | none |
-| Checks | Check Issued, Check Printed, Check Voided, Check Stop Payment, Check Reissued, Check Stale, Check Cleared | **Mark Stale Checks** (`AgeInDays`, default 180; output `StaleChecks`) |
+| Checks | Check Issued, Check Edited, Check Printed, Check Voided, Check Stop Payment, Check Reissued, Check Stale, Check Cleared, Check Uncleared | **Mark Stale Checks** (`AgeInDays`, default 180; output `StaleChecks`) |
 | Disbursements | Disbursement Created, Added to Batch, Removed from Batch, Submitted, Settled, Returned, Failed, Canceled, Reversed; Disbursement Batch Created, Released, Reopened, Canceled, Settled; Disbursement Returns Applied | **Settle Disbursement Batches** (`AgeInDays`, default 3; output `SettledDisbursements`) |
 
 There is no background task: schedule **Mark Stale Checks** and **Settle Disbursement Batches** from a Timer Event once a day. No event input carries an account number.
@@ -239,7 +243,11 @@ There is no background task: schedule **Mark Stale Checks** and **Settle Disburs
 | Disbursement refused for a bank file | The payee account is not `Verified`, has no numbers, or has another currency; the source account is not a business account (empty `Owner`) or is closed. |
 | "The key was already used" | The idempotency key's disbursement failed, was cancelled, returned or reversed: use a new key for a new attempt. |
 | Batch stuck in `Releasing` | The provider threw. Check with the bank, then **Reopen after checking** on **Banking > Disbursement Batches**. |
-| A layout refuses to print | **Print the check line** is on and no MICR font is uploaded, or a number doesn't fit the check line. |
+| Disbursement refused for a business account | It is not a checking or savings account, or it has no routing and account numbers yet. |
+| A layout refuses to print | **Print the check line** is on and no MICR font is uploaded, the account has no routing or account number, or a number doesn't fit the check line. |
+| Can't write a check on an account | The account is a credit card, line of credit, cash or other kind (checks need checking or savings), closed or failed, or owned by another party. |
+| A void, clear or edit is refused with a message | An `ICheckChangeHandler` of the module the check pays refused it (a closed accounting period, a bill that would be overpaid). |
+| A queued check has no number | By design: pre-printed stock numbers it at **Print queued checks**; positive pay leaves it out until then. |
 | Account can't be deleted | An `IBankAccountUsage` (checks, disbursements, Payroll) points to it; close it. |
 | ACH file refused | No company entry description, an account number over 17 characters, or an arrival date in the past. |
 | Plaid button missing | Plaid settings not configured (`IsAvailableAsync` false), or the secret has no value for the environment. |

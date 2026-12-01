@@ -1,6 +1,6 @@
 ---
 name: orchardcore-assets
-description: Skill for the CrestApps Orchard Core Assets module (CrestApps.OrchardCore.Assets) and its Fleet feature. Covers asset types with categories, attributes and meters, numbered assets with an owner, a parent hierarchy, a location, warranty and documents, append-only meter readings, owners picked through shared party sources as a user, account or CRM contact, Fleet vehicles and equipment booked on their own Equipment calendars, a default driver picked from staff, vans that carry stock at their own Inventory StockLocation, the Asset record source, the Assets recipe and deployment steps, permissions, and adding sections to the asset editor with DisplayDriver of Asset. Use this skill when requests mention equipment, installed customer units, vehicles, fleet, meter readings, warranties or van stock in Orchard Core. Strong matches include Asset, AssetType, AssetMeterReading, AssetFleet, AssetService, AssetManager, AssetOwnerDirectory, AssetRecordSource, FleetCalendarHandler, ManageAssets and ViewAssets.
+description: Skill for the CrestApps Orchard Core Assets module (CrestApps.OrchardCore.Assets) and its Fleet feature. Covers asset types with categories, attributes and meters, numbered assets with an owner, hierarchy, location, warranty and documents, a vehicle's plate and VIN, meter readings, owners from shared party sources (user, account or CRM contact), Fleet vehicles booked on Equipment calendars, a default driver from staff, vans that carry stock at their own Inventory StockLocation, listing assets by category, keeping assets in use from deletion with IAssetUsage, the Asset record source, the Assets recipe and deployment steps, permissions, and extending the asset editor, page and list with display drivers. Use this skill when requests mention equipment, installed customer units, vehicles, fleet, meter readings, warranties or van stock in Orchard Core. Strong matches include Asset, AssetType, AssetFleet, AssetStore, AssetManager, AddAssetUsage, IAssetUsage, ListByCategoryAsync, AssetRecordSource and ManageAssets.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -16,7 +16,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension c
 ### Guidelines
 
 - Install `CrestApps.OrchardCore.Assets` (or the `CrestApps.OrchardCore.Cms.Core.Targets` bundle, which includes it) in the web/startup project.
-- Contracts are in `CrestApps.OrchardCore.Assets.Abstractions` (models, `AssetsConstants`, `AssetsPermissions`, `AssetOwners`); services in `CrestApps.OrchardCore.Assets.Core` (`AssetService`, `AssetManager`, `AssetTypeManager`, `AssetOwnerDirectory`).
+- Contracts are in `CrestApps.OrchardCore.Assets.Abstractions` (models, `AssetsConstants`, `AssetsPermissions`, `AssetOwners`, `IAssetUsage` and `AddAssetUsage` in namespace `CrestApps.OrchardCore.Assets.Services`); services in `CrestApps.OrchardCore.Assets.Core` (`AssetService`, `AssetManager`, `AssetStore`, `AssetTypeManager`, `AssetOwnerDirectory`, namespace `CrestApps.OrchardCore.Assets.Core.Services`).
 - Save assets through `AssetManager` (a `CatalogManager<Asset>`) so `AssetHandler` numbers, validates and stamps them, and Fleet handlers run. Record readings through `AssetService.RecordReadingAsync`.
 - An asset's `OwnerKind` `Customer` holds a **user id** (party kind `User`), not a Customers record id. `Account` holds an Accounts content item id, `Contact` a CRM contact content item id.
 - Fleet needs `CrestApps.OrchardCore.Calendars.Resources`; van stock also needs `CrestApps.OrchardCore.Inventory`.
@@ -52,7 +52,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension c
 | `OrchardCore.Users` | The `Customer` owner kind (`UserPartySource`, search by user name or email). |
 | `CrestApps.OrchardCore.Accounts` | The `Account` owner kind (Accounts registers `AccountPartySource`) and an **Assets** card on the account page. |
 | `CrestApps.OrchardCore.Omnichannel.Managements` | The `Contact` owner kind (the CRM's `ContactPartySource`, in `CrestApps.OrchardCore.Omnichannel.Core`) and an **Assets** card on CRM contacts. |
-| `CrestApps.OrchardCore.Staff` with Fleet | A **Driver** card (`AssetFleetDriver_Edit`, `Content:6`) on vehicles and equipment with a staff picker for `Fleet.DefaultDriverWorkerId`; the technician app shows that vehicle and its stock as the driver's own. |
+| `CrestApps.OrchardCore.Staff` with Fleet | A **Drives it by default** staff picker (`AssetFleetDriver_Edit`, `Content:7`, in the **Fleet** card) for `Fleet.DefaultDriverWorkerId` on assets that have Fleet details; the technician app shows that vehicle and its stock as the driver's own. |
 | `CrestApps.OrchardCore.Inventory` with Fleet | A stock location per asset that carries stock (`FleetStockLocationHandler`). |
 | `CrestApps.OrchardCore.Dispatch.Api` | `api/assets/v1` endpoints (see `orchardcore-dispatch`). |
 
@@ -65,12 +65,58 @@ All records live in the `Assets` YesSql collection.
 | `AssetType` | `Name`, `Category` (`Equipment`, `Vehicle`, `Tool`, `CustomerUnit`, `Component`, `Facility`), `Description`, `Attributes` (`Name`, `Kind` `Text`/`Number`/`Date`/`YesNo`), `Meters` (`Name`, `Unit`, `Cumulative` true by default). Names are unique within a type. |
 | `Asset` | `Number` (next `A-00042` when empty, unique), `Name`, `AssetTypeId`, `ProductId`, `SerialNumber`, `Manufacturer`, `Model`, `OwnerKind` (`Internal`, `Customer`, `Account`, `Contact`), `OwnerId` (required unless internal), `Location` (an `Address`, coordinates once geocoded), `ParentAssetId`, `Status` (`Active`, `InService`, `OutOfService`, `Retired`), `InstallDate`, `Warranty` (`StartDate`, `EndDate`, `Provider`, `Terms`, `Covers(date)`), `Attributes` (name to value), `Documents` (media paths), `Fleet` |
 | `AssetMeterReading` | `AssetId`, `Meter`, `Value`, `Utc`, `Source` (`Manual`, `WorkOrder`, `Api`), `SourceId`, `RecordedBy`. Only ever added. |
-| `AssetFleet` | `Schedulable`, `CalendarId`, `Plate`, `Vin`, `Capacity`, `FuelType`, `HomeBase`, `DefaultDriverWorkerId` (a staff member id), `CarriesStock`, `StockLocationId` |
+| `AssetFleet` | `Schedulable`, `CalendarId`, `Plate`, `Vin`, `Capacity`, `FuelType`, `HomeBase`, `DefaultDriverWorkerId` (a staff member id), `CarriesStock`, `StockLocationId`. `Plate` and `Vin` of an internal vehicle are edited in the **Vehicle** card with or without Fleet (with Fleet on, also for equipment and tools); the rest is Fleet's. |
 
 `AssetService`:
 
 - `RecordReadingAsync(reading)` refuses a meter the type doesn't have and a cumulative reading lower than the last one before it; returns the errors.
 - `ReadingsAsync(assetId, take)`, `ChildrenAsync(assetId)` and `AncestorsAsync(asset)` read history and hierarchy. An asset can't be inside itself, directly or further up.
+
+`AssetStore` (the `DocumentCatalog<Asset, AssetIndex>` behind `AssetManager`):
+
+- `ListByCategoryAsync(category, statuses, cancellationToken)` lists the assets whose type is of an `AssetCategory`, ordered by name, in the database; `statuses` (`AssetStatus` values) is optional. The static `ListTypeIdsAsync(session, category)` returns the type ids of a category. The asset list filters the same way with `category` (`assets?category=Vehicle`); a chosen type wins over the category.
+- `GetUsageReasonsAsync(asset)` returns why other modules' records point to an asset (see below).
+
+```csharp
+// Every active vehicle, for a module that books or logs trips. _assetStore is the injected AssetStore.
+var vehicles = await _assetStore.ListByCategoryAsync(AssetCategory.Vehicle, [AssetStatus.Active]);
+```
+
+## Assets in Use
+
+An asset that other records point to, such as ledger postings for its purchase or trips driven in it, can't be deleted; it is retired instead. A module tells Assets that its records point to an asset with `IAssetUsage`: `GetUsageAsync(asset, cancellationToken)` returns why, as a whole sentence such as "Its purchase is posted to the ledger.", or `null`. `AssetStore` checks every registered usage before it deletes and throws an `InvalidOperationException` with the reasons, so neither the admin page nor code (`AssetManager.DeleteAsync`) deletes an asset in use; the admin **Delete** action shows a warning with the reasons and suggests setting the state to **Retired**. The admin action also refuses an asset that other assets are inside.
+
+```csharp
+using CrestApps.OrchardCore.Assets.Models;
+using CrestApps.OrchardCore.Assets.Services;
+using Microsoft.Extensions.Localization;
+
+namespace MyModule.Assets;
+
+public sealed class TripAssetUsage : IAssetUsage
+{
+    private readonly ITripStore _trips; // your module's own store
+
+    internal readonly IStringLocalizer S;
+
+    public TripAssetUsage(ITripStore trips, IStringLocalizer<TripAssetUsage> stringLocalizer)
+    {
+        _trips = trips;
+        S = stringLocalizer;
+    }
+
+    public async Task<string> GetUsageAsync(Asset asset, CancellationToken cancellationToken = default)
+    {
+        var count = await _trips.CountByVehicleAsync(asset.ItemId, cancellationToken);
+
+        return count == 0 ? null : S["{0} trips were driven in it.", count].Value;
+    }
+}
+
+// In a startup marked [RequireFeatures(AssetsConstants.Features.Assets)]: services.AddAssetUsage<TripAssetUsage>();
+```
+
+`AddAssetUsage<TUsage>()` registers the usage as a scoped `IAssetUsage` with `TryAddEnumerable`.
 
 ## Linking to Assets From Other Modules
 
@@ -116,8 +162,10 @@ Asset owner kinds themselves are a fixed enum; a new party kind is useful to oth
 
 | Menu | Route | Permission |
 |---|---|---|
-| **Assets > Assets** | `assets`, `assets/view/{id}`, `assets/edit/{id?}`, `assets/delete/{id}` | `ViewAssets` (list, page), `ManageAssets` (edit, readings) |
+| **Assets > Assets** | `assets` (filters `q`, `category`, `typeId`, `status`, `ownerKind`, `ownerId`), `assets/view/{id}`, `assets/edit/{id?}`, `assets/delete/{id}` (POST) | `ViewAssets` (list, page), `ManageAssets` (edit, delete, readings) |
 | **Assets > Asset Types** | `assets/types`, `assets/types/edit/{id?}` | `ManageAssets` |
+
+The asset list offers a **Category** filter once types of more than one category exist. The asset type editor is built with `IDisplayManager<AssetTypeEditViewModel>` (`AssetTypeEditDisplayDriver`) in the **Details**, **Attributes** and **Meters** cards; the asset editor's cards are listed under [Extending the asset editor, page and list](#extending-the-asset-editor-page-and-list).
 
 ## Permissions
 
@@ -176,15 +224,22 @@ The `Assets` step (needs `OrchardCore.Recipes.Core`) creates or updates `Types` 
 ```
 
 - Use 26-character lowercase Orchard Core ids for `ItemId` so `AssetTypeId` and `ParentAssetId` references survive reruns.
-- The **Asset types and assets** deployment step (category **Asset**, `AssetsDeploymentStep`, `IncludeAssets` true by default) exports types and, unless unticked, assets parents first. Meter readings are never exported.
+- The **Asset Types and Assets** deployment step (category **Asset**, `AssetsDeploymentStep`, `IncludeAssets` true by default) exports types and, unless unticked, assets parents first. Meter readings are never exported.
 
-## Extending the Asset Editor
+## Extending the Asset Editor, Page and List
 
-The editor (`assets/edit/{id?}`) is built with `IDisplayManager<Asset>`; the built-in fields are the `AssetFields_Edit` shape at `Content:1`. The asset's own rules (`AssetHandler` validation through `AssetManager`) run after every section and report under the `Asset` prefix. When anything fails the asset isn't saved and the editor cancels the session, so records a section wrote are discarded too.
+The editor (`assets/edit/{id?}`) is built with `IDisplayManager<Asset>` and groups its fields in cards declared by `AssetDisplayDriver`: **Details** (`AssetFields_Edit`, `Content:1`, card position `10`), **Owner and place** (`20`), **Installation and warranty** (`30`), **Type details** (`40`), **Documents** (`50`), **Vehicle** (`55`) and **Fleet** (`60`). The asset's own rules (`AssetHandler` validation through `AssetManager`) run after every section and report under the `Asset` prefix. When anything fails the asset isn't saved and the editor cancels the session, so records a section wrote are discarded too.
 
-Keep your section's data in your own records keyed by the asset id. Don't write to `Asset.Attributes`: the built-in driver rebuilds it from the type's attribute definitions on every save.
+Keep your section's data in your own records keyed by the asset id. Don't write to `Asset.Attributes`: the built-in driver rebuilds it from the type's attribute definitions on every save. Declare your card in the placement location; the view renders only its rows, never card markup.
 
 ```csharp
+using CrestApps.OrchardCore.Assets.Models;
+using Microsoft.Extensions.Localization;
+using OrchardCore.DisplayManagement.Handlers;
+using OrchardCore.DisplayManagement.Views;
+
+namespace MyModule.Assets;
+
 // Your module's own storage for the extra data.
 public interface ICalibrationStore
 {
@@ -209,7 +264,7 @@ public sealed class AssetCalibrationDisplayDriver : DisplayDriver<Asset>
         => Initialize<AssetCalibrationViewModel>("AssetCalibration_Edit", async model =>
         {
             model.CalibratedOn = await _calibrations.GetAsync(asset.ItemId);
-        }).Location("Content:5");
+        }).Location(l => l.Zone("Content", "8").Card(S["Calibration"], "70"));
 
     public override async Task<IDisplayResult> UpdateAsync(Asset asset, UpdateEditorContext context)
     {
@@ -238,6 +293,57 @@ public class AssetCalibrationViewModel
 // Startup: services.AddDisplayDriver<Asset, AssetCalibrationDisplayDriver>();
 ```
 
+```cshtml
+@* Views/AssetCalibration.Edit.cshtml: rows only; the Calibration card comes from the placement. *@
+@model MyModule.Assets.AssetCalibrationViewModel
+
+<div class="ocat-wrapper">
+    <label asp-for="CalibratedOn" class="ocat-label">@T["Calibrated on"]</label>
+    <div class="ocat-end">
+        <input asp-for="CalibratedOn" type="date" class="form-control" />
+        <span asp-validation-for="CalibratedOn"></span>
+    </div>
+</div>
+```
+
+**The asset page.** The page (`assets/view/{id}`) also builds `IDisplayManager<Asset>.BuildDisplayAsync(asset, updater, "DetailAdmin")` and renders it below the asset's details, above its parts and meter readings. The built-in drivers show nothing there, so a module adds a card with a `Display` override for the `DetailAdmin` display type:
+
+```csharp
+using CrestApps.OrchardCore.Assets.Models;
+using OrchardCore;
+using OrchardCore.DisplayManagement.Handlers;
+using OrchardCore.DisplayManagement.Views;
+
+namespace MyModule.Assets;
+
+public sealed class AssetCalibrationDetailDisplayDriver : DisplayDriver<Asset>
+{
+    private readonly ICalibrationStore _calibrations;
+
+    public AssetCalibrationDetailDisplayDriver(ICalibrationStore calibrations)
+    {
+        _calibrations = calibrations;
+    }
+
+    public override IDisplayResult Display(Asset asset, BuildDisplayContext context)
+    {
+        if (context.DisplayType != OrchardCoreConstants.DisplayType.DetailAdmin)
+        {
+            return null;
+        }
+
+        return Initialize<AssetCalibrationViewModel>("AssetCalibration_DetailAdmin", async model =>
+        {
+            model.CalibratedOn = await _calibrations.GetAsync(asset.ItemId);
+        }).Location(OrchardCoreConstants.DisplayType.DetailAdmin, "Content:5");
+    }
+}
+```
+
+Its view (`AssetCalibration.DetailAdmin.cshtml`) writes the same `<div class="card mb-3"><div class="card-body">` markup as the page's own cards, since a display page is not an admin form.
+
+**The asset list.** A `DisplayDriver<AssetRow>` (`AssetRow` in namespace `CrestApps.OrchardCore.Assets.ViewModels` of the module, with `Asset`, `TypeName`, `ParentName`, `OwnerName` and `Today`) adds to a list row for `SummaryAdmin` and `SummaryAdminGrid`: zones `Content`, `Tags` and `Actions`, grid columns `Name` and `Details` (see `orchardcore-admin-lists`).
+
 To react whenever an asset is saved (from the editor, a recipe or code), add an `ICatalogEntryHandler<Asset>` deriving from `CatalogEntryHandlerBase<Asset>` (`CrestApps.Core.Handlers`) and override `CreatingAsync`, `UpdatingAsync` or `ValidatingAsync`, as Fleet does; register it with `services.TryAddEnumerable(ServiceDescriptor.Scoped<ICatalogEntryHandler<Asset>, THandler>())`.
 
 ## Gotchas
@@ -245,7 +351,11 @@ To react whenever an asset is saved (from the editor, a recipe or code), add an 
 | Symptom | Check |
 |---|---|
 | Owner kind missing in the editor | Its party source isn't registered: enable `OrchardCore.Users`, Accounts, or Omnichannel Management. |
-| No **Driver** card on a vehicle | Enable `CrestApps.OrchardCore.Staff` with Fleet; the card shows only for assets with Fleet details. |
+| No driver picker in the **Fleet** card | Enable `CrestApps.OrchardCore.Staff` with Fleet; the picker shows only for assets with Fleet details. |
+| No **Vehicle** card | The type's category isn't `Vehicle` (equipment and tools need Fleet), or the owner isn't `Internal`; plate and VIN are kept only for the business's own assets. |
+| "... can't be deleted: ... Set its state to Retired instead." | A module's `IAssetUsage` says records point to the asset; set **Status** to `Retired`. Deleting it from code throws `InvalidOperationException`. |
+| "... can't be deleted: other assets are inside it." | Move or delete its child assets first. |
+| Asset page throws "The shape type 'Asset_DetailAdmin' is not found" | The page renders the `DetailAdmin` display of the asset, and the Assets module ships no `Asset.DetailAdmin.cshtml`; add one to your module that renders `Model.Content` (`@if (Model.Content != null) { @await DisplayAsync(Model.Content) }`). |
 | "Choose who owns the asset." | Non-internal owners need an `OwnerId`. |
 | Reading refused | The meter isn't on the type, or a cumulative value is lower than the previous reading. |
 | No Equipment calendar | Enable Fleet (and Calendars Resources) and set `Fleet.Schedulable`. |

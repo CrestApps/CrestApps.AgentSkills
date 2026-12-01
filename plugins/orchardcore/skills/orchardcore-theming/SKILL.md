@@ -1,6 +1,6 @@
 ---
 name: orchardcore-theming
-description: Skill for creating and customizing Orchard Core themes. Covers theme scaffolding with dotnet new octheme and the Theme.png thumbnail, Liquid and Razor layouts (render_section, render_body, RenderSectionAsync, RenderBodyAsync), zones, shape templates, alternates, placement rules, assets, resource manifests, theme settings, admin themes based on TheAdmin (bootstrap-select styles, admin menu color CSS custom properties), extra Feature attributes in theme manifests, and the jQuery and Vue 3 changes of Orchard Core 4. Use this skill when requests mention Orchard Core Theming, Create a Theme, theme layouts, shape overrides, template discovery, admin theme customization, or closely related Orchard Core implementation or troubleshooting work. Strong matches include OrchardCore.DisplayManagement.Manifest, OrchardCore.Theme.Targets, OrchardCore.ResourceManagement, IOrchardHelper, BagPart, FlowPart, ListPart, ResourceManifest, TheTheme, TheAdmin.
+description: Skill for creating and customizing Orchard Core themes. Covers theme scaffolding with dotnet new octheme and the Theme.png thumbnail, Liquid and Razor layouts (render_section, render_body, RenderSectionAsync, RenderBodyAsync), zones, shape templates, alternates, placement rules, assets, resource manifests, theme settings, admin themes based on TheAdmin or TheOldAdmin (admin schemes, --ta-* tokens, Layout and branding breaking changes, cards, bootstrap-select styles), extra Feature attributes in theme manifests, and the jQuery and Vue 3 changes of Orchard Core 4. Use this skill when requests mention Orchard Core Theming, Create a Theme, theme layouts, shape overrides, template discovery, admin theme customization, or related implementation or troubleshooting work. Strong matches include TheOldAdmin, OrchardCore.DisplayManagement.Manifest, OrchardCore.Theme.Targets, OrchardCore.ResourceManagement, IOrchardHelper, BagPart, FlowPart, ListPart, ResourceManifest, TheTheme, TheAdmin.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -35,7 +35,7 @@ Use this skill for Orchard Core theming tasks including theme creation, shape ov
 - Render layout zones with `{% render_section "Name", required: false %}` (Liquid) or `@await RenderSectionAsync("Name", required: false)` (Razor), and the main content with `{% render_body %}` / `@await RenderBodyAsync()`. The `{% zone %}` block and `<zone>` tag helper **add** content to a zone; they do not render it.
 - Front-end themes must require every script they use. Orchard Core 4.0 admin scripts no longer pull in jQuery; require `jQuery` explicitly if your theme needs it.
 - Asset pipelines can be managed through `wwwroot/` and resource manifests.
-- The `TheAdmin` theme is used for the admin panel and can be extended.
+- The `TheAdmin` theme is used for the admin panel and can be extended; its look comes from admin schemes (see `orchardcore-admin-schemes`). `TheOldAdmin` keeps the pre-4.0 look.
 
 ## Reference Cues
 
@@ -99,7 +99,7 @@ using OrchardCore.DisplayManagement.Manifest;
 
 ### Theme Folder Structure
 
-```
+```text
 MyTheme/
 ├── Manifest.cs
 ├── MyTheme.csproj
@@ -306,15 +306,10 @@ Attach code that belongs to the extra feature with `[Feature("ContosoTheme.Widge
 
 - `bootstrap-select` styles are no longer included automatically. Admin views that use it must add `<style asp-name="bootstrap-select" at="Head"></style>`.
 - Admin scripts no longer use jQuery or jQuery UI, and admin Vue apps use Vue 3. Do not assume `$` exists in admin views; require `jQuery` explicitly if a custom admin script still needs it.
-- The admin menu palette is driven by CSS custom properties. Rebrand it from a theme that depends on TheAdmin:
+- TheAdmin was redesigned in 4.0: its colors, fonts, size, density, corners, content width and horizontal form layout come from an **admin scheme** managed on **Design → Themes** (**Schemes** on TheAdmin's card) or imported with the `AdminSchemes` recipe step. Prefer a scheme over CSS for colors. A theme that depends on TheAdmin can still override the `--ta-*` design tokens (`--ta-font-size-*`, `--ta-surface-padding-*`, `--ta-radius-*`, `--ta-primary`, `--ta-menu-*`...); the `--oc-admin-*` menu properties now read the scheme's `--ta-menu-*` tokens.
+- Breaking changes for overrides: the sidebar starts at the top of the window and holds the branding (`div.ta-sidebar-brand`), repeated in the top bar (`div.ta-topbar-brand`), so an `AdminBranding` override must not use `id` attributes; `Layout.cshtml` renders `main#ta-main`, a `ta-admin` body class, a `a.ta-skip-link` and a `div.ta-content-column`; `Layout-Login.cshtml` and `Layout-TwoFactor.cshtml` render `main.ta-auth-page` and `div.ta-auth-card`. `--oc-top-nav-height` is `4rem` and `--oc-start-navigation-width` `17rem`.
+- To keep the previous look, use `BaseTheme = "TheOldAdmin"` (or make **The Old Admin Theme** the admin theme) and its resources `the-old-admin`, `the-old-admin-main` and `~/TheOldAdmin/...` files instead of `the-admin`, `admin-main` and `~/TheAdmin/...`.
+- Every admin form groups its fields in cards rendered by TheAdmin's `Card` and `CardContainer` shapes; override them to restyle cards (see `orchardcore-admin-edit-views`).
+- The menu markup was redesigned in 4.0 (groups, `nav-group`, `current`, off-canvas below `md`); re-check overrides of `Navigation-admin.cshtml`, `NavigationItem-admin.cshtml`, or `NavigationItemLink-admin.cshtml`.
 
-```css
-:root {
-    --oc-admin-accent-rgb: 73, 80, 87;
-    --oc-admin-accent-strong-color: #343a40;
-    --oc-admin-menu-bg-color: #f1f3f5;
-    --oc-admin-menu-border-color: #dee2e6;
-}
-```
-
-Other menu variables include `--oc-admin-accent-color`, `--oc-admin-menu-group-font-color`, `--oc-admin-menu-separator-color`, `--oc-admin-menu-item-hover-bg-color`, `--oc-admin-menu-item-active-bg-color`, and `--oc-selected-indicator-color`. The menu markup was redesigned in 4.0 (groups, `nav-group`, `current`, off-canvas below `md`); re-check overrides of `Navigation-admin.cshtml`, `NavigationItem-admin.cshtml`, or `NavigationItemLink-admin.cshtml`. See `orchardcore-admin` and `orchardcore-admin-menu` for the menu itself.
+See `orchardcore-admin-schemes` for schemes, tokens, `ta-content-fluid`, TheOldAdmin and the full list of breaking changes, and `orchardcore-admin` and `orchardcore-admin-menu` for the menu itself.

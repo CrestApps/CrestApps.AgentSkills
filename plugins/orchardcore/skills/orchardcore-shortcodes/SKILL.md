@@ -46,16 +46,19 @@ You are an Orchard Core expert. Generate code, templates, and configuration for 
 
 ### Shortcode Templates (Admin UI)
 
-Shortcode templates are managed via _Design → Shortcodes_ in the admin dashboard. Each template has the following fields:
+Shortcode templates are managed via _Design → Shortcodes_ in the admin dashboard. The create and edit pages render `Model.Editor` built by `ShortcodeTemplateDisplayDriver`: a **General** card (`ShortcodeTemplateGeneral_Edit`) and a **Template** card (`ShortcodeTemplateContent_Edit`, `ShortcodeTemplateCreateContent_Edit` on create). Each template has the following fields:
 
-| Parameter          | Description                                                                  |
-|--------------------|------------------------------------------------------------------------------|
-| `Name`             | The shortcode name, without brackets.                                        |
-| `Hint`             | Tooltip text displayed in the shortcode picker.                              |
-| `Usage`            | HTML string describing usage and arguments.                                  |
-| `Categories`       | Categories the shortcode belongs to.                                         |
-| `Return Shortcode` | The shortcode value returned from the picker when selected. Defaults to Name.|
-| `Content`          | The Liquid template that renders the shortcode output.                       |
+| Property (label) | Description |
+|---|---|
+| `Name` (**Name**) | The shortcode name, without brackets. |
+| `Hint` (**Hint**) | Tooltip text displayed in the shortcode picker. |
+| `Usage` (**Usage**) | HTML string describing usage and arguments. |
+| `Categories` (**Categories**) | Categories the shortcode belongs to, picked in a `bootstrap-select` list where new categories can be typed. |
+| `DefaultValue` (**Default shortcode value**) | The shortcode value inserted from the picker when selected. Defaults to the name. |
+| `Content` (**Content**) | The Liquid template that renders the shortcode output. |
+
+- Since 4.0 the **Categories** editor uses `bootstrap-select` instead of `vue-multiselect`; the `shortcodes-categories-editor` JavaScript localizations and `ShortcodesJSLocalizer` were removed. Update overrides of the shortcode template views from the new ones (the posted values are unchanged).
+- The shortcode picker button (`.shortcode-modal-btn`) wraps every `.shortcode-modal-input` textarea and every CodeMirror editor passed to `window.initializeCodeMirrorShortcodeWrapper(editor)`. Each button gets its own click handler and the modal reuses one Bootstrap `Modal` instance, so a page with ES module CodeMirror editors no longer opens the modal twice or leaves a backdrop behind.
 
 ### Template Arguments
 
@@ -110,7 +113,7 @@ The following variables are available inside a shortcode Liquid template:
 ### Shortcode Templates via Recipe
 
 The `ShortcodeTemplates` step creates or updates templates by name. `Usage` is
-sanitized on import; `DefaultValue` is the **Return Shortcode** value.
+sanitized on import; `DefaultValue` is the **Default shortcode value**.
 
 ```json
 {
@@ -206,7 +209,7 @@ public sealed class Startup : StartupBase
 
 Renders an image from the media library.
 
-```
+```text
 [image alt="My lovely image"]my-image.jpg[/image]
 ```
 
@@ -224,7 +227,7 @@ Renders an image from the media library.
 
 Returns a relative URL from the media library. Useful for backgrounds or links.
 
-```
+```text
 [asset_url]my-image.jpg[/asset_url]
 ```
 
@@ -234,13 +237,13 @@ Returns a path like `/my-tenant/media/my-image.jpg`. Supports the same `format`,
 
 Conditionally renders content based on the current culture. Requires `OrchardCore.Localization`.
 
-```
+```text
 [locale en]English Text[/locale][locale fr]French Text[/locale]
 ```
 
 By default, parent cultures match (e.g., `en-CA` matches `[locale en]`). Pass `false` as the second argument for exact matching:
 
-```
+```text
 [locale en false]Exact English only[/locale]
 ```
 

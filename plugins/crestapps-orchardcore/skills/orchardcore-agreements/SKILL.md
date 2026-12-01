@@ -66,7 +66,7 @@ Category **Organization**.
 
 | Menu or page | Routes | Permission |
 |---|---|---|
-| **Content → Agreements** | `Admin/agreements`, `Admin/agreements/create`, `Admin/agreements/edit/{id}`, `Admin/agreements/clone/{id}`, `Admin/agreements/delete/{id}` | `ViewAgreements` to list, `ManageAgreements` to change |
+| **Content > Agreements** | `Admin/agreements`, `Admin/agreements/create`, `Admin/agreements/edit/{id}`, `Admin/agreements/clone/{id}`, `Admin/agreements/delete/{id}` | `ViewAgreements` to list, `ManageAgreements` to change |
 | Account page, **Service** tab | `AccountAgreementsDisplayDriver` lists the account's agreements with hours used and links to a new one | `ViewAgreements` |
 
 | Permission | Display name | Default role |
@@ -128,7 +128,7 @@ Import the account (a `Content` step) and any desks or policies the terms name b
 
 ## Reports
 
-With the Reports feature on (`AgreementReportsStartup`), two reports under **Reports → Billing & Usage** need `ViewAgreements`, with an **Agreement** filter:
+With the Reports feature on (`AgreementReportsStartup`), two reports under **Reports > Billing & Usage** need `ViewAgreements`, with an **Agreement** filter:
 
 - **Agreement Usage**: covered, used, left and over per agreement, share used (colored from 80% and at 100%), the day the hours ran out or are expected to (`AgreementBurnDown.ProjectRunOut`), and where the hours went by usage provider.
 - **Agreement Burn-down**: hours left at the end of each day against an even pace, for the chosen agreement or the six that used the most.
