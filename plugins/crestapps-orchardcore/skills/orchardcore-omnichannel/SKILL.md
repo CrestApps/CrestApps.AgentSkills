@@ -1,6 +1,6 @@
 ---
 name: orchardcore-omnichannel
-description: Skill for the CrestApps Orchard Core Omnichannel base module and the map of the Omnichannel module family. Covers the CrestApps.OrchardCore.Omnichannel feature (shared OmnichannelMessage store in the Omnichannel YesSql collection, IOmnichannelProcessor and IOmnichannelEventHandler contracts, OmnichannelEvent and SmsReceived, ISmsProviderRouter), the Omnichannel - Azure Communication Services feature CrestApps.OrchardCore.Omnichannel.AzureCommunicationServices, the inbound webhook map (api/azure/webhook/eventgrid, api/twilio/webhook/sms, api/telnyx/webhook/sms), and which sibling feature to enable. Use this skill when requests mention Orchard Core Omnichannel, Azure Communication Services for Omnichannel, omnichannel processors or event handlers, or choosing Omnichannel features. Strong matches include CrestApps.OrchardCore.Omnichannel.Core, OmnichannelConstants, OmnichannelMessage, OmnichannelEvent, IOmnichannelProcessor, and IOmnichannelEventHandler.
+description: Skill for the CrestApps Orchard Core Omnichannel base module and the map of the Omnichannel module family. Covers the CrestApps.OrchardCore.Omnichannel feature (shared OmnichannelMessage store, IOmnichannelProcessor and IOmnichannelEventHandler, OmnichannelEvent with SmsReceived and EmailReceived, MessagingErrorCodes, ISmsProviderRouter), the shared automated messaging engine (IAutomatedMessagingChannel), the Omnichannel - Azure Communication Services feature, the inbound webhook map for Event Grid, Twilio, Telnyx and email, and which sibling feature to enable. Use this skill when requests mention Orchard Core Omnichannel, Azure Communication Services for Omnichannel, omnichannel processors or event handlers, or choosing Omnichannel features. Strong matches include CrestApps.OrchardCore.Omnichannel.Core, OmnichannelConstants, OmnichannelMessage, OmnichannelEvent, IOmnichannelProcessor, and IOmnichannelEventHandler.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -44,9 +44,11 @@ defines contracts. It sends nothing, places no calls and has no admin screens.
 | CRM admin, loads, subject flows, cadences, reports | `CrestApps.OrchardCore.Omnichannel.Managements` | `orchardcore-omnichannel-management` |
 | Leads, accounts, opportunities | `CrestApps.OrchardCore.Omnichannel.Crm` | `orchardcore-omnichannel-management` |
 | AI-driven SMS conversations | `CrestApps.OrchardCore.Omnichannel.Sms` | `orchardcore-omnichannel-sms` |
+| AI-driven email conversations (Email Omnichannel Automation) | `CrestApps.OrchardCore.Omnichannel.Email` | `orchardcore-omnichannel-messaging` |
 | AI-driven voice calls (provider neutral) | `CrestApps.OrchardCore.Omnichannel.Voice` | `orchardcore-omnichannel-voice` |
-| Human messaging inbox | `CrestApps.OrchardCore.Omnichannel.Messaging` | `orchardcore-omnichannel-messaging` |
+| Human messaging inbox and routing rules | `CrestApps.OrchardCore.Omnichannel.Messaging` | `orchardcore-omnichannel-messaging` |
 | SMS channel of the inbox | `CrestApps.OrchardCore.Omnichannel.Messaging.Sms` | `orchardcore-omnichannel-messaging` |
+| Email channel of the inbox | `CrestApps.OrchardCore.Omnichannel.Messaging.Email` | `orchardcore-omnichannel-messaging` |
 | Push routing for the inbox | `CrestApps.OrchardCore.Omnichannel.Messaging.RoutedDistribution` | `orchardcore-omnichannel-messaging` |
 | Messaging pictures in Azure Blob Storage | `CrestApps.OrchardCore.Omnichannel.Messaging.Azure` | `orchardcore-omnichannel-messaging` |
 | Azure Event Grid inbound webhook | `CrestApps.OrchardCore.Omnichannel.EventGrid` | `orchardcore-omnichannel-event-grid` |
@@ -102,6 +104,9 @@ standard `ISmsService` and email services.
 After enabling it:
 
 1. Configure the Azure email provider at **Settings > Communication > Email**.
+   An Email Messaging Channel address whose **Send through** is **Orchard Core
+   email service** can then pick it as its **Email provider** (with a verified
+   sender domain).
 2. Configure the Azure SMS provider at **Settings > Communication > SMS**.
    Enabling the feature does not change a tenant's selected default provider.
 3. Enable a consumer: **SMS Omnichannel Automation** for AI SMS, or the **SMS
@@ -119,10 +124,15 @@ After enabling it:
 | Azure Event Grid (including ACS SMS) | `POST ~/api/azure/webhook/eventgrid` | `CrestApps.OrchardCore.Omnichannel.EventGrid` |
 | Twilio inbound SMS | `POST ~/api/twilio/webhook/sms` | `CrestApps.OrchardCore.Omnichannel.Sms` or `CrestApps.OrchardCore.Omnichannel.Messaging.Sms` (mapped once when both are on); refused while the Twilio provider is disabled in the SMS settings |
 | Telnyx inbound SMS | `POST ~/api/telnyx/webhook/sms` | Telnyx SMS (`orchardcore-telephony-telnyx`) |
+| Inbound email (`sendgrid`, `mailgun`, `postmark`, `ses`, `mime`, `json`) | `POST ~/api/omnichannel/email/inbound/{provider}?key=...` | `CrestApps.OrchardCore.Omnichannel.Messaging.Email`; 404 until the site's webhook key exists |
+| Email bounces and complaints | `POST ~/api/omnichannel/email/events/{provider}?key=...` | `CrestApps.OrchardCore.Omnichannel.Messaging.Email` |
+| Email unsubscribe | `GET`/`POST ~/omnichannel/email/unsubscribe/{token}` | `CrestApps.OrchardCore.Omnichannel.Messaging.Email` |
 
 Every SMS receiver raises the same `OmnichannelConstants.Events.SmsReceived`
 event on the `SMS` channel, so SMS Automation and the SMS Messaging Channel act
-on Twilio, Telnyx and ACS texts identically. Both SMS features depend on the
+on Twilio, Telnyx and ACS texts identically. Every email source (webhooks and
+IMAP mailboxes) ends in `IEmailInboundReceiver` and raises
+`OmnichannelConstants.Events.EmailReceived` on the `Email` channel. Both SMS features depend on the
 dependency-only **Provider Webhook Inbox**
 (`CrestApps.OrchardCore.ContactCenter.ProviderInbox`, shipped by the
 `CrestApps.OrchardCore.Webhooks` module): each receiver commits the text to it,
@@ -148,7 +158,10 @@ All types are in `CrestApps.OrchardCore.Omnichannel.Core` (models in
 | `IOmnichannelHandoffAvailability` | Optional companion of `IOmnichannelHandoffService`: `GetAvailabilityAsync(queueId)` returns `HandoffAvailability` (`Open`, `CallbackOnly`, `Unavailable`) so an automated conversation is offered a transfer only when someone can take it. Contact Center implements it. |
 | `ISmsProviderRouter` | Resolves the SMS provider that owns a sending number (`ResolveProviderNameAsync`, `GetProviderAsync`, `SendAsync`), falling back to the tenant default. |
 | `OmnichannelConstants.Channels` | `Phone`, `SMS`, `Email`. |
+| `OmnichannelConstants.Events` | `SmsReceived`, `EmailReceived`. |
 | `OmnichannelConstants.SmsErrorCodes` | Provider-neutral refusals such as `recipient_opted_out` and `media_not_supported`. |
+| `OmnichannelConstants.MessagingErrorCodes` | Refusals on any channel: `recipient_rejected` (hard bounce, never retried), `deferred` (held back by a sending limit or pause, not a failed attempt), `sender_blocked` (policy block on the sender; slow the sending address, keep the recipient). |
+| `OmnichannelActivityDeferredException`, `OmnichannelActivityRefusedException` | Thrown by `IOmnichannelProcessor.StartAsync`: deferred reschedules the activity at `RetryAtUtc` without spending an attempt; refused cancels it with `TerminalReasonCode` (such as `address_undeliverable`). |
 
 ### Handle an Inbound Event
 
@@ -205,7 +218,37 @@ Register with
 and also register the channel in `ActivityChannelOptions` (see
 `orchardcore-omnichannel-management`) so loads and filters offer it. The
 management feature's `AutomatedActivitiesProcessorBackgroundTask` dispatches
-due automated activities to the processor whose `Channel` matches.
+due automated activities to the processor whose `Channel` matches. Throw
+`OmnichannelActivityDeferredException` when the address is at a sending limit
+and `OmnichannelActivityRefusedException` when the destination can never be
+reached.
+
+### Automate a Messaging Channel with the Shared Engine
+
+For a messaging channel (one with an `IMessagingChannel` in the workspace),
+prefer the channel-neutral engine in `CrestApps.OrchardCore.Omnichannel.Automation.Core`
+(namespace `CrestApps.OrchardCore.Omnichannel.Automation`) over a hand-written
+processor. Email Omnichannel Automation uses it; SMS automation still has its
+own engine. Implement `IAutomatedMessagingChannel` (`Channel`,
+`ReceivedEventType`, `ActivityKind`, `UsageCategory`,
+`ConclusionPromptTemplateId`, `ConversationNoun`, `NormalizeAddress`,
+`IsAutomaticMessage`, `IsOptOutRequest`, `ApplyOptOutAsync`,
+`GetDefaultResponseDelay`, `GetReadingDelay`, `GetTypingDelay`,
+`SplitOpeningMessage`) and register:
+
+```csharp
+services.AddAutomatedMessagingChannel<WhatsAppAutomatedMessagingChannel>();
+services.AddEntryPointAIAgentChannel("WhatsApp");
+```
+
+`AddAutomatedMessagingChannel` registers an `IOmnichannelProcessor`
+(`AutomatedConversationProcessor`) for the channel, the
+`AutomatedConversationHandler` event handler (reply loop, conclusion and
+disposition, handoff, safeguards), the entry point AI conversation starter, owed
+reply recovery and cadence follow-ups; schedule the last two with background
+tasks of your own, as Email Omnichannel Automation does. See
+`orchardcore-omnichannel-messaging` (references/email-channel.md) for the email
+implementation.
 
 ## Upgrading from 2.x
 

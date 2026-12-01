@@ -1,6 +1,6 @@
 ---
 name: orchardcore-resources
-description: Skill for managing CSS and JavaScript resources in Orchard Core. Covers resource manifest registration, built-in named resources (jQuery, bootstrap, bootstrap-select, font-awesome, vuejs 3, vue-multiselect, vue-draggable, Sortable, codemirror, monaco, list-management), CDN settings, the OrchardCore Resources configuration section, script and style tag helpers, Liquid resource tags, dependencies and versions, inline scripts and styles, meta and link tags, IResourceManager from code, and upgrading from Orchard Core 3 (jQuery no longer pulled in by admin scripts, Vue 2 resources removed, bootstrap-select styles not included by TheAdmin). Use this skill when requests mention Orchard Core Resources, Registering a Resource Manifest, Built-in Named Resources, resource tag helpers, Liquid resource tags, missing jQuery after upgrading, or troubleshooting. Strong matches include OrchardCore.Resources, OrchardCore.ResourceManagement, ResourceManagementOptions, ResourceManifest, IResourceManager, RequireSettings.
+description: Skill for managing CSS and JavaScript resources in Orchard Core. Covers resource manifest registration, built-in named resources (jQuery, bootstrap, bootstrap-select, font-awesome, vuejs 3, the obsolete vue-multiselect, vue-draggable, Sortable, codemirror, monaco, list-management), CDN settings, the OrchardCore Resources configuration section, script and style tag helpers, Liquid resource tags, dependencies and versions, inline scripts and styles, meta and link tags, IResourceManager from code, and upgrading from Orchard Core 3 (jQuery no longer pulled in by admin scripts, Vue 2 resources removed, bootstrap-select styles not included by TheAdmin). Use this skill when requests mention Orchard Core Resources, Registering a Resource Manifest, Built-in Named Resources, resource tag helpers, Liquid resource tags, missing jQuery after upgrading, or troubleshooting. Strong matches include OrchardCore.Resources, ResourceManagementOptions, ResourceManifest, IResourceManager, RequireSettings.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -59,11 +59,24 @@ Common resources provided by `OrchardCore.Resources` (latest versions; older ver
 | `trumbowyg` | Script, Style | 2.31.0 | jquery-resizable |
 | `nouislider` | Script, Style | 15.7.0 | - |
 | `vuejs` | Script | 3.5.13 | - |
-| `vue-multiselect` | Script, Style | 3.2.0 | vuejs |
+| `vue-multiselect` | Script, Style | 3.2.0 (obsolete) | vuejs |
 | `Sortable` | Script | 1.15.3 | - |
 | `vue-draggable` | Script | 4.1.0 | vuejs, Sortable |
 | `js-cookie` | Script | 3.0.5 | - |
 | `list-management` | Script | 1.0.0 | - |
+
+`vue-multiselect` is obsolete: it is still registered (with its styles in TheAdmin) but nothing in Orchard Core uses it since the pickers moved to `bootstrap-select` (OC #20303), and it will be removed in the next major version. New pickers render a `<select>` with `bootstrap-select` `data-*` attributes (`data-live-search`, `data-show-selected-tags`, `data-open-options`) and load server options with its `source.data` and `source.search` options; see the content picker view in `orchardcore-content-fields`.
+
+```cshtml
+<style asp-name="bootstrap-select" at="Head"></style>
+<script asp-name="bootstrap-select" at="Foot"></script>
+
+<select asp-for="SelectedTags" asp-items="Model.AvailableTags" multiple class="form-select"
+        data-live-search="true" data-show-selected-tags="true" data-width="100%"
+        data-live-search-placeholder="@T["Search"]" data-none-results-text="@T["No tags match {0}", "{0}"]"></select>
+```
+
+TheAdmin's own resources are `the-admin` (script and style), `admin-main`, `admin-scheme-picker` and `admin-scheme-editor`; `TheOldAdmin` registers `the-old-admin` (script and style) and `the-old-admin-main` (see `orchardcore-admin-schemes`).
 
 `list-management` is a reusable admin helper for searchable lists, bulk selection, and filter auto-submit. Require it with `<script asp-name="list-management" at="Foot"></script>` and opt a container in with `data-list-management`.
 
@@ -449,7 +462,8 @@ Register the filter with `services.Configure<MvcOptions>(options => options.Filt
 
 - TheAdmin no longer includes `bootstrap-select` styles. Views that use `bootstrap-select` must add `<style asp-name="bootstrap-select" at="Head"></style>` (and the script).
 - Admin scripts were rewritten without jQuery and jQuery UI. Front-end themes or modules that relied on jQuery being loaded by another resource must require `jQuery` explicitly.
-- Vue 2 resources were removed: `vuejs` 2.7.16, `vue-multiselect` 2.1.6, `vue-multiselect-wrapper`, and `vue-draggable` 2.24.3. Use `vuejs` 3, `vue-multiselect` 3, and `vue-draggable` 4, and drop `:2` version pins from `depends-on`.
+- Vue 2 resources were removed: `vuejs` 2.7.16, `vue-multiselect` 2.1.6, `vue-multiselect-wrapper`, and `vue-draggable` 2.24.3. Use `vuejs` 3 and `vue-draggable` 4, and drop `:2` version pins from `depends-on`. Move multiselect pickers to `bootstrap-select` rather than `vue-multiselect` 3, which is obsolete.
+- Removed with the move of the pickers to `bootstrap-select`: the `admin-menu-permission-picker`, `menu-permission-picker` and `tags-editor` styles, `OrchardCore.ContentFields/Scripts/vue-multiselect-fields/vue-multiselect-fields.js` (now `picker-fields/picker-fields.js`), and the `vue-multiselect-created`, `vue-multiselect-userpicker-created`, `menu-permission-picker-created` and `admin-menu-permission-picker-created` events.
 - `monaco-loader` was removed; `monaco` is now an ES module build with a separate `monaco` stylesheet.
 - AJAX-injected field and part editor scripts are ES modules.
 - Rename the `OrchardCore_Resources` configuration section to `OrchardCore:Resources`.

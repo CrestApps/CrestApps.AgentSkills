@@ -350,3 +350,12 @@ Standalone library files that no media field references are not indexed.
 - Rename `OrchardCore_Media` to `Media` in configuration (env var `OrchardCore__Media__...`); the old name is deprecated but still read.
 - The Media `AdminController` AJAX endpoints were replaced by the `api/media` Media API (`orchardcore-media-gallery`).
 - Coming from 2.x: the `is-cache` folder became `media-cache`, and the Azure/S3 `ImageSharpImageCache` feature IDs became `ImageCache`.
+
+## Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Media: Manage the Files of Your Site](https://www.youtube.com/watch?v=rZ8-gT1Rcxg)
+- [Media Field: Attach Images and Files to Content](https://www.youtube.com/watch?v=5wbolSzAOpg)
+- [Media Profiles: Resize and Crop Images Consistently](https://www.youtube.com/watch?v=kobmZSw_z_w)
+- [Media in Templates: Image Resizing, Asset URLs and Tag Helpers](https://www.youtube.com/watch?v=aGWXBEQEa-0)

@@ -19,7 +19,7 @@ Related skills: `orchardcore-invoicing` (invoices and credit notes posted to thi
 | --- | --- | --- | --- |
 | `CrestApps.OrchardCore.Transactions` | Transactions | Commerce Foundation (`CrestApps.OrchardCore.Commerce.Foundation`), `CrestApps.OrchardCore.Users` | Ledger, **Commerce > Transactions**, **My Transactions**, pay links, commands, the `Transactions` recipe step; Payments, Refunds and Payment issues screens (with Checkout) |
 | `CrestApps.OrchardCore.Transactions.Notification` | Transaction Reminders | Transactions, `OrchardCore.Notifications` | Reminders, payment requests, **Settings > Commerce > Transactions**, the **Transaction Payment Reminders** (`0 * * * *`) and **Saved Card Charges** (`30 * * * *`) background tasks |
-| `CrestApps.OrchardCore.Transactions.PaymentTerms` | Payment Terms | Transactions | **Commerce > Payment terms**, `IPaymentTermManager`, `IPaymentTermCalculator`, the `PaymentTerms` step |
+| `CrestApps.OrchardCore.Transactions.PaymentTerms` | Payment Terms | Transactions | **Commerce > Payment Terms**, `IPaymentTermManager`, `IPaymentTermCalculator`, the `PaymentTerms` step |
 | `CrestApps.OrchardCore.Transactions.Receipts` | Send Payment Receipts | Transactions, Receipts, `OrchardCore.Notifications` | A numbered receipt after every payment and a notice after every refund |
 
 Turning Transactions on enables Commerce Foundation (the Commerce menu and icon), not the store setup guide. Scheduled saved-card charges are run by a background task of **Transaction Reminders**: turn it on wherever invoices, installment plans or bookings charge cards automatically. Printable invoices and receipts need the Receipts module; online payment of a balance needs Checkout. Constants: `TransactionsConstants.Features`, `RouteNames`, `DisplayTypes.DetailAdmin`, `ReferenceTypes.Transaction` (`"Transaction"`), `SettlementMethods` (`online`, `offline`, `adjusted`, `customer-credit`), `OfflinePaymentMethods` (`cash`, `check`, `bank-transfer`, `card-terminal`, `other`), `WebhookEvents`, `BusinessDocumentKinds.PaymentRequest`.
@@ -145,7 +145,7 @@ var session = await _checkoutEngine.StartAsync(new StartCheckoutRequest
     ReferenceId = transaction.ItemId,
     ReturnUrl = Url.Action("Index", "Payments"),
     ReturnText = S["Back to my payments"],
-    Title = S["Payment received"],
+    Title = S["Payment Received"],
 });
 
 return RedirectToRoute(CheckoutConstants.RouteNames.Step, new { sessionId = session.SessionId, step = session.CurrentStep });
@@ -255,7 +255,7 @@ Both work on `DateOnly` local dates in the site's time zone; `Transaction.DueUtc
 ## Payment requests, pay links and reminders
 
 - **The printed invoice.** The payment request a customer opens is a business document of kind `PaymentRequest` built by `ITransactionInvoiceBuilder.BuildAsync(transaction)`, which returns a `BusinessDocument` (the business details, the charge, adjustments still in force, a tax line per rate from `TaxLines`, the total owed, the payer as recipient), rendered with the **Payment requests** template of Business Documents. It is the seam an invoicing module replaces; Invoicing's own invoices are separate documents (see `orchardcore-invoicing`).
-- **Numbering.** `ITransactionInvoiceService.EnsureInvoiceNumberAsync` numbers a transaction the first time its owner is told. `IFinancialDocumentNumberGenerator` (`SequentialFinancialDocumentNumberGenerator`) now draws from `INumberSeries` series `Financial.{Kind}` (`FinancialDocumentSeries`, defaults `INV-`, `R-`, `CN-`, `RF-` from 1001), seeded from the old counters; formats are edited under **Settings > Business documents > Number series**.
+- **Numbering.** `ITransactionInvoiceService.EnsureInvoiceNumberAsync` numbers a transaction the first time its owner is told. `IFinancialDocumentNumberGenerator` (`SequentialFinancialDocumentNumberGenerator`) now draws from `INumberSeries` series `Financial.{Kind}` (`FinancialDocumentSeries`, defaults `INV-`, `R-`, `CN-`, `RF-` from 1001), seeded from the old counters; formats are edited under **Settings > Business Documents > Number Series**.
 - **Pay links.** `ITransactionPayLinkService.CreatePayUrlAsync` makes a data-protected link to `transactions/pay/{token}` (route `TransactionsPay`) valid 60 days, unless an `ITransactionPayUrlProvider` names another page. Links use the site **Base URL**.
 - **Reminders** (`ITransactionReminderService`) go through `ICustomerOwnerNotifier`: users by `INotificationService`, guests by e-mail. The sweep skips paused transactions, parties kept out of reminders, transactions with a scheduled card charge, and ones being paid; it sends only between `SendFromHour` and `SendUntilHour` in the site's time zone. `Steps` (days relative to the due date, such as `[-3, 0, 7, 14, 30]`) replace the delay, interval, maximum and upcoming settings when set; a negative step is sent as the upcoming notice.
 
@@ -302,8 +302,8 @@ The admin versions are named `MyTransactions`, `TransactionInvoice` and `Transac
 | --- | --- |
 | **Commerce > Transactions** (report and console) | `ManageTransactions` |
 | **Commerce > My Transactions** | `ViewOwnTransactions` |
-| **Commerce > Payment terms** (Payment Terms) | `ManagePaymentTerms` |
-| **Commerce > Payments**, **Commerce > Refunds**, **Commerce > Payment issues** (with Checkout) | `ManageRefunds` |
+| **Commerce > Payment Terms** (Payment Terms) | `ManagePaymentTerms` |
+| **Commerce > Payments**, **Commerce > Refunds**, **Commerce > Payment Issues** (with Checkout) | `ManageRefunds` |
 | **Settings > Commerce > Transactions** (Transaction Reminders) | `ManageTransactionSettings` |
 
 | Permission | Grants |
@@ -314,7 +314,7 @@ The admin versions are named `MyTransactions`, `TransactionInvoice` and `Transac
 | `ViewOwnTransactions` | **My Transactions**, own invoices and receipts, paying them |
 | `ManageRefunds` | Payments, Refunds and Payment issues; the only place a refund starts in the admin |
 
-**Payment issues** lists money operations that failed and must be finished by hand, with **Mark resolved**. Record your own with `IPaymentIssueRecorder.RecordAsync(PaymentIssue)`; built-in kinds in `PaymentIssueKinds`: `RefundFailed`, `GatewaySubscriptionChangeFailed`, `DiscountRedemptionFailed`, `CreditNotReconciled`, `AutoChargeFailed`.
+**Commerce > Payment Issues** lists money operations that failed and must be finished by hand, with **Mark resolved**. Record your own with `IPaymentIssueRecorder.RecordAsync(PaymentIssue)`; built-in kinds in `PaymentIssueKinds`: `RefundFailed`, `GatewaySubscriptionChangeFailed`, `DiscountRedemptionFailed`, `CreditNotReconciled`, `AutoChargeFailed`.
 
 ## Data source
 

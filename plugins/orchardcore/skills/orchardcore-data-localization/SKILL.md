@@ -151,7 +151,7 @@ The same step also accepts the legacy `DynamicDataTranslations` step name.
 
 - **Translations** exports the `Translations` format above, with all or
   selected cultures (`IncludeAll`, `Cultures`) and optional `Categories`.
-- **All Data Translations** exports every translation as a
+- **Dynamic Data Translations** exports every translation as a
   `DynamicDataTranslations` step.
 
 ## Using IDataLocalizer in Razor Views

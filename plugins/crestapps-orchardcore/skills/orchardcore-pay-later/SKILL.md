@@ -1,6 +1,6 @@
 ---
 name: orchardcore-pay-later
-description: Skill for the CrestApps Orchard Core Pay Later module (CrestApps.OrchardCore.PayLater), the offline payment methods of the checkout. Covers the Pay Later, Bank transfer and Cash on delivery providers (keys pay-later, bank-transfer, cash-on-delivery) built on OfflineCheckoutPaymentProvider with DefersPayment, PayLaterSettings, BankTransferSettings and CashOnDeliverySettings under Settings > Commerce > Offline payments, net terms, payment terms and due dates (PayLaterDueDateResolver), Invoicing invoices for Pay Later balances, PayLaterTransactionCheckoutHandler recording outstanding transactions, recurring commitments and PayLaterRenewalBackgroundTask, why deferred providers never settle an existing balance, and adding a custom offline method such as purchase orders. Use it when requests mention pay later, invoicing at checkout, bank transfer, cash on delivery, offline payments, payment terms, or a balance owed after checkout.
+description: Skill for the CrestApps Orchard Core Pay Later module (CrestApps.OrchardCore.PayLater), the offline payment methods of the checkout. Covers the Pay Later, Bank transfer and Cash on delivery providers (keys pay-later, bank-transfer, cash-on-delivery) built on OfflineCheckoutPaymentProvider with DefersPayment, PayLaterSettings, BankTransferSettings and CashOnDeliverySettings under Settings > Commerce > Offline Payments, net terms, payment terms and due dates (PayLaterDueDateResolver), Invoicing invoices for Pay Later balances, PayLaterTransactionCheckoutHandler recording outstanding transactions, recurring commitments and PayLaterRenewalBackgroundTask, why deferred providers never settle an existing balance, and adding a custom offline method such as purchase orders. Use it when requests mention pay later, invoicing at checkout, bank transfer, cash on delivery, offline payments, payment terms, or a balance owed after checkout.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -49,7 +49,7 @@ Install `CrestApps.OrchardCore.PayLater` in the web project. Enabling the featur
 
 All three derive from `OfflineCheckoutPaymentProvider`, which implements `ICheckoutPaymentProvider`, `ICheckoutPaymentProviderAvailability` and `ICheckoutPaymentProviderDescription`, with capabilities one-time only and `DefersPayment = true`. Verification reports a non-authoritative amount (`ReportsAuthoritativeAmount = false`), so the checkout records the commitment on its transaction id without an amount cross-check, in `GatewayMode.Testing` outside Production. Pay Later also implements `ICheckoutRecurringPaymentProvider`.
 
-Settings live on **Settings > Commerce > Offline payments** (group `paylater`), guarded by `ManageTransactionSettings`.
+Settings live on **Settings > Commerce > Offline Payments** (group `paylater`), guarded by `ManageTransactionSettings`.
 
 ## What happens at completion
 
@@ -63,7 +63,7 @@ Settings live on **Settings > Commerce > Offline payments** (group `paylater`), 
 `PayLaterDueDateResolver` picks the most specific term, for the first balance and every renewal cycle:
 
 1. **The payer's own payment term**, from their billing profile (`PartyBillingProfile.PaymentTermId`, such as an account on Net 60). A guest has none.
-2. **The term chosen for Pay Later** (`PayLaterSettings.PaymentTermId`, **Settings > Commerce > Offline payments > Payment term**), shown when the Payment Terms feature of Transactions is on (Invoicing turns it on).
+2. **The term chosen for Pay Later** (`PayLaterSettings.PaymentTermId`, **Settings > Commerce > Offline Payments**, **Payment term** field), shown when the Payment Terms feature of Transactions is on (Invoicing turns it on).
 3. **`NetTermDays`** (30): days after checkout or after the cycle starts; `0` records no due date.
 
 A payment term gives a date (Net 15, end of month, a day of next month), due at the end of that day in the site's time zone. Disabled or deleted terms are skipped. A trial or delayed start counts from the first real cycle. `OfflineCheckoutPaymentProvider.GetDueUtcAsync(DateTime now, PartyRef payer, CancellationToken)` (virtual, defaults to `GetDueUtcAsync(now)`) is what the checkout handler asks; Pay Later overrides it, while Bank transfer and Cash on delivery keep their own number of days.
@@ -156,7 +156,7 @@ The panel driver returns `View("PurchaseOrderCheckoutPaymentMethod", method).Loc
 ## Upgrading from 2.x
 
 - New in 3.0 as a standalone module (no per-scenario sub-feature).
-- **Settings > Commerce > Pay Later** became **Offline payments**; Pay Later is now off until `PayLaterSettings.Enabled` is set.
+- **Settings > Commerce > Pay Later** became **Settings > Commerce > Offline Payments**; Pay Later is now off until `PayLaterSettings.Enabled` is set.
 - A Pay Later commitment is a `DefersPayment` provider and is no longer accepted to settle an existing balance.
 
 ## Troubleshooting
@@ -167,5 +167,5 @@ The panel driver returns `View("PurchaseOrderCheckoutPaymentMethod", method).Loc
 | No transaction after checkout | The checkout did not complete, or the method is not registered as `OfflineCheckoutPaymentProvider` |
 | Recurring Pay Later invoiced once | Background tasks not running |
 | Due date ignores **Net term (days)** | The payer's billing profile or `PayLaterSettings.PaymentTermId` names a payment term, which wins |
-| **Payment term** field missing in Offline payments | Enable the Payment Terms feature (Invoicing turns it on) |
+| **Payment term** field missing in **Settings > Commerce > Offline Payments** | Enable the Payment Terms feature (Invoicing turns it on) |
 | Receipts or reminders never reach a guest | No email service, or the Contact step was off so no email was collected |

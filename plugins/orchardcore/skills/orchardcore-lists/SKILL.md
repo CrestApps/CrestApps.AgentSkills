@@ -133,7 +133,9 @@ public sealed class Migrations : DataMigration
 
 ### Admin List
 
-The list's contained items in the admin are rendered through the shared `AdminList` shape, so they follow the site's **List** or **Grid** layout. With `EnableOrdering`, an unfiltered admin list of the latest versions with more than one item forces the `List` layout and hides the layout selector; drag a row's handle to reorder (saved immediately). Searching or filtering disables drag ordering and restores normal layout selection. The **List Items** button names the contained content type.
+The list's contained items in the admin are rendered through the shared `AdminList` shape, so they follow the site's **List** or **Grid** layout. With `EnableOrdering`, an unfiltered admin list of the latest versions with more than one item forces the `List` layout and hides the layout selector; drag a row's handle to reorder (saved immediately). Searching or filtering disables drag ordering and restores normal layout selection. The **List items** button names the contained content type.
+
+On the admin create and edit pages of a contained item, `ContainerBreadcrumbProvider` (Lists feature) puts the container in the breadcrumb in place of the content type item (id `Container`, the container's display text or its localized type name, linking to its display page with `ViewContent`), for example **Dashboard / Manage Content / Blog / New Blog Post**. A create page finds the container from the `ListPart.ContainerId` query value.
 
 ### Liquid Tags for Lists
 
@@ -303,3 +305,11 @@ These are the field names in full-text indexes (Lucene, Elasticsearch, Azure AI 
   ]
 }
 ```
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Lists: Group Content Items in a Container](https://www.youtube.com/watch?v=vkE32ZCRHXE)
+- [Lists: Ordering, Paging and Contained Types](https://www.youtube.com/watch?v=qOUnxBy9_Tw)
+- [Lists in Templates: Liquid Filters for Containers and Their Items](https://www.youtube.com/watch?v=IXGsED-FvrA)

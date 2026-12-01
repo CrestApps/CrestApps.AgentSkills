@@ -16,7 +16,8 @@ You are an Orchard Core expert. Generate sitemap configurations, sitemap index s
 ### Guidelines
 
 - Enable `OrchardCore.Sitemaps` (depends on `OrchardCore.Contents`) for XML sitemap generation. Manage them under **Tools > Search Engine Optimization > Sitemaps / Sitemap Indexes / Sitemaps Cache**; this requires the `ManageSitemaps` permission (`SitemapsPermissions.ManageSitemaps`).
-- Sitemaps are configured by creating a Sitemap and adding **Sitemap Sources**: **Content Types** (`ContentTypesSitemapSource`) or **Custom Path** (`CustomPathSitemapSource`) for a fixed URL.
+- Sitemaps are configured by creating a sitemap and adding sources to it: **Sitemap Content Types** (`ContentTypesSitemapSource`) or **Sitemap Custom Path** (`CustomPathSitemapSource`) for a fixed URL.
+- A source type is registered as `ISitemapSourceFactory` (`SitemapSourceFactory<TSource>`, named after the source class). The add-source URL `SitemapSource/Create/{sitemapId}/{sourceType}` matches the type case-insensitively (a lowercase URL returned 404 before #20337) and saves the factory's exact name.
 - Sitemap paths must end in `.xml` (e.g., `sitemap.xml`) and are unique; the admin validates this, recipes do not, so always use `.xml` in recipes too.
 - Only content types with `AutoroutePart` are listed for inclusion by default. To include content routed another way, implement `IRouteableContentTypeProvider`.
 - Add `SitemapPart` to a content type for per-item control (override priority, change frequency, or exclude items). It is optional.
@@ -384,3 +385,11 @@ When both `OrchardCore.Seo` and `OrchardCore.Sitemaps` are enabled and no static
 
 - `OrchardCore.Sitemaps.Permissions.ManageSitemaps` was removed. Use `OrchardCore.Sitemaps.SitemapsPermissions.ManageSitemaps` (in `OrchardCore.Sitemaps.Abstractions`). Role claims are unchanged.
 - The sitemap and sitemap index admin lists use the shared `AdminList` shape (List/Grid layouts, page size selection) and breadcrumbs; re-check overridden admin list views.
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Sitemaps: Help Search Engines Find Your Pages](https://www.youtube.com/watch?v=qysbJTqgEzY)
+- [Sitemap Indexes and the Sitemaps Cache](https://www.youtube.com/watch?v=-UlSXMG0xPs)
+- [Sitemaps for Localized Content and Razor Pages](https://www.youtube.com/watch?v=1nxII1bpURA)

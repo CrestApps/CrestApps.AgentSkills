@@ -37,11 +37,11 @@ The sub-features of `CrestApps.OrchardCore.Invoicing`, the commerce JSON API and
 
 - `IBillableSource` (`Type`, `ListUnbilledAsync`, `MarkBilledAsync`, `ReleaseAsync`) offers unbilled work. Built in: `charges` (`ChargesBillableSource`, from `AddInvoicingBilling()`) and `time` (`TimeTrackerBillableSource`, with Time Tracker). Lines carry `SourceType` `billable:{Type}`.
 - `IBillingService` adds chosen items to a draft (`AddToInvoiceAsync`, `AddToDraftAsync`) and keeps `Invoice.BilledItems` in step: removing a line, deleting a draft, voiding an invoice or fully crediting a line releases the item.
-- `BillableItem` (a charge to bill later): `Party`, `PartyName`, `Kind`, `Date`, `Description`, `Quantity`, `Unit`, `UnitCost`, `MarkupPercent`, `Currency`, `TaxCategoryCode`. **Commerce > Unbilled charges**. A billed charge can't change.
+- `BillableItem` (a charge to bill later): `Party`, `PartyName`, `Kind`, `Date`, `Description`, `Quantity`, `Unit`, `UnitCost`, `MarkupPercent`, `Currency`, `TaxCategoryCode`. **Commerce > Unbilled Charges**. A billed charge can't change.
 - Time Tracker entries gain `BilledInvoiceId` and `BilledLineId`; billed time can't be changed or removed.
 - A draft invoice's page has an **Unbilled work** card; a recurring plan with `BillUnbilledCharges` adds charges up to each run.
 
-**Usage meters.** `UsageMeter`: `Name`, `Code` (lowercase, unique, such as `api-calls`), `Unit`, `Aggregation` (`Sum`, `Maximum`, `Last`), `Enabled`. `IUsageService` records a `UsageRecord` once per meter and event id. A plan's `UsageCharges` (`RecurringUsageCharge`: `MeterId`, `Name`, `TaxCategoryCode`, `TierMode` `Graduated` or `Volume`, `Tiers` of `UpTo` and `UnitPrice`, the last without `UpTo`) bill usage in arrears. **Commerce > Usage meters** lists meters and records usage by hand.
+**Usage meters.** `UsageMeter`: `Name`, `Code` (lowercase, unique, such as `api-calls`), `Unit`, `Aggregation` (`Sum`, `Maximum`, `Last`), `Enabled`. `IUsageService` records a `UsageRecord` once per meter and event id. A plan's `UsageCharges` (`RecurringUsageCharge`: `MeterId`, `Name`, `TaxCategoryCode`, `TierMode` `Graduated` or `Volume`, `Tiers` of `UpTo` and `UnitPrice`, the last without `UpTo`) bill usage in arrears. **Commerce > Usage Meters** lists meters and records usage by hand.
 
 ## Commerce JSON API (`CrestApps.OrchardCore.Invoicing.Api`)
 

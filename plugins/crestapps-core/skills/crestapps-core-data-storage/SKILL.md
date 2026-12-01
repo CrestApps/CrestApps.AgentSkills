@@ -17,7 +17,7 @@ You are a CrestApps.Core expert. Help the host choose a backend and register exa
 - Register the backing store once on the root builder: `.AddEntityCoreSqliteDataStore(...)` / `.AddEntityCoreDataStore(...)`, or `.AddYesSqlDataStore(...)`. The per-feature `Add*Stores()` calls only select stores; they never create the `DbContext` or `IStore`.
 - Call the store method on every feature builder you enable. One call does not cover other features.
 - Without a store package, connections and deployments come only from configuration and `ISearchIndexProfileStore` falls back to a null store, but nothing registers `IAIProfileStore`, the chat session stores, or the `ChatInteraction` catalog. Register a store before resolving `IAIProfileManager`, chat sessions, or Chat Interactions.
-- Every write path needs a commit boundary (`IStoreCommitter`); see `crestapps-core-foundations`.
+- Every write path needs a commit boundary (`IStoreCommitter`); see `crestapps-core-foundations`. Never keep a store session or `DbContext` transaction open across an AI call: commit first, then read entries again (the chat hubs do this; see `crestapps-core-chat-interactions`).
 - Create the schema before serving requests: `InitializeEntityCoreSchemaAsync()` for EF Core, or the `Create*IndexSchemaAsync` extensions for YesSql.
 
 ## Entity Framework Core
@@ -129,6 +129,7 @@ A custom `IAIChatSessionStore` must implement `ListByLastActivityAsync(profileId
 
 - `IAIChatSessionStore` gained `ListByLastActivityAsync` and `DeleteAsync`. The YesSql and EntityCore stores implement them; a host with its own store must add both or it no longer compiles.
 - `AIChatSessionQueryContext` gained `UserId` and `ClientId`; the built-in session managers filter on both. YesSql databases add the `AIChatSessionIndex.ClientId` column with `AddAIChatSessionIndexClientIdColumnAsync` (see `crestapps-core-yessql-stores`).
+- The YesSql and EntityCore AI usage stores write each record in their own session or context and commit it at once; their constructors take an `IStore` (YesSql) or `IServiceScopeFactory` (EntityCore).
 - New opt-in store: AI profile versions (`AddProfileVersions(v => v.AddYesSqlStores())` or `.AddEntityCoreStores()`). It is not part of the `AddEntityCoreStores()` service-collection shortcut.
 
 ## Upgrading from 1.x

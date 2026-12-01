@@ -97,8 +97,8 @@ The **Data** tab runs the draft up to the selected step and shows its first rows
 
 | Step (type) | Ports | Settings |
 |-------------|-------|----------|
-| **Read a data source** (`DataSource`) | Out: rows | The **data set** (from any data source, chosen when the step is added; **Change** reopens the dialog and clears fields and filters), the **fields to read** in order (none reads all), **filters**, the **maximum rows** (0 = all), **parameters** of a data set that takes them (saved queries, one `name=value` per line), **Read only new rows**. Parameter and filter values accept placeholders such as `{Parameter:Since}`. |
-| **Read a media file** (`ReadMediaFile`) | Out: rows | The media library **file** (CSV, Excel, JSON, JSON Lines), its **format** (inferred from the extension by default), whether the first row holds column names (CSV, Excel), the CSV **delimiter**, and the **worksheet** (first by default). Requires Media. |
+| **Read a data source** (`DataSource`) | Out: rows | The **Data set** (from any data source, chosen when the step is added; **Change** reopens the dialog and clears fields and filters), the **Fields to read** in order (none reads all), **Filters**, the **Maximum number of rows** (0 = all), **Parameters** of a data set that takes them (saved queries, one `name=value` per line), **Read only new rows**. Parameter and filter values accept placeholders such as `{Parameter:Since}`. |
+| **Read a media file** (`ReadMediaFile`) | Out: rows | The media library **File** (CSV, Excel, JSON, JSON Lines), its **Format** (inferred from the extension by default), whether the first row holds column names (CSV, Excel), the CSV **Delimiter**, and the **Worksheet** (first by default). Requires Media. |
 
 **Read a data source** reads with the access of the user the run is for (a data set they may not read is reported as missing). **Read a media file** requires that user to manage the media of the file's folder.
 
@@ -122,16 +122,16 @@ Each filter compares a field with a value; all filters must match. The editor of
 
 | Step (type) | Ports | Behavior |
 |-------------|-------|----------|
-| **Filter rows** (`Filter`) | In: rows. Out: **Matched**, **Unmatched** (optional) | A true/false **condition** formula, such as `[Amount] >= 100 AND [Country] = 'CA'`. A row whose condition can't be evaluated doesn't match and is logged as a warning. |
+| **Filter rows** (`Filter`) | In: rows. Out: **Matched**, **Unmatched** (optional) | A true/false **Condition** formula, such as `[Amount] >= 100 AND [Country] = 'CA'`. A row whose condition can't be evaluated doesn't match and is logged as a warning. |
 | **Add calculated fields** (`CalculatedFields`) | In/Out: rows | Fields computed by formulas, such as `[Price] * [Quantity]`. A formula can use the fields calculated before it; a name that matches an input field replaces its value. A value that can't be calculated is empty and logged as a warning. |
 | **Convert time zone** (`ConvertTimeZone`) | In/Out: rows | Converts date-time fields **from UTC** to a time zone's local time, or **to UTC** from local times (such as values read from a file). Time zone: the site's, the run user's profile choice (falls back to the site's), or a chosen one such as `Europe/Paris`. **Fields** (none = every date-time field); dates without a time aren't converted. Follows DST; a skipped or repeated local time takes the offset in effect before the change. |
 | **Select fields** (`SelectFields`) | In/Out: rows | Fields to keep, in order, each with an optional new name and type (unconvertible values become empty). No field passes rows unchanged. |
 | **Sort rows** (`Sort`) | In/Out: rows | Sort keys, most significant first, ascending or descending. Text ignores case, empty values first, stable. Reads every row before writing; spills past the memory limit and merges. |
-| **Group and summarize** (`Aggregate`) | In/Out: rows | **Group by** fields (none = one group) and **values**, each with a name, a function (`Count`, `CountDistinct`, `Sum`, `Average`, `Min`, `Max`, `Median`) and a field (a count without a field counts rows). Output: group fields then values, groups in first-seen order. Medians and distinct counts stay in memory with their group. |
-| **Join** (`Join`) | In: **Left**, **Right**. Out: rows | **Rows to keep**: inner, left, right or full join. Pairs of key fields (an empty key never matches), **ignore case** for text keys, **prefix of right fields** (`Right.` by default) for clashing names. Reads the right input first: when it fits in memory the left rows stream through it, so connect the smaller data set to the right; otherwise both sides are sorted in temporary files and merged. Output order is the same either way. |
+| **Group and summarize** (`Aggregate`) | In/Out: rows | **Group by** fields (none = one group) and **Values**, each with a name, a function (`Count`, `CountDistinct`, `Sum`, `Average`, `Min`, `Max`, `Median`) and a field (a count without a field counts rows). Output: group fields then values, groups in first-seen order. Medians and distinct counts stay in memory with their group. |
+| **Join** (`Join`) | In: **Left**, **Right**. Out: rows | **Rows to keep**: inner, left, right or full join. Pairs of key fields (an empty key never matches), **Ignore the case of text** for text keys, **Prefix of right fields** (`Right.` by default) for clashing names. Reads the right input first: when it fits in memory the left rows stream through it, so connect the smaller data set to the right; otherwise both sides are sorted in temporary files and merged. Output order is the same either way. |
 | **Combine rows** (`Union`) | In: rows, several connections. Out: rows | Appends each connection's rows in turn. Fields match by name; missing fields are empty; differing types widen to one that holds both. |
-| **Remove duplicates** (`Distinct`) | In/Out: rows | Fields to **compare** (none = all). Keeps the first row of each key, in order. |
-| **Keep first rows** (`Limit`) | In/Out: rows | Rows to **keep** and to **skip** first. Once satisfied, it stops reading, and upstream steps stop too. |
+| **Remove duplicates** (`Distinct`) | In/Out: rows | Fields to **Compare** (none = all). Keeps the first row of each key, in order. |
+| **Keep first rows** (`Limit`) | In/Out: rows | **Rows to keep** and **Rows to skip** first. Once satisfied, it stops reading, and upstream steps stop too. |
 
 Grouping, deduplicating and joining compare values exactly: numbers by value (`2` equals `2.0`), text with its case unless a join ignores it.
 
@@ -143,7 +143,7 @@ The editors of **Filter rows** and **Add calculated fields** list the input fiel
 
 | Step (type) | Ports | Settings |
 |-------------|-------|----------|
-| **Create a file** (`CreateFile`) | In: rows, several connections. Out: files | **Format** (`csv`, `xlsx`, `json`, `jsonl` or any registered format), **file name** without extension (`{PipelineName}-{Date:yyyyMMdd-HHmmss}` by default), header row, column names from field labels instead of technical names, CSV **delimiter** (`tab` for tab-separated), **worksheet names**, indented JSON. Rows are written as they arrive. |
+| **Create a file** (`CreateFile`) | In: rows, several connections. Out: files | **Format** (`csv`, `xlsx`, `json`, `jsonl` or any registered format), **File name** without extension (`{PipelineName}-{Date:yyyyMMdd-HHmmss}` by default), header row, column names from field labels instead of technical names, CSV **Delimiter** (`tab` for tab-separated), **Worksheet names**, indented JSON. Rows are written as they arrive. |
 | **Zip files** (`ZipFiles`) | In: files, several connections. Out: files | **Archive name** without `.zip`. Files with the same name get a number appended. |
 
 #### Writing several data sets to a file
@@ -156,12 +156,12 @@ The editors of **Filter rows** and **Add calculated fields** list the input fiel
 
 | Step (type) | Ports | Settings |
 |-------------|-------|----------|
-| **Save to the media library** (`SaveToMedia`) | In: files | **Folder** (empty = root), **replace** an existing file or save with a number appended. The run user must manage the folder's media, and the extension must be allowed (see below). Requires Media. |
-| **Share a download link** (`ShareDownloadLink`) | In: files | **Recipients** (user names or emails of site users, comma-separated), **days the link works** (1 to 365, default 7), **maximum downloads** across all recipients (0 = unlimited), email **subject** and optional **message**. Requires Email. |
-| **Upload to an FTP server** (`UploadToFtp`) | In: files | **Host**, **port** (21), **encryption** (explicit TLS default, implicit TLS, none), **validate certificate** (default), **user name**, **password**, **remote folder** (created if missing; empty = starting folder), **replace** existing files (otherwise the step fails), **timeout** (30 s). Requires `OrchardCore.DataPipelines.Ftp`. |
-| **Upload to an SFTP server** (`UploadToSftp`) | In: files | **Host**, **port** (22), **user name**, **password** and/or **private key** (PEM or OpenSSH) with optional **passphrase**, **host key fingerprint**, **remote folder** (created if missing; empty = home), **replace**, **timeout** (30 s). Requires `OrchardCore.DataPipelines.Sftp`. |
-| **Send to a web API** (`SendToWebApi`) | In: files | Absolute http(s) **URL**, **method** (`POST` or `PUT`), **body** (`multipart/form-data` with the file in a field, `file` by default, or the raw file with its media type), non-secret **headers**, **authentication** (none, basic, bearer token, or API key header, `X-API-Key` by default), **timeout** per request (100 s). One request per file; a non-2xx response fails the step. |
-| **Send by email** (`SendByEmail`) | In: files | **To**, **Cc**, **Bcc** (comma or semicolon), **subject**, plain text or HTML **body**, **maximum attachment size** (10 MB; larger fails the step). One email with every file, through the site's default email provider; by default no email when there are no files. Requires Email. |
+| **Save to the media library** (`SaveToMedia`) | In: files | **Folder** (empty = root), **Replace a file with the same name**, or save with a number appended. The run user must manage the folder's media, and the extension must be allowed (see below). Requires Media. |
+| **Share a download link** (`ShareDownloadLink`) | In: files | **Recipients** (user names or emails of site users, comma-separated), **Days the link works** (1 to 365, default 7), **Maximum downloads** across all recipients (0 = unlimited), email **Subject** and optional **Message**. Requires Email. |
+| **Upload to an FTP server** (`UploadToFtp`) | In: files | **Host**, **Port** (21), **Encryption** (explicit TLS default, implicit TLS, none), **Validate the certificate of the server** (default), **User name**, **Password**, **Remote folder** (created if missing; empty = starting folder), **Replace existing files** (otherwise the step fails), **Timeout (seconds)** (30). Requires `OrchardCore.DataPipelines.Ftp`. |
+| **Upload to an SFTP server** (`UploadToSftp`) | In: files | **Host**, **Port** (22), **User name**, **Password** and/or **Private key** (PEM or OpenSSH) with optional **Passphrase**, **Host key fingerprint**, **Remote folder** (created if missing; empty = home), **Replace existing files**, **Timeout (seconds)** (30). Requires `OrchardCore.DataPipelines.Sftp`. |
+| **Send to a web API** (`SendToWebApi`) | In: files | Absolute http(s) **URL**, **Method** (`POST` or `PUT`), **Body** (`multipart/form-data` with the file in a field, `file` by default, or the raw file with its media type), non-secret **Headers**, **Authentication** (none, basic, bearer token, or API key header, `X-API-Key` by default), **Timeout (seconds)** per request (100). One request per file; a non-2xx response fails the step. |
+| **Send by email** (`SendByEmail`) | In: files | **To**, **Cc**, **Bcc** (comma or semicolon), **Subject**, plain text or HTML **Body**, **Maximum size (MB)** of the attachments (10; larger fails the step). One email with every file, through the site's default email provider; by default no email when there are no files. Requires Email. |
 | **Save content items** (`SaveContentItems`) | In: rows. Out: **Rejected** rows | See below. Requires Contents. |
 
 - Destinations record what they delivered (saved path, URL a file was sent to) in the run history.
@@ -171,10 +171,10 @@ The editors of **Filter rows** and **Add calculated fields** list the input fiel
 ### Saving content items
 
 - **Rows**: update the item a row matches or create one; create only (skip rows that match an item); or update only (reject rows that match none).
-- **Match on**: a row field compared with the **content item id** or the **display text** of the items' latest version. A new item matched by display text gets that display text.
+- **Match on**: a row field compared with the **Content item ID** or the **Display text** of the items' latest version. A new item matched by display text gets that display text.
 - **Values**: parts and fields such as `TitlePart.Title` or `Product.Price`, each set from a row field. Writable values are the ones the `Contents` data source reads (see `orchardcore-data-sources`); lists such as content pickers take comma-separated ids.
-- Choose the **content type** first: the other settings appear only then, and a new step keeps their defaults until a type is chosen (**Publish the items** checked, **items per save** 100). Before 4.0 final, choosing the type saved the step with items per save 0 and publish unchecked, and the apply was rejected.
-- **Publish the items** or save drafts; **items per save** (100 by default, 1 to 10,000).
+- Choose the **Content type** first: the other settings appear only then, and a new step keeps their defaults until a type is chosen (**Publish the items** checked, **Items per save** 100). Before 4.0 final, choosing the type saved the step with items per save 0 and publish unchecked, and the apply was rejected.
+- **Publish the items** or save drafts; **Items per save** (100 by default, 1 to 10,000).
 - Each item is validated as the editor would, against the row values (required parts and fields of new items included; a fix in 4.0 final stopped every new row from being rejected as missing its required fields). Rows that can't be saved go to **Rejected** with the reason in an `Error` field (write them to a file, for example). The run user must be allowed to edit, and to publish when publishing, items of the type; new items are owned by that user.
 
 ### File names and texts
@@ -264,7 +264,7 @@ Passwords, private keys, passphrases, tokens and API keys of steps are encrypted
 
 ### SFTP host keys
 
-Set the **host key fingerprint** of **Upload to an SFTP server** to refuse servers that present another key. It is the SHA-256 fingerprint `ssh` shows, such as `SHA256:ohD8VZEXGWo6Ez8GSEJQ9WpafgLFsOfLOtGGQCQo6Og` (prefix and Base64 padding optional). When empty, the step warns that the host isn't verified and logs the presented fingerprint so it can be copied into the settings.
+Set the **Host key fingerprint** of **Upload to an SFTP server** to refuse servers that present another key. It is the SHA-256 fingerprint `ssh` shows, such as `SHA256:ohD8VZEXGWo6Ez8GSEJQ9WpafgLFsOfLOtGGQCQo6Og` (prefix and Base64 padding optional). When empty, the step warns that the host isn't verified and logs the presented fingerprint so it can be copied into the settings.
 
 ## Saving files to the media library
 

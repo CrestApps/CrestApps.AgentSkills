@@ -19,7 +19,7 @@ embedding dimensions, and reference-scoped retrieval rather than hand-written qu
 
 - Enable the exact feature ID `CrestApps.OrchardCore.AI.Documents.Elasticsearch`.
 - Its manifest depends on AI Documents through `ChatInteractionsConstants.Feature.ChatDocuments` and on `OrchardCore.Elasticsearch`; the base document feature is enabled by dependency.
-- Create the index at **Search → Indexing** using **AI Documents (Elasticsearch)**.
+- Create the index at **Search > Indexes** using **AI documents (Elasticsearch)**.
 - Create an embedding deployment that declares `textEmbedding` before creating or reindexing the profile.
 - The service is registered as a keyed `IVectorSearchService` using `ElasticsearchConstants.ProviderName`.
 - Keep document storage separate from indexing. Azure Blob Storage is optional and does not replace this provider.
@@ -32,7 +32,7 @@ embedding dimensions, and reference-scoped retrieval rather than hand-written qu
 | `AIDocumentElasticsearchIndexProfileHandler` | Defines chunk fields, dense vectors, and default textual fields. |
 | `AIDocumentElasticsearchDocumentIndexHandler` | Maps document chunk records into Elasticsearch documents. |
 | `ElasticsearchVectorSearchService` | Runs filtered k-nearest-neighbor chunk retrieval. |
-| `AddElasticsearchIndexingSource` | Adds **AI Documents (Elasticsearch)** to Search → Indexing. |
+| `AddElasticsearchIndexingSource` | Adds **AI documents (Elasticsearch)** to Search > Indexes. |
 
 ### Enable document indexing
 
@@ -61,11 +61,11 @@ support. These processor features are not required by Elasticsearch itself.
 1. Configure the Orchard Core Elasticsearch connection and ensure the application can create and query indexes.
 2. Create an embedding deployment that declares the `textEmbedding` capability; the
    picker lists deployments in the `embedding` slot only (see `orchardcore-ai-model-capabilities`).
-3. In **Search → Indexing**, create **AI Documents (Elasticsearch)**.
+3. In **Search > Indexes**, create **AI documents (Elasticsearch)**.
 4. Select the embedding deployment. It is stored in
    `DataSourceIndexProfileMetadata.EmbeddingDeploymentName` and locked once the index exists.
-5. Select the profile as the **Index profile** in the documents section of
-   **Settings → Artificial Intelligence**.
+5. Select the profile as the **Index profile** on the **Documents** card of
+   **Settings > Artificial Intelligence**.
 6. Upload or reindex documents and test a query that is unique to an uploaded source.
 
 Changing embeddings after data has been indexed can make existing vectors incompatible.

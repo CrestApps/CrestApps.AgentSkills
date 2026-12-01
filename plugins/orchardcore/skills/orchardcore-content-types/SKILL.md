@@ -169,3 +169,9 @@ The `SelectContentTypes` view component renders a content type selector and bind
 ```cshtml
 @await Component.InvokeAsync("SelectContentTypes", new { selectedContentTypes = Model.ContentTypes, htmlName = Html.NameFor(m => m.ContentTypes), displayMode = "Picker" })
 ```
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Content Definition Stores: Keep Types in the Database or a File](https://www.youtube.com/watch?v=ybiJ2vcaFKc)

@@ -100,6 +100,10 @@ It registers `AzureAIInferenceClientProvider`, the `ProviderAICompletionClient<A
 - `Features` and `Parameters` on the entry are shorthand for `Properties:AIDeploymentMetadata:*` and keep environment variable names short.
 - A connection may instead declare `ChatDeploymentName` (read-only deployment with `textGeneration`, `toolCalling`, `streaming`) or `EmbeddingDeploymentName` (`textEmbedding`). Do not use the connection shorthand for a model that cannot call tools: it always declares `toolCalling`.
 
+## Transport
+
+Requests go through the named `HttpClient` `AzureAIInferenceConstants.HttpClientName` (`"CrestApps.AzureAIInference"`), registered without a timeout, redirects or cookies. Configure a client of that name after registering the provider (for example `AddHttpClient(name).ConfigurePrimaryHttpMessageHandler(...)` with a `ConnectCallback` that checks each connection's address, `AllowAutoRedirect = false`, `UseCookies = false` and a `PooledConnectionLifetime`) to choose the transport; see `crestapps-core-ai-runtime`. Code that constructs `AzureAIInferenceClientProvider` passes an `IHttpClientFactory`.
+
 ## Resolve Through Slots
 
 ```csharp

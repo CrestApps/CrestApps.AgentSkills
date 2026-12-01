@@ -177,3 +177,9 @@ Use deployment carefully across environments. An imported production HTTPS setti
 | Cannot save HTTPS settings | Open the admin settings page over HTTPS. |
 | HSTS is absent in development | `FromConfiguration` deliberately enables it only in Production. |
 | Wrong redirect port | Set `SslPort` when the server cannot infer the target HTTPS port. |
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [HTTPS: Require Secure Connections](https://www.youtube.com/watch?v=GuGGh5yTkD4)

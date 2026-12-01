@@ -71,6 +71,7 @@ public sealed class AdminMenu : AdminNavigationProvider
 ```
 
 - Top-level admin groups are **Content**, **Design**, **Search**, **Settings**, **Tools**, and **Access Control**. `NavigationConstants` keeps `AdminMenuContentPosition` (`1`), `AdminMenuDesignPosition` (`2`), `AdminMenuSearchPosition` (`6`), and `AdminMenuAccessControlPosition` (`7`), plus `AdminId` (`admin`), `AdminMenuId`, and `CssClassPrefix` (`icon-class-`).
+- Admin menu item labels are Title Case (`S["Content Items"]`, `S["Remote Clients"]`), and the breadcrumb and page title of the screen use the same words (see the UI text casing standard in `orchardcore-admin`). The `oc-navigation-*` class is built from the untranslated label, so changing a label's casing doesn't change it, but changing its words does.
 - `Permission(...)` (chainable, any-of) and `Resource(...)` hide items from unauthorized users; an unauthorized item's children are removed with it.
 - Add an icon with `.Id("myid")` plus a `Views/NavigationItemText-myid.Id.cshtml` template, not `AddClass` with Font Awesome classes.
 - `NavigationManager` adds a class to every item of every `INavigationProvider` menu, built from the menu name and the untranslated labels of the item and its parents: `oc-navigation-{navigationName}-{parents}-{label}`, each segment HTML-classified with `_` as the word separator. For example **Content → Content Items** gets `oc-navigation-admin-content-content_items`. It is culture independent, so use it in UI tests or CSS instead of matching translated text; classes added with `AddClass` are kept.

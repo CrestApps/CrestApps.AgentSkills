@@ -72,8 +72,8 @@ instance and persona management, AI site settings, recipes, deployment steps and
 | **Artificial Intelligence > Tool Instances** | `ManageAIToolInstances` |
 | **Artificial Intelligence > Personas** | `ManageAIPersonas` |
 | **Artificial Intelligence > Speaking Styles**, **Guardrail Topics** | `ManageAIProfileTemplates` (they are System Prompt templates in their own categories) |
-| **Artificial Intelligence > Voice library** | `ManageAIDeployments` |
-| **Artificial Intelligence > API keys** (AI Chat WebAPI) | `ManageAIApiKeys` |
+| **Artificial Intelligence > Voice Library** | `ManageAIDeployments` |
+| **Artificial Intelligence > API Keys** (AI Chat WebAPI) | `ManageAIApiKeys` |
 | **Artificial Intelligence > Tests**, **QA**, **Alert rules** (AI Quality) | `ManageAIQuality` |
 | **Settings > Artificial Intelligence** (group `ai-settings`) | `ManageAIProfiles`, plus the permission each feature's card registers |
 
@@ -185,7 +185,7 @@ together with the value.
 
 Usage tracking is no longer a setting: enable the `CrestApps.OrchardCore.AI.UsageAnalytics` feature. The
 **Costs** card and `AICostSettings` are gone: model prices are on each deployment's **Pricing** card, and the
-carrier's call price is on the **Costs** tab of **Settings → Communication → Telephony** (`TelephonyCostSettings`;
+carrier's call price is on the **Costs** tab of **Settings > Communication > Telephony** (`TelephonyCostSettings`;
 see `orchardcore-ai-usage-analytics` and `orchardcore-telephony`).
 
 Saving **General** no longer reloads the tenant: `GeneralAIOptions` is refreshed live through
@@ -426,7 +426,7 @@ CrestApps Recipes feature publishes the JSON schemas of these steps (see `orchar
 - `ChatMode.Realtime` and `RealtimeDeploymentName` are removed; a spoken conversation uses
   `ChatModeProfileSettings.ConversationDeploymentName` with `ChatMode.Conversation`.
 - Read `GeneralAIOptions` through `IOptionsMonitor<GeneralAIOptions>`; `IOptions<T>` never sees a settings change.
-- The profile editor's **Apply Templates** card is gone; **Add Profile** opens the **New AI Profile** picker.
+- The profile editor's **Apply templates** card is gone; **Add profile** opens the **New AI Profile** picker.
 - Admin list overrides must target the `AdminList` shapes; a driver that adds a row shape must also give it a
   `SummaryAdminGrid` location.
 - Admin create and edit forms render their buttons in Orchard Core's sticky `<div class="action-bar-bottom">`

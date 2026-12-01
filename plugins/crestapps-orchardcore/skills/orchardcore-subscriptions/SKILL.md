@@ -184,8 +184,8 @@ With `OrchardCore.Workflows`: **Subscription Started** (`SubscriptionStartedEven
 
 **Subscriptions - Sites** (default tenant only) sells whole Orchard Core sites. Attach `TenantOnboardingPart` (`RecipeName`, `FeatureProfile`) to the plan. The buyer names the site and its administrator on the **Site details** step; name, domain and prefix clashes are refused before payment. Completion records a `TenantProvisioningJob`; `TenantProvisioningBackgroundTask` (every minute) builds it under a lock with back-off, then marks it abandoned after repeated failures. The administrator password is data-protected, unprotected just before setup, and dropped at a terminal outcome.
 
-- **Subscriptions > Tenant onboarding** (`SubscriptionOnboardingSettings`, `ManageSubscriptionSettings`): `DatabaseProvider` (empty means `Sqlite`, one file per site), protected connection string (purpose `SubscriptionOnboardingConnectionString`, never sent back), `Schema`. Each site gets a table prefix from its name.
-- **Subscriptions > Site provisioning** lists jobs; retry a waiting or failed one; **Mark as created** closes an abandoned job after creating the site by hand. Customers watch **My Sites**.
+- **Settings > Subscriptions**, **Tenant onboarding** tab (`SubscriptionOnboardingSettings`, `ManageSubscriptionSettings`): `DatabaseProvider` (empty means `Sqlite`, one file per site), protected connection string (purpose `SubscriptionOnboardingConnectionString`, never sent back), `Schema`. Each site gets a table prefix from its name.
+- **Subscriptions > Site Provisioning** lists jobs; retry a waiting or failed one; **Mark as created** closes an abandoned job after creating the site by hand. Customers watch **My Sites**.
 - The `Tenant` entitlement disables (never deletes) the tenant when the subscription lapses and re-enables it when it resumes.
 
 ## Screens, reports, permissions

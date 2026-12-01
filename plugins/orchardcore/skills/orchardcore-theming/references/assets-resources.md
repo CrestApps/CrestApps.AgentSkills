@@ -106,10 +106,10 @@ Common style/script names you can require without adding CDNs yourself (from `Or
 | `trumbowyg` | JS/CSS | WYSIWYG editor |
 | `codemirror` | JS/CSS | Code editor |
 | `monaco` | JS/CSS | Monaco editor (ES module build) |
-| `bootstrap-select` | JS/CSS | Bootstrap select component |
+| `bootstrap-select` | JS/CSS | Bootstrap select component, used by every admin picker (content, user, tags, permissions) |
 | `nouislider` | JS/CSS | Range slider |
 | `vuejs` | JS | Vue 3 |
-| `vue-multiselect` | JS/CSS | Vue 3 multiselect component |
+| `vue-multiselect` | JS/CSS | Obsolete (no longer used by Orchard Core, removed in the next major version); use `bootstrap-select` |
 | `vue-draggable` | JS | Vue 3 draggable lists (depends on `Sortable`) |
 
 Prefer using these names in `asp-name`/`depends-on` instead of adding CDN links manually. In Orchard Core 4.0, admin and module scripts no longer depend on jQuery, so a theme that uses jQuery must require it itself. Vue 2 resources were removed; see `orchardcore-resources`.

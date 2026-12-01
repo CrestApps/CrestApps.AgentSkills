@@ -33,7 +33,9 @@ builder.Services.AddCrestAppsCore(crestApps => crestApps
 
 Metering follows registration: a client is wrapped only when an `IAICompletionUsageObserver` is registered (checked through `IServiceProviderIsService`, so nothing is constructed to find out). `AddCoreAIUsageTracking()` registers the default `IAICompletionUsageService`, which is itself an observer. A host can register its own observer instead of, or alongside, it.
 
-Each record goes to every registered `IAICompletionUsageObserver`. The default `IAICompletionUsageService` saves through `IAICompletionUsageStore`. The YesSql chat-session stores (`AddCoreAIChatSessionStoresYesSql()`, which calls `AddCoreAICompletionUsageStoresYesSql()`) and the EntityCore chat-session stores (`AddCoreAIChatSessionStoresEntityCore()`) register a store. A record whose scope was already disposed when the response finished is dropped rather than failing the answer.
+Each record goes to every registered `IAICompletionUsageObserver`. The default `IAICompletionUsageService` saves through `IAICompletionUsageStore`. The YesSql chat-session stores (`AddCoreAIChatSessionStoresYesSql()`, which calls `AddCoreAICompletionUsageStoresYesSql()`) and the EntityCore chat-session stores (`AddCoreAIChatSessionStoresEntityCore()`) register a store. A record whose scope was already disposed when the response finished is dropped rather than failing the answer. The YesSql and EntityCore usage stores write and commit each record at once in their own session or context (bounded to 30 seconds), so a record never opens a transaction the caller then holds across its next model call, and it is kept when the caller's work rolls back.
+
+During a text turn of `AIChatHubCore` (`SendMessage`, `RunAgent`, the AG-UI endpoint), `DefaultAICompletionUsageService` gives each call's tokens to `AIChatSessionTokenUsageCollector.Current` instead of updating the session metrics after every call; the hub adds them once when the turn ends, completed, failed or stopped. Voice, realtime and background calls update the metrics as before.
 
 ## What a Record Holds
 
@@ -279,6 +281,8 @@ decimal? allRecords = AIUsageCostEstimator.Estimate(records, pricingByDeployment
 - **Tracking is opted into by registration.** `GeneralAIOptions.EnableAIUsageTracking` and `GeneralAISettings.EnableAIUsageTracking` are `[Obsolete]` and ignored. Call `AddCoreAIUsageTracking()` (or `.AddUsageTracking()`) in any host that had the option on. `GeneralAISettings.EnableAIUsageTracking` stays readable so a migration can turn a stored `true` into that registration.
 - Without the registration, the factory returns unmetered clients, `AIUsageMetering.Meter` returns the client it was given, and `IAICompletionUsageService` cannot be resolved.
 - New usage-record fields need no store migration; older records read them as zero or empty.
+- The YesSql and EntityCore usage stores commit each record on their own; code that constructs `YesSqlAICompletionUsageStore` passes an `IStore`, and `EntityCoreAICompletionUsageStore` an `IServiceScopeFactory`.
+- A chat turn adds its tokens to the session metrics once, when the turn ends (`AIChatSessionTokenUsageCollector`).
 
 ## Upgrading from 1.x
 

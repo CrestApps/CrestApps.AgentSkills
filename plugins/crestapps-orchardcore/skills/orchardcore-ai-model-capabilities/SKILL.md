@@ -60,7 +60,7 @@ tool calling and streaming for a chat model).
 | `TextToSpeech` | `textToSpeech` | `textToSpeech` | `DefaultTextToSpeechDeploymentName` |
 | `Realtime` | `realtime` | `realtime` | `DefaultRealtimeDeploymentName` |
 
-Site defaults are set under **Settings > Artificial Intelligence > Default Deployments** or with the
+Site defaults are set on the **Default deployments** card of **Settings > Artificial Intelligence** or with the
 `Settings` recipe step (`DefaultAIDeploymentSettings`, see `orchardcore-ai`). The chat deployment picker
 on profiles, templates and chat interactions lists text-capable deployments; a speech-to-speech model goes
 in the separate **Conversation deployment** picker (see `orchardcore-ai-realtime-voice`).

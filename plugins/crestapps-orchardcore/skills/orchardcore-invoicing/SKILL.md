@@ -94,7 +94,7 @@ The transaction an invoice posts has `ReferenceType` `Invoice`, `ReferenceId` th
 - With Orders, Invoicing issues the invoice of a draft order (**Send invoice**) that is paid through the order's checkout, and invoices orders and deferred debts (Pay Later, account terms, renewals) by taking over their ledger debt. With Work Orders, `InvoicingWorkOrderBilling` bills work orders.
 - With Exchange Rates and a reporting currency, issue records the issue day's rate on the invoice and its transaction.
 
-Tax is the Taxation module's: `TaxationDocumentTaxProvider` asks Taxation's rules for each line and `ITaxBreakdownCalculator` works out the breakdown, rounded at **Settings > Commerce > Tax calculation**. A credit note keeps the taxes its lines carry (`KeepTypedTaxes`).
+Tax is the Taxation module's: `TaxationDocumentTaxProvider` asks Taxation's rules for each line and `ITaxBreakdownCalculator` works out the breakdown, rounded at **Settings > Commerce > Tax Calculation**. A credit note keeps the taxes its lines carry (`KeepTypedTaxes`).
 
 Estimates, recurring plans, late fees, statements, billing and usage are in [references/invoicing-features.md](references/invoicing-features.md). Code samples are in [references/invoicing-extensions.md](references/invoicing-extensions.md).
 
@@ -104,9 +104,9 @@ Estimates, recurring plans, late fees, statements, billing and usage are in [ref
 | --- | --- | --- |
 | **Commerce > Invoices** (also credit notes, from an invoice) | Invoicing | View invoices |
 | **Commerce > Estimates** | Estimates | View invoices (changing them needs Manage estimates) |
-| **Commerce > Recurring invoices** | Recurring | View invoices (changing them needs Manage recurring invoices) |
-| **Commerce > Late fees**, **Commerce > Statements** | Collections | Manage invoicing settings, View invoices |
-| **Commerce > Unbilled charges**, **Commerce > Usage meters** | Billing | Create invoices and change drafts |
+| **Commerce > Recurring Invoices** | Recurring | View invoices (changing them needs Manage recurring invoices) |
+| **Commerce > Late Fees**, **Commerce > Statements** | Collections | Manage invoicing settings, View invoices |
+| **Commerce > Unbilled Charges**, **Commerce > Usage Meters** | Billing | Create invoices and change drafts |
 | **Settings > Commerce > Invoicing** (group `invoicing`) | Invoicing | Manage invoicing settings |
 | Customer account menu **Invoices** (`~/my-invoices`) | Invoicing | View own invoices |
 

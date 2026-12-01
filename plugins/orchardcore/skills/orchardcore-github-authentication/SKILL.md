@@ -122,3 +122,9 @@ does not grant Orchard roles or permissions.
 
 - Rename the `OrchardCore_GitHub` configuration section to `OrchardCore:Authentication:GitHub` (the old name still works but is deprecated).
 - Saved client secrets keep working. Code reading `GitHubAuthenticationSettings.ClientSecret` directly must also honor `ClientSecretSecretName`, since moving it to a secret clears `ClientSecret`.
+
+## Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [GitHub Sign-In: Let Developers Sign In With GitHub](https://www.youtube.com/watch?v=1NYmVLhTuQA)

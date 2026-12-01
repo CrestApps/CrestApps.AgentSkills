@@ -57,9 +57,11 @@
                     "DeleteContentDefinitionDeploymentStep",
                     "DeploymentPlanDeploymentStep",
                     "DisbursementsDeploymentStep",
+                    "EFileSubmissionsDeploymentStep",
                     "ElasticsearchIndexDeploymentStep",
                     "ElasticsearchIndexRebuildDeploymentStep",
                     "ElasticsearchIndexResetDeploymentStep",
+                    "EmailSuppressionsDeploymentStep",
                     "EmployersDeploymentStep",
                     "EstimatesDeploymentStep",
                     "ExchangeRatesDeploymentStep",
@@ -72,7 +74,6 @@
                     "InvoicesDeploymentStep",
                     "JsonRecipeDeploymentStep",
                     "LateFeePoliciesDeploymentStep",
-                    "LearningAttemptsDeploymentStep",
                     "LearningCertificationPathsDeploymentStep",
                     "LearningCredentialAwardsDeploymentStep",
                     "LearningCreditTypesDeploymentStep",
@@ -94,6 +95,7 @@
                     "MembershipsDeploymentStep",
                     "MerchantTaxRegistrationDeploymentStep",
                     "MessagingBroadcastsDeploymentStep",
+                    "MessagingRoutingRulesDeploymentStep",
                     "PayCodesDeploymentStep",
                     "PayHistoryDeploymentStep",
                     "PayProfilesDeploymentStep",
@@ -120,6 +122,14 @@
                     "StaffDeploymentStep",
                     "StockLocationsDeploymentStep",
                     "StoreCreditAccountsDeploymentStep",
+                    "SurveyInvitationsDeploymentStep",
+                    "SurveyOverridesDeploymentStep",
+                    "SurveyQuestionBanksDeploymentStep",
+                    "SurveyResponsesDeploymentStep",
+                    "SurveyTemplatesDeploymentStep",
+                    "SurveysDeploymentStep",
+                    "TaxFormsDeploymentStep",
+                    "TaxReturnsDeploymentStep",
                     "TeamsDeploymentStep",
                     "TicketBoardsDeploymentStep",
                     "TicketDesksDeploymentStep",
@@ -1217,6 +1227,27 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "EFileSubmissionsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "E-file submissions step. Exports every e-file submission, with the file built and the agency\u0027s answer. Payload for the \u0027EFileSubmissionsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "ElasticsearchIndexDeploymentStep"
                       }
                     },
@@ -1325,6 +1356,27 @@
                             "description": "The names of the Elasticsearch indexes to reset."
                           }
                         },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "EmailSuppressionsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Email Suppression List step. Exports every suppressed email address with its reason and detail, so another site stops sending to the same addresses. Payload for the \u0027EmailSuppressionsDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }
@@ -1614,37 +1666,6 @@
                       "Step": {
                         "type": "object",
                         "description": "Late-fee policies step. Exports every late-fee policy. Payload for the \u0027LateFeePoliciesDeploymentStep\u0027 deployment step.",
-                        "additionalProperties": true
-                      }
-                    }
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "Type": {
-                        "const": "LearningAttemptsDeploymentStep"
-                      }
-                    },
-                    "required": [
-                      "Type"
-                    ]
-                  },
-                  "then": {
-                    "properties": {
-                      "Step": {
-                        "type": "object",
-                        "description": "Learning quiz attempts (learner records) step. Exports quiz attempts, quiz overrides and quiz access codes (as hashes), naming people by user name. Needs the Export learner records permission. Payload for the \u0027LearningAttemptsDeploymentStep\u0027 deployment step.",
-                        "properties": {
-                          "QuizId": {
-                            "type": "string",
-                            "description": "The content item id of the quiz to export. Empty for every quiz."
-                          },
-                          "IncludeOverrides": {
-                            "type": "boolean",
-                            "description": "When true, exports the quiz overrides too."
-                          }
-                        },
                         "additionalProperties": true
                       }
                     }
@@ -2184,6 +2205,27 @@
                       "Step": {
                         "type": "object",
                         "description": "Messaging broadcasts step. Exports every broadcast with its message and recipients, without its status or counts. Broadcasts import as drafts, so nothing is sent. Payload for the \u0027MessagingBroadcastsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "MessagingRoutingRulesDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Messaging routing rules step. Exports every messaging routing rule, in the order the rules are tried. Payload for the \u0027MessagingRoutingRulesDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }
@@ -2958,6 +3000,280 @@
                       "Step": {
                         "type": "object",
                         "description": "Store credit step. Exports every customer\u0027s store credit, with its balance and activity. Payload for the \u0027StoreCreditAccountsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "SurveyInvitationsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Survey invitations step. Exports personal invitations; tokens travel only as hashes. Payload for the \u0027SurveyInvitationsDeploymentStep\u0027 deployment step.",
+                        "properties": {
+                          "IncludeAll": {
+                            "type": "boolean",
+                            "description": "Whether the invitations of every survey are exported."
+                          },
+                          "SurveyNames": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The technical names of the surveys when not all are."
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "SurveyOverridesDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Survey accommodations step. Exports the accommodations given to respondents. Payload for the \u0027SurveyOverridesDeploymentStep\u0027 deployment step.",
+                        "properties": {
+                          "IncludeAll": {
+                            "type": "boolean",
+                            "description": "Whether the accommodations of every survey are exported."
+                          },
+                          "SurveyNames": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The technical names of the surveys when not all are."
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "SurveyQuestionBanksDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Question banks step. Exports question banks with their questions. Payload for the \u0027SurveyQuestionBanksDeploymentStep\u0027 deployment step.",
+                        "properties": {
+                          "IncludeAll": {
+                            "type": "boolean",
+                            "description": "Whether every bank is exported."
+                          },
+                          "BankNames": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The technical names of the banks exported when not all are."
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "SurveyResponsesDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Survey responses step. Exports survey responses; needs the Export survey responses permission. Payload for the \u0027SurveyResponsesDeploymentStep\u0027 deployment step.",
+                        "properties": {
+                          "IncludeAll": {
+                            "type": "boolean",
+                            "description": "Whether the responses of every survey are exported."
+                          },
+                          "SurveyNames": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The technical names of the surveys when not all are."
+                          },
+                          "FromDate": {
+                            "type": [
+                              "null",
+                              "string"
+                            ],
+                            "format": "date",
+                            "description": "The first day responses started on."
+                          },
+                          "ToDate": {
+                            "type": [
+                              "null",
+                              "string"
+                            ],
+                            "format": "date",
+                            "description": "The last day responses started on."
+                          },
+                          "IncludeTest": {
+                            "type": "boolean",
+                            "description": "Whether test responses are exported."
+                          },
+                          "IncludeInProgress": {
+                            "type": "boolean",
+                            "description": "Whether responses in progress are exported."
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "SurveyTemplatesDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Survey templates step. Exports the templates new surveys start from. Payload for the \u0027SurveyTemplatesDeploymentStep\u0027 deployment step.",
+                        "properties": {
+                          "IncludeAll": {
+                            "type": "boolean",
+                            "description": "Whether every template is exported."
+                          },
+                          "TemplateNames": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The technical names of the templates when not all are."
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "SurveysDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Surveys step. Exports surveys with their draft, versions, collectors and access settings. Payload for the \u0027SurveysDeploymentStep\u0027 deployment step.",
+                        "properties": {
+                          "IncludeAll": {
+                            "type": "boolean",
+                            "description": "Whether every survey is exported."
+                          },
+                          "SurveyNames": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The technical names of the surveys exported when not all are."
+                          },
+                          "IncludeSecrets": {
+                            "type": "boolean",
+                            "description": "Whether collector tokens and password hashes are exported; needs the Export survey responses permission."
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "TaxFormsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Tax forms step. Exports every tax form, with its fields, formulas, yearly values, checks and statement texts. Payload for the \u0027TaxFormsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "TaxReturnsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Tax returns step. Exports every tax return, with its amendments and payments. Payload for the \u0027TaxReturnsDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }

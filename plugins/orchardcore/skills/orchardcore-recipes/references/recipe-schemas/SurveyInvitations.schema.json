@@ -1,0 +1,57 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "const": "SurveyInvitations",
+      "description": "Recipe step discriminator. Must be \u0027SurveyInvitations\u0027."
+    },
+    "Invitations": {
+      "type": "array",
+      "items": {
+        "type": [
+          "null",
+          "object"
+        ],
+        "properties": {
+          "SurveyName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The technical name of the survey."
+          },
+          "CollectorName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the survey\u0027s invitation list the invitation belongs to; without it, or when the survey has no list of that name, the list\u0027s id is kept when it is one of the survey\u0027s invitation lists, otherwise the survey\u0027s first invitation list is used."
+          },
+          "UserName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The user name of the person invited; the user must be on the site."
+          },
+          "TokenHash": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The SHA-256 of the personal link\u0027s token; the token itself never travels."
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "SurveyName"
+        ]
+      },
+      "description": "The invitations, matched by id."
+    }
+  },
+  "required": [
+    "name",
+    "Invitations"
+  ],
+  "additionalProperties": true
+}

@@ -123,6 +123,10 @@ public sealed class LocalModelSelector
 
 The `utility` slot falls back to the `chat` slot, so background work (titles, extraction, query rewriting) runs on the chat model when no utility model is set.
 
+## Transport
+
+Requests go through the named `HttpClient` `OllamaConstants.HttpClientName` (`"CrestApps.Ollama"`), which keeps the default `HttpClient` settings Ollama always used. Configure a client of that name after registering the provider (for example `AddHttpClient(name).ConfigurePrimaryHttpMessageHandler(...)` with a `ConnectCallback` that checks each connection's address, `AllowAutoRedirect = false`, `UseCookies = false` and a `PooledConnectionLifetime`) to choose the transport; see `crestapps-core-ai-runtime`. SDK clients are cached per container in `AIProviderClientCache`; call `Clear()` on it instead of the removed static `OllamaAIClientProvider.ClearCache()`.
+
 ## Running Ollama
 
 ```bash

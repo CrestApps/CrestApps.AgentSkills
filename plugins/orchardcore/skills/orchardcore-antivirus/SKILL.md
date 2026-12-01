@@ -118,3 +118,9 @@ TUS resumable uploads (`OrchardCore.Media.Tus`) and Data Pipelines **Save to the
 | Uploads are slow under load | Scans with the same configuration are serialized; scale `clamd` or reduce concurrent large uploads. |
 | A custom upload is not scanned | It bypasses `FileCreationService`; see `orchardcore-file-upload-security`. |
 | Settings change has no effect | Reload the tenant; the options are read once per shell. |
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [File Upload Security: Antivirus Scanning and Temporary Files](https://www.youtube.com/watch?v=o8fWqsPk0Ds)

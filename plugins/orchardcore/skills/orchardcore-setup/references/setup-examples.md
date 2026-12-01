@@ -14,10 +14,10 @@ dotnet run
 ```
 
 Navigate to `https://localhost:5001` and complete setup:
-- **Site Name**: My Blog
+- **Site name**: My Blog
 - **Recipe**: Blog
 - **Database**: Sqlite
-- **Admin User**: admin / Password123!
+- **Super user**: admin / admin@example.com / Password1!
 
 ## Example 2: Custom CMS Project with Modules
 

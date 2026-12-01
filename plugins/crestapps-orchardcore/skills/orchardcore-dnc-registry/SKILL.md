@@ -28,10 +28,10 @@ You are an Orchard Core expert. Generate accurate compliance-focused configurati
 
 | Feature | Feature ID | Admin location |
 |---|---|---|
-| DNC Registry | `CrestApps.OrchardCore.DncRegistry` | **Settings → Content Import** (global enforcement) |
-| USA FTC Do Not Call Registry | `CrestApps.OrchardCore.DncRegistry.UsaFtc` | **Settings → DNC Registries → USA FTC Registry** |
-| Canada LNNTE-DNCL Registry | `CrestApps.OrchardCore.DncRegistry.CanadaDncl` | **Settings → DNC Registries → Canada LNNTE-DNCL Registry** |
-| Local Do Not Call Registry | `CrestApps.OrchardCore.DncRegistry.Local` | **Interaction Center → Local DNC Registry** |
+| DNC Registry | `CrestApps.OrchardCore.DncRegistry` | **Settings > Content Import** (global enforcement) |
+| USA FTC Do Not Call Registry | `CrestApps.OrchardCore.DncRegistry.UsaFtc` | **Settings > DNC Registries > USA FTC Registry** |
+| Canada LNNTE-DNCL Registry | `CrestApps.OrchardCore.DncRegistry.CanadaDncl` | **Settings > DNC Registries > Canada LNNTE-DNCL Registry** |
+| Local Do Not Call Registry | `CrestApps.OrchardCore.DncRegistry.Local` | **Interaction Center > Local DNC Registry** |
 | DNC Registry - Azure Blob Storage | `CrestApps.OrchardCore.DncRegistry.Azure` (depends on Local) | Configuration only |
 
 All screens require the **Manage DNC registry settings** permission (`DncRegistryPermissions.ManageDncRegistrySettings`). Each settings group registers that permission with `services.AddSiteSettingsPermission(...)`, so a role holding only this permission can open the pages. Provider menu items appear only when the provider feature is enabled.
@@ -243,7 +243,7 @@ services.AddScoped<INationalDoNotCallRegistry, MyRegistry>();
 ```
 
 - Return only numbers from the input set; skip numbers the upstream API cannot express (for example non-NANP numbers on a North American registry) rather than sending an altered number.
-- Add a settings model, a display driver, and an admin menu entry under **Settings → DNC Registries** when the provider needs credentials.
+- Add a settings model, a display driver, and an admin menu entry under **Settings > DNC Registries** when the provider needs credentials.
 
 ## Monitoring
 

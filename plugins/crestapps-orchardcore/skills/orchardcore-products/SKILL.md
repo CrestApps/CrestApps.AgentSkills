@@ -253,7 +253,7 @@ The samples need a Bootstrap 5 front-end theme such as TheTheme.
 
 ## Permissions
 
-Products use Orchard Core content permissions. `ManageProductFeeds` (Product Feeds) opens **Settings > Commerce > Product feeds**.
+Products use Orchard Core content permissions. `ManageProductFeeds` (Product Feeds) opens **Settings > Commerce > Product Feeds**.
 
 For other modules' line editors (such as an invoice's product picker), `GET {admin}/api/crestapps/products/{contentItemId}/line` (route `CrestApps.Products.ProductLine`, needs **Edit content**) returns the product as a document line: `id`, `name`, `sku`, `price`, `currency` and `taxCategoryCode` (when the Taxation part is taxable).
 

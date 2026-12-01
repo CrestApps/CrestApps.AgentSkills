@@ -17,7 +17,7 @@ You are an Orchard Core expert. Generate accurate configuration, recipes, and tr
 
 - Install `CrestApps.OrchardCore.Telnyx` in the web/startup project.
 - Enable `CrestApps.OrchardCore.Telnyx`; it enables `CrestApps.OrchardCore.Telephony` and `CrestApps.OrchardCore.WebSockets` (see `orchardcore-websockets`).
-- Telnyx voice has no configuration section; configure it on the **Telnyx** tab of **Settings → Communication → Telephony** with `ManageTelephonySettings`.
+- Telnyx voice has no configuration section; configure it on the **Telnyx** tab of **Settings > Communication > Telephony** with `ManageTelephonySettings`.
 - Create the API key as a Telnyx account Owner or Admin. A restricted member's key fails **Connect Telnyx** with `Not authorized` (Telnyx code 10006).
 - Paste the Telnyx account Ed25519 **public key** into **Webhook public key**; webhooks are rejected until it is set.
 - Present Telnyx-owned caller ids so calls earn STIR/SHAKEN attestation.
@@ -116,7 +116,7 @@ An unknown noise suppression engine imports as off, the region is normalized, an
 
 ### Telnyx Numbers
 
-**Settings → Communication → Telnyx numbers** (`telnyx/numbers`, `ManageTelephonySettings`, part of the Telnyx feature) lists the account's numbers, searches and buys one, sets its caller name, and releases it. Buying and releasing numbers changes the Telnyx account and its billing, so confirm before acting. With the AI Chat WebAPI feature (`CrestApps.OrchardCore.AI.Chat.Api`), the same operations are offered at `api/ai/v1/carrier-numbers` (`GET available`, `POST orders`, `GET`, `PUT {numberId}/caller-name`, `DELETE {numberId}`) to AI API keys with the numbers scope.
+**Settings > Communication > Telnyx Numbers** (`telnyx/numbers`, `ManageTelephonySettings`, part of the Telnyx feature) lists the account's numbers, searches and buys one, sets its caller name, and releases it. Buying and releasing numbers changes the Telnyx account and its billing, so confirm before acting. With the AI Chat WebAPI feature (`CrestApps.OrchardCore.AI.Chat.Api`), the same operations are offered at `api/ai/v1/carrier-numbers` (`GET available`, `POST orders`, `GET`, `PUT {numberId}/caller-name`, `DELETE {numberId}`) to AI API keys with the numbers scope.
 
 ## Webhooks
 
@@ -169,7 +169,7 @@ The AI profile, update permissions and reply delay come from the activity load, 
 Two providers, like Orchard Core's Twilio pattern, both read through `IOptionsMonitor<TelnyxSmsOptions>`:
 
 - **Configuration**. Section `OrchardCore_Sms_Telnyx` with `ApiKey`, `MessagingProfileId`, `WebhookPublicKey`, and `ApiBaseUrl`. The provider is enabled whenever `ApiKey` has a value.
-- **UI**. The **Telnyx** tab of **Settings → Communication → SMS** (`/Admin/Settings/sms`). Values entered there win while that provider is enabled.
+- **UI**. The **Telnyx** tab of **Settings > Communication > SMS** (`/Admin/Settings/sms`). Values entered there win while that provider is enabled.
 
 ```json
 {

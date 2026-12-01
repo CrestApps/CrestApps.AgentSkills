@@ -14,7 +14,7 @@ The A2A Client feature lets Orchard Core AI experiences call agents hosted on ot
 ## Guidelines
 
 - Feature ID `CrestApps.OrchardCore.AI.A2A`, from the `CrestApps.OrchardCore.AI.A2A` package (install it in the web/startup project). It depends on `CrestApps.OrchardCore.AI` and `CrestApps.OrchardCore.Resources`.
-- Connections are managed under **Artificial Intelligence → Agent to Agent Hosts** (permission `ManageA2AConnections`, granted to Administrator by default).
+- Connections are managed under **Artificial Intelligence > Agent to Agent Hosts** (permission `ManageA2AConnections`, granted to Administrator by default).
 - A connection points at the base URL of an A2A host. The agent card is resolved from `/.well-known/agent-card.json` and cached for 15 minutes.
 - Agent endpoints are read from the card's A2A 1.0 `supportedInterfaces`. Older cards that only publish a top-level `url` are still handled.
 - Each remote agent skill becomes a tool the model can call. Keep remote descriptions accurate, because they drive tool selection.
@@ -39,7 +39,7 @@ The A2A Client feature lets Orchard Core AI experiences call agents hosted on ot
 
 ## Add a connection
 
-1. Open **Artificial Intelligence → Agent to Agent Hosts** and click **Add Connection**.
+1. Open **Artificial Intelligence > Agent to Agent Hosts** and click **Add connection**.
 2. Enter a **Title**, the host **Endpoint** (for example `https://agents.example.com`), and an **Authentication** method.
 3. Save. The list (`AdminList` name `A2AConnections`, see `orchardcore-admin-lists`) shows each connection with its endpoint.
 
@@ -95,9 +95,9 @@ Secrets supplied in the recipe are encrypted on import. The module registers no 
 
 | Surface | Where |
 |---|---|
-| AI Profile | **Capabilities** tab, **A2A Connections** |
-| AI Profile Template (Profile source) | **Capabilities** tab, **A2A Connections** |
-| Chat Interaction | **Capabilities** tab, **A2A Connections** |
+| AI Profile | **Capabilities** tab, **A2A connections** |
+| AI Profile Template (Profile source) | **Capabilities** tab, **A2A connections** |
+| Chat Interaction | **Capabilities** tab, **A2A connections** |
 | AI Completion using Direct Config workflow task | **Capabilities** tab (needs `CrestApps.OrchardCore.AI.Chat.Interactions` and `OrchardCore.Workflows`) |
 
 The section renders only when at least one connection exists.

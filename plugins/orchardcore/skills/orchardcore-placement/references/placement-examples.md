@@ -85,6 +85,17 @@ The first three shapes render in three separate `col-md-4` wrappers on one row. 
 ```csharp
 public sealed class MySettingsDisplayDriver : SiteDisplayDriver<MySettings>
 {
+    public const string GroupId = "my-settings";
+
+    internal readonly IStringLocalizer S;
+
+    public MySettingsDisplayDriver(IStringLocalizer<MySettingsDisplayDriver> stringLocalizer)
+    {
+        S = stringLocalizer;
+    }
+
+    protected override string SettingsGroupId => GroupId;
+
     public override IDisplayResult Edit(ISite site, MySettings settings, BuildEditorContext context)
     {
         return Initialize<MySettingsViewModel>("MySettings_Edit", model =>
@@ -93,9 +104,10 @@ public sealed class MySettingsDisplayDriver : SiteDisplayDriver<MySettings>
         })
         .Location(c => c
             .Zone("Content", "4")
-            .Tab("Capabilities", "8")
-            .Card("Tools", "3")
-            .Column("Col", "2", "4"));
+            .Tab(S["Capabilities"], "8")
+            .Card(S["Tools"], "3")
+            .Column("Col", "2", "4"))
+        .OnGroup(SettingsGroupId);
     }
 }
 ```

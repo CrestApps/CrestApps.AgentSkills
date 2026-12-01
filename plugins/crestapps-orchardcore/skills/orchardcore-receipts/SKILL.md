@@ -108,7 +108,7 @@ Receipts are business documents of the `Receipt` kind (see `orchardcore-business
 - The `ReceiptDocument.cshtml` partial maps the receipt, applies the receipt document template and renders the shared `BusinessDocument` shape. A theme restyles receipts alone with `BusinessDocument-Receipt.cshtml`.
 - `IReceiptHtmlRenderer.RenderAsync` renders through `IBusinessDocumentHtmlRenderer` with the template applied. The synchronous `Render` is `[Obsolete]`: it skips the template and cannot work with an asynchronous renderer. A custom renderer that only implements `Render` still works through the default interface method.
 - The receipt settings' logo and footer win over the template's; the template adds its accent color and paper size, and its logo and footer only when the settings have none.
-- Pick the look under **Settings > Business documents > Document templates** (a template **Used for** Receipts, or a default for every kind). For a PDF of a receipt, map it and call `IBusinessDocumentPdfRenderer` (Business Documents PDF feature).
+- Pick the look under **Settings > Business Documents > Document Templates** (a template **Used for** Receipts, or a default for every kind). For a PDF of a receipt, map it and call `IBusinessDocumentPdfRenderer` (Business Documents PDF feature).
 
 ```csharp
 var document = await _receiptService.BuildAsync(request);

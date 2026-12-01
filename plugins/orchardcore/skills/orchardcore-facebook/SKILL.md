@@ -145,9 +145,9 @@ Load the SDK in templates when a page needs it (resources `fb` and `fbsdk`):
 Enable `OrchardCore.Facebook.Pixel` and configure
 **Settings → Integrations → Meta Pixel**:
 
-- **Pixel Identifier** (`PixelId`) for browser-side tracking.
-- **Conversions API Access Token** (`ConversionsApiAccessToken`), generated in Events Manager for the pixel's dataset; stored encrypted.
-- **Test Event Code** (`ConversionsApiTestEventCode`), optional; events go to the Events Manager test console. Remove it before going live.
+- **Pixel identifier** (`PixelId`) for browser-side tracking.
+- **Conversions API access token** (`ConversionsApiAccessToken`), generated in Events Manager for the pixel's dataset; stored encrypted.
+- **Test event code** (`ConversionsApiTestEventCode`), optional; events go to the Events Manager test console. Remove it before going live.
 
 ```json
 {
@@ -175,9 +175,9 @@ Enter the access token from the admin page so it is stored encrypted.
 With `OrchardCore.Workflows` enabled, the **Meta Conversions API Event** task
 (category **Meta**) sends a server-side event when a workflow runs:
 
-- **Event Name**, for example `Purchase` or `Lead` (supports workflow expressions).
-- **Event Source URL**, optional (supports expressions).
-- **Action Source**, for example `Website`, `App`, or `Email`.
+- **Event name**, for example `Purchase` or `Lead` (supports workflow expressions).
+- **Event source URL**, optional (supports expressions).
+- **Action source**, for example `Website`, `App`, or `Email`.
 - **Event ID**, optional, to deduplicate with the same browser-side pixel event (supports expressions).
 
 The task has `Done` and `Failed` outcomes. Server-side events are useful for
@@ -190,3 +190,10 @@ background processes and for events affected by ad blockers.
 - Saved app secrets keep working. Code reading `FacebookSettings.AppSecret` directly must also honor `AppSecretSecretName`.
 - Editing `FacebookPluginPart` content now requires `ManageLiquidTemplates`.
 - `Permission.Description` values are `LocalizationSource`; see `orchardcore-permission-providers`.
+
+## Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Meta Login: Let Users Sign In With Facebook](https://www.youtube.com/watch?v=BDSxWTUElDI)
+- [Meta Pixel: Track Conversions From Meta Ads](https://www.youtube.com/watch?v=EWn1usAXo-U)

@@ -65,9 +65,9 @@ Projects: `CrestApps.OrchardCore.AgenticCommerce.Abstractions` (`AgenticCommerce
 
 | Menu | Route | Permission |
 | --- | --- | --- |
-| **Commerce > AI agents** | `AgentPlatforms/Index` (area `CrestApps.OrchardCore.AgenticCommerce`) | `ManageAgentPlatforms` |
-| **Settings > Commerce > Agentic commerce** | settings group `agentic-commerce` | `ManageAgenticCommerceSettings` |
-| **Settings > Commerce > Agent feeds** (Agent Product Feeds) | settings group `agent-feeds` | `ManageAgentFeeds` |
+| **Commerce > AI Agents** | `AgentPlatforms/Index` (area `CrestApps.OrchardCore.AgenticCommerce`) | `ManageAgentPlatforms` |
+| **Settings > Commerce > Agentic Commerce** | settings group `agentic-commerce` | `ManageAgenticCommerceSettings` |
+| **Settings > Commerce > Agent Feeds** (Agent Product Feeds) | settings group `agent-feeds` | `ManageAgentFeeds` |
 
 Agent orders appear under **Commerce > Orders** with the *AI agents* channel filter.
 
@@ -100,13 +100,13 @@ Endpoints, discovery, sign-in, idempotency, 3-D Secure, embedded checkout, accou
 
 ## Agent platforms
 
-Each business whose agents may buy is an `AgentPlatform` (`IAgentPlatformStore`, edited under **Commerce > AI agents**): `Name`, `Description`, `Enabled` (**Its agents may buy**), `TestMode`, `Protocols` (`ucp`, `acp`), `OAuthClientId`, `ProfileUrl` (its UCP profile), `WebhookUrl` (**Order updates address**), `AllowedPaymentHandlers`, `AllowedIpRanges` (addresses or CIDR; empty allows any), `EmbeddedCheckoutOrigins`, `AcpOrderCreatedEvent` (`order_create`), `AcpOrderUpdatedEvent` (`order_update`), `AcpRequireSignedRequests`, `AcpSignatureAlgorithm` (`ES256` only), `AcpSignaturePublicKey` (EC P-256 JWK or PEM public key), `AcpSignatureClockSkewSeconds` (1 to 3600, 300 when empty). Credentials are kept separately: **New API key** (`agk_...`, shown once, only its SHA-256 hash and last four characters kept) and **New secret** (`whsec_...`, shown once, protected with the tenant's data protection keys) for ACP order webhooks.
+Each business whose agents may buy is an `AgentPlatform` (`IAgentPlatformStore`, edited under **Commerce > AI Agents**): `Name`, `Description`, `Enabled` (**Its agents may buy**), `TestMode`, `Protocols` (`ucp`, `acp`), `OAuthClientId`, `ProfileUrl` (its UCP profile), `WebhookUrl` (**Order updates address**), `AllowedPaymentHandlers`, `AllowedIpRanges` (addresses or CIDR; empty allows any), `EmbeddedCheckoutOrigins`, `AcpOrderCreatedEvent` (`order_create`), `AcpOrderUpdatedEvent` (`order_update`), `AcpRequireSignedRequests`, `AcpSignatureAlgorithm` (`ES256` only), `AcpSignaturePublicKey` (EC P-256 JWK or PEM public key), `AcpSignatureClockSkewSeconds` (1 to 3600, 300 when empty). Credentials are kept separately: **New API key** (`agk_...`, shown once, only its SHA-256 hash and last four characters kept) and **New secret** (`whsec_...`, shown once, protected with the tenant's data protection keys) for ACP order webhooks.
 
 A request signs in with an API key (`Authorization: Bearer agk_...` or `X-API-Key`), an OAuth token from the tenant's OpenID server whose `client_id`/`azp` is the platform's **OAuth client ID**, or (UCP) an RFC 9421 HTTP message signature with a key from the platform's UCP profile. The platform must be enabled, use the request's protocol and call from an allowed IP. `AgenticCommerceSettings.AllowUnregisteredUcpPlatforms` lets signed requests from unknown UCP profiles in as unregistered platforms (no test mode, no IP or handler limits).
 
 ## Settings
 
-`AgenticCommerceSettings` (**Settings > Commerce > Agentic commerce**):
+`AgenticCommerceSettings` (**Settings > Commerce > Agentic Commerce**):
 
 | Property | Default | Meaning |
 | --- | --- | --- |
@@ -192,7 +192,7 @@ Two recipes ship with the module (run them from **Tools > Recipes**):
 
 | Recipe | Does |
 | --- | --- |
-| `AgenticCommerceSample` (Agentic commerce: sample) | Enables Test payments, Agentic Commerce, UCP, UCP Catalog and Cart, UCP over MCP, UCP over A2A, ACP, ACP over MCP and Agent Product Feeds, and adds a *Test agent platform* in test mode for UCP and ACP. Then give it an API key under **Commerce > AI agents** |
+| `AgenticCommerceSample` (Agentic commerce: sample) | Enables Test payments, Agentic Commerce, UCP, UCP Catalog and Cart, UCP over MCP, UCP over A2A, ACP, ACP over MCP and Agent Product Feeds, and adds a *Test agent platform* in test mode for UCP and ACP. Then give it an API key under **Commerce > AI Agents** |
 | `AgenticCommerceAccountLinking` (Agentic commerce: UCP account linking) | Enables `OrchardCore.OpenId.Server`, `OrchardCore.OpenId.Validation` and UCP Account Linking, and adds the `dev.ucp.shopping.checkout:manage`, `dev.ucp.shopping.order:read` and `dev.ucp.shopping.order:manage` OpenID scopes. Then add an OpenID application per platform (authorization code + PKCE) and put its client id on the platform |
 
 The module has no `appsettings.json` section.
@@ -232,7 +232,7 @@ Agents need no permission: they sign in as their platform and run as `agent-plat
 
 | Symptom | Check |
 | --- | --- |
-| **Commerce > AI agents** missing | Enable Agentic Commerce; the user needs `ManageAgentPlatforms` |
+| **Commerce > AI Agents** missing | Enable Agentic Commerce; the user needs `ManageAgentPlatforms` |
 | `/.well-known/ucp` or `/.well-known/acp.json` answers 404 | Enable the UCP or ACP feature |
 | `401` with `WWW-Authenticate: Bearer` | No credentials, or an old API key; give the platform a new key with **New API key** |
 | `403` | Platform disabled, protocol not ticked, IP not in **Allowed IP addresses**, or a `UCP-Agent` header naming another profile |

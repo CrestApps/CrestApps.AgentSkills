@@ -288,3 +288,11 @@ A single Redis instance can cover the backplane, keys, cache and locks:
 - The Vue 2 media app and its jQuery helpers are gone. Admin Vue apps use Vue 3 and AJAX-injected editors are ES modules.
 - `MediaOptions.TusTempPath` was removed; set `OrchardCore:TempDirectory:Path` (TUS uses its `TusUploads` sub-directory).
 - Rename the `OrchardCore_Media` configuration section to `Media` (the old name is deprecated but still read).
+
+## Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Media Library: Upload, Organize and Reuse Files](https://www.youtube.com/watch?v=96HKBh1upho)
+- [Media Settings: Options, Allowed Files and the Media API](https://www.youtube.com/watch?v=8UT6FKmFhSo)
+- [Media Uploads: Slugified Names, Resumable Uploads and Live Updates](https://www.youtube.com/watch?v=GPew_nIP47o)

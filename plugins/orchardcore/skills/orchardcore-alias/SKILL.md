@@ -304,3 +304,9 @@ Implement `IContentHandleProvider` (`Order` plus `GetContentItemIdAsync(handle)`
 - Lookup returns nothing: check that the feature is enabled on the tenant, the part is attached, the alias is non-empty, and use `Content.Latest[...]` / `VersionOptions.Latest` for drafts (`Content.Alias[...]` is published-only).
 - Generated alias does not change: generation only runs while the alias is empty; clear it and save.
 - "Already in use": aliases are tenant-wide, include drafts and other content types, and compare case-insensitively.
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Alias Part: Give Content Items a Stable Name](https://www.youtube.com/watch?v=JrAnXKPkCxg)

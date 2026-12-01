@@ -159,7 +159,7 @@ Keys: `EnableDefaultRetryPolicy` (`true`), `MaxRetryAttempts` (`5`), `RateLimitR
 ### Azure AI Speech deployments
 
 `AzureSpeech` deployments carry their own connection (no `ConnectionName`). In the admin, choose
-**Azure AI Services** under **Add Deployment** and tick **Speech to text (transcription)**.
+**Azure AI Services** under **Add deployment** and tick **Speech to text (transcription)**.
 
 ```json
 {
@@ -181,7 +181,7 @@ Keys: `EnableDefaultRetryPolicy` (`true`), `MaxRetryAttempts` (`5`), `RateLimitR
 }
 ```
 
-Then set **Default Speech-to-Text Deployment** (`DefaultSpeechToTextDeploymentName`). The Azure Speech SDK
+Then set **Default speech-to-text deployment** (on the **Default speech deployments** card) (`DefaultSpeechToTextDeploymentName`). The Azure Speech SDK
 needs **GStreamer** on every host to decode the compressed audio browsers send (OGG/Opus, WebM/Opus, MP3,
 FLAC); without it requests fail with `SPXERR_GSTREAMER_NOT_FOUND_ERROR` (`0x29`). In Docker install
 `libgstreamer1.0-0` and the `gstreamer1.0-plugins-base/good/bad/ugly` packages before the app layer.
@@ -190,7 +190,7 @@ FLAC); without it requests fail with `SPXERR_GSTREAMER_NOT_FOUND_ERROR` (`0x29`)
 
 Both modules depend only on `CrestApps.OrchardCore.AI` and wrap CrestApps.Core's `AddCoreAIElevenLabs()` and
 `AddCoreAICartesia()`. Their deployments carry their own connection: under **Artificial Intelligence >
-Deployments > Add Deployment** pick **ElevenLabs** or **Cartesia**, enter the model name (for example
+Deployments**, choose **Add deployment**, pick **ElevenLabs** or **Cartesia**, enter the model name (for example
 `eleven_flash_v2_5` or `sonic-2`) and the **API key**, which is stored encrypted in the deployment's
 `Properties.ApiKey` (leaving it blank later keeps it). The optional **Endpoint** (`Properties.Endpoint`) is only
 for a regional endpoint such as ElevenLabs' `https://api.eu.residency.elevenlabs.io`; the defaults are
@@ -221,7 +221,7 @@ for a regional endpoint such as ElevenLabs' `https://api.eu.residency.elevenlabs
 ```
 
 - These providers have no default voice: pick one on the profile, the persona or
-  `DefaultTextToSpeechVoiceId`. **Artificial Intelligence > Voice library** (`ManageAIDeployments`) searches a
+  `DefaultTextToSpeechVoiceId`. **Artificial Intelligence > Voice Library** (`ManageAIDeployments`) searches a
   deployment's voices by name and language, plays samples, copies a voice id and clones voices.
 - Use them as the text-to-speech (or, for Cartesia `ink-2`, speech-to-text) leg of a **Cascaded Realtime**
   deployment; they have no chat, embedding, image or speech-to-speech client. See `orchardcore-ai-realtime-voice`.

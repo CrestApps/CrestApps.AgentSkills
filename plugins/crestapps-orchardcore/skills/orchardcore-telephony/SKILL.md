@@ -18,7 +18,7 @@ In this module, **provider** means the telephony backend adapter (Telnyx, Asteri
 ### Guidelines
 
 - Install `CrestApps.OrchardCore.Telephony` (and any provider package) in the web/startup project.
-- Enable `CrestApps.OrchardCore.Telephony` for the runtime services, the hub, call history, extensions, and the **Settings → Communication → Telephony** screen. There is no separate administration feature in 3.0.
+- Enable `CrestApps.OrchardCore.Telephony` for the runtime services, the hub, call history, extensions, and the **Settings > Communication > Telephony** screen. There is no separate administration feature in 3.0.
 - The core feature depends on `OrchardCore.Users` and `OrchardCore.SignalR` (the Orchard Core framework SignalR module; see `orchardcore-signalr`), plus `CrestApps.OrchardCore.Users` and `CrestApps.OrchardCore.Resources` for the searchable user picker in the extension editor.
 - To push to a user's soft phones from another module, inject `ISoftPhoneClientNotifier` (`CallStateChangedAsync`, `IncomingCallAnsweredAsync`, `DialRequestedAsync`, in `CrestApps.OrchardCore.Telephony.Abstractions`) instead of using `TelephonyHub`. `SoftPhoneWidgetSettings` is in the same package.
 - Enable `CrestApps.OrchardCore.Telephony.SoftPhone` only when the floating widget or the front-end **Soft Phone** widget is needed. Enable `CrestApps.OrchardCore.Telephony.SoftPhone.Extension` for the standalone `/softphone` page used by the browser extension and desktop app.
@@ -108,10 +108,10 @@ For the full provider walkthrough, event normalization rules, and transport mode
 
 ## Site Settings
 
-Settings live under **Settings → Communication → Telephony** (group `TelephonyConstants.SettingsGroupId`, value `telephony`) and require `ManageTelephonySettings`. The **Soft Phone** tab selects the default provider and lists **Allowed short codes**; every enabled provider adds its own tab through a `SiteDisplayDriver<TSettings>` whose `SettingsGroupId` is `TelephonyConstants.SettingsGroupId`.
+Settings live under **Settings > Communication > Telephony** (group `TelephonyConstants.SettingsGroupId`, value `telephony`) and require `ManageTelephonySettings`. The **Soft phone** tab selects the default provider and lists **Allowed short codes**; every enabled provider adds its own tab through a `SiteDisplayDriver<TSettings>` whose `SettingsGroupId` is `TelephonyConstants.SettingsGroupId`.
 
 - Enabling the only configured provider makes it the default. Disabling the default provider clears `TelephonySettings.DefaultProviderName` and the soft phone is disabled until a new default is chosen.
-- The **Costs** tab (`TelephonyCostSettings` in `CrestApps.OrchardCore.Telephony.Abstractions`: `Currency`, default `USD`, and `PerMinute`, the carrier's price of a phone-call minute) feeds the AI voice usage report's per-call cost estimate: the call's minutes at this price plus the AI deployment's prices. It replaces the removed **Costs** card and `AICostSettings` of **Settings → Artificial Intelligence**; a Telephony migration moves an existing per-minute price and currency once. There is no per-text price.
+- The **Costs** tab (`TelephonyCostSettings` in `CrestApps.OrchardCore.Telephony.Abstractions`: `Currency`, default `USD`, and `PerMinute`, the carrier's price of a phone-call minute) feeds the AI voice usage report's per-call cost estimate: the call's minutes at this price plus the AI deployment's prices. It replaces the removed **Costs** card and `AICostSettings` of **Settings > Artificial Intelligence**; a Telephony migration moves an existing per-minute price and currency once. There is no per-text price.
 - Settings export through the **Telephony Settings** and **Soft Phone Widget Settings** deployment steps and import through the built-in `Settings` recipe step. Provider credentials travel through each provider's own step. No deployment step exports `TelephonyCostSettings`; set it with the `Settings` step, which stores any named site setting.
 
 ```json
@@ -148,7 +148,7 @@ Every dial and transfer path (keypad, transfer field, extension field, Contact C
 
 ## Soft Phone
 
-With `CrestApps.OrchardCore.Telephony.SoftPhone` enabled, the **Soft Phone** tab configures `SoftPhoneWidgetSettings`:
+With `CrestApps.OrchardCore.Telephony.SoftPhone` enabled, the **Soft phone** tab configures `SoftPhoneWidgetSettings`:
 
 | Setting | Property | Default |
 |---|---|---|
@@ -160,7 +160,7 @@ With `CrestApps.OrchardCore.Telephony.SoftPhone` enabled, the **Soft Phone** tab
 | Recent calls to display | `RecentCallsCount` | `30` (1 to 200) |
 
 - The widget renders only for users with `UseTelephonySoftPhone` (display name "Use the telephony soft phone").
-- Admin pages get the widget in the `Footer` zone automatically. For the front end, add the **Soft Phone** widget from **Design → Widgets**, optionally on an authenticated layer.
+- Admin pages get the widget in the `Footer` zone automatically. For the front end, add the **Soft Phone** widget from **Design > Widgets**, optionally on an authenticated layer.
 - To render it in a theme without a widget, render the `SoftPhoneWidget` shape through `IDisplayManager<SoftPhoneWidget>` and register the resources. `telephony-soft-phone` depends on `signalr`, `telephony-client`, and `intl-tel-input`, so ResourceManager resolves them.
 
 ```cshtml
@@ -216,7 +216,7 @@ Register it with `services.AddScoped<IIncomingCallContextProvider, CustomerIncom
 
 ## Extensions
 
-The tenant-scoped extension registry maps a dialed number to an Orchard user, managed under **Interaction Center → Management → Extensions** when Contact Center is enabled, otherwise **Settings → Communication → Extensions**, with `ManageTelephonyExtensions`. With `CrestApps.OrchardCore.Staff` enabled, the staff editor shows a **Phone** card and a person who leaves has their extension freed (`TelephonyStaffLifecycleObserver`, see `orchardcore-staff`). The editor picks the user with the searchable user picker, which searches on the server instead of listing every user. The list is an Orchard Core `AdminList` named `TelephonyExtensions` with `Name`, `Number`, and `User` grid columns, so other modules can add columns through `IAdminListColumnsProvider` (see `orchardcore-admin-lists`). Extensions import through the `TelephonyExtension` recipe step. Details, the provider contract, and the recipe shape are in [references/extension-dialing.md](references/extension-dialing.md).
+The tenant-scoped extension registry maps a dialed number to an Orchard user, managed under **Interaction Center > Management > Extensions** when Contact Center is enabled, otherwise **Settings > Communication > Extensions**, with `ManageTelephonyExtensions`. With `CrestApps.OrchardCore.Staff` enabled, the staff editor shows a **Phone** card and a person who leaves has their extension freed (`TelephonyStaffLifecycleObserver`, see `orchardcore-staff`). The editor picks the user with the searchable user picker, which searches on the server instead of listing every user. The list is an Orchard Core `AdminList` named `TelephonyExtensions` with `Name`, `Number`, and `User` grid columns, so other modules can add columns through `IAdminListColumnsProvider` (see `orchardcore-admin-lists`). Extensions import through the `TelephonyExtension` recipe step. Details, the provider contract, and the recipe shape are in [references/extension-dialing.md](references/extension-dialing.md).
 
 ## Recording Storage
 
@@ -289,7 +289,7 @@ Spans: `crestapps.telephony.command`, `crestapps.telephony.recording.ingest`. No
 
 | Symptom | Check |
 |---|---|
-| Widget says no provider is configured | Enable a provider, configure it, and select it as the default on the **Soft Phone** tab |
+| Widget says no provider is configured | Enable a provider, configure it, and select it as the default on the **Soft phone** tab |
 | Widget never renders | Enable `CrestApps.OrchardCore.Telephony.SoftPhone`, keep **Enable the soft phone** on, and grant `UseTelephonySoftPhone` |
 | A control is missing | The provider must advertise the `TelephonyCapabilities` flag and implement the matching contract |
 | Settings change ignored until restart | Code reads `IOptions<TelephonyProviderOptions>`; switch to `IOptionsMonitor` |

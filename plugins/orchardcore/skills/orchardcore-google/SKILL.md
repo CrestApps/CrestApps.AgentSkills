@@ -120,3 +120,10 @@ replaced with `OrchardCore.Google.Permissions.ManageGoogleAnalytics`.
 - A plain `ClientSecret` from configuration is now honored; in 3.x it had to be already protected and was otherwise ignored. It logs `LegacySecretConfiguration`; move it to a secret.
 - Saved client secrets keep working. Code reading `GoogleAuthenticationSettings.ClientSecret` directly must also honor `ClientSecretSecretName`.
 - Replace `GoogleAnalyticsPermissionsProvider.ManageGoogleAnalytics` with `OrchardCore.Google.Permissions.ManageGoogleAnalytics`.
+
+## Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Google Analytics and Tag Manager: Measure Your Visitors](https://www.youtube.com/watch?v=Vk-BUPp_Guo)
+- [Google Sign-In: Let Users Sign In With Google](https://www.youtube.com/watch?v=lWP48Su6cP4)

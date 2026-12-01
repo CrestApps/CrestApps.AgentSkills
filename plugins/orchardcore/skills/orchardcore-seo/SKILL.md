@@ -362,3 +362,10 @@ See `orchardcore-autoroute` for settings, permalink numbering, and the home rout
 
 - `OrchardCore.Seo.SeoPermissionProvider.ManageSeoSettings` was removed. Use `OrchardCore.Seo.SeoPermissions.ManageSeoSettings` (in `OrchardCore.Seo.Abstractions`). Role claims are unchanged.
 - Social image URLs served from a CDN are now emitted as-is instead of being concatenated with the site base URL.
+
+## Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [SEO Meta: Titles, Descriptions and Social Sharing Cards](https://www.youtube.com/watch?v=n0WUFjJtl0w)
+- [Robots: Tell Search Engines What to Crawl](https://www.youtube.com/watch?v=BDJ5ziPIOL8)

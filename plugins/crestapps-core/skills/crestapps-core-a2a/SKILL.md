@@ -22,7 +22,7 @@ builder.Services.AddCrestAppsCore(crestApps => crestApps
     .AddEntityCoreSqliteDataStore("Data Source=app.db"));
 ```
 
-`AddCoreAIA2AClient()` registers a resilient named `HttpClient`, `IMemoryCache`, `A2AAICompletionContextBuilderHandler`, `A2AToolRegistryProvider`, `IA2AAgentCardCacheService` (15-minute cache), `IA2AConnectionAuthService`, and the system tools `listAvailableAgents`, `findAgentForTask` and `findToolsForTask`.
+`AddCoreAIA2AClient()` registers a resilient named `HttpClient`, `IMemoryCache`, `A2AAICompletionContextBuilderHandler`, `A2AToolRegistryProvider`, `IA2AAgentCardCacheService` (15-minute cache), `IA2AConnectionAuthService`, and the system tools `listAvailableAgents`, `findAgentForTask` and `findToolsForTask`. When an agent profile runs directly, `listAvailableAgents` and `findAgentForTask` leave that agent out (`AICompletionContext.RunningAgentName`); inside a sub-agent, which never calls other agents, they list no local agent.
 
 ### Connections
 
@@ -53,7 +53,7 @@ await connectionCatalog.CreateAsync(connection);
 profile.Put(new AIProfileA2AMetadata { ConnectionIds = [connection.ItemId] });
 ```
 
-- Authentication types are `Anonymous`, `ApiKey`, `Basic`, `OAuth2ClientCredentials`, `OAuth2PrivateKeyJwt`, `OAuth2Mtls` and `CustomHeaders`. Protect every secret with the `A2AClientConnection` purpose.
+- Authentication types are `Anonymous`, `ApiKey`, `Basic`, `OAuth2ClientCredentials`, `OAuth2PrivateKeyJwt`, `OAuth2Mtls` and `CustomHeaders`. Protect every secret with the `A2AClientConnection` purpose. OAuth2 tokens come from `IOAuth2TokenService`, which never follows redirects (configure the final token endpoint) and builds mTLS handlers through `IOAuth2MtlsHandlerFactory` (see `crestapps-core-mcp`).
 - The card is fetched with `A2ACardResolver` from `connection.Endpoint` (the SDK reads `/.well-known/agent-card.json` under it) and each skill becomes a tool `a2a:{connectionId}:{skillId}` whose name keeps only letters, digits and `_`.
 - `A2AAgentProxyTool` sends a 1.0 `SendMessageRequest` with a `Message` (`Role.User`, `Part.FromText`, `ContextId`, metadata `agentName`) to `connection.Endpoint`, not to the URL in the card's `supportedInterfaces`. Set `Endpoint` to the address that accepts JSON-RPC messages and also serves the card.
 - `A2ACardResolver` returns a single `AgentCard`. A host that publishes an array of cards (one per agent) is best consumed in skill mode (`ExposeAgentsAsSkill = true`).

@@ -364,3 +364,11 @@ public sealed class Startup : StartupBase
   ]
 }
 ```
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Search: Add Site Search to Your Site](https://www.youtube.com/watch?v=73AR8SVjZYQ)
+- [Site Search Settings: Index, Fields and Results Page](https://www.youtube.com/watch?v=d3WzdaAHEw0)
+- [Indexes: Create, Rebuild and Reset Search Indexes](https://www.youtube.com/watch?v=GAAOSocJXcE)

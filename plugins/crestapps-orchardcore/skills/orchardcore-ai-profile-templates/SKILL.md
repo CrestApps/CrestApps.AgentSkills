@@ -10,7 +10,7 @@ metadata:
 # Orchard Core AI Profile Templates
 
 An AI profile template is a reusable starting point for AI profiles. It is how every new profile begins in
-3.0: **Add Profile** opens the **New AI Profile** picker, the user picks a template (or **Blank profile**),
+3.0: **Add profile** opens the **New AI Profile** picker, the user picks a template (or **Blank profile**),
 fills a short setup step, and the profile is created from the template on the server.
 
 ## Basics
@@ -192,11 +192,11 @@ are separate selections; configure both when post-session work needs the same to
 
 ## Upgrading from 2.x
 
-- The profile editor's **Apply Templates** card is removed; the New AI Profile picker is the one way to
+- The profile editor's **Apply templates** card is removed; the New AI Profile picker is the one way to
   start from a template. `Create?templateId=` links still prefill the editor.
 - `ProfileTemplateMetadata.RealtimeDeploymentName` is obsolete. It still applies (as the conversation
   deployment, with **Conversation** chat mode); use `ConversationDeploymentName` in new templates.
-- The template editor's **Deployments** card is now **Deployments & Interactions** and holds chat mode,
+- The template editor's **Deployments** card is now **Deployments & interactions** and holds chat mode,
   voice and text-to-speech playback; its chat deployment picker lists text-capable deployments only.
 - Documents copied from a template onto a new profile are now indexed for retrieval.
 

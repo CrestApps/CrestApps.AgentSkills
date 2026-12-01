@@ -20,7 +20,7 @@ You are an Orchard Core expert. Generate accurate code, recipes, deployment guid
 - Use the module for friendly labels and curated choices, not for converting dates. Convert with Orchard Core's `ILocalClock` (see [Show Dates in the Local Time Zone](#show-dates-in-the-local-time-zone)).
 - Store the map’s `TimeZoneId` as the persisted value and use `Name` only as the editor-facing label.
 - Resolve `ITimeZoneSelectListProvider` instead of manually generating a full time-zone selector.
-- Expect the module to replace the default `ITimeZoneSelectListProvider` with `MappedTimeZoneSelectListProvider`. Once enabled, every menu built from it (including the site **Default Time Zone** and the **User Time Zone** profile setting, and the Omnichannel contact and activity screens) offers only mapped zones.
+- Expect the module to replace the default `ITimeZoneSelectListProvider` with `MappedTimeZoneSelectListProvider`. Once enabled, every menu built from it (including the site **Default time zone** and the user profile **Default time zone** of the **User Time Zone** feature, and the Omnichannel contact and activity screens) offers only mapped zones.
 - Keep `TimeZoneMap.Name` unique and treat it as immutable after creation. Each `TimeZoneId` can be mapped only once.
 - `TimeZoneMapHandler` validates `TimeZoneId` against the NodaTime tz database (`DateTimeZoneProviders.Tzdb`) and stores the canonical id; unknown ids are rejected.
 - Use the `TimeZoneMaps` recipe step only inside the recipe root `steps` array.
@@ -116,7 +116,7 @@ public sealed class ScheduleTimeZoneOptions
 
 ## Show Dates in the Local Time Zone
 
-CrestApps.OrchardCore 3.0 (#1303) made every module show dates and times in the local time zone instead of UTC: views and admin lists, reports and their CSV, Excel and PDF exports, emails, SMS, notifications, notices, timeline and audit text, and AI prompts that mention the current time. The local zone is what Orchard Core's `ILocalClock` returns: the user's own zone when **User Time Zone** (`OrchardCore.Users.TimeZone`) is on, else the site's **Default Time Zone** (both offered from the mapped list when this module is on). The TimeZones module itself did not change; follow the same rules in your own code.
+CrestApps.OrchardCore 3.0 (#1303) made every module show dates and times in the local time zone instead of UTC: views and admin lists, reports and their CSV, Excel and PDF exports, emails, SMS, notifications, notices, timeline and audit text, and AI prompts that mention the current time. The local zone is what Orchard Core's `ILocalClock` returns: the user's own zone when **User Time Zone** (`OrchardCore.Users.TimeZone`) is on, else the site's **Default time zone** (both offered from the mapped list when this module is on). The TimeZones module itself did not change; follow the same rules in your own code.
 
 | Rule | Do |
 |---|---|

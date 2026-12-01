@@ -294,27 +294,40 @@ If your driver returns nested editor shapes like `Initialize<MyViewModel>("MyTyp
 ```csharp
 public sealed class MyTypeDisplayDriver : DisplayDriver<MyType>
 {
+    internal readonly IStringLocalizer S;
+
+    public MyTypeDisplayDriver(IStringLocalizer<MyTypeDisplayDriver> stringLocalizer)
+    {
+        S = stringLocalizer;
+    }
+
     public override IDisplayResult Edit(MyType model, BuildEditorContext context)
     {
         return Initialize<MyTypeViewModel>("MyTypeFields_Edit", viewModel =>
         {
             viewModel.Name = model.Name;
         })
-        .Location("Content:1");
+        .Location(l => l.Zone("Content", "1").Card(S["General"], "10"));
     }
 }
 ```
 
 ```cshtml
-@* Views/MyType_Edit.cshtml *@
+@* Views/MyType.Edit.cshtml *@
 @await DisplayAsync(Model.Content)
 ```
 
 ```cshtml
-@* Views/MyTypeFields.Edit.cshtml *@
+@* Views/MyTypeFields.Edit.cshtml: rows only, the card comes from the location *@
 @model MyTypeViewModel
 
-<input asp-for="Name" class="form-control" />
+<div class="ocat-wrapper" asp-validation-class-for="Name">
+    <label asp-for="Name" class="ocat-label ocat-label-required">@T["Name"]</label>
+    <div class="ocat-end">
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name"></span>
+    </div>
+</div>
 ```
 
 This split keeps the model-level wrapper and the field editor template aligned with Orchard's shape resolution rules.
@@ -505,6 +518,11 @@ await layout.Zones["Header"].AddAsync(menu, "5");
 | `ContentPickerField` | Content picker display | `ContentPickerField.liquid` |
 | `TaxonomyField` | Taxonomy field display | `TaxonomyField.liquid` |
 | `LinkField` | Link field display | `LinkField.liquid` |
+| `CardContainer` | The cards of an editor zone (`GroupViewModel`), rendered by the admin theme as `div.ocat-cards` | `CardContainer.cshtml` |
+| `Card` | One card of an editor zone (`GroupingViewModel`), a `<fieldset>` with a `<legend>` in TheAdmin | `Card.cshtml` |
+| `AdminSchemePreview` | TheAdmin's live light and dark preview of a scheme | `AdminSchemePreview.cshtml` |
+
+Since 4.0 the field display templates (`TextField`, `HtmlField`, `BooleanField`, ...) render the field's display name in a `<span class="name">` before the value, and `{FieldType}.DetailAdmin.cshtml` templates render fields in the `DetailAdmin` display type as admin rows; override a field template (for example `{PartType}-{FieldName}`) to drop the name (see `orchardcore-content-fields`).
 
 ## Overriding Built-In Shape Templates
 

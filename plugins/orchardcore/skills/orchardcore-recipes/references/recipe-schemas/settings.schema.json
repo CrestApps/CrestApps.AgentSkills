@@ -362,7 +362,7 @@
     },
     "AgentFeedSettings": {
       "type": "object",
-      "description": "Settings \u203A Commerce \u203A Agent feeds. Passwords, keys and bearer keys are stored protected with the tenant\u0027s data protection keys, so enter them again on another site.",
+      "description": "Settings \u203A Commerce \u203A Agent Feeds. Passwords, keys and bearer keys are stored protected with the tenant\u0027s data protection keys, so enter them again on another site.",
       "properties": {
         "TargetCountries": {
           "type": "array",
@@ -1657,6 +1657,34 @@
       },
       "additionalProperties": false
     },
+    "EmailInboundSettings": {
+      "type": "object",
+      "description": "The inbound email webhook settings: the key every webhook call must carry and the provider signing keys.",
+      "properties": {
+        "WebhookKey": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The secret key every inbound email webhook call must carry, protected with the tenant\u0027s data protection keys. A clear value does not work, so set it in the admin instead of a recipe."
+        },
+        "MailgunSigningKey": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The Mailgun HTTP webhook signing key, protected with the tenant\u0027s data protection keys. A clear value does not work, so set it in the admin instead of a recipe."
+        },
+        "AmazonSnsTopicArns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The Amazon SNS topics, by ARN, allowed to deliver Amazon SES mail. Empty accepts any topic signed by Amazon SNS that knows the webhook key."
+        }
+      },
+      "additionalProperties": true
+    },
     "EmailSettings": {
       "type": "object",
       "description": "Configuration for the email service.",
@@ -1838,7 +1866,7 @@
     },
     "FulfillmentSettings": {
       "type": "object",
-      "description": "How paid orders reach the fulfillment partners, under Settings \u203A Commerce \u203A Fulfillment partners.",
+      "description": "How paid orders reach the fulfillment partners, under Settings \u203A Commerce \u203A Fulfillment Partners.",
       "properties": {
         "SendAutomatically": {
           "type": "boolean",
@@ -3343,6 +3371,25 @@
             "number"
           ],
           "description": "The most an hour of tips counts toward the minimum wage."
+        },
+        "TaxProvider": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the tax provider that works out taxes, or null for the only one there is."
+        },
+        "MinimumNetPay": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The least net pay a statement may have; deductions taken after tax are cut below it. Defaults to 0."
+        },
+        "CompanyEmployerId": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The id of the employer that is the site\u0027s own company: the one Payroll pays its staff as, and the one a new pay run or pay profile belongs to unless another employer is chosen. Null takes the oldest employer."
         }
       },
       "additionalProperties": true
@@ -3389,9 +3436,21 @@
       "description": "The Plaid settings. The Plaid secret is never here: create it with the Secrets step and name it in SecretName.",
       "properties": {
         "Environment": {
-          "type": [
-            "string",
-            "integer"
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "Sandbox",
+                "Production"
+              ]
+            },
+            {
+              "type": "integer",
+              "enum": [
+                0,
+                1
+              ]
+            }
           ],
           "description": "Sandbox (0) for Plaid\u0027s test banks, Production (1) for real banks."
         },
@@ -3414,7 +3473,7 @@
     },
     "ProductFeedSettings": {
       "type": "object",
-      "description": "Settings \u203A Commerce \u203A Product feeds.",
+      "description": "Settings \u203A Commerce \u203A Product Feeds.",
       "properties": {
         "DefaultBrand": {
           "type": [
@@ -4725,6 +4784,56 @@
       },
       "additionalProperties": true
     },
+    "SurveySettings": {
+      "type": "object",
+      "description": "The Surveys settings.",
+      "properties": {
+        "DefaultRetentionDays": {
+          "type": [
+            "null",
+            "integer"
+          ],
+          "minimum": 1,
+          "description": "The retention of new surveys in days; empty to keep responses."
+        },
+        "DefaultIncompleteExpiryHours": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "After how many idle hours unfinished responses of new surveys are abandoned."
+        },
+        "MaxUploadMegabytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024,
+          "description": "The largest file a respondent may upload, in megabytes."
+        },
+        "AllowedRedirectHosts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The hosts endings may redirect to besides this site."
+        },
+        "DefaultMinimumGroupSize": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The minimum group size of new anonymous surveys; never below the floor."
+        },
+        "MinimumGroupSizeFloor": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "The smallest minimum group size any anonymous survey may use; a survey may ask for more, never less. Defaults to 5."
+        },
+        "InvitationEmailsPerDay": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000,
+          "description": "The most survey invitation and reminder e-mails the site sends a day, counted from midnight in the site\u0027s time zone; invitations over it are held back and the hourly reminder task sends them on a later day. Notifications to users don\u0027t count. Defaults to 2000."
+        }
+      },
+      "additionalProperties": true
+    },
     "TaxCalculationSettings": {
       "type": "object",
       "description": "How the site works tax out. The checkout and invoices both read it.",
@@ -4921,6 +5030,25 @@
           "items": {
             "type": "string"
           }
+        }
+      },
+      "additionalProperties": false
+    },
+    "TelephonyCostSettings": {
+      "type": "object",
+      "description": "What the phone carrier charges, used to estimate the cost of a call.",
+      "properties": {
+        "Currency": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{3}$",
+          "default": "USD",
+          "description": "The three-letter ISO currency code the carrier\u0027s prices are in, such as USD. Defaults to USD."
+        },
+        "PerMinute": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "What a minute of a phone call costs with the carrier, in that currency."
         }
       },
       "additionalProperties": false

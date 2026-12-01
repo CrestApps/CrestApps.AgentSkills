@@ -274,7 +274,7 @@ public sealed class CompletedWorkOrderObserver : IWorkOrderObserver
 
 ### Add a Panel or an Editor Section
 
-The built-in editor fields are one driver, the `WorkOrderFields_Edit` shape at `Content:1`; Dispatch adds its **Technicians** card (`WorkOrderTechnicians_Edit`) at `Content:6` and its visits panel (`WorkOrderVisits`) at `Content:5` on the page. A full panel driver, an editor section driver and a custom billing are in [references/work-order-extensions.md](references/work-order-extensions.md).
+The built-in editor fields are one driver whose shapes sit in the **Details**, **Who**, **Where**, **When**, **Assets** and **Lines** cards (`WorkOrderFields_Edit` and siblings at `Content:1`, card positions 10 to 60); Dispatch adds its **Technicians** card (`WorkOrderTechnicians_Edit`) at `Content:6` and its visits panel (`WorkOrderVisits`) at `Content:5` on the page. A full panel driver, an editor section driver and a custom billing are in [references/work-order-extensions.md](references/work-order-extensions.md).
 
 - Register with `services.AddDisplayDriver<WorkOrderPanels, TDriver>()` or `services.AddDisplayDriver<WorkOrder, TDriver>()`.
 - In an editor section, bind your own view model with the driver's `Prefix` and add errors under `$"{Prefix}.Field"`. Any error keeps the work order from being saved, and the editor cancels the session, so records your driver wrote during the update are discarded too.

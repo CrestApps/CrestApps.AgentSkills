@@ -230,3 +230,9 @@ Avoid building absolute URLs before contextualization. Add a `FeedResponse.Conte
 | Items lost titles and links | A custom `IFeedItemBuilder` registration replaced `CommonFeedItemBuilder`. |
 | Links are empty or incorrect | Generate them in a response contextualizer using the request-aware URL helper. |
 | List feed missing | Check `DisableRssFeed` on the list and that both Lists and Feeds are enabled. |
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Feeds: Publish an RSS Feed of Your Content](https://www.youtube.com/watch?v=CbMGEGMzUcE)

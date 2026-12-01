@@ -186,11 +186,12 @@ Activity class names (stored in `ActivityRecord.Name`), not UI labels:
 | Other modules | — | `EmailTask`, `SmsTask`, `NotifyUserTask`, `NotifyContentOwnerTask`, `UpdateTwitterStatusTask`, `ValidateReCaptchaTask`, `MetaConversionsApiEventTask`, `ValidateAntiforgeryTokenTask`, `AddModelValidationErrorTask`, `ValidateFormTask`, `ValidateFormFieldTask`, `BindModelStateTask`, `HttpRedirectToFormLocationTask`, `UnassignUserRoleTask`, `GetUsersByRoleTask`, `DisableTenantTask`, `EnableTenantTask`, `CreateTenantTask`, `SetupTenantTask` |
 
 - `UserRegisteredEvent` does not exist; use `UserCreatedEvent` or `RegisterUserTask`.
+- `ContentCreatedEvent` and `ContentUpdatedEvent` also start for taxonomy terms and menu items added or edited in their admin editors (#20232); filter them out with the event's content types.
 - `ForEachTask` over a `null` enumerable follows `Done` (it used to throw).
 - `CreateTenantTask` validates with `ITenantValidator`; invalid input takes `Failed` with the errors as `LastResult`. Always connect `Failed`.
 - The **Create Tenant** and **Setup Tenant** task editors render their expressions as textareas with the Liquid (CodeMirror) editor attached. Before 4.0 final the **Create Tenant** editor saved the Name expression as the description and the Description expression as the tenant name; re-check tasks saved with the old editor.
-- `HttpRequestTask` URL-encodes Liquid values in **Url**, **Headers** and **Content Type** (use `| raw` only for trusted values); **Body** is not encoded.
-- `SmsTask` has an optional **From Phone Number** (`FromNumber`, Liquid). `UserTaskEvent` action names are HTML-encoded on the editor buttons.
+- `HttpRequestTask` URL-encodes Liquid values in **URL**, **Headers** and **Content type** (use `| raw` only for trusted values); **Body** is not encoded.
+- `SmsTask` has an optional sender number, **Optionally, from phone number** (`FromNumber`, Liquid). `UserTaskEvent` action names are HTML-encoded on the editor buttons.
 - `RunDataPipelineTask` queues a run of a published pipeline (outcomes `Succeeded`/`Failed` when waiting, else `Queued`/`Failed`, plus `Skipped`); see `orchardcore-data-pipelines`.
 
 ## Expressions and syntaxes
@@ -483,3 +484,14 @@ Change the batch size with `OrchardCore:Workflows:Trimming:BatchSize` in `appset
 - **Interfaces.** Custom `IWorkflowManager` implementations add `StartChildWorkflowAsync`, `RetryActivityAsync` and `RunDueRetryAsync`; custom `IWorkflowStore` implementations add `ListDueRetriesAsync` and `HasHaltedInstanceAsync(workflowTypeId, correlationId)`. `WorkflowExecutionRecordStatus` gains `Retrying` and `Failed`.
 - **Behavior.** `IWorkflowTypeEventHandler` fires on publish; publishing no longer affects running instances; a `WorkflowType` recipe for an existing id updates it (keeping instances) instead of deleting and recreating it.
 - **Editor scripts.** Activity editors with scripts must follow the [designer editor contract](#activity-editors-in-the-designer).
+
+## Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Workflows: Automate Tasks Without Writing Code](https://www.youtube.com/watch?v=_nlyO00Cusc)
+- [Workflows: Events, Tasks and Outcomes](https://www.youtube.com/watch?v=0Nu728nj938)
+- [Workflow Instances: Follow and Troubleshoot Each Run](https://www.youtube.com/watch?v=SoduJoUp6Rs)
+- [Timer Workflows: Run Tasks on a Schedule](https://www.youtube.com/watch?v=afsRRLc6MW0)
+- [HTTP Workflows: Handle Requests and Call Web APIs](https://www.youtube.com/watch?v=iJ1bmOI-bvg)
+- [Workflows in Depth: Expressions, Variables, Branches and Loops](https://www.youtube.com/watch?v=jcUHIQeiUR0)

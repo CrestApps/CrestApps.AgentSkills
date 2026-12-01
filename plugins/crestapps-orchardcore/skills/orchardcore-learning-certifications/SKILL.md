@@ -1,6 +1,6 @@
 ---
 name: orchardcore-learning-certifications
-description: Skill for CrestApps Orchard Core Learning Certifications and Digital Credentials (CrestApps.OrchardCore.Learning.Certifications and CrestApps.OrchardCore.Learning.Credentials). Covers certification paths that issue Skills certificates from courses, quizzes and credits, renewal windows, cycles, grace periods, lapses and revocation, education credit types and the credit ledger, external learning, competencies granted on completion, and Open Badges 3.0 credentials signed as JWTs with a Bitstring Status List and a verification page, with the LearningCertificationPaths, LearningCreditTypes and LearningCredentialAwards recipe steps. Use this skill when requests mention certification paths, renewals, CEU or CPD credits, competencies, badges, Open Badges or verifiable credentials in CrestApps Learning. Strong matches include CertificationPath, ICertificationPathService, AddCertificationRequirement, EducationCreditsPart, CompetenciesPart, CredentialDefinitionPart, ICredentialAwardService and AddCredentialRuleKind.
+description: Skill for CrestApps Orchard Core Learning Certifications and Digital Credentials (CrestApps.OrchardCore.Learning.Certifications and CrestApps.OrchardCore.Learning.Credentials). Covers certification paths that issue Skills certificates from courses, passed quizzes and credits, renewal windows, cycles, grace periods, lapses and revocation, education credit types and the credit ledger, external learning, competencies granted on completion, and Open Badges 3.0 credentials signed as JWTs with a status list and verification page, with the LearningCertificationPaths, LearningCreditTypes and LearningCredentialAwards recipe steps. Use this skill when requests mention certification paths, renewals, CEU or CPD credits, competencies, badges, Open Badges or verifiable credentials in CrestApps Learning. Strong matches include CertificationPath, ICertificationPathService, CertificationSurveyObserver, EducationCreditsPart, CredentialDefinitionPart, ICredentialAwardService and CredentialSurveyObserver.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -63,11 +63,12 @@ One `CertificationPath` per Skills certification, edited in the **Earned through
 | `StartsOnFirstRequirement` | Meeting a requirement starts the path (default true) |
 | `EnrollOnRenewal` | Enroll the holder again in renewal courses when renewal opens (default true) |
 
-Requirement kinds: `CourseCompleted` (optional minimum grade), `AssessmentPassed` (site-scored attempts only, optional minimum percent), `CreditsEarned` (target is the credit type; the number of credits earned in the cycle goes in `MinimumGrade`). The validity length comes from the certification's **Valid for (months)**.
+Requirement kinds: `CourseCompleted` (optional minimum grade), `AssessmentPassed` (target is the quiz; a completed, passed response of the quiz's survey through an enrollment that counts as evidence, optional minimum percent), `CreditsEarned` (target is the credit type; the number of credits earned in the cycle goes in `MinimumGrade`). The validity length comes from the certification's **Valid for (months)**.
 
 - `ICertificationPathService`: `EvaluateAsync` issues through the Skills `ICertificateIssuer` (`IssueAsync`, `RenewAsync`); `StartAsync`; `OpenRenewalAsync`. Every change runs under a lock per path and person.
 - `CertificationPathProgress` keeps the state (in progress, certified, renewal open, lapsed, revoked), the cycle, the current certificate and every cycle with its evidence.
 - `CertificateHolderResolver` issues to the learner's staff record when Staff is on, otherwise to the user.
+- A completed enrollment (`IEnrollmentObserver`) and a completed, graded or rescored quiz response (`CertificationSurveyObserver`, an `ISurveyResponseObserver`) check the paths that ask for that course or quiz; the hourly upkeep catches up lost events.
 - Skills tells Learning about expiry (`ICertificationExpiryObserver`, lapses the progress) and revocation (`ICertificationRecordObserver`).
 - A completed enrollment flagged for review offers **Revoke the certificate** on its review card in **Learning > Enrollments**.
 
@@ -126,8 +127,8 @@ A `CredentialDefinition` content item (type part with an `Image` media field, pl
 }
 ```
 
-- `ICredentialAwardService.AwardAsync(CredentialAwardRequest { DefinitionId, UserId, RuleKind, SourceId, Actor, Reason })` is idempotent under a lock; a valid award of the definition blocks a second one. Rules hear `IEnrollmentObserver`, `IAttemptObserver`, `ILearningPathObserver` and `ICertificationRecordObserver` and award in a deferred task.
-- A revoked certificate, or a voided or no-longer-passing attempt, revokes the awards made from it (`CredentialSourceRevoker`). A review only offers **Revoke the credential**.
+- `ICredentialAwardService.AwardAsync(CredentialAwardRequest { DefinitionId, UserId, RuleKind, SourceId, Actor, Reason })` is idempotent under a lock; a valid award of the definition blocks a second one. Rules hear `IEnrollmentObserver`, `ISurveyResponseObserver` for quiz responses (`CredentialSurveyObserver`), `ILearningPathObserver` and `ICertificationRecordObserver` and award in a deferred task.
+- A revoked certificate, or a quiz attempt that is voided, deleted or no longer a pass (`CredentialSurveyObserver.VoidedAsync`, `DeletedAsync`, `ScoreChangedAsync`), revokes the awards made from it (`CredentialSourceRevoker`). A review only offers **Revoke the credential**.
 - The signing key is the `Learning.Credentials` key set of the shared signing keys: an RS256 `RsaKeySecret` in Secrets, rotated every 365 days, retired keys published for ten years. Credential structure, endpoints and verification are in [Open Badges details](references/open-badges-credentials.md).
 
 ## Admin Menu and Pages
@@ -189,9 +190,9 @@ Learner pages (entries of the storefront account menu when My Account is on): **
 }
 ```
 
-- `LearningCreditTypes` matches by `itemId` or name. Deployment step **Education credit types**.
-- `LearningCertificationPaths` matches a path to its certification by `certificationName` (wins) or `certificationId`, else by `itemId`. Write `join` and `referenceDate` as numbers: the step deserializes without a string enum converter, so a name such as `"All"` fails the row. Progress is not exported. Deployment step **Learning certification paths**.
-- `LearningCredentialAwards` carries `Awards` with `RecipientUserName`, `AwardedByUserName`, `RevokedByUserName`; it skips codes already on the site, rejects slots outside or held in the status lists, and keeps the signed credential as issued (it verifies only against the issuing site's keys). The **Credential awards (learner records)** deployment step is opt-in and needs **Export learner records**.
+- `LearningCreditTypes` matches by `itemId` or name. Deployment step **Education Credit Types**.
+- `LearningCertificationPaths` matches a path to its certification by `certificationName` (wins) or `certificationId`, else by `itemId`. Write `join` and `referenceDate` as numbers: the step deserializes without a string enum converter, so a name such as `"All"` fails the row. Progress is not exported. Deployment step **Learning Certification Paths**.
+- `LearningCredentialAwards` carries `Awards` with `RecipientUserName`, `AwardedByUserName`, `RevokedByUserName`; it skips codes already on the site, rejects slots outside or held in the status lists, and keeps the signed credential as issued (it verifies only against the issuing site's keys). The **Credential Awards (Learner Records)** deployment step is opt-in and needs **Export learner records**.
 - Definitions move with `ContentDefinition` and `Content`.
 
 ## Workflows, Notifications, Reports and Data
@@ -271,4 +272,4 @@ public sealed class EventCredentialAwarder
 - **No credential awarded**: the site has no Base URL, the recipient has no e-mail address, or they already hold a valid award of the definition.
 - **External verifiers cannot fetch the status list**: endpoints are rate limited (group `LearningCredentials`, 120 requests a minute) when Rate Limits is on; status lists are computed per request.
 
-Related skills: `orchardcore-skills`, `orchardcore-learning`, `orchardcore-learning-assessments`, `orchardcore-learning-standards`, `orchardcore-secrets`, `orchardcore-workforce`.
+Related skills: `orchardcore-skills`, `orchardcore-learning`, `orchardcore-learning-assessments`, `orchardcore-surveys`, `orchardcore-learning-standards`, `orchardcore-secrets`, `orchardcore-workforce`.

@@ -1,6 +1,6 @@
 ---
 name: crestapps-core-ai-agents
-description: Skill for AI agents in CrestApps.Core 2.0, specialized AIProfile records of type Agent that the primary model invokes as tools. Covers creating agent profiles with AgentMetadata availability (OnDemand or AlwaysAvailable), linking them with AgentInvocationMetadata, how AgentProxyTool runs an agent with tools disabled or through the orchestrator when AllowToolInvocation is set, the AgentInvocationDepth recursion guard, deployment inheritance and the chat slot, code-defined and system agents through IAIProfileProvider including the Tabular Data, PDF, Presentation and Word agents, chat-specific agents that read AIInvocationScope, exposing agents to MCP clients with McpServerOptions Agents and ExposeAllAgents, and SubAgent usage labels. Use it when delegating work to sub-agents, adding a framework-managed agent, publishing an agent over MCP, or troubleshooting an agent the model does not call.
+description: Skill for AI agents in CrestApps.Core 2.0, specialized AIProfile records of type Agent that the primary model invokes as tools. Covers creating agent profiles with AgentMetadata availability (OnDemand or AlwaysAvailable), linking them with AgentInvocationMetadata, how AgentProxyTool runs an agent with tools disabled or through the orchestrator when AllowToolInvocation is set, the AgentInvocationDepth recursion guard, never offering an agent to itself (RunningAgentName), tools of an agent that require an approval and pause the agent, deployment inheritance and the chat slot, code-defined and system agents through IAIProfileProvider including the Tabular Data, PDF, Presentation and Word agents, chat-specific agents that read AIInvocationScope, exposing agents to MCP clients with McpServerOptions Agents and ExposeAllAgents, and SubAgent usage labels. Use it when delegating work to sub-agents, adding a framework-managed agent, publishing an agent over MCP, or troubleshooting an agent the model does not call.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -51,6 +51,8 @@ await profileManager.UpdateAsync(chatProfile);
 
 The names flow to `AICompletionContext.AgentNames`; `AgentToolRegistryProvider` returns those agents plus every `AlwaysAvailable` agent as `ToolRegistryEntrySource.Agent` entries.
 
+An agent is never offered to itself. `AICompletionContext.RunningAgentName` names the agent profile a context was built for (when an agent runs directly, such as on the sample **Test** page, and in every sub-agent run), and `AgentToolRegistryProvider`, the agent list in the system message and the A2A `listAvailableAgents` and `findAgentForTask` tools skip it through `context.IsRunningAgent(name)`, even when it is `AlwaysAvailable` or its own `AgentInvocationMetadata` names it. Inside a sub-agent the two A2A tools list no local agent. The sample profile editors also leave the edited agent out of its own **AI Agents** list.
+
 ## How an Agent Runs
 
 `AgentProxyTool` resolves the agent through `IAIProfileManager.GetAsync(AIProfileType.Agent)` and then:
@@ -59,6 +61,8 @@ The names flow to `AICompletionContext.AgentNames`; `AgentToolRegistryProvider` 
 - **`AllowToolInvocation = true`**: increments `AIInvocationContext.AgentInvocationDepth`, builds an orchestration context for the agent with `AgentNames` cleared, resolves `IOrchestratorResolver.Resolve(agent.OrchestratorName)` and collects the streamed text. Tool-capable agents only run while the depth is below one, so an agent can use its tools but never call another agent.
 
 A missing agent or a failure returns a descriptive message to the primary model instead of throwing. Without an `AIInvocationScope` the depth is unknown and the agent runs with tools disabled.
+
+The MVC and Blazor sample agent editors set `AllowToolInvocation` from the **Capabilities** tab: on when at least one tool, tool instance, MCP connection or A2A connection is picked, off when none is.
 
 ```csharp
 agent.Put(new AgentMetadata
@@ -143,18 +147,36 @@ builder.Services.Configure<McpServerOptions>(options =>
 - The agent's own tools are not filtered by the server's tool allow-list; what it uses internally is its own configuration.
 - Each MCP tool call runs inside an `AIInvocationScope`, so `AllowToolInvocation` agents get their tools and citation-emitting tools register their citations.
 
+- An agent reached over MCP gets a "was not run" result for its tools that require an approval, even when its profile runs them without asking (an MCP client is not a calling profile).
+
 See `crestapps-core-mcp` for the server setup itself.
+
+## Tools of an Agent That Require an Approval
+
+A tool registered with `.RequireApproval()` or as `Destructive`, `External` or `Security` keeps that requirement inside an agent:
+
+| The run that calls the agent | When the agent calls such a tool |
+|---|---|
+| Can ask (an AG-UI chat run on the default orchestrator) | The agent pauses and the assistant's run ends with an interrupt naming the agent, the tool and its arguments. **Allow** continues the agent where it stopped and the tool runs; **Deny** continues it with a refusal. Earlier calls are not repeated |
+| Cannot ask (the `SendMessage` stream, a chat interaction, realtime, an MCP client, background work, the Claude or Copilot orchestrator) | The tool does not run; the agent's model gets a "was not run" result and reports it |
+
+- `AgentProxyTool` lets the agent's run ask only when its caller can (`AgentToolApprovals`); otherwise it removes `AICompletionContextKeys.ToolApprovalSupported` from the agent's context. A kept run is continued even when the resuming run cannot ask, so earlier calls never repeat. The paused run is kept in `ChatTurnToolActivity.AgentRuns`; see `crestapps-core-ag-ui` for the events and stored state.
+- A profile's `AIToolApprovalSettings` lets such a tool run unasked inside an agent only when both the agent's profile and the calling profile allow its kind (`ToolApprovalPolicy.ForAgent`). An explicit `.RequireApproval()` always asks.
+- An agent's tools follow the agent, not the person who reaches it, so control who can use an agent that runs its tools without asking.
 
 ## Troubleshooting
 
 - **The model says "I will delegate this to..." and stops**: the agent did not reach the request. Check that it has a name and description, that it is linked or `AlwaysAvailable`, and that an `IAIProfileProvider` filtering by chat reads `AIInvocationScope.Current` rather than `IHttpContextAccessor`.
 - **A tool-capable agent answers without using its tools**: it ran without an invocation scope (direct calls outside a chat) or inside another agent.
-- **A tool marked `RequireApproval()` is missing inside an agent**: by design. An agent runs inside a tool call and cannot ask the user, so `AgentProxyTool`'s orchestration context leaves such tools out (`crestapps.core.ai.tool.denied`, `reason=approval`). Let the chat call the tool itself, where an AG-UI run can ask (see `crestapps-core-ag-ui`).
+- **The agent reports that a tool was not run because it needs an approval**: the run that called the agent cannot ask (`crestapps.core.ai.tool.denied`, `reason=approval`). Use the agent from an AG-UI chat on the default orchestrator, or call `.RequireApproval(false)` on a tool that may run inside agents unasked.
+- **An agent created in the sample UI ignores its tools**: save it with at least one tool or connection picked so `AllowToolInvocation` is set.
+- **An agent does not see itself among the agents it can call**: by design (`RunningAgentName`).
 - **An agent is missing from pickers**: `AlwaysAvailable` and `IsSystem` agents are intentionally hidden from user selection.
 
 ## Upgrading Within 2.0 Previews
 
-- Tool-capable agents no longer see tools registered with `RequireApproval()`; before, such tools ran inside an agent without an approval.
+- A tool that requires an approval no longer runs unasked inside an agent: in an AG-UI run the agent pauses and the person is asked; elsewhere the agent gets a "was not run" result.
+- An agent is no longer offered to itself (`AICompletionContext.RunningAgentName`, `IsRunningAgent()`).
 
 ## Upgrading from 1.x
 

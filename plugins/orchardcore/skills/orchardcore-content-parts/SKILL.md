@@ -511,3 +511,9 @@ For local project references to third-party modules:
   the whole scope; copy it before adding or removing items.
 
 For field settings and editor choices, see `orchardcore-content-fields`. For routing options, see `orchardcore-autoroute`.
+
+## Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Title Part: Titles, Generated Titles and Display Text](https://www.youtube.com/watch?v=Ah_1UmINVcU)

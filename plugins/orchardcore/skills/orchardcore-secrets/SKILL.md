@@ -244,7 +244,7 @@ you need. Don't put a value into `Value` in a committed recipe.
 The **Secrets** deployment step exports the metadata of every secret
 (`Store`, `Type`, `Description`, `ExpiresUtc`) under an object keyed by name,
 without values; on import, values come from `OrchardCore:Secrets:{Name}`.
-Selecting an **Encryption Key** (`EncryptionKeyName`, an `RsaKeySecret` or
+Selecting an **Encryption key** (`EncryptionKeyName`, an `RsaKeySecret` or
 RSA `X509Secret`) exports values encrypted with RSA-OAEP-SHA256 plus AES-GCM,
 authenticated with their metadata. The source holds only the destination's
 public key under the same logical name; the destination holds the private key
@@ -255,7 +255,7 @@ formats and the key setup.
 ## Moving Credentials and Stores
 
 - **Migrate Secrets** lists credentials kept in the settings of enabled
-  features that don't reference a secret yet. **Move to Secrets** decrypts each
+  features that don't reference a secret yet. **Move to secrets** decrypts each
   with its original Data Protection purpose, saves a `TextSecret` in the chosen
   store, sets the `*SecretName` reference, and clears the old property only
   after the secret is persisted. Existing secrets are never overwritten;
@@ -325,6 +325,17 @@ editing to keep it.
   options); a moved credential's protected property is empty.
 - Rolling back binaries does not restore cleared credential fields. Restore the
   pre-upgrade database and key-ring backups when going back to 3.x.
+- The `AzureKeyVault` store is missing from the store list: its configuration
+  is missing or invalid (see the log error naming the feature and tenant). The
+  tenant keeps running and secrets are saved to `Database`; fix
+  `OrchardCore:Secrets:AzureKeyVault` and restart.
 - A decryption failure on **Migrate Secrets** means the original key ring is
   missing. Restore it or re-enter the value; never delete the key ring or clear
   fields manually.
+
+## Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Secrets: Store Passwords and API Keys Safely](https://www.youtube.com/watch?v=6e4X3KDbogs)
+- [Secrets in Your Module: Offer Secret Inputs in Your Settings](https://www.youtube.com/watch?v=0xHGH85UjSE)

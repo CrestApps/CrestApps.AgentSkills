@@ -224,3 +224,9 @@ curl -i -X OPTIONS "https://cms.example.com/api/content/abc" \
   -H "Access-Control-Request-Method: POST" \
   -H "Access-Control-Request-Headers: authorization,content-type"
 ```
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [CORS: Allow Other Sites to Call Your APIs](https://www.youtube.com/watch?v=jkep9BfFLXM)

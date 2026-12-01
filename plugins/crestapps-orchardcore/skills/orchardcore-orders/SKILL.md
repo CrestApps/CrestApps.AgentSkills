@@ -209,4 +209,4 @@ With **Data Pipelines Core** (`OrchardCore.DataPipelines.Core`) on, as the Repor
 | --- | --- | --- |
 | `ManageOrders` | Administrator, Store manager, Customer support | Orders, drafts, invoices, packing slips, returns, order settings and reports |
 | `ViewOwnOrders` | Authenticated | My Orders and the account order pages |
-| `ManageGiftCards` | Administrator, Store manager | **Commerce > Gift cards** |
+| `ManageGiftCards` | Administrator, Store manager | **Commerce > Gift Cards** |

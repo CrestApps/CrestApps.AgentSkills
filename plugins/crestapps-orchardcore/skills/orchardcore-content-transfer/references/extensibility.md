@@ -209,6 +209,7 @@ The export form is display-managed through `ExportRequest` (`ContentType`, `Cont
 
 ```csharp
 using CrestApps.OrchardCore.ContentTransfer;
+using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
 using OrchardCore.Entities;
@@ -217,9 +218,16 @@ namespace MyModule.Drivers;
 
 public sealed class CatalogExportOptionsDisplayDriver : DisplayDriver<ExportRequest>
 {
+    internal readonly IStringLocalizer S;
+
+    public CatalogExportOptionsDisplayDriver(IStringLocalizer<CatalogExportOptionsDisplayDriver> stringLocalizer)
+    {
+        S = stringLocalizer;
+    }
+
     public override IDisplayResult Edit(ExportRequest model, BuildEditorContext context)
         => Initialize<CatalogExportOptionsViewModel>("CatalogExportOptions_Edit", _ => { })
-            .Location("Content:20");
+            .Location(l => l.Zone("Content", "20").Card(S["Catalog"], "20"));
 
     public override async Task<IDisplayResult> UpdateAsync(ExportRequest model, UpdateEditorContext context)
     {

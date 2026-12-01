@@ -19,16 +19,16 @@ dotnet run
 
 After setup, create a Blog tenant:
 1. Go to **Multi-Tenancy > Tenants**.
-2. Click **Add Tenant**.
+2. Click **Add tenant**.
 3. Fill in:
    - **Name**: Blog
-   - **URL Prefix**: blog
-   - **Database Provider**: Sqlite
+   - **URL prefix**: blog
+   - **Database provider**: Sqlite
 4. Click **Create**, then **Setup** on the new tenant.
 5. During tenant setup:
    - **Recipe**: Blog
-   - **Site Name**: Company Blog
-   - **Admin**: admin / Password123!
+   - **Site name**: Company Blog
+   - **Super user**: admin / admin@example.com / Password1!
 6. Access the blog at `https://localhost:5001/blog`.
 
 ## Example 2: Creating Multiple Tenants via the Tenants API

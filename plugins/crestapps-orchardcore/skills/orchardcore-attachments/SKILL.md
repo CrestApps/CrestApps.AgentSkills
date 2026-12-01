@@ -111,6 +111,7 @@ if (!result.Succeeded)
 | `ListUploadedBeforeAsync(ownerKinds, beforeUtc, fromUtc, take)` | Files of kinds uploaded before a time (the timeline's orphan sweeper uses it) |
 | `ReadAsync(attachment)` | The decrypted bytes |
 | `DeleteAsync(id)` | Removes the record and the bytes |
+| `DiscardUncommittedAsync(id)` | Removes the file of an attachment added in this request whose record will never commit because the request failed after `AddAsync` (the record rolls back, the file was written at once). Never call it for a record that may have committed |
 | `CreateSignedPath(id, lifetime)` | `/attachments/{id}?token=...` with the tenant's path base, for e-mails and guests |
 
 ## Scanning

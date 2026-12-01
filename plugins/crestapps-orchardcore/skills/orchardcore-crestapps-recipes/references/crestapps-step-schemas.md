@@ -108,7 +108,7 @@ Behaviour to keep in mind when writing these steps:
 | Staff (`orchardcore-staff`) | `Staff` |
 | Users audiences (`orchardcore-crestapps-users`) | `UserAudiences`, `UserCohorts` |
 | Service desk (`orchardcore-tickets`, `orchardcore-knowledge-base`, `orchardcore-service-levels`, `orchardcore-business-hours`, `orchardcore-timeline`, `orchardcore-agreements`) | `TicketDesks`, `TicketStatuses`, `TicketPriorities`, `TicketViews`, `TicketBoards`, `KnowledgeBaseZones`, `ServiceLevelPolicies`, `BusinessHoursSchedules` (replaces `ContactCenterBusinessHoursCalendar`, kept for old recipes), `TimelineEntries`, `Agreements` |
-| Learning (`orchardcore-learning`, `orchardcore-learning-assessments`, `orchardcore-learning-certifications`, `orchardcore-learning-standards`) | `LearningEnrollments`, `LearningRequirements`, `LearningSubmissions`, `LearningAttempts`, `LearningGradeScales`, `LearningCertificationPaths`, `LearningCreditTypes`, `LearningCredentialAwards`, `LearningExternalTools`, `LearningStatements`, `LearningPackageRuntimeStates` |
+| Learning (`orchardcore-learning`, `orchardcore-learning-assessments`, `orchardcore-learning-certifications`, `orchardcore-learning-standards`) | `LearningEnrollments`, `LearningRequirements`, `LearningSubmissions`, `LearningGradeScales`, `LearningCertificationPaths`, `LearningCreditTypes`, `LearningCredentialAwards`, `LearningExternalTools`, `LearningStatements`, `LearningPackageRuntimeStates` |
 | Payroll and income tax (`orchardcore-payroll`, `orchardcore-taxation`) | `PayrollEmployers`, `PaySchedules`, `PayCodes`, `PayrollPayItems`, `PayrollPayProfiles`, `PayrollGarnishments`, `PayrollTaxDeposits`, `PayrollFilings`, `PayrollPayHistory`, `IncomeTaxRules` |
 | Banking (`orchardcore-banking`) | `BankAccounts`, `CheckLayouts`, `CheckRegister`, `Disbursements` |
 | Approvals (`orchardcore-approvals`) | `ApprovalPolicies`, `ApprovalRequests` |
@@ -116,6 +116,9 @@ Behaviour to keep in mind when writing these steps:
 | Invoicing and Transactions (`orchardcore-invoicing`, `orchardcore-transactions`, `orchardcore-exchange-rates`) | `Invoices`, `CreditNotes`, `Estimates`, `RecurringPlans`, `LateFeePolicies`, `UsageMeters`, `Transactions`, `PaymentTerms`, `ExchangeRates` |
 | Point of Sale (`orchardcore-point-of-sale`) | `PosDepartments` (beside `Registers`) |
 | Agentic Commerce (`orchardcore-agentic-commerce`) | `AgentPlatforms` |
+| Surveys (`orchardcore-surveys`) | `Surveys`, `SurveyTemplates`, `SurveyQuestionBanks`, `SurveyInvitations`, `SurveyResponses` (quiz attempts of Learning are survey responses), `SurveyOverrides` |
+| Tax filing (`orchardcore-tax-filing`) | `TaxForms`, `TaxReturns`, `EFileSubmissions` |
+| Messaging (`orchardcore-omnichannel-messaging`) | `MessagingRoutingRules`, `EmailSuppressions` (beside `MessagingBroadcasts`) |
 
 ## Exporting reference schemas
 

@@ -15,6 +15,7 @@ A designed report is a `ReportDesign` and a reusable view a `ReportView`; both a
 | `showInAdminMenu` | Pin the report to the admin **Reports** menu |
 | `sharedUserNames`, `sharedRoles` | Who may run it (`Anonymous` needs `ShareReportsPublicly`, `Authenticated` means every signed-in user) |
 | `allowExport` | Viewers may export (default `true`) |
+| `runOnRequest` | Open with the filters only until the viewer clicks **Run report**; exports, workflow tasks, share link exports and widgets always run it |
 | `ownerId`, `author`, `createdUtc`, `modifiedUtc` | Owner and audit data |
 
 `ReportView` has `displayText`, `description`, `query`, `ownerId`, `author`, `createdUtc`, `modifiedUtc` and `refreshIntervalMinutes` (`0` live, otherwise at least 15).
@@ -26,16 +27,18 @@ A designed report is a `ReportDesign` and a reusable view a `ReportView`; both a
 | `dataSets` | `ReportDataSetReference`: `alias`, `source` (data source name), `dataSet`, `displayName` |
 | `joins` | `ReportJoinDefinition`: `alias` (the joined data set), `type` (`DataJoinType`: `Inner`, `Left`, `Right`, `Full`), `conditions` of `{ leftField, rightField }` |
 | `calculatedFields` | `ReportCalculatedField`: `name`, `label`, `expression` (see `formulas.md`) |
-| `filters` | `ReportFilterDefinition`: `id`, `field`, `stage` (`Rows` or `Result`), `operator` (`DataFilterOperator`, such as `Equals`, `NotEquals`, `In`, `NotIn`, `GreaterThan`, `GreaterThanOrEqual`, `LessThan`, `LessThanOrEqual`, `Between`, `InLastDays`, `InNextDays`, `IsEmpty`, `IsNotEmpty`), `values` (strings), `exposed`, `label`, `control` (`Auto`, `Text`, `Select`, `MultiSelect`, `DateRange`, `NumberRange`, `Boolean`, `RelativeDate`) |
-| `columns` | `ReportColumnDefinition`: `id`, `field`, `label`, `aggregate` (`DataAggregate`: `None`, `Count`, `CountDistinct`, `Sum`, `Average`, `Min`, `Max`, `Median`), `transform` (`DataFieldTransform`: `None`, `Hour`, `Day`, `Week`, `DayOfWeek`, `Month`, `MonthOfYear`, `Quarter`, `Year`), `format` (.NET format string), `hidden`, `shelf` (`Columns` or `Rows`), `colors` (`ReportColumnColors`), `showAs` (`Value`, `PercentOfTotal`, `RunningTotal`, `DifferenceFromPrevious`, `PercentDifference`, `Rank`), `showAsDirection` (`Down`, `Across`, `Table`) |
+| `filters` | `ReportFilterDefinition`: `id`, `field`, `stage` (`Rows` or `Result`), `operator` (`DataFilterOperator`, such as `Equals`, `NotEquals`, `In`, `NotIn`, `GreaterThan`, `GreaterThanOrEqual`, `LessThan`, `LessThanOrEqual`, `Between`, `InLastDays`, `InNextDays`, `IsEmpty`, `IsNotEmpty`), `values` (strings), `exposed`, `label`, `control` (`Auto`, `Text`, `Select`, `MultiSelect`, `DateRange`, `NumberRange`, `Boolean`, `RelativeDate`), `optionSource` (`kind` `Data`, `DataSet` or `List`; `source`, `dataSet`, `valueField`, `textField`; `items` of `{ value, text }`), `allowExclude` |
+| `columns` | `ReportColumnDefinition`: `id`, `field`, `label`, `aggregate` (`DataAggregate`: `None`, `Count`, `CountDistinct`, `Sum`, `Average`, `Min`, `Max`, `Median`), `transform` (`DataFieldTransform`: `None`, `Hour`, `Day`, `Week`, `DayOfWeek`, `Month`, `MonthOfYear`, `Quarter`, `Year`), `format` (.NET format string), `hidden`, `shelf` (`Columns` or `Rows`), `colors` (`ReportColumnColors`), `showAs` (`Value`, `PercentOfTotal`, `RunningTotal`, `DifferenceFromPrevious`, `PercentDifference`, `Rank`), `showAsDirection` (`Down`, `Across`, `Table`), `link` (`url`, `text`, `openInNewTab`) |
 | `sorts` | `ReportSortDefinition`: `columnId`, `descending` |
 | `limit` | Optional row limit |
 
 Fields are referenced as `alias.FieldName` (such as `Article.Owner`); calculated fields by `name`. A result-stage filter's `field` is a column `id`. When any column has an aggregate, rows are grouped by the other columns.
 
-`ReportVisualDefinition`: `id`, `type` (`Table`, `Chart`, `Metrics`, `Pivot`), `title`, `width` (1 to 12), `containerId`, `queryId` (`null` for the main query), `action` (`columnId` and `targets` of `{ visualId, field }`), `chartType` (`Line`, `Bar`, `Doughnut`, `Pie`, `Area`, `HorizontalBar`), `categoryColumnId`, `seriesColumnId`, `valueColumnIds`, `columnIds`, `showTotals`, `showSubtotals`, `stacked`, `showLegend`, `referenceLines` (`columnId`, `kind` of `Average`, `Median` or `Constant`, `value`, `label`).
+`ReportVisualDefinition`: `id`, `type` (`Table`, `Chart`, `Metrics`, `Pivot`), `title`, `width` (1 to 12), `containerId`, `queryId` (`null` for the main query), `action` (`columnId` and `targets` of `{ visualId, field }`), `chartType` (`Line`, `Bar`, `Doughnut`, `Pie`, `Area`, `HorizontalBar`), `categoryColumnId`, `seriesColumnId`, `valueColumnIds`, `columnIds`, `showTotals`, `showSubtotals`, `allowSorting`, `stacked`, `showLegend`, `referenceLines` (`columnId`, `kind` of `Average`, `Median` or `Constant`, `value`, `label`).
 
 `colors` on a column: `headerColor`, `headerBackgroundColor`, `color`, `backgroundColor`, `scale` (`lowColor`, `midColor`, `highColor`, `target`) and `rules` (each `operator` as a `DataFilterOperator`, `values`, `color`, `target`); `target` is `Background` or `Text`. Use hexadecimal colors.
+
+A `RelativeDate` filter's `values` hold a number of days (`"30"`) or a period token (`this:month`, `previous:quarter`, `todate:year`, `last:3:month`, `next:2:week`; units `day`, `week`, `month`, `quarter`, `year`), with the operator `InLastDays`. A column `link` fills `{value}` (the cell) and `{columnId}` (another column of the row) and renders only site paths and `http`, `https`, `mailto` and `tel` addresses.
 
 A column shown as `PercentOfTotal` or `PercentDifference` defaults to the `P1` format unless its own format is a percent format; `Rank` uses `N0`.
 
@@ -43,7 +46,17 @@ Column **Format** defaults: whole numbers `N0`, decimals `#,##0.##`, dates `d`, 
 
 ## ReportDesigns recipe step
 
-The step imports `Groups` first, then `Views`, then `Reports`. Items are matched by `itemId` (letters, digits, `-` and `_`, at most 64 characters) and replaced, or created with that id. `OwnerUserName` sets the owner when a user with that name exists; otherwise `ownerId` is kept; an item with neither belongs to the person who runs the recipe (no owner when the recipe runs at setup with nobody signed in). An item without a valid `itemId` or a `displayText` is a recipe error.
+The step imports `Groups` first, then `Views`, then `Reports`. Items are matched by `itemId` (letters, digits, `-` and `_`, at most 64 characters) and replaced, or created with that id. `OwnerUserName` sets the owner when a user with that name exists; otherwise `ownerId` is kept. An item without a valid `itemId` or a `displayText` is a recipe error.
+
+An item that names no owner the site knows gets the first owner the step allows:
+
+| Step property | Owner |
+| --- | --- |
+| `DefaultOwnerUserName` | That user, when the site has one; otherwise warning 14113 and the next owner |
+| `OwnedBySuperUser` (`true`) | The super user. During setup, the one setup is creating (Orchard Core runs the setup recipe first and puts the user's id and user name in the recipe environment); after setup, the enabled super user the site settings name (otherwise warning 14114) |
+| (none) | The person who runs the recipe, when someone is signed in |
+
+An item that gets none of these (a setup recipe without `OwnedBySuperUser`) has no owner and cannot run. An item given a default owner and no `author` takes the owner's user name. Items that name their own owner keep it. Code that seeds reports outside a request, such as a feature-enabled handler, sets one of the step properties instead of `ownerId` and `author` on each item.
 
 A group (`itemId`, `displayText`, `parentId`, `order`) may name a parent that comes later in the step; a group whose parent is missing or that would nest under itself is imported at the top level. A report names its group by `groupId` (a group in the step or on the site), by `group` (a path such as `"Sales / Regional"`, each name found ignoring case under the previous one and created when missing, which ready-made reports use), or by the legacy `category` (a top-level group, found or created). A report with an unknown `groupId` and neither `group` nor `category` is in no group. Designs are not checked against the site's data sources on import; a missing source is reported when the report runs. Importing a changed or live view drops its stored rows.
 
@@ -133,6 +146,70 @@ A group (`itemId`, `displayText`, `parentId`, `order`) may name a parent that co
 ```
 
 The easiest way to get an exact shape is to build the report in the builder on a site where it works and export it with a deployment plan.
+
+### A setup recipe with links, sorting and a report that waits to be run
+
+A setup recipe ships a starter report owned by the super user setup creates. Each title opens the article's editor through a hidden id column, viewers sort the table by its headers, pick authors by name while the filter compares user ids, and can exclude the authors they pick:
+
+```json
+{
+  "steps": [
+    {
+      "name": "ReportDesigns",
+      "OwnedBySuperUser": true,
+      "Reports": [
+        {
+          "itemId": "recent-articles",
+          "displayText": "Recent articles",
+          "group": "Starter reports",
+          "runOnRequest": true,
+          "query": {
+            "dataSets": [ { "alias": "Article", "source": "Contents", "dataSet": "Article" } ],
+            "filters": [
+              {
+                "id": "period",
+                "field": "Article.CreatedUtc",
+                "stage": "Rows",
+                "operator": "InLastDays",
+                "values": [ "todate:month" ],
+                "exposed": true,
+                "label": "Created",
+                "control": "RelativeDate"
+              },
+              {
+                "id": "author",
+                "field": "Article.Owner",
+                "stage": "Rows",
+                "operator": "In",
+                "values": [],
+                "exposed": true,
+                "label": "Author",
+                "control": "MultiSelect",
+                "allowExclude": true,
+                "optionSource": { "kind": "DataSet", "source": "Users", "dataSet": "Users", "valueField": "UserId", "textField": "UserName" }
+              }
+            ],
+            "columns": [
+              { "id": "id", "field": "Article.ContentItemId", "hidden": true },
+              {
+                "id": "title",
+                "field": "Article.DisplayText",
+                "label": "Title",
+                "link": { "url": "/Admin/Contents/ContentItems/{id}/Edit", "openInNewTab": true }
+              },
+              { "id": "created", "field": "Article.CreatedUtc", "label": "Created" }
+            ],
+            "sorts": [ { "columnId": "created", "descending": true } ]
+          },
+          "visuals": [ { "id": "table", "type": "Table", "columnIds": [ "title", "created" ], "allowSorting": true } ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+A filter whose choices are typed uses `"optionSource": { "kind": "List", "items": [ { "value": "NV", "text": "Nevada" }, { "value": "CA" } ] }`. A site path in a link is written as it is, with no tenant URL prefix added, so on a tenant with a prefix write it into the template (`/sales/Admin/...`).
 
 ### A dashboard with two queries, containers and a click action
 

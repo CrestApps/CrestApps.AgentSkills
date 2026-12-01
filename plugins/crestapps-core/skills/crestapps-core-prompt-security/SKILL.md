@@ -154,7 +154,7 @@ public sealed partial class CanaryPromptSecurityRule : IPromptSecurityRule
         });
     }
 
-    [GeneratedRegex(@"\binternal-canary-123\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 100)]
+    [GeneratedRegex(@"\binternal-canary-123\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex CanaryRegex();
 }
 ```
@@ -163,7 +163,9 @@ public sealed partial class CanaryPromptSecurityRule : IPromptSecurityRule
 builder.Services.TryAddEnumerable(ServiceDescriptor.Singleton<IPromptSecurityRule, CanaryPromptSecurityRule>());
 ```
 
-Evaluate `NormalizedInput` (Unicode FormKC, invisible characters removed, whitespace collapsed) and fall back to `FoldedInput` (homoglyphs folded) only for lookalike attacks. Scores 8 to 12 contribute to an aggregate; 20 or more can block alone. Always set a regex timeout. Return `null` for no match.
+Evaluate `NormalizedInput` (Unicode FormKC, invisible characters removed, whitespace collapsed) and fall back to `FoldedInput` (homoglyphs folded) only for lookalike attacks. Scores 8 to 12 contribute to an aggregate; 20 or more can block alone. Always set a regex timeout; for a `[GeneratedRegex]` allow about a second, as the built-in rules do, because the timeout counts wall-clock time, including the first match compiling the generated code and waits for garbage collection or a busy CPU. Return `null` for no match.
+
+Each built-in rule and output filter pattern gets one second per match. A built-in pattern that still times out counts as a match (the check fails closed): the rule returns its finding with its usual severity and score, the reason "The rule's pattern timed out, so the input is treated as a match." and the metadata `matchTimedOut = true`, and `PromptInjectionPatternDetector` logs a warning; an output filter pattern that times out is treated as matching the reply. A custom blocked pattern (`PromptSecurityOptions.CustomBlockedPatterns`) keeps 100 milliseconds and is skipped with a warning when it times out.
 
 ## Input and Output Enforcement
 
@@ -204,7 +206,7 @@ See `crestapps-core-chat-interactions` for the details and the `allowedImageHost
 
 - **AI sessions**: the AI Profile is the boundary. Tools, MCP connections and agents the profile author attached run for any caller allowed to use the profile, including anonymous ones. No per-user tool check runs at completion time.
 - **Chat Interactions**: saved tool names are caller-controllable, so each send re-checks selectable tools with `IAIToolAccessEvaluator.IsAuthorizedAsync(ClaimsPrincipal user, string toolName)` and drops unauthorized ones with one warning. System and hidden tools are not checked; a `null` user (server-side work) skips the check. The default evaluator allows everything; replace it to enforce permissions.
-- **Approvals**: a tool registered with `RequireApproval()` runs only after the user approves the call in an AG-UI run, and is never offered to a request that cannot ask (see `crestapps-core-ag-ui`).
+- **Approvals**: a tool that requires an approval (`.RequireApproval()` or a `Destructive`, `External` or `Security` kind) runs only after the user approves the call in an AG-UI run, and never runs in a request that cannot ask; the model gets a "was not run" result there (see `crestapps-core-ag-ui`).
 
 ## Choose the Right Extension Point
 
@@ -224,7 +226,8 @@ See `crestapps-core-chat-interactions` for the details and the `allowedImageHost
 
 ## Upgrading Within 2.0 Previews
 
-- The hub's reply check moved into the new protected virtual `ValidateOutputAsync(services, profile, sessionId, prompt, output, handlerContext, cancellationToken)`, which runs the output filter and then the reply guardrail. Override it rather than replacing the output filter when a host needs a different reply policy.
+- The hub's reply check moved into the new protected virtual `ValidateOutputAsync(services, profile, sessionId, prompt, output, handlerContext, cancellationToken)`, which runs the output filter and then the reply guardrail. Override it rather than replacing the output filter when a host needs a different reply policy. It now gets the caller's cancellation token, so a check waiting on a throttled guardrail model stops when the caller leaves, and that answer is not saved.
+- Built-in patterns allow one second per match instead of 100 to 250 milliseconds, and a timeout counts as a match instead of failing the chat turn with a `RegexMatchTimeoutException`.
 
 - `DefaultAIVisitorIdentityResolver` no longer trusts `X-Forwarded-For`. Configure `UseForwardedHeaders` with `KnownProxies`/`KnownNetworks` behind a proxy.
 - Blank messages, template prompts, speech methods and AG-UI resumes now count against the message limit; a host that overrides `EvaluateMessageRateLimitAsync` sees them all.

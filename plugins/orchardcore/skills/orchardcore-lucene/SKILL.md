@@ -366,3 +366,11 @@ public sealed class Startup : StartupBase
 Lucene automatically maps text fields with a `.keyword` suffix as `stored` values in the index, unless the document is already explicitly stored. Values longer than 256 characters are ignored. This enables any `TextField` to be searched using term queries by appending `.keyword` to the field name.
 
 For example, to query by the exact `DisplayText` value, use `Content.ContentItem.DisplayText.keyword` in a `term` query.
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Lucene: Full-Text Search With No External Service](https://www.youtube.com/watch?v=RLkyujWEYRY)
+- [Lucene and Elasticsearch Queries: Search From a Saved Query](https://www.youtube.com/watch?v=oXM2A97Hvio)
+- [Lucene Query Syntax: Write Precise Search Queries](https://www.youtube.com/watch?v=Q7wsGKFBbMw)

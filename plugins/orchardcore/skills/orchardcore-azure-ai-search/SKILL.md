@@ -272,7 +272,7 @@ public sealed class Startup : StartupBase
     {
         services.AddAzureAISearchIndexingSource("CustomSource", o =>
         {
-            o.DisplayName = S["Custom Source"];
+            o.DisplayName = S["Custom source"];
             o.Description = S["Create an Azure AI Search index based on a custom data source."];
         });
     }
@@ -437,6 +437,6 @@ When `OrchardCore.Search` is enabled alongside Azure AI Search:
 
 - Rename the `OrchardCore_AzureAISearch` section to `OrchardCore:Search:AzureAISearch` (the old name is still read; the new one wins when both exist).
 - Replace `IOptions<AzureAISearchDefaultOptions>` with `IOptionsMonitor<AzureAISearchDefaultOptions>` and read `CurrentValue`; settings changes no longer release the shell.
-- The 3.x permission `AzureAISearchPermissions.ManageAzureAISearchISettings` (stored name `ManageAzureAISearchISettings`) is now `ManageAzureAISearchSettings`, for both the member and the stored name. Re-grant **Manage Azure AI Search Settings** to non-administrator roles that had it.
+- The 3.x permission `AzureAISearchPermissions.ManageAzureAISearchISettings` (stored name `ManageAzureAISearchISettings`) is now `ManageAzureAISearchSettings`, for both the member and the stored name. Re-grant **Manage Azure AI Search settings** to non-administrator roles that had it.
 - `OrchardCore.Search.Permissions.QuerySearchIndex` was removed; use `IndexingPermissions.QuerySearchIndex`.
 - Saved API keys keep working. `AzureAISearchDefaultSettings` gains `ApiKeySecretName`; code reading `ApiKey` directly must honor it, or read `IOptionsMonitor<AzureAISearchDefaultOptions>`.

@@ -31,7 +31,7 @@ Settings records are catalog entries in the `ServiceDesk` YesSql collection (`Ti
 }
 ```
 
-A site already has seeded statuses and priorities (created on first enable when none exist). Importing new records with other ids adds to them; update the seeded ones by exporting them first (**Tools → Deployments**) to learn their ids.
+A site already has seeded statuses and priorities (created on first enable when none exist). Importing new records with other ids adds to them; update the seeded ones by exporting them first (**Tools > Deployments**) to learn their ids.
 
 ## Desks
 
@@ -304,4 +304,4 @@ With Ticket Web Form on, `TicketFormWidget` (a `Widget`-stereotype type with `Ti
 
 ## Help Desk Starter Recipe
 
-`HelpDeskStarter` (**Help desk starter**, `help-desk-starter.recipe.json` in the Tickets module, not a setup recipe) runs: `feature` (Business Hours, Service Levels, Tickets, Content Fields, Taxonomies, Workflows), `BusinessHoursSchedules` (**Help desk hours**, weekdays 08:00 to 18:00 New York), `ServiceLevelPolicies` (**Standard help desk**, scope `Tickets`, targets by priority name), `TicketDesks` (Support for customers, IT internal with round robin), `ContentDefinition` (`ITRequest` type with conditional questions and an outage answer), `content` (**IT categories** taxonomy: Hardware > Laptop, Printer; Software > Access request; Network) and `WorkflowType` (two disabled examples: escalate on a breached target with a note, and note a ticket reopened by its requester). Run it under **Tools → Recipes**.
+`HelpDeskStarter` (**Help desk starter**, `help-desk-starter.recipe.json` in the Tickets module, not a setup recipe) runs: `feature` (Business Hours, Service Levels, Tickets, Content Fields, Taxonomies, Workflows), `BusinessHoursSchedules` (**Help desk hours**, weekdays 08:00 to 18:00 New York), `ServiceLevelPolicies` (**Standard help desk**, scope `Tickets`, targets by priority name), `TicketDesks` (Support for customers, IT internal with round robin), `ContentDefinition` (`ITRequest` type with conditional questions and an outage answer), `content` (**IT categories** taxonomy: Hardware > Laptop, Printer; Software > Access request; Network) and `WorkflowType` (two disabled examples: escalate on a breached target with a note, and note a ticket reopened by its requester). Run it under **Tools > Recipes**.

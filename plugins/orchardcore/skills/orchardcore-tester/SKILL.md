@@ -170,7 +170,7 @@ PORT=$(cat .orchardcore-port)
 playwright-cli --browser webkit open "http://localhost:$PORT/"
 playwright-cli snapshot
 # Fill Site Name, User Name, Email; choose Blog in the recipe dropdown;
-# set Password and PasswordConfirmation with the native setter; click Finish Setup.
+# set Password and PasswordConfirmation with the native setter; click Finish setup.
 ```
 
 ## Step 4: Test Features
