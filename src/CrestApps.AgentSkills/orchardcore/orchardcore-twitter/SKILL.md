@@ -197,3 +197,9 @@ limits and policies.
 - Plain `ConsumerSecret` and `AccessTokenSecret` values from configuration are now honored; in 3.x they had to be already protected and were otherwise ignored.
 - `TwitterClient` no longer fails after its first request; it no longer overwrites the shared settings' encrypted secrets with decrypted values.
 - Saved secrets keep working. Code reading `TwitterSettings.ConsumerSecret` or `AccessTokenSecret` directly must also honor `ConsumerSecretSecretName` and `AccessTokenSecretSecretName`.
+
+## Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [X (Twitter): Sign In With X and Post From Workflows](https://www.youtube.com/watch?v=qKNr76AGAiM)

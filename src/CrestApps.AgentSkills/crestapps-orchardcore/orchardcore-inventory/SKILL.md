@@ -157,7 +157,7 @@ The `StockLocations` step imports the site's own locations (`Locations`, each wi
 ## Back-in-stock alerts and purchase orders
 
 - **StockAlerts:** `StockAlertForm` shows on a sold-out product's page; `POST stock/alerts` records a `StockAlert` (limited per email and per IP); `BackInStockAlertHandler` emails waiting requests when `BackInStock`, through the store's `stock-alert` email template (`StockItem` record). Alerts take part in personal data export and erasure.
-- **PurchaseOrders:** **Commerce > Purchase orders** (`purchase-orders`) manages `PurchaseOrder` records (`Number` such as `PO-261019-K3QZ7`, from the `Inventory.PurchaseOrder` series of the shared `INumberSequence`, `Supplier`, `LocationId`, `Currency`, `Lines` with `Ordered`, `Received`, `UnitCost`, `Status`: `Draft`, `Ordered`, `PartiallyReceived`, `Received`, `Canceled`). `PurchaseOrderReceiver.ReceiveAsync` receives through `IInventoryService.ReceiveAsync`. Suppliers are not emailed.
+- **PurchaseOrders:** **Commerce > Purchase Orders** (`purchase-orders`) manages `PurchaseOrder` records (`Number` such as `PO-261019-K3QZ7`, from the `Inventory.PurchaseOrder` series of the shared `INumberSequence`, `Supplier`, `LocationId`, `Currency`, `Lines` with `Ordered`, `Received`, `UnitCost`, `Status`: `Draft`, `Ordered`, `PartiallyReceived`, `Received`, `Canceled`). `PurchaseOrderReceiver.ReceiveAsync` receives through `IInventoryService.ReceiveAsync`. Suppliers are not emailed.
 
 ## Inventory API
 

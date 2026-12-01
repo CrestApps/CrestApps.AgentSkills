@@ -20,6 +20,8 @@ Every Orchard Core 4.0 admin page that lists items (content items, users, featur
 
 Exactly these values exist; templates can restyle them but cannot register more layouts.
 
+In the redesigned TheAdmin (4.0) both layouts render the list as a card with a toolbar in the admin scheme's primary color and, in the Grid layout, sentence case column headers (write column titles in sentence case: `Content item ID`, not `Content Item Id`). Nested dropdown actions such as **Localizations** expand inside the containing actions menu, opening a submenu keeps the menu open, and menus never open under the fixed top bar. On small screens the list filters and badges wrap instead of overflowing.
+
 ## Ownership
 
 | Layer | Responsibility |
@@ -180,7 +182,7 @@ The full controller, views, and templates are in `references/admin-lists-example
 | `Pager`, `PageSize` | Pager shape; a separately placed page size selector (set `ShowPageSizeSelector = false` on the pager to avoid rendering it twice). |
 | `Header` | Options editor shape whose `Summary` and `Actions` zones render above the rows (content items, users). |
 | `Toolbar`, `ShowToolbar`, `ShowSelectAll`, `BulkActions`, `ToolbarActions` | Supply a custom toolbar, or let the list build `AdminListToolbar` from the rows, pager, and bulk actions. |
-| `Search`, `Actions` | Search-bar shape (e.g. `AdminListSearch` with `Name`, `Value`, `Placeholder`, `Id`, `SubmitName`, `Autofocus`, and a `Filters` zone) and the page buttons the layout places at the top of the list, for example `Actions = await _shapeFactory.CreateAsync("LayersCreateButton")` rendering a `btn btn-secondary create` **Add Layer** link. |
+| `Search`, `Actions` | Search-bar shape (e.g. `AdminListSearch` with `Name`, `Value`, `Placeholder`, `Id`, `SubmitName`, `Autofocus`, and a `Filters` zone) and the page buttons the layout places at the top of the list, for example `Actions = await _shapeFactory.CreateAsync("LayersCreateButton")` rendering a `btn btn-secondary create` **Add layer** link. |
 | `Layout`, `ShowLayoutSelector` | Force a layout (e.g. while rows are drag-sorted) and hide the selector. |
 | `Data` | Values for column providers, e.g. `ContentsAdminList.ContentTypesKey`. |
 | `RowsAttributes`, `ItemCssClass`, `ListOptions`, `GridOptions`, `EmptyMessage` | Presentation. |
@@ -227,7 +229,7 @@ The default `IAdminListItemDisplayManager<TModel>` delegates to `IDisplayManager
 ```
 
 - Whole-row templates such as `Content-BlogPost.SummaryAdmin.cshtml` affect only `List`; customize grid cells with `AdminListCell-{ListName}-{Column}.cshtml`, which receives `Row` and `Column`. The grid only creates `AdminListCell` shapes for overridden cells (see `CellRenderings`).
-- Rows that are not list rows can still follow the actions layout: `Widget.SummaryAdmin` (**Design → Widgets** zones), `MenuItem.Admin` (menu editor) and `Content.TermAdmin` (taxonomy editor) add their Edit/Add/Delete buttons to the `Actions` zone and render `@await DisplayAsync(await Factory.CreateAdminListActionsAsync((IShape)Model))`. A template can add markup to its own zone with `await ((IShape)((IZoneHolding)Model).Zones["Actions"]).AddAsync(html)`.
+- Rows that are not list rows can still follow the actions layout: `Widget.SummaryAdmin` (**Design → Widgets** zones), `MenuItem.Admin` (menu editor), `Content.TermAdmin` (taxonomy editor) and `MenuItem.TreeSummary` (admin menu nodes: Edit and Delete in `Actions`, Enable or Disable in `ActionsMenu`) add their buttons to the `Actions` zone and render `@await DisplayAsync(await Factory.CreateAdminListActionsAsync((IShape)Model))`. A template can add markup to its own zone with `await ((IShape)((IZoneHolding)Model).Zones["Actions"]).AddAsync(html)`.
 - The users row reads like a content row: the user name is a title link (not a heading), the email an outlined badge, and `UserRolesMeta` is placed in `Meta` for `SummaryAdmin` (it was `Description`) and in `Roles` for `SummaryAdminGrid`. `UserDisplayName.SummaryAdminGrid` renders a user (such as a content item's author) as the same badge in the Grid layout.
 - The content items row now places the title link and type badge as `ContentsTitle_SummaryAdmin` and `ContentsType_SummaryAdmin` in the `Title` and `Type` zones.
 - The Actions cell renders the row's `Actions` and `ActionsMenu` zones through `AdminListActions`; moving an action shape to another zone removes it from that cell.
@@ -291,7 +293,7 @@ Shipped defaults come from `AdminListOptions`, bound per tenant from `OrchardCor
 }
 ```
 
-**Settings → Admin** overrides them with **List layout**, **Actions layout** (each with **Use configuration default**; the actions layout also drives the edit page action bar, see `orchardcore-admin-edit-views`), and **Let users choose the layout of a list**, stored on `AdminSettings`:
+**Settings → Admin** overrides them with **List layout** (in the **Lists** card), **Actions layout** (in the **Appearance** card; each with **Use configuration default**; the actions layout also drives the edit page action bar, see `orchardcore-admin-edit-views`), and **Let users choose the layout of a list**, stored on `AdminSettings`:
 
 ```json
 {
@@ -343,6 +345,7 @@ Mark the rows container with `rows-*` attributes (e.g. `rows-id="rewrite-rules-s
 4. **Never wrap `ActionsMenu` items in `<li>`**: the dropdown sits inside the row's `<li>` in the List layout, the HTML parser hoists the nested `<li>` out, and the menu renders empty with stray links under the list.
 5. **No viewport classes such as `d-md-none` in row Razor**: the grid stacks through a container query on the list itself, because the admin sidebar makes the viewport a poor proxy for the list width.
 6. **Rows are built while the view renders**, from the `AdminList` displaying event, so driver queries and exceptions surface at render time, not in the controller.
+7. **Keep filter shapes flat**: a filters shape placed in the toolbar (for example `UsersAdminListFilters`) renders one `<div class="btn-group filter">` of `selectpicker` selects, without an extra wrapper, so the toolbar strip (`div.admin-list-toolbar-strip`) can wrap the filters and move the count under them on small screens.
 
 ## Checking a List
 
@@ -354,7 +357,7 @@ Check every list page in both layouts and both actions layouts (Buttons and Menu
 - Before, controllers built row shapes (`BuildDisplayAsync(item, updater, "SummaryAdmin")`) and views looped over them. Now controllers assign raw records to `AdminListContext<TModel>.Source` and the list builds rows.
 - Built-in listing collections (`ListContentsViewModel.ContentItems`, `Users`, `Queries`, ...) now hold raw records, not row shapes or model/shape pairs; custom templates reading them must adapt. `ContentsAdminList.cshtml` renders through `ListContentsViewModel.List`.
 - Add `SummaryAdminGrid` locations to existing row drivers, or their content is missing from the grid.
-- `AdminSettings.ListActionsLayout` (4.0 previews) is now `AdminSettings.ActionsLayout`, labelled **Actions layout**, and also controls the edit page action bar. Update recipes and tests; the old stored value is not migrated.
+- `AdminSettings.ListActionsLayout` (4.0 previews) is now `AdminSettings.ActionsLayout`, labelled **Actions layout** (in the **Appearance** card of **Settings → Admin**), and also controls the edit page action bar. Update recipes and tests; the old stored value is not migrated.
 - Audit trail rows now have `Event`, `Category`, `Details`, and `Actions` columns; `AuditTrailEventTags_SummaryAdmin` was replaced by `AuditTrailEventName_SummaryAdmin` (`EventName` zone) and `AuditTrailEventCategory_SummaryAdmin` (`EventCategory` zone).
 
 ## Related Skills

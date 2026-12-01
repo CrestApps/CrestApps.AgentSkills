@@ -1,0 +1,63 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "const": "SurveyResponses",
+      "description": "Recipe step discriminator. Must be \u0027SurveyResponses\u0027."
+    },
+    "Responses": {
+      "type": "array",
+      "items": {
+        "type": [
+          "null",
+          "object"
+        ],
+        "properties": {
+          "SurveyName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The technical name of the survey."
+          },
+          "VersionNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The version the response is on; the site must have it."
+          },
+          "UserName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The user name of an identified respondent; the user must be on the site. Left out for anonymous responses."
+          },
+          "GradedByUserName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The user name of the grader."
+          },
+          "CollectorName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the collector the response came through; matched by name, then by CollectorId, then the survey\u0027s default collector."
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "SurveyName",
+          "VersionNumber"
+        ]
+      },
+      "description": "The responses, matched by id."
+    }
+  },
+  "required": [
+    "name",
+    "Responses"
+  ],
+  "additionalProperties": true
+}

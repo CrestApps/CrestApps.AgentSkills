@@ -37,12 +37,44 @@
             "minimum": 1,
             "description": "The check number."
           },
+          "payee": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "properties": {
+              "kind": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The party kind, such as Staff or User."
+              },
+              "id": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The party\u0027s id in its kind."
+              }
+            },
+            "additionalProperties": true,
+            "description": "Who was paid, when the payee is a party the site knows."
+          },
           "payeeName": {
             "type": [
               "null",
               "string"
             ],
             "description": "The payee\u0027s name."
+          },
+          "payeeAddress": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": true,
+            "description": "The payee\u0027s address as printed: addressLine1, addressLine2, city, region, postalCode, country (two-letter code) and the other address parts."
           },
           "amount": {
             "type": "number",
@@ -56,10 +88,8 @@
             "description": "The three-letter currency code."
           },
           "checkDate": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": "string",
+            "format": "date",
             "description": "The check date, yyyy-MM-dd."
           },
           "memo": {
@@ -94,14 +124,35 @@
               "Reissued",
               "Stale"
             ],
-            "description": "The status."
+            "description": "The status. A Queued check, still waiting for its number, is refused."
           },
           "issuedUtc": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the check was issued (UTC)."
+          },
+          "printedUtc": {
             "type": [
               "null",
               "string"
             ],
-            "description": "When the check was issued (UTC)."
+            "format": "date-time",
+            "description": "When the check was last printed (UTC)."
+          },
+          "closedUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "When the check was voided, stopped, reissued or went stale (UTC)."
+          },
+          "statusReason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why the check was voided, stopped or reissued."
           },
           "clearedOn": {
             "type": [
@@ -109,6 +160,67 @@
               "string"
             ],
             "description": "The date the bank paid it, yyyy-MM-dd."
+          },
+          "clearedFrom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "Issued",
+                  "Printed",
+                  "Voided",
+                  "StopPayment",
+                  "Cleared",
+                  "Reissued",
+                  "Stale"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The status the check had before it cleared; un-clearing returns it there."
+          },
+          "voidedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The date it was voided, yyyy-MM-dd."
+          },
+          "reissuedById": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The id of the check that replaced this one."
+          },
+          "reissueOfId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The id of the check this one replaced."
+          },
+          "numbering": {
+            "type": "string",
+            "enum": [
+              "Next",
+              "AtPrint",
+              "Handwritten"
+            ],
+            "description": "How the check got its number: the account\u0027s series, a print run on pre-printed stock, or written by hand."
+          },
+          "isSpoiled": {
+            "type": "boolean",
+            "description": "Whether it is a sheet that misprinted in a print run, kept voided so its number is never used again."
+          },
+          "spoiledForId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The id of the check a spoiled sheet was printed for."
           }
         },
         "required": [

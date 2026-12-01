@@ -17,7 +17,7 @@ You are an Orchard Core expert. Generate security and authorization configuratio
 
 - Orchard Core authorizes with permissions granted to roles. Check them with `IAuthorizationService.AuthorizeAsync(User, permission[, resource])`.
 - Declare permissions as static fields on a `*Permissions` class (usually in an `Abstractions` or `Core` project, so other modules can reference them without depending on your module) and return them from an `IPermissionProvider`.
-- `Permission.Description` is a `LocalizationSource` in 4.0. Create it with `LocalizationSource.Create("text", typeof(DeclaringType))` or `LocalizationSource.Create<DeclaringType>("text")` so the PO-file context is preserved. The constructors taking a `string` description are `[Obsolete]` and create context-free descriptions.
+- `Permission.Description` is a `LocalizationSource` in 4.0. Create it with `LocalizationSource.Create("text", typeof(DeclaringType))` or `LocalizationSource.Create<DeclaringType>("text")` so the PO-file context is preserved. The constructors taking a `string` description are `[Obsolete]` and create context-free descriptions. A source is never serialized, so `Description` is not part of the JSON of a `Permission` or a `PermissionTemplate`.
 - Declare a family of dynamic permissions (per role, per content type, per index) with a `PermissionTemplate` and its `CreateDynamicPermission(...)`, not with a `Permission` holding `{0}` placeholders (see `orchardcore-permission-providers`).
 - Mark dangerous permissions with `isSecurityCritical: true`.
 - Content permissions (`ViewContent`, `EditContent`, `PublishContent`, `DeleteContent`, and their `Own` variants) live in `OrchardCore.Contents.CommonPermissions`; pass the content item as the resource so dynamic per-type permissions apply.
@@ -290,3 +290,11 @@ Minimal APIs use `.DisableAntiforgery()` together with the `Api` scheme.
 - `new Permission(name, "string description", ...)` is `[Obsolete]`; pass a `LocalizationSource`. Dynamic permission templates are `PermissionTemplate` instances (for example `ContentTypePermissionsHelper.PermissionTemplates` values), and `ContentTypePermissionsHelper.CreateDynamicPermission(...)`/`ConvertToDynamicPermission(...)` are `[Obsolete]` in favor of `CreateDynamicPermissionOf(...)`/`GetPermissionTemplate(...)`.
 - The `OrchardCore_Security` and `OrchardCore_ReverseProxy` configuration sections are now `OrchardCore:Security` and `OrchardCore:ReverseProxy` (old names still work but are deprecated).
 - API `401`/`403` responses now have a Problem Details body instead of an empty one.
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Secure Your Site: A Checklist for Administrators](https://www.youtube.com/watch?v=PxKUWRXGKas)
+- [Roles and Permissions: Control Who Can Do What](https://www.youtube.com/watch?v=Jz57DRQlIts)
+- [Content Permissions: By Content Type and by Owner](https://www.youtube.com/watch?v=dm2dLVWDg08)

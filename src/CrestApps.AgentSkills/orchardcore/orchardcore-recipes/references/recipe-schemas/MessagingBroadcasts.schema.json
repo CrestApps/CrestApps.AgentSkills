@@ -26,11 +26,18 @@
           },
           "Channel": {
             "type": "string",
-            "description": "The channel the broadcast is sent on, such as \u0027sms\u0027."
+            "description": "The channel the broadcast is sent on, such as \u0027sms\u0027 or \u0027email\u0027."
           },
           "ServiceAddress": {
             "type": "string",
             "description": "The address the broadcast is sent from, such as the business phone number."
+          },
+          "Subject": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The subject line sent to every recipient, on a channel that has one, such as email."
           },
           "Body": {
             "type": "string",

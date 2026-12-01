@@ -1,6 +1,6 @@
 ---
 name: orchardcore-placement
-description: Skill for configuring Orchard Core placement, including placement.json, tabs, cards, columns, groups, alternates, wrappers, positions with before, after, start and end sentinels, placement precedence, dynamic placement providers, and fluent location syntax in display drivers. Use this skill when requests mention Orchard Core Placement, Configure Orchard Core placement, Placement string format, Segment meanings, Important ordering rules, Valid examples, or closely related Orchard Core implementation, setup, extension, or troubleshooting work. Strong matches include work with PlacementLocationBuilder, IShapePlacementProvider, IPlacementInfoResolver, PlacementInfo, IBuildShapeContext, ShapePlacementContext, ContentPart_Edit, TextField, differentiators, placement.json. It also helps with placement examples, editor grouping, and the code patterns captured in this skill.
+description: Skill for configuring Orchard Core placement, including placement.json, tabs, cards (the cards of every admin form, the Card and CardContainer shapes, split editor shapes), columns, groups, alternates, wrappers, positions with before, after, start and end sentinels, placement precedence, dynamic placement providers, and fluent location syntax in display drivers. Use this skill when requests mention Orchard Core Placement, Configure Orchard Core placement, Placement string format, Segment meanings, Important ordering rules, Valid examples, or closely related Orchard Core implementation, setup, extension, or troubleshooting work. Strong matches include work with PlacementLocationBuilder, IShapePlacementProvider, IPlacementInfoResolver, PlacementInfo, IBuildShapeContext, ShapePlacementContext, ContentPart_Edit, TextField, differentiators, placement.json. It also helps with placement examples, editor grouping, and the code patterns captured in this skill.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -342,8 +342,10 @@ return Initialize<MyViewModel>("MyShape_Edit", model =>
 {
     model.Value = value;
 })
-.Location(c => c.Zone("Content", "4").Card("Interaction", "1"));
+.Location(c => c.Zone("Content", "4").Card(S["Interaction"], "1"));
 ```
+
+Drivers localize the card name, which is its title (sentence case). Card names written in placement files and `.Location("...")` strings aren't localized.
 
 ### Fluent tab, card, and column placement
 
@@ -354,8 +356,8 @@ return Initialize<MyViewModel>("MyShape_Edit", model =>
 })
 .Location(c => c
     .Zone("Content", "4")
-    .Tab("Capabilities", "8")
-    .Card("Tools", "3")
+    .Tab(S["Capabilities"], "8")
+    .Card(S["Tools"], "3")
     .Column("Col", "2", "4"));
 ```
 
@@ -442,11 +444,21 @@ public sealed class Startup : StartupBase
 - Shapes without any grouping fall into a default `Content` group as soon as other shapes in the zone use groupings.
 - The shape position (`:N`) orders shapes inside a group; the group position (`;N`) orders the tabs, cards, or columns themselves. In `Parts:2#Settings;1`, the shape is at position 2 and the `Settings` tab is at group position 1.
 - When placing display-driver editor shapes into cards, prefer keeping everything inside the `Content` zone unless Orchard specifically expects another zone.
-- In CrestApps-style editors, a card-only placement such as `Content:4%Interaction;1` is valid and preferred over inventing custom zones like `Interaction:10`.
+- A card-only placement such as `Content:4%Interaction;1` is valid and preferred over inventing custom zones like `Interaction:10`.
+
+## Cards in admin forms (Orchard Core 4.0)
+
+Every admin form groups its fields in cards, and every card comes from placement (content item editors are not grouped in cards):
+
+- Editor shapes of display drivers (site settings, users, content type, part and field settings, workflow activities, deployment steps, view model editors of admin pages) declare their card: `.Location(l => l.Zone("Content", "1").Card(S["Server"], "10"))`.
+- Placement files move a shape to another card: `"place": "Content:5%Server;10"`, or into a tab and card: `"place": "Content:1#Providers;10%Default provider;10"`.
+- A content zone renders a card even when all its shapes are in a single card; shapes in no card render as they are (the `Content` group).
+- TheAdmin renders the `CardContainer` shape (`div.ocat-cards`) and one `Card` shape per card: a `<fieldset>` titled by its `<legend>`, styled as a Bootstrap card, always expanded, or a plain fieldset inside a tab. A card whose shapes render nothing is hidden. Override `Card.cshtml` and `CardContainer.cshtml` in an admin theme to render cards differently.
+- Some shipped editor shapes were split into one shape per card, for example `Settings_Edit__Site`, `Settings_Edit__TimeZone`, `Settings_Edit__Pagination`, `Settings_Edit__Resources` and `Settings_Edit__Cache` for the general settings, or `AdminSettings_Edit`, `AdminSettings_Edit__Navigation` and `AdminSettings_Edit__Lists` for the admin settings. Template overrides and placement rules targeting the former single shape must be updated.
 
 ## Content editor action positions
 
-The content item editor renders **Cancel** first, then the shapes of its `Actions` zone in position order, so the main action (**Publish**) is last. Since Orchard Core 4.0 final the built-in shapes are: `ContentPreview_Button` `Actions:5`, `Content_DeleteButton` `Actions:10`, `Content_UnpublishButton` `Actions:20`, **Archive Later** (`ArchiveLaterPart_Edit`) `Actions:20.5`, **Publish Later** (`PublishLaterPart_Edit`) `Actions:25`, `Content_UserTaskButton` `Actions:28`, `Content_SaveDraftButton` `Actions:30`, `Content_PublishButton` `Actions:40`. They used to be Publish `10`, Delete `40`, Preview `after`, Archive Later `10.5`, Publish Later `10` and the user task buttons `30`, so re-check rules that position shapes next to them. A custom secondary action goes between `5` and `35` with the `action-bar-secondary` class:
+The content item editor renders **Cancel** first, then the shapes of its `Actions` zone in position order, so the main action (**Publish**) is last. Since Orchard Core 4.0 final the built-in shapes are: `ContentPreview_Button` `Actions:5`, `Content_DeleteButton` `Actions:10`, `Content_UnpublishButton` `Actions:20`, **Archive later** (`ArchiveLaterPart_Edit`) `Actions:20.5`, **Publish later** (`PublishLaterPart_Edit`) `Actions:25`, `Content_UserTaskButton` `Actions:28`, `Content_SaveDraftButton` `Actions:30`, `Content_PublishButton` `Actions:40`. They used to be Publish `10`, Delete `40`, Preview `after`, Archive Later `10.5`, Publish Later `10` and the user task buttons `30`, so re-check rules that position shapes next to them. A custom secondary action goes between `5` and `35` with the `action-bar-secondary` class:
 
 ```json
 {

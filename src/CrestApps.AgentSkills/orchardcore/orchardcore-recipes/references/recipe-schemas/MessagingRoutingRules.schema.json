@@ -1,0 +1,152 @@
+{
+  "type": "object",
+  "description": "Creates or updates the messaging routing rules, matched by ItemId. A rule assigns a conversation nobody owns to an agent picked from a queue, teams, roles or named users.",
+  "properties": {
+    "name": {
+      "type": "string",
+      "const": "MessagingRoutingRules",
+      "description": "Recipe step discriminator. Must be \u0027MessagingRoutingRules\u0027."
+    },
+    "Rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "description": "A rule that assigns conversations nobody owns to an agent.",
+        "properties": {
+          "ItemId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Optional unique identifier of the record. When it matches a stored record, that record is updated. Otherwise a new record is created under this identifier, so references to it from other entries and steps keep resolving."
+          },
+          "DisplayText": {
+            "type": "string",
+            "description": "The rule\u0027s name."
+          },
+          "Description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the rule is for."
+          },
+          "Enabled": {
+            "type": "boolean",
+            "description": "Whether the rule is used. Defaults to true."
+          },
+          "Order": {
+            "type": "integer",
+            "description": "The rule\u0027s place among the rules; a lower number is tried first."
+          },
+          "Triggers": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "When the rule is tried, a comma-separated list of NewConversation, ContactReplied, StartedWithoutAgent and Waiting, or their flag value."
+          },
+          "WaitingMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many minutes a contact\u0027s message waits before the Waiting sweep tries the rule."
+          },
+          "Channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The channels the rule takes, such as \u0027sms\u0027. Empty takes every channel."
+          },
+          "ServiceAddresses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The business addresses the rule takes, normalized for their channel. Empty takes every address."
+          },
+          "QueueIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The queues the rule takes conversations of. Empty takes any queue and none."
+          },
+          "CampaignIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The campaigns the rule takes conversations of. Empty takes any campaign and none."
+          },
+          "CandidateSource": {
+            "type": "string",
+            "enum": [
+              "QueueSignedIn",
+              "QueueMembers",
+              "Teams",
+              "Roles",
+              "Users"
+            ],
+            "description": "Where the agents come from. Defaults to QueueSignedIn."
+          },
+          "CandidateQueueId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The queue for the QueueSignedIn and QueueMembers sources. Empty uses the conversation\u0027s own queue."
+          },
+          "TeamIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The teams for the Teams source."
+          },
+          "RoleNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The roles for the Roles source."
+          },
+          "UserIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The user ids for the Users source."
+          },
+          "Strategy": {
+            "type": "string",
+            "enum": [
+              "RoundRobin",
+              "LeastOpenConversations",
+              "LeastLoaded"
+            ],
+            "description": "How one agent is picked. Defaults to RoundRobin."
+          },
+          "OnlyAvailableAgents": {
+            "type": "boolean",
+            "description": "Whether only agents available for messaging can be picked. Defaults to true."
+          },
+          "RespectMaxConcurrent": {
+            "type": "boolean",
+            "description": "Whether agents at their conversation limit are skipped. Defaults to true."
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "DisplayText"
+        ]
+      },
+      "description": "The records to create, or to update when their ItemId matches a stored record."
+    }
+  },
+  "required": [
+    "name",
+    "Rules"
+  ],
+  "additionalProperties": true
+}

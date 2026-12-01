@@ -194,7 +194,7 @@ public sealed class VenueQueries
 
 ## Conditional Fields
 
-Every field's settings gain **Show this field when**, stored as `ConditionalFieldSettings.ShowWhen` (a `ConditionRule` from `CrestApps.OrchardCore.Conditions`: `Match` `All` or `Any`, and `Conditions` of `Source`, `Operator`, `Values`). A source is another field as `{TypePartName}.{FieldName}` or a module-provided value name (such as the Tickets `TicketCategory`). Operators: `Is`, `IsNot`, `IsOneOf`, `IsNoneOf`, `IsEmpty`, `IsNotEmpty`, `Contains`, `GreaterThan`, `LessThan`, `IsOrUnder`.
+Every field's settings gain **Show this field when**, stored as `ConditionalFieldSettings.ShowWhen` (a `ConditionRule` from `CrestApps.OrchardCore.Conditions`: `Match` `All` or `Any`, `Conditions` of `Source`, `Operator`, `Values`, and nested `Groups`). A source is another field as `{TypePartName}.{FieldName}` or a module-provided value name (such as the Tickets `TicketCategory`). Operators: `Is`, `IsNot`, `IsOneOf`, `IsNoneOf`, `IsEmpty`, `IsNotEmpty`, `Contains`, `NotContains`, `StartsWith`, `EndsWith`, `GreaterThan`, `GreaterThanOrEqual`, `LessThan`, `LessThanOrEqual`, `Between`, `CountAtLeast`, `CountAtMost`, `IsOrUnder` (see [references/conditional-fields.md](references/conditional-fields.md)).
 
 ```csharp
 using CrestApps.OrchardCore.Conditions;

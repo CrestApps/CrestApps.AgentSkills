@@ -215,7 +215,7 @@ Saving a deployment plan with the **Shipping zones** step returned a 500 before 
 | Permission | Allows | Default roles |
 | --- | --- | --- |
 | `ManageShipping` | Zones, methods and **Settings > Commerce > Shipping** | Administrator, Store manager |
-| `FulfillOrders` | Shipments on an order's page, labels, and (with Fulfillment Partners) sending orders to partners and **Commerce > Fulfillment requests** | Administrator, Store manager, Warehouse |
+| `FulfillOrders` | Shipments on an order's page, labels, and (with Fulfillment Partners) sending orders to partners and **Commerce > Fulfillment Requests** | Administrator, Store manager, Warehouse |
 
 `ShippingPermissions` moved from the module to `CrestApps.OrchardCore.Shipping.Core` (same namespace `CrestApps.OrchardCore.Shipping`), so other modules can check `FulfillOrders` without referencing the Shipping module.
 

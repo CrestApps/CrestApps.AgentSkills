@@ -1,6 +1,6 @@
 ---
 name: orchardcore-fulfillment
-description: Skill for the CrestApps Orchard Core Fulfillment Partners engine (CrestApps.OrchardCore.Fulfillment), which sends paid orders to outside fulfillment companies such as print-on-demand services. Covers the feature (depends on Commerce, Orders and Shipping), Settings > Commerce > Fulfillment partners, assigning lines to one partner with ClaimLinesAsync, reserving units in a pending shipment, sending once under the order's lock, FulfillmentRequest statuses and reasons, retries, the Needs attention notification, automatic sending with FulfillmentSettings and the background task, the order card and Commerce > Fulfillment requests, writing a partner with IFulfillmentProvider, FulfillmentOrder, FulfillmentLineClaim and FulfillmentSubmitResult, credentials, permissions and recipes. Use it when requests mention fulfillment partners, print on demand, dropshipping or a 3PL. Strong matches include IFulfillmentProvider, FulfillmentSender, FulfillmentRequest, ManageFulfillmentPartners and FulfillOrders.
+description: Skill for the CrestApps Orchard Core Fulfillment Partners engine (CrestApps.OrchardCore.Fulfillment), which sends paid orders to outside fulfillment companies such as print-on-demand services. Covers the feature (depends on Commerce, Orders and Shipping), Settings > Commerce > Fulfillment Partners, assigning lines to one partner with ClaimLinesAsync, reserving units in a pending shipment, sending once under the order's lock, FulfillmentRequest statuses and reasons, retries, the Needs attention notification, automatic sending with FulfillmentSettings and the background task, the order card and Commerce > Fulfillment Requests, writing a partner with IFulfillmentProvider, FulfillmentOrder, FulfillmentLineClaim and FulfillmentSubmitResult, credentials, permissions and recipes. Use it when requests mention fulfillment partners, print on demand, dropshipping or a 3PL. Strong matches include IFulfillmentProvider, FulfillmentSender, FulfillmentRequest, ManageFulfillmentPartners and FulfillOrders.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -49,8 +49,8 @@ Projects: `CrestApps.OrchardCore.Fulfillment.Abstractions` (`IFulfillmentProvide
 
 | Menu | Route | Permission |
 | --- | --- | --- |
-| **Settings > Commerce > Fulfillment partners** (settings group `fulfillment-partners`, `FulfillmentConstants.SettingsGroupId`) | `Admin/Settings/fulfillment-partners` | `ManageFulfillmentPartners` |
-| **Commerce > Fulfillment requests** | `FulfillmentAdminController.Index` | `FulfillOrders` (Shipping) |
+| **Settings > Commerce > Fulfillment Partners** (settings group `fulfillment-partners`, `FulfillmentConstants.SettingsGroupId`) | `Admin/Settings/fulfillment-partners` | `ManageFulfillmentPartners` |
+| **Commerce > Fulfillment Requests** | `FulfillmentAdminController.Index` | `FulfillOrders` (Shipping) |
 | **Fulfillment partners** card on an order's admin page (`DetailAdmin`) | Order page | `FulfillOrders` |
 
 The settings page lists every registered partner with a **Connected** or **Not connected** badge (from `IsConnectedAsync`), each provider's own settings card, and **Send paid orders automatically**. With no partner feature on, it says to turn one on under **Tools > Features**.
@@ -131,8 +131,8 @@ Register it scoped, add a `SiteDisplayDriver<TSettings>` on `FulfillmentConstant
 
 | Permission | Allows | Default roles |
 | --- | --- | --- |
-| `ManageFulfillmentPartners` ("Manage fulfillment partners and their credentials", security critical) | **Settings > Commerce > Fulfillment partners** and partner credentials | Administrator |
-| `FulfillOrders` (Shipping, "Ship orders and update their shipments") | The order card, sending, **Send again**, **Commerce > Fulfillment requests**, and typing tracking numbers on the reserved shipment | Administrator, Store manager, Warehouse |
+| `ManageFulfillmentPartners` ("Manage fulfillment partners and their credentials", security critical) | **Settings > Commerce > Fulfillment Partners** and partner credentials | Administrator |
+| `FulfillOrders` (Shipping, "Ship orders and update their shipments") | The order card, sending, **Send again**, **Commerce > Fulfillment Requests**, and typing tracking numbers on the reserved shipment | Administrator, Store manager, Warehouse |
 
 ## Troubleshooting
 

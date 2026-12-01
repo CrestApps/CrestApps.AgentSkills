@@ -70,15 +70,15 @@ Integrations switch on with other features (no feature of their own): Workflows,
 
 | Menu | Route | Who sees it |
 |---|---|---|
-| **Service Desk** (position 6, headset icon) → **Tickets** | `Admin/tickets` | Anyone with a view scope on at least one desk |
-| **Service Desk → Boards**, then each pinned board | `Admin/tickets/boards`, `Admin/tickets/board/{id}` | Same |
-| **Service Desk → Desks** | `Admin/tickets/desks` | `ManageTicketSettings` |
-| **Service Desk → Statuses** | `Admin/tickets/statuses` | `ManageTicketSettings` |
-| **Service Desk → Priorities** | `Admin/tickets/priorities` | `ManageTicketSettings` |
-| **Service Desk → Views** | `Admin/tickets/views` | `ManageTicketSettings` |
-| **Settings → Service Desk** (group `service-desk`) | Notification templates; with AI on, **AI profile for replies** | `ManageTicketSettings` |
+| **Service Desk > Tickets** (position 6, headset icon) | `Admin/tickets` | Anyone with a view scope on at least one desk |
+| **Service Desk > Boards**, then each pinned board | `Admin/tickets/boards`, `Admin/tickets/board/{id}` | Same |
+| **Service Desk > Desks** | `Admin/tickets/desks` | `ManageTicketSettings` |
+| **Service Desk > Statuses** | `Admin/tickets/statuses` | `ManageTicketSettings` |
+| **Service Desk > Priorities** | `Admin/tickets/priorities` | `ManageTicketSettings` |
+| **Service Desk > Views** | `Admin/tickets/views` | `ManageTicketSettings` |
+| **Settings > Service Desk** (group `service-desk`) | **Notification layout** and notification template cards; with AI on, the **AI assistant** card (**AI profile for replies**) | `ManageTicketSettings` |
 
-Other pages: **New ticket** `Admin/tickets/new/{contentType?}`, ticket page `Admin/ticket/{id}` (Conversation of `Reply`/`Note` entries, History of `Event` entries, Details card, properties, Planning, Links, Files, Approval, Time, Work order and AI panels), approval page `Admin/ticket/{id}/approval`, bulk actions `Admin/tickets/bulk`. Ticket categories are a taxonomy (**Content → Taxonomies**); ticket types are edited under **Content → Content Definition**. Business hours and service-level policies are under **Content → Business Hours** and **Content → Service Levels**.
+Other pages: **New ticket** `Admin/tickets/new/{contentType?}`, ticket page `Admin/ticket/{id}` (Conversation of `Reply`/`Note` entries, History of `Event` entries, Details card, properties, Planning, Links, Files, Approval, Time, Work order and AI panels), approval page `Admin/ticket/{id}/approval`, bulk actions `Admin/tickets/bulk`. Ticket categories are a taxonomy (a content item under **Content > Content Items**); ticket types are edited under **Design > Content Definition**. Business hours and service-level policies are under **Content > Business Hours** and **Content > Service Levels**.
 
 ## Core Concepts
 
@@ -165,7 +165,7 @@ Tickets registers the `Tickets` scope (metrics **First response** `FirstResponse
 
 ## Notifications and E-mails
 
-- Requester messages `ticket-received`, `ticket-reply` (public replies only), `ticket-solved`, `ticket-rating` are templated under **Settings → Service Desk** and go through an outbox (retries at 5 min, 15 min, 1 h, 4 h, 12 h). A requester with a site account gets them as notifications (`TicketRequestReceived`, `TicketReplied`, `TicketRequestSolved`, `TicketRatingRequested`); others by e-mail. Links need the site's **Base URL**.
+- Requester messages `ticket-received`, `ticket-reply` (public replies only), `ticket-solved`, `ticket-rating` are templated under **Settings > Service Desk** and go through an outbox (retries at 5 min, 15 min, 1 h, 4 h, 12 h). A requester with a site account gets them as notifications (`TicketRequestReceived`, `TicketReplied`, `TicketRequestSolved`, `TicketRatingRequested`); others by e-mail. Links need the site's **Base URL**.
 - Agents get notification types `TicketAssigned`, `TicketTeamAssigned`, `TicketRequesterReplied`, `TicketNoteAdded`, `TicketStatusChanged`, `TicketServiceLevel`, `TicketMerged`, `TicketWorkflow` and, with Approvals, `TicketApprovalRequested`. The person who made the change is never told.
 
 ## Workflows, Webhooks and Audit Trail
@@ -180,7 +180,7 @@ Events can be narrowed to desks, ticket types and categories. Workflow-caused ch
 
 ## AI
 
-With `CrestApps.OrchardCore.AI` on, selectable AI tools (category **Tickets**, acting as the signed-in user): `listTicketOptions`, `searchTickets`, `getTicket`, `createTicket`, `addTicketReply`, `updateTicket`. **Settings → Service Desk** gets **AI profile for replies** (`TicketAISettings.ReplyProfileId`); each desk can use it, another profile or none (`TicketDeskAISettings`), and the ticket page gets an **AI assistant** panel with **Suggest a reply** and **Triage**. See [references/automation-and-ai.md](references/automation-and-ai.md).
+With `CrestApps.OrchardCore.AI` on, selectable AI tools (category **Tickets**, acting as the signed-in user): `listTicketOptions`, `searchTickets`, `getTicket`, `createTicket`, `addTicketReply`, `updateTicket`. **Settings > Service Desk** gets **AI profile for replies** (`TicketAISettings.ReplyProfileId`); each desk can use it, another profile or none (`TicketDeskAISettings`), and the ticket page gets an **AI assistant** panel with **Suggest a reply** and **Triage**. See [references/automation-and-ai.md](references/automation-and-ai.md).
 
 ## Background Tasks
 

@@ -148,7 +148,7 @@ public sealed class CustomRuleSource : IUrlRewriteRuleSource
     public CustomRuleSource(IStringLocalizer<CustomRuleSource> stringLocalizer)
     {
         DisplayName = stringLocalizer["Custom rule"];
-        Description = stringLocalizer["Custom URL rewrite rule"];
+        Description = stringLocalizer["Redirects requests to the www host."];
     }
 
     public string TechnicalName => SourceName;
@@ -222,6 +222,7 @@ Override `ValidatingAsync` to reject invalid data with `context.Result.Fail(new 
 
 ```csharp
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
 using OrchardCore.UrlRewriting;
@@ -231,16 +232,33 @@ namespace MyModule.UrlRewriting;
 
 public sealed class CustomRuleDisplayDriver : DisplayDriver<RewriteRule>
 {
+    internal readonly IStringLocalizer S;
+
+    public CustomRuleDisplayDriver(IStringLocalizer<CustomRuleDisplayDriver> stringLocalizer)
+    {
+        S = stringLocalizer;
+    }
+
     public override IDisplayResult Edit(RewriteRule model, BuildEditorContext context)
     {
+        if (model.Source != CustomRuleSource.SourceName)
+        {
+            return null;
+        }
+
         return Initialize<CustomRuleViewModel>("CustomRule_Fields_Edit", viewModel =>
         {
             // Populate view model from model properties.
-        }).Location("Content");
+        }).Location(l => l.Zone("Content", "5").Card(S["Custom rule"], "20"));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(RewriteRule model, UpdateEditorContext context)
     {
+        if (model.Source != CustomRuleSource.SourceName)
+        {
+            return null;
+        }
+
         var viewModel = new CustomRuleViewModel();
         await context.Updater.TryUpdateModelAsync(viewModel, Prefix);
 
@@ -297,3 +315,9 @@ public sealed class Startup : StartupBase
 ### Upgrading from 3.x
 
 - The rules list is now an `AdminList` (List or Grid layout, page size selection, breadcrumbs). A theme or module that overrides `Views/Admin/Index.cshtml` of `OrchardCore.UrlRewriting` must render the `List` context with the `<admin-list>` tag and keep the `rows-id`/`rows-data-sort-url` attributes (`RowsAttributes`), or drag sorting stops working in the `Grid` layout.
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [URL Rewriting: Redirect and Rewrite Requests](https://www.youtube.com/watch?v=qS6sm_CT4i0)

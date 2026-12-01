@@ -17,7 +17,7 @@ You are an Orchard Core expert. Generate configuration and content definitions f
 
 - Enable the `OrchardCore.ContentPreview` feature. Its module dependency is `OrchardCore.Contents`.
 - The feature adds a **Preview** button (`ContentPreview_Button` shape, hidden by placement for menu items and dashboard widgets) to content editors. The button uses resource authorization for `Preview content` (`OrchardCore.Contents.CommonPermissions.PreviewContent`, including owner and per-type variants); the draft and display endpoints also require it.
-- Live preview (unsaved form values) is different from **Preview Draft** in the content list, which renders the latest stored version.
+- Live preview (unsaved form values) is different from **Preview draft** in the content list, which renders the latest stored version.
 - Attach `PreviewPart` only when a decoupled frontend needs a custom URL that should render the draft. The core preview UI works without it.
 - Set `PreviewPartSettings.Pattern` to a Liquid path. The pattern is rendered with `Model` and `ContentItem`.
 - Patterns should return a tenant-relative path starting with `/`, such as `{{ ContentItem | display_url }}` or `/articles/{{ ContentItem.ContentItemId }}`. Do not include a host or scheme; line breaks are stripped. External headless frontends cannot be preview targets.

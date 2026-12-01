@@ -39,7 +39,7 @@ You are an Orchard Core expert. Generate code and configuration for AutoroutePar
 | `ShowHomepageOption` | `bool` | When `true`, a checkbox appears to set the item as the site home page. |
 | `AllowUpdatePath` | `bool` | When `true`, editors can request a regenerated path (clears the path so the pattern runs again). |
 | `AllowDisabled` | `bool` | When `true`, editors can disable route generation for individual (typically contained) items. |
-| `AllowRouteContainedItems` | `bool` | On a container type, lets editors turn on **Route Contained Items** (BagPart items, taxonomy terms). |
+| `AllowRouteContainedItems` | `bool` | On a container type, lets editors turn on **Route contained items** (BagPart items, taxonomy terms). |
 | `ManageContainedItemRoutes` | `bool` | On a contained type, lets its AutoroutePart control the contained item's route. |
 | `AllowAbsolutePath` | `bool` | When `true`, a contained item's path can be absolute instead of relative to the container. |
 
@@ -189,7 +189,7 @@ public sealed class Migrations : DataMigration
 AutoroutePart can route items stored inside a container document: `BagPart` items and taxonomy `Terms`.
 
 1. Add AutoroutePart to the container type and enable `AllowRouteContainedItems`.
-2. On the container item, check **Route Contained Items** (`RouteContainedItems`).
+2. On the container item, check **Route contained items** (`RouteContainedItems`).
 3. Optionally add AutoroutePart to the contained type with `ManageContainedItemRoutes = true` to give contained items friendly slugs (otherwise the path is the container path, then the contained `ContentItemId` and display text, e.g. `categories/47twnxzx9hs5k3dyn9j1mc5rny-travel`).
 4. Use `AllowAbsolutePath` to let a contained item opt out of the container-relative path, and `AllowDisabled` when only some contained items (e.g., one of two BagParts) should be routed.
 
@@ -280,3 +280,11 @@ Dynamic routes mapped by Autoroute, HomeRoute, and Sitemaps no longer break name
 
 - `OrchardCore.Autoroute.Permissions.SetHomepage` was removed. Use `OrchardCore.Autoroute.AutoroutePermissions.SetHomepage` (in `OrchardCore.Autoroute.Core`). Role claims are unchanged.
 - Permalink numbering of a path with a dash that isn't followed by a number now starts at `1`: the first copy of `my-post` is `my-post-1` (it used to be `my-post-0`). Cloning items whose permalink is used thousands of times is no longer slow.
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Autoroute: Friendly URLs for Your Content Items](https://www.youtube.com/watch?v=9mH6pyzOCw8)
+- [Autoroute Patterns: Generate URLs With Liquid](https://www.youtube.com/watch?v=qJ_2eVT852Y)
+- [Home Page: Choose What Your Site Shows First](https://www.youtube.com/watch?v=8Qm1voUuZW8)

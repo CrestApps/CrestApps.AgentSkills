@@ -184,3 +184,9 @@ public sealed class Startup : StartupBase
 | Deployment import fails on a blob-mounted path | Object storage cannot provide seekable files; use Azure Files or EFS/FSx. |
 | Permission denied creating temp files | Grant the app identity write access to the mount. |
 | Warning about a unique temporary directory at startup | Local application data is unavailable to the app identity; set `OrchardCore:TempDirectory:Path`. |
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [File Upload Security: Antivirus Scanning and Temporary Files](https://www.youtube.com/watch?v=o8fWqsPk0Ds)

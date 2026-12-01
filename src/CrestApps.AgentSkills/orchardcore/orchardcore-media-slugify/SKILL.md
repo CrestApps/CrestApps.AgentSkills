@@ -99,3 +99,9 @@ public sealed class Startup : StartupBase
 ### Upgrading from 3.x
 
 - Rename the `OrchardCore_Media_Slugify` section to `Media:Slugify` (env var `OrchardCore__OrchardCore_Media_Slugify__Transliterate` becomes `OrchardCore__Media__Slugify__Transliterate`). The old name is deprecated but still read.
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Media Uploads: Slugified Names, Resumable Uploads and Live Updates](https://www.youtube.com/watch?v=GPew_nIP47o)

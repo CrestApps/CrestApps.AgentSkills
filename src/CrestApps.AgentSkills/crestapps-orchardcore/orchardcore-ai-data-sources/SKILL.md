@@ -16,12 +16,12 @@ You are an Orchard Core expert. Generate configuration, recipes, and code for Cr
 ### Guidelines
 
 - `CrestApps.OrchardCore.AI.DataSources` is `EnabledByDependencyOnly`. Enable a provider feature (Elasticsearch, Azure AI Search, PostgreSQL), `CrestApps.OrchardCore.AI.WebCrawlers`, or `CrestApps.OrchardCore.AI.FileSources` and it comes along. It depends on `CrestApps.OrchardCore.AI` and `OrchardCore.Indexing`.
-- The knowledge base index is an Orchard index profile of type `DataSourceIndex`, created under **Search > Indexing** as **AI Knowledge Base Index (Elasticsearch)** or **AI Knowledge Base Index (Azure AI Search)**. Lucene cannot hold a knowledge base.
+- The knowledge base index is an Orchard index profile of type `DataSourceIndex`, created under **Search > Indexes** as **AI knowledge base index (Elasticsearch)** or **AI knowledge base index (Azure AI Search)**. Lucene cannot hold a knowledge base.
 - Each knowledge base index names one **embedding deployment**. The picker lists deployments that fill the `embedding` slot, so the deployment must declare the `textEmbedding` capability. The deployment is locked once the index exists, because it fixes the vector dimensions.
 - A `SearchIndexProfile` source must be an Elasticsearch or Azure AI Search index profile. Only those providers register an `IDataSourceDocumentReader`; a Lucene index or an AI-managed index (AI Documents, AI Memory, another knowledge base) is rejected.
 - The source type is chosen in the **Add Data Source** dialog and stays fixed. The destination index and field mapping lock once the data source is configured.
 - Field mapping (key, title, content) is shown and required only for `SearchIndexProfile`, `Elasticsearch`, `AzureAISearch`, and `PostgreSQL`. `Web` and `File` sources shape their own documents.
-- Read data source defaults through `IOptionsMonitor<AIDataSourceOptions>.CurrentValue`. Saving the **Data Sources** settings no longer releases the tenant.
+- Read data source defaults through `IOptionsMonitor<AIDataSourceOptions>.CurrentValue`. Saving the **Data sources** card no longer releases the tenant.
 - Install provider packages in the web/startup project and keep connection strings and keys in user secrets, environment variables, or a key vault.
 
 ### Features
@@ -70,8 +70,8 @@ For Azure AI Search, enable `OrchardCore.AzureAI` and `CrestApps.OrchardCore.AI.
 ### End-to-end setup
 
 1. Create an embedding deployment that declares `textEmbedding` (see `orchardcore-ai-model-capabilities`).
-2. Go to **Search > Indexing**, add **AI Knowledge Base Index (Elasticsearch)** or **(Azure AI Search)**, and pick the embedding deployment.
-3. Go to **Artificial Intelligence > Data Sources**, choose **Add Data Source**, pick a source type, then set the source settings, the destination index, and the field mapping.
+2. Go to **Search > Indexes**, add **AI knowledge base index (Elasticsearch)** or **(Azure AI Search)**, and pick the embedding deployment.
+3. Go to **Artificial Intelligence > Data Sources**, choose **Add data source**, pick a source type, then set the source settings, the destination index, and the field mapping.
 4. Saving queues a full sync. Use **Sync index** in the row's **Actions** menu to re-run one later.
 5. Attach the data source on the **Knowledge** tab of an AI profile, profile template, or chat interaction, or bind it to a **Data source search** tool instance (see `orchardcore-ai-tool-instances`).
 
@@ -170,7 +170,7 @@ The profile stores the selection in `DataSourceMetadata` and the retrieval setti
 | **Restrict answers to retrieved data only** | `AIDataSourceRagMetadata.IsInScope` | |
 | **Filter** | `AIDataSourceRagMetadata.Filter` | OData, validated with `IODataValidator` on save |
 
-Site defaults live in the **Data Sources** section of **Settings > Artificial Intelligence** (`AIDataSourceSettings.DefaultStrictness`, default 3, and `DefaultTopNDocuments`, default 5). Preemptive retrieval is the **Enable preemptive retrieval-augmented generation (RAG)** switch of the **Default Orchestrator** section; when a profile has tools disabled, preemptive RAG always runs.
+Site defaults live on the **Data sources** card of **Settings > Artificial Intelligence** (`AIDataSourceSettings.DefaultStrictness`, default 3, and `DefaultTopNDocuments`, default 5). Preemptive retrieval is the **Enable preemptive retrieval-augmented generation (RAG)** switch of the **Default orchestrator** card; when a profile has tools disabled, preemptive RAG always runs.
 
 ### Retrieval behavior
 
@@ -289,7 +289,7 @@ The handler returns its key from `SourceType`, validates its settings (`Validate
 
 ### Permissions
 
-`ManageAIDataSources` (Administrator by default) protects the data source screens. The **Data Sources** settings section is part of the AI settings group, guarded by `ManageAIProfiles`.
+`ManageAIDataSources` (Administrator by default) protects the data source screens. The **Data sources** card is part of the AI settings group, guarded by `ManageAIProfiles`.
 
 ### Upgrading from 2.x
 
@@ -305,7 +305,7 @@ The handler returns its key from `SourceType`, validates its settings (`Validate
 
 | Symptom | Check |
 |---|---|
-| No knowledge base index type in **Search > Indexing** | Enable the Elasticsearch or Azure AI Search data source feature and its Orchard Core search feature. |
+| No knowledge base index type in **Search > Indexes** | Enable the Elasticsearch or Azure AI Search data source feature and its Orchard Core search feature. |
 | No embedding deployment to pick | Declare `textEmbedding` on an embedding deployment. Chat deployments are not offered. |
 | Index stays empty | The knowledge base index has no embedding deployment, or the data source was never synced. |
 | *The selected source index provider cannot read source documents* | The source index is Lucene. Use an Elasticsearch or Azure AI Search index. |

@@ -145,6 +145,22 @@ Hub methods called by the client (interaction hub; the session hub takes `profil
 
 `IChatInteractionHubClient` callbacks: `ReceiveError`, `LoadInteraction`, `SettingsSaved`, `HistoryCleared`, `ReceiveTranscript`, `ReceiveAudioChunk`, `ReceiveAudioComplete`, `ReceiveRealtimeAnswer`, `ReceiveRealtimeIceCandidate`, `ReceiveRealtimeEvent`, `ReceiveConversationUserMessage`, `ReceiveConversationAssistantToken`, `ReceiveConversationAssistantComplete`, `ReceiveNotification`, `UpdateNotification`, `RemoveNotification`.
 
+### Store Work During a Turn
+
+`AIChatHubCore` and `ChatInteractionHubBase` never keep a store connection or transaction open while a model runs, because a throttled provider can hold a turn for minutes and drain the connection pool. Each turn commits through `IStoreCommitter` (`CommitChangesAsync`, protected virtual on both hubs):
+
+1. Before the model runs: the user's message, the session (or the interaction's new title) and a new session. A generated session title, a template prompt and a utility prompt run after this commit.
+2. Before the answer streams: the reads the response handler made to build its context are released.
+3. After the answer: the answer and the session, before the session handlers (data extraction, post-session tasks) call a model again; what they change is committed after them.
+4. After the turn: the tokens of the turn's AI calls are added to the session metrics once. During a text turn (`SendMessage`, `RunAgent`, the AG-UI endpoint) `DefaultAICompletionUsageService` hands them to `AIChatSessionTokenUsageCollector.Current`; voice, realtime and background calls record their tokens as before.
+
+A commit detaches what was read before it (a YesSql session clears its identity map), so code that runs during a turn follows these rules:
+
+- `IAIChatSessionManager.SaveAsync` is safe at any point; the managers save onto the stored session.
+- Read a catalog entry (a `ChatInteraction`, a prompt) again before you update it.
+- A handler that changes the turn's `ChatInteraction` sets the `AICompletionContextKeys.SaveInteractionAfterTurn` item in `AIInvocationScope.Current.Items` to `true` (when the item is present) instead of saving it; the hub reads the interaction again after the answer and saves the change. `ConversationMemoryOrchestrationHandler` works this way.
+- `ValidateOutputAsync` gets the caller's cancellation token: a check waiting on a throttled guardrail model stops when the caller leaves, and the unchecked answer is not saved. A **Stop** click after the check still saves the answer.
+
 ## The Interaction and Its Settings
 
 `SaveSettings` reads camelCase keys from the settings JSON: `title`, `orchestratorName`, `connectionName`, `deploymentName` (stored as `ChatDeploymentName`), `utilityDeploymentName`, `conversationDeploymentName`, `realtimeVoiceName`, `systemMessage`, `temperature`, `topP`, `frequencyPenalty`, `presencePenalty`, `maxTokens`, `pastMessagesCount`, `toolNames`, `agentNames`, `mcpConnectionIds`, plus whatever the registered `IChatInteractionSettingsHandler` implementations read (for example `filter`, `personaId`).
@@ -237,6 +253,9 @@ window.coreAIChatManager().initialize({
 - Template prompts need a `sessionProfileId`; blank messages, speech methods and AG-UI resumes now count against the message rate limit.
 - Images from other hosts render as links until listed in `allowedImageHosts`; inline styles other than size, spacing, text and color are dropped from answers, and answers keep no `id`.
 - A session the upload endpoint of an earlier version stamped with the user's `Name` (where it differs from `NameIdentifier`) no longer reads as that user's; update its `UserId`.
+- Both hubs commit before every model call (see [Store Work During a Turn](#store-work-during-a-turn)). `AIChatHubCore` gains `CommitChangesAsync`; custom handlers that saved a `ChatInteraction` during a turn set `AICompletionContextKeys.SaveInteractionAfterTurn` instead, or they add a second interaction.
+- One AG-UI resume of a session runs at a time; a failed resume puts the paused message back on the stored message.
+- A Utility profile's reply on an AG-UI run shows in full (it used to show only the last chunk).
 
 ## Upgrading from 1.x
 

@@ -348,7 +348,7 @@ To add interactivity to specific components within an SSR page, use `@rendermode
 <!-- InteractiveButton.razor in Components/ folder -->
 <h3>Interactivity Test</h3>
 
-<button class="btn-primary" @onclick="Clicked">Click Me</button>
+<button class="btn-primary" @onclick="Clicked">Click me</button>
 <hr />
 @_feedback
 
@@ -381,7 +381,7 @@ Orchard Core multi-tenancy assigns each tenant a unique URL prefix. The Blazor a
 1. In the admin UI, go to `Tools > Features` and enable the **Tenants** feature.
 2. Navigate to `Multi-Tenancy > Tenants` and add a new tenant:
    - **Tenant name**: `FirstTenant`
-   - **URL Prefix**: `tenant01`
+   - **URL prefix**: `tenant01`
    - **Recipe**: Headless site
 3. Click **Setup** and complete the tenant setup.
 

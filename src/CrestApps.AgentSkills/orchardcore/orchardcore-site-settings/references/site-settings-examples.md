@@ -72,12 +72,16 @@ public sealed class SocialMediaSettingsDisplayDriver : SiteDisplayDriver<SocialM
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IAuthorizationService _authorizationService;
 
+    internal readonly IStringLocalizer S;
+
     public SocialMediaSettingsDisplayDriver(
         IHttpContextAccessor httpContextAccessor,
-        IAuthorizationService authorizationService)
+        IAuthorizationService authorizationService,
+        IStringLocalizer<SocialMediaSettingsDisplayDriver> stringLocalizer)
     {
         _httpContextAccessor = httpContextAccessor;
         _authorizationService = authorizationService;
+        S = stringLocalizer;
     }
 
     protected override string SettingsGroupId
@@ -96,7 +100,7 @@ public sealed class SocialMediaSettingsDisplayDriver : SiteDisplayDriver<SocialM
             model.XHandle = settings.XHandle;
             model.LinkedInUrl = settings.LinkedInUrl;
             model.ShowSocialLinks = settings.ShowSocialLinks;
-        }, settings).Location("Content:5")
+        }, settings).Location(l => l.Zone("Content", "5").Card(S["Social links"], "10"))
         .OnGroup(SettingsGroupId);
     }
 
@@ -295,7 +299,7 @@ public sealed class ApiGatewaySettingsDisplayDriver : SiteDisplayDriver<ApiGatew
         {
             model.Endpoint = settings.Endpoint;
             model.TimeoutSeconds = settings.TimeoutSeconds;
-        }, settings).Location("Content:5")
+        }, settings).Location(l => l.Zone("Content", "5").Card(S["Gateway"], "10"))
         .OnGroup(SettingsGroupId);
     }
 

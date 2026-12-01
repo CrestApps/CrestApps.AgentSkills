@@ -86,7 +86,7 @@ Enable AI Chat, add an OpenAI connection, declare two deployments by capability,
 }
 ```
 
-Pick the deployments as **Default Chat Deployment** and **Default Utility Deployment** under **Settings → Artificial Intelligence → Default Deployments** so profiles that leave them empty still resolve.
+Pick the deployments as **Default chat deployment** and **Default utility deployment** on the **Default deployments** card of **Settings > Artificial Intelligence** so profiles that leave them empty still resolve.
 
 ## Recipe: AI Chat with Azure OpenAI
 

@@ -16,7 +16,7 @@ You are an Orchard Core expert. Help set up, use and troubleshoot the CrestApps 
 ### Guidelines
 
 - Enable `CrestApps.OrchardCore.AI.Chat.Interactions.ProfileBuilder` (**AI Profile Builder**). It ships in the `CrestApps.OrchardCore.AI.Chat.Interactions` package and depends on `CrestApps.OrchardCore.AI.Chat.Interactions`.
-- A user needs both `ManageAIProfiles` and `EditChatInteractions`. The menu item **Artificial Intelligence → Profile Builder** is guarded by `ManageAIProfiles`.
+- A user needs both `ManageAIProfiles` and `EditChatInteractions`. The menu item **Artificial Intelligence > Profile Builder** is guarded by `ManageAIProfiles`.
 - The builder suits conversation-driven profiles, such as automated SMS conversations or phone calls, whose behavior depends on the system message.
 - A builder session is a chat interaction, so role-play gets everything an interaction has: streaming, tools, data sources, documents, the speech-to-text plus text-to-speech conversation mode and realtime voice. See `orchardcore-ai-chat-interactions`.
 - Choose a capable **Coach deployment**: it rewrites the instructions. By default it is the session's chat deployment.
@@ -45,7 +45,7 @@ A chat deployment that declares `textGeneration` must exist. See `orchardcore-ai
 
 ### The Loop
 
-1. **New Session** starts empty; **Improve an existing AI profile...** starts from a profile's instructions and settings and can later update that profile.
+1. **New session** starts empty; **Improve an existing AI profile...** starts from a profile's instructions and settings and can later update that profile.
 2. Pick the **Chat deployment** in **Settings** and, optionally, a first system message.
 3. Type what the person the profile serves would say.
 4. Under a reply, click **Feedback** and describe what was wrong:

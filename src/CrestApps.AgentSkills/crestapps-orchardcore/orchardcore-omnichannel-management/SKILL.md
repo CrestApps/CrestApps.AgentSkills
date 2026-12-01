@@ -1,6 +1,6 @@
 ---
 name: orchardcore-omnichannel-management
-description: Skill for the CrestApps Omnichannel Management (CRM) module in Orchard Core. Covers CrestApps.OrchardCore.Omnichannel.Activities, ChannelEndpoints, Managements and Crm features; contacts with OmnichannelContactPart, IContactMethodsAccessor, IContactMethodsProvider and IContactMethodsWriter, OmnichannelContactPhoneNumberIndex and IOmnichannelContactPhoneLookup; addresses; subjects, dispositions, campaigns, subject actions, activity loads, cadences, leads and opportunities; the automated activity processor, DispositionedBy, the Update Contact workflow task, IConsentService, CRM reports and Report Builder data sets, permissions and the Omnichannel recipe steps. Use this skill when requests mention Omnichannel Management, Interaction Center, CRM contacts, subject flows, activity loads, dispositions, cadences, leads or omnichannel addresses. Strong matches include OmnichannelActivity, OmnichannelActivityBatch, ISubjectActionHandler, IActivityBatchLoader, ILeadConversionService, and AddContactMethodsProvider.
+description: Skill for the CrestApps Omnichannel Management (CRM) module in Orchard Core. Covers the Activities, ChannelEndpoints, Managements and Crm features; contacts with OmnichannelContactPart, IContactMethodsAccessor, providers and writers, the phone number and email address indexes; phone and email addresses and their capabilities; subjects, dispositions, campaigns, subject actions with follow-up dialer and owner routing, activity loads on the Phone, SMS and Email channels, cadences, leads and opportunities; the automated activity processor, the Update Contact workflow task, IConsentService, CRM reports and data sets, permissions and the Omnichannel recipe steps. Use this skill when requests mention Omnichannel Management, Interaction Center, CRM contacts, subject flows, activity loads, dispositions, cadences, leads or omnichannel addresses. Strong matches include OmnichannelActivity, OmnichannelActivityBatch, ISubjectActionHandler, IActivityBatchLoader, ILeadConversionService, and AddContactMethodsProvider.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -67,11 +67,15 @@ The `OmnichannelCrmStarter` recipe enables Management and CRM and adds `Lead`,
 | Interaction Center > Contacts | Content list filtered to every type with `OmnichannelContactPart` | `ListContent` |
 | Management > Manage Activities | Bulk assign, reschedule, change subject, source, dialer profile, purge (`Admin/omnichannel/manage-activities`) | `ManageActivities` |
 | Management > Load Activities | Activity batches (Manual, Automatic, Dialer sources) | `ManageActivityBatches` |
-| Management > Subject Flows | Read-only overview with **Edit Content Type**, **Edit Settings**, **Manage Flow** | `ManageSubjectFlows` |
+| Management > Subject Flows | Read-only overview with **Edit content type**, **Edit settings**, **Manage flow** | `ManageSubjectFlows` |
 | Management > Campaigns, Campaign Groups, Dispositions | Catalogs | `ManageCampaigns`, `ManageCampaignGroups`, `ManageDispositions` |
 | Management > Cadences | Re-engagement follow-ups | `ManageCadences` |
 | Management > Numbers Not In Service | Dead numbers | `ManageActivities` |
-| Management > Omnichannel Addresses | Owned numbers and their capabilities | `ManageChannelEndpoints` |
+| Management > Omnichannel Addresses | Owned numbers and email addresses and their capabilities | `ManageChannelEndpoints` |
+| Management > Email Suppressions | Addresses nothing is emailed to (Email Messaging Channel, `orchardcore-omnichannel-messaging`) | `ManageChannelEndpoints` |
+
+All are under **Interaction Center**, for example **Interaction Center >
+Management > Load Activities**.
 
 Admin list names, for `IAdminListColumnsProvider` or
 `AdminListCell-{List}-{Column}.cshtml` overrides, include
@@ -184,6 +188,17 @@ reads free words as one phrase (`John Smith`, `702 555 0104`) and keeps a
 number with parentheses (`(702) 555-0104`) together; named terms and explicit
 search syntax are parsed as typed.
 
+### Match an Email Address to a Contact
+
+`OmnichannelContactEmailAddressIndex` holds one row per distinct, valid email
+address (lower case) of every published or latest contact and lead, and
+`OmnichannelContactIndex` gained `NormalizedPrimaryEmailAddress`. The email
+channel reads them, so an inbound email or an unsubscribe from any of a
+record's addresses finds it. On upgrade, `ContactEmailAddressIndexStep`
+(resumable step `Omnichannel.ContactEmailAddresses`) indexes older records in
+the **Resumable upgrade steps** task, up to 2,000 a minute; a record saved in
+the meantime is indexed by the save.
+
 A request not to be reached, recorded on one record, stops every record holding
 the same number. A STOP from a number no record holds is recorded against the
 address (`ContactAddressOptOutIndex`, read with
@@ -205,12 +220,20 @@ API for whether a person may be contacted on `ConsentChannels.Phone`, `Sms` or
   with every source that keeps that channel.
 - Sources are `IConsentSource` implementations added with
   `services.AddConsentSource<T>()`. Shipped: `contact-preferences` (contact flags
-  and address opt-outs), `do-not-call-lists` (local DNC lists, read only) and
-  `customer-marketing` (commerce customers' e-mail marketing consent).
+  and address opt-outs), `do-not-call-lists` (local DNC lists, read only),
+  `customer-marketing` (commerce customers' e-mail marketing consent),
+  `survey-invitations` (Surveys unsubscribe) and `email-suppression-list`
+  (Email Messaging Channel: hard bounces, repeated soft bounces and complaints,
+  read only).
+- A source that can't tell answers `ConsentAnswer.Unknown` from
+  `GetAnswerAsync`; the status then has `IsUnknown` and `UnknownSources`, and
+  `HasOptedOut` stays false. A caller that must not send on an unknown answer
+  checks `IsUnknown`. `ConsentQuery.ExcludedSources` leaves sources out.
 
-SMS STOP and START, campaign unsubscribe links, the SMS channel's opt-out check,
-automated SMS and the dialer's do-not-call check go through it. Consent to
-record a call is not kept here.
+SMS STOP and START, campaign and email unsubscribe links, email provider
+unsubscribe events and spam complaints, the SMS and email channels' opt-out
+checks, automated SMS and email and the dialer's do-not-call check go through
+it. Consent to record a call is not kept here.
 
 ## Omnichannel Addresses
 
@@ -229,10 +252,15 @@ services.AddOmnichannelAddressCapability(OmnichannelAddressTypes.PhoneNumber, "W
 ```
 
 - `Phone` comes from Contact Center Voice, `SMS` (with the provider picker) from
-  the SMS Messaging Channel. A capability whose feature is disabled stays on the
-  address and returns with the feature.
+  the SMS Messaging Channel, `Email` (on `EmailAddress` addresses, with sending,
+  receiving and limits on its **Email** card) from the Email Messaging Channel.
+  A capability whose feature is disabled stays on the address and returns with
+  the feature. `capability.CardName` names the card its settings render in.
 - Add capability settings with a `DisplayDriver<OmnichannelChannelEndpoint>`
-  whose shape root carries `data-address-capability="<capability>"`.
+  whose shape root carries `data-address-capability="<capability>"`, placed on
+  a card such as `.Location(l => l.Zone("Content", "1").Card(S["WhatsApp"], "3"))`.
+  Validate or complete them on save with an `IChannelEndpointRule`
+  (`ValidateAsync`, optional `PrepareAsync`).
 - Check `endpoint.HasCapability("SMS")`; `IOmnichannelChannelEndpointManager.GetByServiceAddressAsync(channel, address)`
   only returns addresses with that capability.
 - Register `AddOmnichannelAddressType` for a new type and an
@@ -290,6 +318,23 @@ activity's subject and disposition, ordered by the handler's `Order`.
 - `SubjectActionExecutionContext.CreatedActivities` maps each action id to the
   follow-up it created.
 
+### Who Works a Follow-Up
+
+**Try Again** and **New Activity** have a follow-up section on their **Action**
+card (`FollowUpRoutingSubjectActionDisplayDriver`):
+
+| Field | Values |
+|---|---|
+| **Campaign** | Keep its campaign, or another campaign (a dialer queues the follow-up on that campaign's dialer queue) |
+| **Dial with** (`FollowUpRoutingMetadata.Target`) | `SameAsBefore` (**Same as before**: dialer work goes back to the dialer under the same profile, other work stays manual), `Agent` (**Manual: an agent works it**; the dialer never calls it), `Dialer` with a `DialerProfileId` (**Assign to** is hidden) |
+| **Assign to** (`AssignmentType`, `SubjectActionOwnerAssignmentType`) | `SameOwner` (**The user who completed the activity**; when the dialer completed it, the agent the dialer called for), `CallAgent` (**The agent the dialer called for**: the agent a Power or Progressive dial reserved or a Predictive call connected to), `SpecificOwner` (**A specific user**), `Pool` (**A pool of agents**: `FollowUpOwnerPoolMetadata` with `Source` `Team`, `Roles` or `Users` and `Strategy` `RoundRobin` or `FewestOpenActivities`, needs Teams) |
+
+When nobody is found, any agent can take the follow-up. To have an agent call
+back a contact the dialer reached, give the disposition a **Try Again** with
+**Dial with** set to manual and **Assign to** the agent the dialer called for.
+Replies to texts are routed by messaging routing rules instead
+(`orchardcore-omnichannel-messaging`).
+
 Add an action type:
 
 ```csharp
@@ -337,8 +382,13 @@ services.Configure<SubjectActionOptions>(options =>
   conversation automatically**, plus an optional cadence and Business Hours
   schedule (see [references/cadences.md](references/cadences.md)).
 - `AutomatedActivitiesProcessorBackgroundTask` (`*/5 * * * *`) skips numbers
-  known not in service, then dispatches due `NotStated` or `Scheduled`
-  automated activities to the `IOmnichannelProcessor` for their channel.
+  known not in service, asks each `IAutomatedActivityScreener` for the channel
+  (email cancels suppressed addresses), then dispatches due `NotStated` or
+  `Scheduled` automated activities to the `IOmnichannelProcessor` for their
+  channel (`SMS`, `Email` with Email Omnichannel Automation, `Phone`). An
+  `OmnichannelActivityDeferredException` reschedules the activity without
+  spending an attempt; an `OmnichannelActivityRefusedException` cancels it with
+  its terminal reason (`address_undeliverable`).
   `OmnichannelAutomationOptions` (section `CrestApps:Omnichannel:Automation`,
   registered when AI is enabled) sets `ProcessorBatchSize` (100),
   `MaxActivitiesPerInvocation` (1,000), `MaxProcessingAttempts` (5) and
@@ -439,7 +489,8 @@ services.Configure<ActivityChannelOptions>(options => options.AddChannel("WhatsA
 loader, `DefaultContactActivityBatchLoader` (not sealed, so you can inherit it)
 is used. `ActivitySourceOptions` and `ActivityChannelOptions` drive the Source
 and Channel filters; only sources with `CanBeSetManually` are offered by
-**Change Source**.
+**Change source**. The Email Messaging Channel registers the `Email` channel,
+so loads, subject flows and report filters offer it.
 
 ## Reports
 
@@ -514,7 +565,8 @@ groups, then campaigns, then subject actions.
     {
       "name": "OmnichannelChannelEndpoint",
       "ChannelEndpoints": [
-        { "ItemId": "1a2b3c4d5e6f7g8h9j0k1m2nq", "DisplayText": "Main line", "AddressType": "PhoneNumber", "Value": "+17025550100", "Capabilities": [ "Phone", "SMS" ] }
+        { "ItemId": "1a2b3c4d5e6f7g8h9j0k1m2nq", "DisplayText": "Main line", "AddressType": "PhoneNumber", "Value": "+17025550100", "Capabilities": [ "Phone", "SMS" ] },
+        { "ItemId": "2b3c4d5e6f7g8h9j0k1m2n3pr", "DisplayText": "Support", "AddressType": "EmailAddress", "Value": "support@contoso.com", "Capabilities": [ "Email" ] }
       ]
     },
     {
@@ -551,7 +603,9 @@ tenant database (and addresses in `OmnichannelMessageIndex`). **Purge** marks an
 activity `Purged` but deletes no message or contact data. Access and erasure
 requests go through the shared `IPersonalDataService`
 (`CrestApps.OrchardCore.PersonalData`): the module registers
-`CrmContactPersonalDataContributor` and `CrmActivityPersonalDataContributor`.
+`CrmContactPersonalDataContributor` and `CrmActivityPersonalDataContributor`
+(which also exports and deletes the AI conversations of a person's automated
+activities, and matches email activities by the canonical address).
 Erasing a contact clears only its known personal-data fields (display text,
 names, contact-method emails and numbers, the AI memory note) and never rewrites
 the ids it references. The nightly guest-retention expiry does not reach CRM
@@ -604,6 +658,11 @@ records.
 - A data migration flags the seeded *Working - Contacted* lead status as the
   contacted status (when no status carries the flag) and moves leads already
   called out of the default status, both as deferred tasks.
+- A contacts migration adds `NormalizedPrimaryEmailAddress` and the
+  `OmnichannelContactEmailAddressIndex` table, backfilled by a resumable step.
+- The subject action **Assignment type** (same or specific owner) became the
+  follow-up section's **Assign to**, with the agent the dialer called for and
+  a pool of agents; existing actions keep their owner.
 - Migration fixes: the contact index migration no longer stalls on PostgreSQL,
   and a repair step restores missing `Source` and `CreatedUtc` columns on
   `OmnichannelActivityBatchIndex`.

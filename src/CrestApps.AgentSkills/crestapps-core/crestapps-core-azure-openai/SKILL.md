@@ -1,6 +1,6 @@
 ---
 name: crestapps-core-azure-openai
-description: Skill for using Azure OpenAI and Azure AI Speech in CrestApps.Core 2.0. Covers AddAzureOpenAI and AddCoreAIAzureOpenAI registration, Azure connections with Endpoint, AuthenticationType (Default, ApiKey, ManagedIdentity), IdentityId and the ChatApi setting, the CrestApps AI AzureClient retry and logging options, configured deployments that declare model capabilities through Features and Parameters instead of the removed Purpose or Type, contained-connection AzureSpeech deployments for speech-to-text and text-to-speech with selectable audio formats and speed, deployment slots resolved with ResolveSlotAsync, reasoning requests with tools routed to the Responses endpoint, gpt-realtime speech-to-speech over the GA realtime WebSocket endpoint, and upgrading from 1.x. Use it when wiring Azure OpenAI into a CrestApps.Core host, choosing API key or managed identity authentication, or troubleshooting DefaultAzureCredential failures, DeploymentNotFound errors, skipped deployments, or reasoning-effort errors.
+description: Skill for using Azure OpenAI and Azure AI Speech in CrestApps.Core 2.0. Covers AddAzureOpenAI and AddCoreAIAzureOpenAI registration, Azure connections with Endpoint, AuthenticationType (Default, ApiKey, ManagedIdentity), IdentityId and the ChatApi setting, the CrestApps AI AzureClient retry, Retry-After, NetworkTimeout and logging options, the named HttpClient transport, configured deployments that declare Features and Parameters, contained-connection AzureSpeech deployments for speech-to-text and text-to-speech with selectable audio formats and speed, deployment slots resolved with ResolveSlotAsync, reasoning requests with tools routed to the Responses endpoint, gpt-realtime speech-to-speech over the GA realtime WebSocket endpoint, and upgrading from 1.x. Use it when wiring Azure OpenAI into a CrestApps.Core host, choosing API key or managed identity authentication, or troubleshooting DefaultAzureCredential failures, DeploymentNotFound errors, skipped deployments, or reasoning-effort errors.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -92,6 +92,7 @@ For managed identity, grant the hosting identity the `Cognitive Services OpenAI 
         "BackoffType": "Exponential",
         "UseJitter": true,
         "MaxRetryDelay": "00:00:32",
+        "NetworkTimeout": null,
         "EnableLogging": false,
         "EnableMessageLogging": false,
         "EnableMessageContentLogging": false
@@ -100,6 +101,11 @@ For managed identity, grant the hosting identity the `Cognitive Services OpenAI 
   }
 }
 ```
+
+- When Azure OpenAI asks for a delay, the SDK retry policy waits for `retry-after-ms`, then `x-ms-retry-after-ms`, then `Retry-After` (seconds or an HTTP date), never longer than `MaxRetryDelay`; without one it uses the backoff.
+- `NetworkTimeout` limits each try of a request; `null` keeps the SDK default of 100 seconds. A host that answers people can set a shorter value.
+- These retries run inside the SDK, below `UseDefaultResilience()` (see `crestapps-core-resilience`), so under throttling one call can make up to `(MaxRetryAttempts + 1) x (MaxRateLimitRetries + 1)` requests. Keep `MaxRetryAttempts` low (`1` or `2`) in a host that answers people.
+- Requests, Responses API included, go through the named `HttpClient` `AzureOpenAIConstants.HttpClientName` (`"CrestApps.AzureOpenAI"`). Configure a client of that name after registering the provider (for example `AddHttpClient(name).ConfigurePrimaryHttpMessageHandler(...)` with a `ConnectCallback` that checks each connection's address, `AllowAutoRedirect = false`, `UseCookies = false` and a `PooledConnectionLifetime`) to choose the transport; see `crestapps-core-ai-runtime`. SDK clients are cached per container in `AIProviderClientCache`, keyed with a hash of the API key.
 
 ## Deployments
 
@@ -221,7 +227,9 @@ The `AzureSpeech` text-to-speech client is wrapped in `SpeechMarkupTextToSpeechC
 
 - A chat request with function tools and a reasoning effort other than `None` goes to `/openai/v1/responses` (with `store: false`); every other request stays on Chat Completions. Set the connection's `ChatApi` to `ChatCompletions` to turn this off, for example in a region without the Responses API. The routing uses a temporary built-in client (`CrestApps.Core.AI.OpenAI.Azure.Responses`) because the pinned `Azure.AI.OpenAI` SDK throws `MissingMethodException` on its own Responses client.
 - A reasoning effort is sent only when the deployment declares `reasoning` and `reasoningEffort`. `None` is sent as `"none"`; `ExtraHigh` is clamped to `High` with a log entry.
-- Both the Chat Completions and Responses paths stream `FunctionCallContent` and `FunctionResultContent`, pause for approval-required tools in AG-UI runs, resume approved calls, offer AG-UI client tool declarations, and send replayed tool calls and results back to the service (see `crestapps-core-ag-ui`).
+- Both the Chat Completions and Responses paths stream `FunctionCallContent` and `FunctionResultContent`, pause for approval-required tools in AG-UI runs (also `CompleteAsync` without streaming, which a streaming request falls back to when the deployment does not declare `streaming`), resume approved calls, offer AG-UI client tool declarations, and send replayed tool calls and results back to the service (see `crestapps-core-ag-ui`).
+- A resumed run on the Responses API sends the tool calls and results between the last user message and the approval request, in complete pairs, so the model does not repeat what the paused turn did.
+- The Chat Completions loop sets `AIToolInvocation.CallIdContextKey` in `AIFunctionArguments.Context` and ends the turn when `AIToolLoop.ShouldEndTurn` says so (a tool asked, or an agent paused for an approval).
 - Realtime deployments connect to `/openai/v1/realtime` through a temporary WebSocket transport (`CrestApps.Core.AI.OpenAI.Azure.Realtime`) that supports API keys and Microsoft Entra ID. Voices are `OpenAIRealtimeVoices.All`. Add a speech-to-text deployment (for example `gpt-4o-transcribe`) on the same Azure provider so the user's realtime turns are transcribed.
 
 ## Troubleshooting
@@ -230,6 +238,13 @@ The `AzureSpeech` text-to-speech client is wrapped in `SpeechMarkupTextToSpeechC
 - **`DeploymentNotFound`**: the `ModelName` does not exist on the resource the connection points at. Failed completions log the deployment name, model name, connection name, and endpoint host.
 - **HTTP 400 `unsupported_value` for reasoning effort**: declare the allowed `reasoningEffort` values the model accepts and pick a valid default.
 - **Two connections whose names differ only by case** (for example under `CrestApps:AI:Connections` and `CrestApps:AI:Providers:Azure:Connections`): the first wins and the second is logged as a warning.
+- **A throttled call takes minutes**: the SDK retries multiply with the framework's rate-limit retries; lower `MaxRetryAttempts` or set `NetworkTimeout`.
+
+## Upgrading Within 2.0 Previews
+
+- Two connections on the same endpoint no longer share one client: the cache key now includes a hash of the API key, so each connection, and a rotated key, uses its own key.
+- `AzureOpenAIClientProvider` and `AzureOpenAICompletionClient` take an `IHttpClientFactory` and an `AIProviderClientCache`; classes resolved from the container need no change.
+- `CompleteAsync` without streaming now pauses on approval-required tools instead of running them.
 
 ## Upgrading from 1.x
 

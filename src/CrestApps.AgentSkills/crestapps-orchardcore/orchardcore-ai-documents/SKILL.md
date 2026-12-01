@@ -65,8 +65,8 @@ Swap in `OrchardCore.AzureAI` and `CrestApps.OrchardCore.AI.Documents.AzureAI` f
 ### Setup
 
 1. Create an embedding deployment that declares `textEmbedding` (see `orchardcore-ai-model-capabilities`).
-2. Go to **Search > Indexing**, add **AI Documents (Elasticsearch)** or **AI Documents (Azure AI Search)**, and pick the embedding deployment.
-3. In **Settings > Artificial Intelligence**, open the documents section and select that **Index profile**.
+2. Go to **Search > Indexes**, add **AI documents (Elasticsearch)** or **AI documents (Azure AI Search)**, and pick the embedding deployment.
+3. On the **Documents** card of **Settings > Artificial Intelligence**, select that **Index profile**.
 4. Upload on the **Knowledge** tab of a chat interaction or AI profile, or in a chat session when the profile allows it.
 
 ### Site settings
@@ -207,7 +207,7 @@ The shared pipeline (readers, chunking, figure processing) is described in `cres
 
 - Declare `textEmbedding` on embedding deployments instead of `"Purpose": "Embedding"`. Legacy records are projected automatically.
 - Uploads are now scanned through `FileCreationService`; a custom `IFileEventHandler` that rejects files now also blocks AI document uploads.
-- The profile editor's **Apply Templates** card is gone. Start from a template with the **New AI Profile** picker, which now copies and indexes the template's documents.
+- The profile editor's **Apply templates** card is gone. Start from a template with the **New AI Profile** picker, which now copies and indexes the template's documents.
 - Code that reads the documents settings must keep using `InteractionDocumentOptions` from CrestApps.Core; this settings screen still releases the shell on save.
 
 ### Troubleshooting
@@ -216,7 +216,7 @@ The shared pipeline (readers, chunking, figure processing) is described in `cres
 |---|---|
 | **Index not configured** warning | Select an index profile in **Settings > Artificial Intelligence**. |
 | No **AI Documents** index type | Enable `CrestApps.OrchardCore.AI.Documents.Elasticsearch` or `.AzureAI`. |
-| **Vector Search Service Not Available** | The selected index's provider feature is not enabled. |
+| **Vector search service not available** warning | The selected index's provider feature is not enabled. |
 | Upload refused | The scan rejected it, the type has no reader, or the extracted text is over the indexable limit. |
 | No attach button in a session | Enable **Allow session document uploads** or **Allow session image uploads** on the profile. |
 | Figures never described | No deployment fills the `vision` slot, or figure description is turned off. |

@@ -149,6 +149,7 @@ public sealed class ProductPartDisplayDriver : ContentPartDisplayDriver<ProductP
 Rendered on the content type editor when the part is attached to a type.
 
 ```csharp
+using Microsoft.Extensions.Localization;
 using OrchardCore.ContentManagement.Metadata.Models;
 using OrchardCore.ContentTypes.Editors;
 using OrchardCore.DisplayManagement.Handlers;
@@ -156,6 +157,13 @@ using OrchardCore.DisplayManagement.Views;
 
 public sealed class ProductPartSettingsDisplayDriver : ContentTypePartDefinitionDisplayDriver<ProductPart>
 {
+    internal readonly IStringLocalizer S;
+
+    public ProductPartSettingsDisplayDriver(IStringLocalizer<ProductPartSettingsDisplayDriver> stringLocalizer)
+    {
+        S = stringLocalizer;
+    }
+
     public override IDisplayResult Edit(ContentTypePartDefinition contentTypePartDefinition, BuildEditorContext context)
     {
         return Initialize<ProductPartSettings>("ProductPartSettings_Edit", model =>
@@ -164,7 +172,7 @@ public sealed class ProductPartSettingsDisplayDriver : ContentTypePartDefinition
 
             model.RequireSku = settings.RequireSku;
             model.SkuPattern = settings.SkuPattern;
-        }).Location("Content");
+        }).Location(l => l.Zone("Content").Card(S["Settings"], "20"));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(ContentTypePartDefinition contentTypePartDefinition, UpdateTypePartEditorContext context)
@@ -210,6 +218,7 @@ public sealed class ProductPartSettingsDisplayDriver : ContentTypePartDefinition
 ```csharp
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement.Entities;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
@@ -231,10 +240,16 @@ public sealed class CatalogSettingsDisplayDriver : SiteDisplayDriver<CatalogSett
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IAuthorizationService _authorizationService;
 
-    public CatalogSettingsDisplayDriver(IHttpContextAccessor httpContextAccessor, IAuthorizationService authorizationService)
+    internal readonly IStringLocalizer S;
+
+    public CatalogSettingsDisplayDriver(
+        IHttpContextAccessor httpContextAccessor,
+        IAuthorizationService authorizationService,
+        IStringLocalizer<CatalogSettingsDisplayDriver> stringLocalizer)
     {
         _httpContextAccessor = httpContextAccessor;
         _authorizationService = authorizationService;
+        S = stringLocalizer;
     }
 
     protected override string SettingsGroupId => GroupId;
@@ -246,13 +261,16 @@ public sealed class CatalogSettingsDisplayDriver : SiteDisplayDriver<CatalogSett
             return null;
         }
 
-        return Initialize<CatalogSettings>("CatalogSettings_Edit", model =>
-        {
-            model.PageSize = settings.PageSize;
-            model.Currency = settings.Currency;
-            model.ShowOutOfStock = settings.ShowOutOfStock;
-        }).Location("Content:5#General")
-        .OnGroup(SettingsGroupId);
+        return Combine(
+            Initialize<CatalogSettings>("CatalogSettings_Edit", model =>
+            {
+                model.PageSize = settings.PageSize;
+                model.ShowOutOfStock = settings.ShowOutOfStock;
+            }).Location(l => l.Zone("Content", "5").Card(S["Listing"], "10"))
+            .OnGroup(SettingsGroupId),
+            Initialize<CatalogSettings>("CatalogSettings_Edit__Pricing", model => model.Currency = settings.Currency)
+                .Location(l => l.Zone("Content", "6").Card(S["Pricing"], "20"))
+                .OnGroup(SettingsGroupId));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(ISite site, CatalogSettings settings, UpdateEditorContext context)
@@ -269,7 +287,7 @@ public sealed class CatalogSettingsDisplayDriver : SiteDisplayDriver<CatalogSett
 }
 ```
 
-`Views/CatalogSettings.Edit.cshtml` (no form, no Save button):
+`Views/CatalogSettings.Edit.cshtml` (no form, no Save button, no card markup):
 
 ```cshtml
 @model CatalogSettings
@@ -282,16 +300,6 @@ public sealed class CatalogSettingsDisplayDriver : SiteDisplayDriver<CatalogSett
     </div>
 </div>
 
-<div class="ocat-limited-wrapper" asp-validation-class-for="Currency">
-    <label asp-for="Currency" class="ocat-label">@T["Currency"]</label>
-    <div class="ocat-limited">
-        <select asp-for="Currency" class="form-select">
-            <option value="USD">USD</option>
-            <option value="EUR">EUR</option>
-        </select>
-    </div>
-</div>
-
 <div class="ocat-wrapper">
     <div class="ocat-end-offset">
         <div class="form-check">
@@ -301,6 +309,24 @@ public sealed class CatalogSettingsDisplayDriver : SiteDisplayDriver<CatalogSett
     </div>
 </div>
 ```
+
+`Views/CatalogSettings-Pricing.Edit.cshtml` (the `CatalogSettings_Edit__Pricing` shape):
+
+```cshtml
+@model CatalogSettings
+
+<div class="ocat-limited-wrapper" asp-validation-class-for="Currency">
+    <label asp-for="Currency" class="ocat-label">@T["Currency"]</label>
+    <div class="ocat-limited">
+        <select asp-for="Currency" class="form-select">
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+        </select>
+    </div>
+</div>
+```
+
+Both shapes share the driver's prefix, so the page posts all their fields to one `CatalogSettings`.
 
 ## Workflow Activity Editor
 
@@ -356,6 +382,19 @@ public sealed class RestockTaskDisplayDriver : ActivityDisplayDriver<RestockTask
 </div>
 ```
 
+`ActivityDisplayDriver` places `{Activity}_Fields_Edit` in `Content` without a card. To group a larger activity editor in cards, override `Edit` and return one shape per card (with an `IStringLocalizer<RestockTaskDisplayDriver>` injected as `S`), as the built-in email task does:
+
+```csharp
+public override IDisplayResult Edit(RestockTask activity, BuildEditorContext context)
+{
+    return Combine(
+        Initialize<RestockTaskViewModel>("RestockTask_Fields_Edit", model => EditActivityAsync(activity, model))
+            .Location(l => l.Zone("Content", "1").Card(S["Product"], "10")),
+        Initialize<RestockTaskViewModel>("RestockTaskQuantity_Fields_Edit", model => EditActivityAsync(activity, model))
+            .Location(l => l.Zone("Content", "1").Card(S["Quantity"], "20")));
+}
+```
+
 ## Registration
 
 ```csharp
@@ -401,3 +440,6 @@ public sealed class WorkflowsStartup : StartupBase
 | Replacing a `field-wrapper-*` row with `ocat-limited-wrapper` | Nest `ocat-limited-wrapper` inside `ocat-end` |
 | Rendering a field's configured hint as `<span class="hint">` | `@await DisplayAsync(await New.Hint_Admin(Hint: settings.Hint))` |
 | `ocat-*` classes in a front-end theme view | Front-end themes use their own markup |
+| `<div class="card">` or a `<fieldset>` written in a settings or page editor view | `.Card(S["..."], "10")` in the shape's placement location |
+| Fields written directly in a module page view | `@await DisplayAsync(Model.Editor)` built by `IDisplayManager<TViewModel>` |
+| Title Case labels, buttons or card titles (`Save Draft`, `Retry Policy`) | Sentence case (`Save draft`, `Retry policy`); Title Case only for menu items, breadcrumbs, page titles and activity or step names |

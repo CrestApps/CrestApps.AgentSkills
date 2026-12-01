@@ -54,6 +54,7 @@ All names are registered in `ResourceManagementOptionsConfiguration`, added thro
 |---|---|---|---|
 | `list-management-ui` | Script | - | Select-all and row selection for admin list tables; `data-minimum-selection` (default `2`) sets how many checked rows show the bulk actions; local only |
 | `item-selector` | Script and style | - | Searchable selector behind the `ItemSelector` view component, local only |
+| `crestapps-conditions` | Script | - | `window.CrestAppsConditions`, the browser copy of the server's condition evaluator (show and hide questions or fields the way the server decides; bundles import `Assets/js/conditions.js` instead), local only |
 | `collapsible-panel` | Script | - | Collapsible admin panel behavior, local only |
 | `file-drop` | Script and style | - | Behind the `FileDropInput` shape, local only |
 | `tool-instance-parameters` | Script | - | AI tool instance parameter editor, local only |
@@ -153,7 +154,7 @@ Defaults: when a user opens an empty custom or single-bound panel, the picker se
 | `placeholder` | Toggle text when nothing is selected; defaults to "Select range". |
 | `wrapperCssClass` | Root classes; defaults to `col p-1`. |
 | `toggleCssClass` | Toggle classes; defaults to `form-select`. Use `form-select form-select-sm` in dense filter forms. |
-| `allowAllTime` | Offer **All Time** (key `all`), which clears both bounds; only for a form that accepts a range with neither bound. Defaults to `false`. |
+| `allowAllTime` | Offer **All time** (key `all`), which clears both bounds; only for a form that accepts a range with neither bound. Defaults to `false`. |
 
 Bind the bounds to `DateTime?` and the preset key to a `string`. Without `selectedRangeName` the picker falls back to Custom Range whenever initial values exist. For paginated list filters, also add the key to the driver's route values next to the bounds. Named presets keep the stored range and are not recomputed on reload.
 
@@ -205,7 +206,7 @@ The module's `Views/Shared/Components/DateRangePicker/Default.cshtml` is the com
 | `RecordPicker` | View component | Pick records of one kind (`IRecordSource`); values are ids or `Kind:Id` |
 | `FileDropInput` | Shape | Drop, paste or browse files into a normal file input |
 | `PageSections` | Shape | Group a record page's `Content` zone into side-list sections (`AddPageSection`) |
-| `TemplatedEmailTemplatesEditor` | Shape | Settings editor for a module's templated emails |
+| `TemplatedEmailLayoutEditor`, `TemplatedEmailTemplateEditor` | Shapes | Settings editor for a module's templated emails: the layout card and one card per email kind (they replaced the single `TemplatedEmailTemplatesEditor` shape) |
 
 ```cshtml
 @await DisplayAsync(await New.FileDropInput(InputName: "files", Target: "form"))

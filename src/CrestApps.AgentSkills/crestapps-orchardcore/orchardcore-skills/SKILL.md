@@ -266,8 +266,9 @@ public sealed class VolunteerSkillsDisplayDriver : SkillSubjectSkillsDisplayDriv
         ISkillManager skillManager,
         ISkillAssignmentService assignmentService,
         IHttpContextAccessor httpContextAccessor,
-        IAuthorizationService authorizationService)
-        : base(skillManager, assignmentService, httpContextAccessor, authorizationService)
+        IAuthorizationService authorizationService,
+        IStringLocalizer<VolunteerSkillsDisplayDriver> stringLocalizer)
+        : base(skillManager, assignmentService, httpContextAccessor, authorizationService, stringLocalizer)
     {
     }
 
@@ -282,7 +283,7 @@ public sealed class VolunteerSkillsDisplayDriver : SkillSubjectSkillsDisplayDriv
 // Startup: services.AddDisplayDriver<Volunteer, VolunteerSkillsDisplayDriver>();
 ```
 
-The view `VolunteerSkills_Edit.cshtml` takes a `SubjectSkillsViewModel` (copy the user editor's `UserSkills_Edit`). The section shows only to users with `AssignSkills` and only when enabled skills exist; an empty subject hides it. Assignments are written during the update, so the host editor must cancel the session when the record isn't saved. More examples are in [references/skills-extensions.md](references/skills-extensions.md).
+The base places the shape in the **Skills** card at the position of `Location` (override `CardPosition` to move the card on its own). The view `VolunteerSkills_Edit.cshtml` takes a `SubjectSkillsViewModel` (copy the user editor's `UserSkills_Edit`) and renders only the rows, never card markup. The section shows only to users with `AssignSkills` and only when enabled skills exist; an empty subject hides it. Assignments are written during the update, so the host editor must cancel the session when the record isn't saved. More examples are in [references/skills-extensions.md](references/skills-extensions.md).
 
 ## Import Skills From a File
 

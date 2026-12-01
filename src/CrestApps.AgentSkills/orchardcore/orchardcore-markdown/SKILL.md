@@ -211,7 +211,7 @@ Create a file `Markdown-{Name}.Option.cshtml` to declare a new editor option:
 @{
     string currentEditor = Model.Editor;
 }
-<option value="MyCustomEditor" selected="@(currentEditor == "MyCustomEditor")">@T["My Custom Editor"]</option>
+<option value="MyCustomEditor" selected="@(currentEditor == "MyCustomEditor")">@T["My custom editor"]</option>
 ```
 
 Create a file `Markdown-{Name}.Edit.cshtml` to render the editor:

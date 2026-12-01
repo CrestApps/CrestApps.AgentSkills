@@ -257,12 +257,19 @@ Workers are edited in the staff editor, so a card is a `DisplayDriver<StaffMembe
 ```csharp
 public sealed class WorkerUniformDisplayDriver : DisplayDriver<StaffMember>
 {
+    internal readonly IStringLocalizer S;
+
+    public WorkerUniformDisplayDriver(IStringLocalizer<WorkerUniformDisplayDriver> stringLocalizer)
+    {
+        S = stringLocalizer;
+    }
+
     public override IDisplayResult Edit(StaffMember staff, BuildEditorContext context)
     {
         return Initialize<WorkerUniformViewModel>("WorkerUniform_Edit", model =>
         {
             model.Size = staff.TryGet<WorkerUniform>(out var uniform) ? uniform.Size : null;
-        }).Location("Content:20");
+        }).Location(l => l.Zone("Content", "20").Card(S["Uniform"], "90"));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(StaffMember staff, UpdateEditorContext context)
@@ -272,7 +279,7 @@ public sealed class WorkerUniformDisplayDriver : DisplayDriver<StaffMember>
 
         if (model.Size?.Length > 10)
         {
-            context.Updater.ModelState.AddModelError($"{Prefix}.{nameof(model.Size)}", "Use a short size code.");
+            context.Updater.ModelState.AddModelError($"{Prefix}.{nameof(model.Size)}", S["Use a short size code."]);
         }
 
         staff.Alter<WorkerUniform>(uniform => uniform.Size = model.Size);

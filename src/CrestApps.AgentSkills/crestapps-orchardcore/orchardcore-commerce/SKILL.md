@@ -69,7 +69,7 @@ The Commerce module is a composition shell (no persistence, indexes, migrations 
 | --- | --- | --- |
 | Feature ID | `CrestApps.OrchardCore.Commerce.Foundation` (`CommerceConstants.Features.Foundation`) | `CrestApps.OrchardCore.Commerce` (`CommerceConstants.Features.Area`) |
 | Depends on | Users My Account (`CrestApps.OrchardCore.Users.Account`) | Commerce Foundation |
-| Gives | What billing and the store share: the **Commerce** admin menu and icon, the shared admin list UI, `[CustomerAdminPage]`, personal data requests | The store layer: **Commerce > Set up your store**, the `SetUpStore` permission and the staff roles |
+| Gives | What billing and the store share: the **Commerce** admin menu and icon, the shared admin list UI, `[CustomerAdminPage]`, personal data requests | The store layer: **Commerce > Set Up Your Store**, the `SetUpStore` permission and the staff roles |
 
 A billing-only site (Invoicing and its features) has the Commerce menu and the account without the store setup guide. Commerce Foundation owns:
 
@@ -77,7 +77,7 @@ A billing-only site (Invoicing and its features) has the Commerce menu and the a
 - **The storefront account** at `account` (route `CommerceAccount`) now comes from the Users module's **My Account** feature (`CrestApps.OrchardCore.Users.Account`, see `orchardcore-crestapps-users`), which adds **Account** to the user menu on the site and in the admin. The names did not change: the `commerce-account` menu (`CommerceConstants.Account.MenuName`, kept beside `UsersConstants.Account`), the `CommerceAccountNavigation` shape and the `CommerceAccountPage` frame shape.
 - **`[CustomerAdminPage]`** (`CrestApps.OrchardCore.Commerce.CustomerAdminPageAttribute`), which lets any signed-in user open an admin page meant for customers. The marker opens the page, not the data: always check the customer's own permission and filter to their records.
 - **`ICommercePersonalDataService`** for GDPR and CCPA export, anonymize and retention expiry, composed from every `ICommercePersonalDataContributor`. `CommercePersonalDataContributor` plugs it into the site-wide `IPersonalDataService` (`CrestApps.OrchardCore.PersonalData.Abstractions`), so one privacy request reaches commerce, the CRM, Workforce and Scheduling together. New modules implement `IPersonalDataContributor` (`services.AddPersonalDataContributor<T>()`); records without a typed export list go in `CommercePersonalDataExport.Records` as `CommercePersonalDataRecord` entries.
-- **`IStoreSetupStep`** and the **Commerce > Set up your store** guide (`commerce/setup`, permission `SetUpStore`) belong to the Commerce feature.
+- **`IStoreSetupStep`** and the **Commerce > Set Up Your Store** guide (`commerce/setup`, permission `SetUpStore`) belong to the Commerce feature.
 
 **Financial document numbers.** The old `IFinancialDocumentPolicy` seam and its `ReceiptsOnlyFinancialDocumentPolicy` default (never consulted) are removed. Receipts, invoices, credit notes and refund documents take numbers from `IFinancialDocumentNumberGenerator` (`CrestApps.OrchardCore.Transactions.Abstractions`, namespace `CrestApps.OrchardCore.Transactions.FinancialDocuments`). Transactions registers `SequentialFinancialDocumentNumberGenerator`, an adapter over the shared number series (`INumberSeries`): `Financial.Receipt`, `Financial.Invoice`, `Financial.CreditNote` and `Financial.RefundDocument` (`FinancialDocumentSeries`), formatted `R-{seq}`, `INV-{seq}`, `CN-{seq}` and `RF-{seq}` from 1001 by default. The next number is taken under a lock held until the caller's unit of work is saved, so there are no duplicates and no gaps.
 
@@ -154,7 +154,7 @@ Commerce lists follow Orchard Core's `AdminList` standard (see `orchardcore-admi
 
 ## Store setup and staff roles
 
-**Commerce > Set up your store** shows one step per enabled module. Add your own step:
+**Commerce > Set Up Your Store** shows one step per enabled module. Add your own step:
 
 ```csharp
 public sealed class GiftWrapSetupStep : IStoreSetupStep

@@ -7,9 +7,9 @@ Income Tax (`CrestApps.OrchardCore.Taxation.IncomeTax`) depends only on Tax Tabl
 | `IncomeTaxRequest` member | Carries |
 | --- | --- |
 | `PayerId`, `EarnerId` | Ids for a provider that keeps its own records |
-| `RegisteredJurisdictions`, `Registrations` | Where the payer is registered; each `IncomeTaxRegistration` (`Jurisdiction`, `AccountId`, `Rate` on the pay date) |
+| `RegisteredJurisdictions`, `Registrations` | Where the payer is registered; each `IncomeTaxRegistration` (`Jurisdiction`, `AccountId`, `Rate` on the pay date, and the tax `Categories` it covers when the payer has several accounts in one jurisdiction) |
 | `IncomeKind`, `ContractorWithholding` | `Employment`, `Contractor`, `Pension`, `Other`; whether a contractor is withheld on |
-| `HomeJurisdictions`, `WorkJurisdictions` | Such as `CA`, `CA-ON`, `US`, `US-TX` |
+| `HomeJurisdictions`, `WorkJurisdictions` | Such as `CA`, `CA-ON`, or `US`, `US-MI`, `US-MI-DETROIT` (a city is `{Country}-{Region}-{CITY}`, upper case, letters and digits only) |
 | `Elections` | `IncomeTaxElection` (`Jurisdiction`, `Values`) in effect |
 | `PayDate`, `PeriodsPerYear`, `Currency` | When, how often, in what |
 | `Income`, `SupplementalIncome`, `SupplementalMethod` | Regular and supplemental income per tax category; `Aggregate` or `Flat` |
@@ -71,9 +71,11 @@ public sealed class VendorIncomeTaxProvider : IIncomeTaxProvider
 
 Payroll uses the provider named in **Settings > Payroll** (`PayrollSettings.TaxProvider`); empty uses the only one, or the only one besides the built-in rules (`TaxTables`).
 
+`IIncomeTaxProvider.GetElectionJurisdictionsAsync(date)` (a default interface member returning `null`) tells Payroll which jurisdictions' elections the provider reads on a day, so people are asked only for those. Return `null` when the engine can't tell (Payroll then asks for every jurisdiction a person is registered or works in). The built-in provider returns the jurisdictions of its enabled rules in effect that use elections or have an `ExemptionAllowance`, reading `ElectionsFrom` when a rule names one.
+
 ## Income tax rules
 
-`IncomeTaxRule` (catalog entry, `IncomeTax` collection, **Commerce > Taxation > Income tax rules**). A rule applies when the payer is registered in the jurisdiction that collects it, it covers the income kind, the person is in its jurisdiction (for one below a country), and in none of its excepted jurisdictions.
+`IncomeTaxRule` (catalog entry, `IncomeTax` collection, **Commerce > Taxation > Income Tax Rules**). A rule applies when the payer is registered in the jurisdiction that collects it, it covers the income kind, the person is in its jurisdiction (for one below a country) and its residency, and in none of its excepted jurisdictions.
 
 | Field | Use |
 | --- | --- |
@@ -83,17 +85,25 @@ Payroll uses the provider named in **Settings > Payroll** (`PayrollSettings.TaxP
 | `ExceptJurisdictions` | People it doesn't apply to (`CA-QC` for CPP) |
 | `Category`, `IncomeKinds`, `Payer` | Income taxed, kinds of income (empty is all), who pays |
 | `Source`, `Method` | The kind of rule (fixed after creation) and its calculation or withholding method |
-| `Rate`, `RateFromRegistration`, `FixedAmount`, `TaxTableId` | The amount; the payer's own registration rate |
+| `Rate`, `RateFromRegistration`, `FixedAmount`, `TaxTableId` | The amount; the payer's own registration rate (with several registrations in the collecting jurisdiction, the one whose `Categories` include the rule's category, else one with no category, else the first) |
+| `Residency` | `IncomeTaxResidency`: `Any` (default), `Resident` (the jurisdiction is a home jurisdiction), `Nonresident` (a work jurisdiction and not a home one) |
+| `ExclusiveGroup`, `GroupPriority` | Of the applicable rules of one group, only the lowest priority is worked out (a home city's resident rate before the work city's nonresident rate) |
+| `ElectionsFrom` | The jurisdiction whose election the rule reads instead of its own (`US-MI` for `US-MI-DETROIT`) |
+| `ExemptionAllowance` | Flat rate rules: each `Exemptions` claimed on the election lowers a year's income by this amount, never below zero |
+| `DeductedTaxCodes` | A withholding method that deducts the employee's other taxes of the same pay (the state certificate method's Social Security and Medicare) |
 | `WageBase`, `WageThreshold`, `YearlyExemption`, `YearlyMaximum` | Year limits |
 | `ShareOfTaxCode`, `ShareMultiplier` | A share of another tax (1.4 times EI) |
 | `Tables`, `Parameters` | A withholding method's tables (by key) and numbers |
 | `Annualize`, `UsesElections`, `AllowanceAmount` | Year tables; the person's election |
 | `SupplementalRate`, `SupplementalExcessRate`, `SupplementalExcessThreshold` | Flat rates on supplemental income |
 | `EffectiveFrom`, `EffectiveTo`, `Enabled` | Dated versions |
+| `VerifiedBy`, `VerifiedUtc`, `VerificationSource` | Who checked the rule against the agency's publications (`IsVerified`); informational only |
 
 Contributions and flat taxes are worked out first, then withholding methods that use them (`UsesOtherTaxes`), then shares. Each source owns its amount fields (`IncomeTaxRuleSources.FlatRateFields` and others); the handler clears the rest on save or import and validates what the source needs. A rule without a source gets one on load (`IncomeTaxRuleSources.Infer`).
 
-**Add income tax rule** opens a dialog of sources (`IncomeTaxRuleSource_Link` shape, alternate `IncomeTaxRuleSource_Link__{Name}`). The editor shows the shared fields (`IncomeTaxRuleDisplayDriver`) and the source's card (`IncomeTaxFlatRateDisplayDriver`, `IncomeTaxShareOfTaxDisplayDriver`, `IncomeTaxTableDisplayDriver`, `IncomeTaxFixedAmountDisplayDriver`, or `IncomeTaxWithholdingDisplayDriver` for a pack's method).
+**Add income tax rule** opens a dialog of sources (`IncomeTaxRuleSource_Link` shape, alternate `IncomeTaxRuleSource_Link__{Name}`). The editor shows the shared fields (`IncomeTaxRuleDisplayDriver`, including `Residency`, `ExclusiveGroup`, `GroupPriority` and `ElectionsFrom`) and the source's card (`IncomeTaxFlatRateDisplayDriver` with `ExemptionAllowance`, `IncomeTaxShareOfTaxDisplayDriver`, `IncomeTaxTableDisplayDriver`, `IncomeTaxFixedAmountDisplayDriver`, or `IncomeTaxWithholdingDisplayDriver` for a pack's method, with `DeductedTaxCodes` when the source lists it).
+
+**Verifying rules.** The list shows a **Verified** or **Not verified** badge; **Verify** in a row's actions (`IncomeTaxRulesController.Verify`, optional `source`) marks the rule checked by the signed-in user now, with `VerifyIncomeTaxRules` (security critical, Administrator by default). Any edit clears the mark: `IncomeTaxRuleHandler` keeps it only when the values handed to the manager carry `VerifiedUtc` (the Verify action, or an import of a rule exported verified).
 
 ## Country packs
 
@@ -160,7 +170,53 @@ public sealed class RuritaniaWithholdingMethod : IIncomeTaxWithholdingMethod
 
 | Feature | Election forms | Methods | Recipe |
 | --- | --- | --- | --- |
-| United States Income Tax | Form W-4 (`US`) | `UnitedStatesFormW4` (Publication 15-T, Worksheet 1A) | `IncomeTaxUnitedStatesFederal2026`: `US-FIT`, `US-SS-EE`, `US-SS-ER`, `US-MED-EE`, `US-MED-ER`, `US-MED-ADD`, `US-FUTA`, `US-BWH` |
+| United States Income Tax | Form W-4 (`US`, with **Nonresident alien**), state withholding certificate (`US-*`) | `UnitedStatesFormW4` (Publication 15-T, Worksheet 1A), `UnitedStatesStateCertificate` (a state's annualized method) | `IncomeTaxUnitedStatesFederal2026`: `US-FIT`, `US-SS-EE`, `US-SS-ER`, `US-MED-EE`, `US-MED-ER`, `US-MED-ADD`, `US-FUTA`, `US-BWH` |
 | Canada Income Tax | TD1 (`CA`), provincial TD1 (`CA-*`), TP-1015.3 (`CA-QC`) | `CanadaFederal`, `CanadaProvincial` (CRA T4127 Option 1 with the bonus method), `QuebecTP1015` | `IncomeTaxCanada2026`: every province and territory with the July 1, 2026 changes, CPP, CPP2, EI (employer 1.4 times), QPP, QPP2, QPIP |
 
-State and local taxes are not shipped: add them as rules (for example a `FlatRate` state unemployment rule with `RateFromRegistration`, or a `TaxTable` state income tax) or use a tax engine's provider.
+For a Form W-4 from 2020 or later marked **Nonresident alien**, the rule's `NonresidentAlienAddition` parameter (16,100 in the 2026 recipe) is added to the year's wages before withholding.
+
+## United States: state and local taxes
+
+No state or city figures ship: a state is data, a rule per state and year. Add them as rules (a `FlatRate` state unemployment rule with `RateFromRegistration`, a `TaxTable` state income tax, the rules below) or use a tax engine's provider.
+
+**State income tax (withholding certificate)** (source and method `UnitedStatesStateCertificate`) is for a state that withholds by its guide's annualized method (Michigan, Massachusetts, Virginia and others). It annualizes the period's wages, withholds nothing at or under `NoTaxThreshold`, takes off the deductions and exemptions and the employee's taxes named in `DeductedTaxCodes` (up to `DeductedTaxesLimit` a year), works out the `Brackets` table progressively (rates as fractions), and divides by the periods. It runs after the contributions, and a state rule keeps `UsesElections` on.
+
+| Key (`UnitedStatesStateCertificateParameters`) | Kind | Use |
+| --- | --- | --- |
+| `Brackets` | table (required) | A year's taxable wages |
+| `NoTaxThreshold` | parameter | Year's wages at or under which nothing is withheld (Massachusetts 8,000) |
+| `StandardDeduction` | parameter | Everyone's deduction (Virginia 8,750) |
+| `HeadOfHouseholdDeduction` | parameter | Added for a head of household (Massachusetts 2,400) |
+| `FirstExemption`, `AdditionalExemption` | parameters | The first exemption claimed and each further one |
+| `SpecialExemption` | parameter | Each exemption for age or blindness |
+| `DeductedTaxesLimit` | parameter | Most of the `DeductedTaxCodes` taxes taken off a year; none given means all |
+
+The person's state certificate is the election field set of every US jurisdiction below the country (`US-*`, `UnitedStatesStateCertificateFields`): `Exemptions`, `SpecialExemptions`, `HeadOfHousehold`, `Allowances`, `ExtraWithholding`, `Exempt`.
+
+A city tax is a flat rate rule of the city's jurisdiction. Michigan's cities are two rules per city in one exclusive group, each reading the state certificate's exemptions:
+
+```json
+{
+  "steps": [
+    {
+      "name": "IncomeTaxRules",
+      "Rules": [
+        {
+          "TaxCode": "US-MI-DETROIT-R", "Name": "Detroit income tax", "Jurisdiction": "US-MI-DETROIT",
+          "Category": "IncomeTax", "Payer": "Employee", "EffectiveFrom": "2026-01-01", "Enabled": true,
+          "Source": "FlatRate", "Rate": 2.4, "Residency": "Resident",
+          "ExclusiveGroup": "US-MI-CITY", "GroupPriority": 0, "ElectionsFrom": "US-MI", "ExemptionAllowance": 600
+        },
+        {
+          "TaxCode": "US-MI-DETROIT-NR", "Name": "Detroit income tax (nonresident)", "Jurisdiction": "US-MI-DETROIT",
+          "Category": "IncomeTax", "Payer": "Employee", "EffectiveFrom": "2026-01-01", "Enabled": true,
+          "Source": "FlatRate", "Rate": 1.2, "Residency": "Nonresident",
+          "ExclusiveGroup": "US-MI-CITY", "GroupPriority": 1, "ElectionsFrom": "US-MI", "ExemptionAllowance": 600
+        }
+      ]
+    }
+  ]
+}
+```
+
+A resident of a taxing city pays only its resident rate; anyone else working in a taxing city pays its nonresident rate. The payer must be registered in the city's jurisdiction (or the rule names `CollectedBy`). A contribution such as Massachusetts' paid family and medical leave is a `FlatRate` rule of category `SocialInsurance` with its wage base. Payroll gives the home jurisdictions from the home address and the work jurisdictions from the work site team or the employer, and prints state and local wages and tax in W-2 boxes 15 to 20 (see `orchardcore-payroll`).

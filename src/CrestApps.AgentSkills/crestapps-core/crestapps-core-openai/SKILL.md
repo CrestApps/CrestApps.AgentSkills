@@ -229,6 +229,10 @@ Values are case-insensitive; an unknown value logs a warning and acts as `Auto`.
 - **Realtime** uses `OpenAIRealtimeClient` from `Microsoft.Extensions.AI.OpenAI`. Declare the `realtime` feature so the deployment fills the `realtime` slot. Voices come from `IRealtimeVoiceResolver` and are `OpenAIRealtimeVoices.All` (`alloy`, `ash`, `ballad`, `cedar`, `coral`, `echo`, `marin`, `sage`, `shimmer`, `verse`). With no voice chosen the provider's own default voice is used.
 - Realtime sessions transcribe the user with a speech-to-text deployment on the same provider (for example `gpt-4o-transcribe`); add one or the user's turns are not transcribed. See `crestapps-core-realtime-voice`.
 
+## Transport
+
+Requests go through the named `HttpClient` `OpenAIConstants.HttpClientName` (`"CrestApps.OpenAI"`), registered without a timeout, redirects or cookies. Configure a client of that name after registering the provider (for example `AddHttpClient(name).ConfigurePrimaryHttpMessageHandler(...)` with a `ConnectCallback` that checks each connection's address, `AllowAutoRedirect = false`, `UseCookies = false` and a `PooledConnectionLifetime`) to choose the transport; see `crestapps-core-ai-runtime`. SDK clients are cached per container in `AIProviderClientCache`; call `Clear()` on it instead of the removed static `OpenAIClientProvider.ClearCache()`. The realtime client opens its own WebSocket and does not use the named client.
+
 ## OpenAI-Compatible Servers
 
 Set `Endpoint` to the server's base URL (for example Groq, Mistral, Together AI, Fireworks, DeepSeek, OpenRouter, vLLM, LocalAI). Declare only the features the hosted model really has; many servers lack tool calling, structured outputs, or `/v1/responses`. For Anthropic's native API prefer `crestapps-core-claude-orchestrator`.
@@ -239,6 +243,8 @@ Set `Endpoint` to the server's base URL (for example Groq, Mistral, Together AI,
 - **The model describes a tool call but never calls it**: the deployment does not declare `toolCalling`; capability enforcement removed the tools (a warning is logged).
 - **HTTP 400 about tools and reasoning effort**: declare `reasoning` and `reasoningEffort`, or leave `ChatApi` at `Auto`/`Responses` so the request uses the Responses API.
 - **Two connections whose names differ only by case**: the first definition wins and the second is logged as a warning. Rename one.
+
+- **A redirect from a compatible server fails**: the provider client no longer follows redirects; set `Endpoint` to the final address.
 
 ## Upgrading from 1.x
 

@@ -2,7 +2,7 @@
 
 ## Solution Layout
 
-```
+```text
 Contoso.sln
 ├── src/Contoso.Web/                 # Startup project (OrchardCore.Application.Cms.Targets)
 │   └── Contoso.Web.csproj           # References the theme project
@@ -62,7 +62,7 @@ using OrchardCore.DisplayManagement.Manifest;
 )]
 ```
 
-`BaseTheme` is the base theme's ID (its assembly name). The `Admin` tag makes the theme selectable as the admin theme.
+`BaseTheme` is the base theme's ID (its assembly name). The `Admin` tag makes the theme selectable as the admin theme. An admin theme on `TheAdmin` gets its colors from the admin schemes (see `orchardcore-admin-schemes`); use `TheOldAdmin` to keep the look TheAdmin had before them.
 
 ### Project File (.csproj)
 
@@ -250,5 +250,6 @@ The layout decides which zones exist; list the same zone names on **Design → S
 | `TheBlogTheme` | Blog theme |
 | `TheAgencyTheme` | Agency/business theme |
 | `TheComingSoonTheme` | Coming soon page |
-| `TheAdmin` | Admin theme |
+| `TheAdmin` | Admin theme, styled by admin schemes |
+| `TheOldAdmin` | Admin theme with the pre-4.0 look of TheAdmin, without schemes |
 | `SafeMode` | Minimal fallback theme |

@@ -134,3 +134,9 @@ Here `KnownProxies` comes from configuration while `ForwardedHeaders` and `Known
 
 - Rename the `OrchardCore_ReverseProxy` section to `OrchardCore:ReverseProxy` (environment variable prefix `OrchardCore__ReverseProxy__`). The old name still works but is deprecated; when both exist, the new name wins.
 - In the application `appsettings.json` the section is nested under `OrchardCore`; in a tenant `App_Data/Sites/{TenantName}/appsettings.json` it sits at the root as `ReverseProxy`.
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Reverse Proxy Settings: Run Behind a Load Balancer](https://www.youtube.com/watch?v=VvFU3NBn-9M)

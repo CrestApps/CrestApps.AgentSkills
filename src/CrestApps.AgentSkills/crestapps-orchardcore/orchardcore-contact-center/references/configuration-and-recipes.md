@@ -98,25 +98,26 @@ Settings use the `contactcenter` group (`ContactCenterConstants.Settings.GroupId
 
 Each configurable entity has a deployment step (category **Contact Center**) and a recipe step. A step is offered only when its owning feature is enabled; deployment steps need `OrchardCore.Deployment` and recipe steps need `OrchardCore.Recipes.Core`. JSON schemas for these steps ship with the CrestApps Recipes feature (see `orchardcore-crestapps-recipes`). Enums are written as their names.
 
-| Recipe step | Collection | Owning feature | Identified by |
-|---|---|---|---|
-| `ContactCenterSkill` | `Skills` | Queues | `ItemId` |
-| `ContactCenterQueueGroup` | `QueueGroups` | Queues | `ItemId` |
-| `BusinessHoursSchedules` | `Schedules` | `CrestApps.OrchardCore.BusinessHours` (Business Hours module) | `ItemId`, then `Name` |
-| `ContactCenterQueue` | `Queues` | Queues | `ItemId` |
-| `ContactCenterEntryPoint` | `EntryPoints` | Entry Points | `ItemId` |
-| `ContactCenterDialerProfile` | `DialerProfiles` | Dialer | `ItemId` |
-| `AgentStateReasonCode` | `ReasonCodes` | Agents | `ItemId` |
-| `ContactCenterAgentEntitlement` | `Agents` | Agent Entitlements | `UserName` |
-| `ContactCenterVoiceMedia` | `VoiceMedia` | Contact Center | `ItemId` |
+| Recipe step | Deployment step | Collection | Owning feature | Identified by |
+|---|---|---|---|---|
+| `ContactCenterSkill` | **Contact Center Skills** | `Skills` | Queues | `ItemId` |
+| `ContactCenterQueueGroup` | **Contact Center Queue Groups** | `QueueGroups` | Queues | `ItemId` |
+| `BusinessHoursSchedules` | **Business Hours Schedules** | `Schedules` | `CrestApps.OrchardCore.BusinessHours` (Business Hours module) | `ItemId`, then `Name` |
+| `ContactCenterQueue` | **Contact Center Queues** | `Queues` | Queues | `ItemId` |
+| `ContactCenterEntryPoint` | **Contact Center Entry Points** | `EntryPoints` | Entry Points | `ItemId` |
+| `ContactCenterDialerProfile` | **Contact Center Dialer Profiles** | `DialerProfiles` | Dialer | `ItemId` |
+| `AgentStateReasonCode` | **Agent State Reason Codes** | `ReasonCodes` | Agents | `ItemId` |
+| `ContactCenterAgentEntitlement` | **Contact Center Agent Entitlements** | `Agents` | Agent Entitlements | `UserName` |
+| `ContactCenterVoiceMedia` | **Contact Center Voice Media Library** | `VoiceMedia` | Contact Center | `ItemId` |
 
 Import rules:
 
 - An existing `ItemId` is updated; an unknown `ItemId` is created under that id; an omitted `ItemId` gets a new id. This makes plans idempotent.
 - Entries are validated by the entity's own handlers, the same as the admin editor. A rejected entry is reported and skipped; the rest still import. Out-of-range values are refused, not clamped.
-- Business hours are Business Hours schedules (edited under **Content → Business Hours**, see `orchardcore-business-hours`); queues, entry points and dialer profiles keep naming them by id in `BusinessHoursCalendarId` and `CallingCalendarId`. The legacy `ContactCenterBusinessHoursCalendar` step (`Calendars` with `WeeklySchedule` and `Holidays`) is still read: each calendar is imported as a schedule, keeping its id when valid. Deployment plans no longer offer it; export hours with the **Business hours schedules** step.
+- Business hours are Business Hours schedules (edited under **Content → Business Hours**, see `orchardcore-business-hours`); queues, entry points and dialer profiles keep naming them by id in `BusinessHoursCalendarId` and `CallingCalendarId`. The legacy `ContactCenterBusinessHoursCalendar` step (`Calendars` with `WeeklySchedule` and `Holidays`) is still read: each calendar is imported as a schedule, keeping its id when valid. Deployment plans no longer offer it; export hours with the **Business Hours Schedules** deployment step.
 - References are checked, so order steps: voice media, skills, queue groups, business hours schedules → queues → entry points → dialer profiles → agent entitlements. Put Omnichannel steps (campaigns, channel endpoints) before the Contact Center steps that reference them.
 - Agent entitlements match users by `UserName`, skip unknown users, drop dangling queue and campaign ids, and never touch live presence.
+- Entry point `Channel` is `Phone`, `SMS` or `Email` (each needs the feature that offers it). An email entry point lists email addresses in `AddressIds`; `TargetType` `AIAgent` with `TargetAIProfileId` needs SMS or Email Omnichannel Automation for those channels.
 - Runtime state (activities, interactions, events, call sessions, queue items, reservations, sessions, callbacks, commands, inbox and outbox) never travels. Voice media clips travel as library entries without audio.
 
 ### Example plan

@@ -188,7 +188,7 @@ Write one handler per resource type the host serves, using whatever rule decides
 - **Blazor Web App**: `AddRazorComponents().AddInteractiveServerComponents()`, the same `AddCrestAppsCore(...)` block, then `UseAntiforgery()` after authorization and `MapRazorComponents<App>().AddInteractiveServerRenderMode()`. Inject `IAICompletionService`, `IOrchestrator` or `IAIClientFactory` into components.
 - **Razor Pages**: inject the same services into page models.
 - **Minimal APIs**: `app.MapGroup("/api").AddEndpointFilter<StoreCommitterEndpointFilter>()` around handlers that write through a staged store. Do not add it when the store persists each write immediately.
-- **MCP server**: register the SDK server with `services.AddMcpServer(...).WithHttpTransport().WithCrestAppsHandlers()`, keep `.AddMcpServer(...)` on the AI suite for CrestApps prompts and resources, and map `app.MapMcp("mcp")`. Authentication for `/mcp` is host middleware. See `crestapps-core-mcp`.
+- **MCP server**: register the SDK server with `services.AddMcpServer(...).WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.StatefulForInitializeClients).WithCrestAppsHandlers()` (the SDK default `Stateless` answers `GET` and `DELETE /mcp` with `405`), keep `.AddMcpServer(...)` on the AI suite for CrestApps prompts and resources, and map `app.MapMcp("mcp")`. Authentication for `/mcp` is host middleware; match the endpoint path exactly so admin pages under `/mcp/...` keep the normal sign-in. See `crestapps-core-mcp`.
 - **.NET MAUI or Blazor Hybrid**: register the same services in the app host; there is no hub or endpoint layer.
 
 ## Chat UI Assets

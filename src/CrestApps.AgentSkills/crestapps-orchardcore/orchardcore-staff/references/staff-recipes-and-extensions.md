@@ -31,7 +31,7 @@ internal sealed class StaffUniformDisplayDriver : DisplayDriver<StaffMember>
         return Initialize<StaffUniformViewModel>("StaffUniform_Edit", model =>
         {
             model.Size = staff.TryGet<StaffUniform>(out var uniform) ? uniform.Size : null;
-        }).Location("Content:20");
+        }).Location(l => l.Zone("Content", "20").Card(S["Uniform"], "90"));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(StaffMember staff, UpdateEditorContext context)
@@ -53,7 +53,7 @@ internal sealed class StaffUniformDisplayDriver : DisplayDriver<StaffMember>
 // Startup: services.AddDisplayDriver<StaffMember, StaffUniformDisplayDriver>();
 ```
 
-Built-in cards: `StaffMemberFields_Edit` (Staff, `Content:1`), `WorkforceStaffFields_Edit` (Workforce, `Content:5`), `StaffTeams_Edit` (Teams), `StaffMemberCapabilities_Edit`, `StaffMemberSkills_Edit` (Skills), `StaffMemberPay_Edit` (Compensation), `StaffMemberBadge_Edit` (Badges), `PhoneStaff_Edit` (Telephony), `AgentStaff_Edit` (Contact Center).
+Built-in cards (card title and position): `StaffMemberPerson_Edit` (**Person**, 10), `StaffMemberEmployment_Edit` (**Employment**, 20), `StaffMemberPlace_Edit` (**Place**, 30), `StaffTeams_Edit` (Teams, **Teams**, 30), `StaffMemberSkills_Edit` (Skills, **Skills**, 40), `WorkforceStaffFields_Edit` (Workforce, **Workforce shifts**, 45), `StaffMemberCapabilities_Edit` (**Capabilities**, 50), `StaffMemberPay_Edit` (Compensation, **Pay**, 60), `StaffMemberBadge_Edit` (Badges, **Badge**, 80), `PhoneStaff_Edit` (Telephony, **Phone**, 9) and `AgentStaff_Edit` (Contact Center, **Contact Center**, 8). Give your card its own title and position.
 
 ## Add a Section to the Staff Profile
 

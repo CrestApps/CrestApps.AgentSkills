@@ -197,7 +197,7 @@ Commit the generated `wwwroot` files or build them in CI before `dotnet publish`
 
 After building, assets are output to `wwwroot/`:
 
-```
+```text
 wwwroot/
 ├── css/
 │   └── site.css          # Compiled CSS

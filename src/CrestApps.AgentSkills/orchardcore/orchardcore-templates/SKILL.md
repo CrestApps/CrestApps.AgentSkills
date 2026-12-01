@@ -23,7 +23,7 @@ You are an Orchard Core expert. Generate template overrides and explain template
 - Display types include `Detail` (default for full page), `Summary` (lists), `SummaryAdmin` (admin lists), etc.
 - For custom model display drivers, Orchard also resolves root shapes like `CampaignAction_Edit` and `CampaignAction_SummaryAdmin`, which map to `CampaignAction.Edit.cshtml` and `CampaignAction.SummaryAdmin.cshtml`.
 - If child shapes are placed into zones such as `Content`, `Actions`, `Meta`, or `Description`, the root template must render those zones explicitly.
-- Use `ConsoleLog` (Razor) or `console_log` (Liquid) to inspect available alternates for any shape, or enable **Shape Tracing** and use **Inspect Content** (see `orchardcore-assisted-templates`).
+- Use `ConsoleLog` (Razor) or `console_log` (Liquid) to inspect available alternates for any shape, or enable **Shape Tracing** and use **Inspect content** (see `orchardcore-assisted-templates`).
 - To customize a theme template, enable **Assisted Templates** and **Clone** it from **Theme Templates** instead of copying its source by hand (see `orchardcore-assisted-templates`).
 - All C# classes must use the `sealed` modifier except View Models.
 - Use file-scoped namespaces in C# examples.
@@ -35,13 +35,15 @@ You are an Orchard Core expert. Generate template overrides and explain template
 | `OrchardCore.Templates` (depends on `OrchardCore.Liquid`) | **Design > Templates** | `ManageTemplates` (Administrator, Editor) |
 | `OrchardCore.AdminTemplates` | **Design > Admin Templates** | `ManageAdminTemplates` (Administrator) |
 | `OrchardCore.Templates.Assisted` (depends on `OrchardCore.Templates`) | **Theme Templates** and **Feature Templates** buttons on both pages | Same as the page |
-| `OrchardCore.Templates.ShapeTracing` (depends on Assisted Templates, `OrchardCore.Contents`, `OrchardCore.ContentFields`) | **Inspect Content** button, content type alternates, **Inspect templates** content item action | Same as the page, plus `ViewContent` on the inspected item |
+| `OrchardCore.Templates.ShapeTracing` (depends on Assisted Templates, `OrchardCore.Contents`, `OrchardCore.ContentFields`) | **Inspect content** button, content type alternates, **Inspect templates** content item action | Same as the page, plus `ViewContent` on the inspected item |
 
 Every template action, including previews, also requires the security-critical
 `OrchardCore.Liquid.Permissions.ManageLiquidTemplates` permission (granted to
 Administrator and Editor by default). Without it the template menus and the
 **Templates** shortcuts on the content type, part, and type-part editors are
 hidden. Grant it explicitly to custom roles that manage templates.
+
+The template create and edit pages render `Model.Editor` built by `TemplateDisplayDriver` (`DisplayDriver<TemplateViewModel>`, built with `IDisplayManager<TemplateViewModel>`): a **General** card (`TemplateGeneral_Edit`: **Name**, **Description**) and a **Template** card (`TemplateContent_Edit`: the Monaco editor). Overrides of `Template/Create.cshtml` or `Template/Edit.cshtml` must render `@await DisplayAsync(Model.Editor)`, and another module can add a card with its own `DisplayDriver<TemplateViewModel>`. The bottom action bar has **Cancel**, **Preview** (site templates) and **Save** with **Save and continue**.
 
 `.liquid` shape templates, from the admin or from theme files, are rendered by
 `LiquidShapeTemplateViewEngine` directly with Fluid; Razor no longer renders
@@ -344,13 +346,13 @@ Within theme/module templates, more specific alternates take priority over gener
 
 Some module views (not shapes) can be overridden in your theme by placing them at:
 
-```
+```text
 YourTheme/Views/[ModuleName]/[Controller]/[Action].cshtml
 ```
 
 Example: Override the login page:
 
-```
+```text
 YourTheme/Views/OrchardCore.Users/Account/Login.cshtml
 ```
 

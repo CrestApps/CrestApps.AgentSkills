@@ -11,7 +11,7 @@ metadata:
 
 ## Module Overview
 
-The `OrchardCore.OpenId` module provides OpenID Connect and OAuth 2.0 on top of OpenIddict (7.7.1 in Orchard Core 4.0). Enable the features your scenario needs:
+The `OrchardCore.OpenId` module provides OpenID Connect and OAuth 2.0 on top of OpenIddict (7.8 in Orchard Core 4.0). Enable the features your scenario needs:
 
 | Feature | ID | Purpose |
 |---|---|---|
@@ -35,6 +35,7 @@ Admin locations:
 - Use authorization code + PKCE for browser and native apps, client credentials for services. Avoid the password and implicit flows for new clients.
 - Always use HTTPS in production for every redirect URI and the authority.
 - Secure API endpoints with `[Authorize(AuthenticationSchemes = OrchardCoreConstants.AuthenticationSchemes.Api)]` (the `"Api"` scheme) rather than the raw OpenIddict scheme; the token's roles then drive Orchard permission checks.
+- Look up an application, authorization or scope by its YesSql document id with `FindByPhysicalIdAsync` on `IOpenIdApplicationManager`, `IOpenIdAuthorizationManager` or `IOpenIdScopeManager`, and by its OpenIddict id with `FindByIdAsync`. The authorization manager now really uses the store's physical-id lookup (it fell back to `FindByIdAsync` before #20381).
 - All recipe JSON must be wrapped in the root `{ "steps": [...] }` format.
 - All C# classes must use the `sealed` modifier, except View Models.
 
@@ -87,7 +88,7 @@ The generic `settings` step also accepts an `OpenIdServerSettings` object with t
 
 ### Signing and Encryption Keys From Secrets (4.0)
 
-Enable `OrchardCore.OpenId.Secrets` to pick the server keys from the Secrets module in the **RSA Keys from Secrets** card of the server settings. The choice is stored in the `OpenIdSecretSettings` site settings (`SigningKeySecretName`, `EncryptionKeySecretName`), and each secret can be an `RsaKeySecret` with its private key (portable, tried first) or an `X509Secret` (certificate store reference or PEM certificate with private key). Secret keys are added before the configured or generated ones, so they are used first.
+Enable `OrchardCore.OpenId.Secrets` to pick the server keys from the Secrets module in the **Keys from secrets** card of the server settings. The choice is stored in the `OpenIdSecretSettings` site settings (`SigningKeySecretName`, `EncryptionKeySecretName`), and each secret can be an `RsaKeySecret` with its private key (portable, tried first) or an `X509Secret` (certificate store reference or PEM certificate with private key). Secret keys are added before the configured or generated ones, so they are used first.
 
 ```json
 {
@@ -456,3 +457,14 @@ For Microsoft Entra ID, Google, GitHub, Facebook, or X, prefer the dedicated mod
 - Saved client secrets and server certificates keep working. `OpenIdClientSettings` gains `ClientSecretSecretName`, and the optional `OrchardCore.OpenId.Secrets` feature, part of the `OrchardCore.OpenId` module (no separate package), loads server keys from secrets.
 
 See [openid-examples.md](references/openid-examples.md) for complete setups.
+
+## Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [OpenID Connect: Orchard Core as an Identity Provider](https://www.youtube.com/watch?v=2LfHIp_oek4)
+- [OpenID Connect Server: Flows, Endpoints and Keys](https://www.youtube.com/watch?v=j2K9WDfZBNs)
+- [OpenID Connect Applications and Scopes](https://www.youtube.com/watch?v=Pk4EjS09Atg)
+- [OpenID Connect Client: Sign In With Another Identity Provider](https://www.youtube.com/watch?v=K1jIAxzrB3U)
+- [OpenID Connect Token Validation: Protect Your APIs](https://www.youtube.com/watch?v=7FoqN91h4fE)
+- [OpenID Connect Signing and Encryption Keys as Secrets](https://www.youtube.com/watch?v=-jL4PsIxIfk)

@@ -8,12 +8,13 @@ Feature `CrestApps.OrchardCore.ContentFields.ConditionalFields` (`ContentFieldsC
 
 | Type | Members |
 |---|---|
-| `ConditionRule` | `Match` (`All` or `Any`, `ConditionMatch`), `Conditions` |
+| `ConditionRule` | `Match` (`All` or `Any`, `ConditionMatch`), `Conditions`, `Groups` (nested `ConditionRule`s such as "(A or B)" in "C and (A or B)"; `Match` counts each group as one item) |
 | `Condition` | `Source`, `Operator` (`ConditionOperator`), `Values` (strings, invariant culture) |
-| `ConditionOperator` | `Is`, `IsNot`, `IsOneOf`, `IsNoneOf`, `IsEmpty`, `IsNotEmpty`, `Contains`, `GreaterThan`, `LessThan`, `IsOrUnder` |
+| `ConditionOperator` | `Is`, `IsNot`, `IsOneOf`, `IsNoneOf`, `IsEmpty`, `IsNotEmpty`, `Contains`, `NotContains`, `StartsWith`, `EndsWith`, `GreaterThan`, `GreaterThanOrEqual`, `LessThan`, `LessThanOrEqual`, `Between`, `CountAtLeast`, `CountAtMost`, `IsOrUnder` |
 
 - `Source` is another field of the item as `{TypePartName}.{FieldName}` (for example `Ticket.Outage`), or the name (no dot) of a value a module provides through `IContentConditionSource`, such as Tickets' `TicketCategory`.
-- `IsOneOf`/`IsNoneOf` use every value, `IsEmpty`/`IsNotEmpty` none, the others the first. `IsOrUnder` matches a taxonomy term or any term below it.
+- `IsOneOf`/`IsNoneOf` use every value, `IsEmpty`/`IsNotEmpty` none, `Between` two (both included, in either order), the others the first. The comparisons compare numbers or ISO 8601 dates. `CountAtLeast`/`CountAtMost` count the source's values that aren't blank (such as "at least 2 choices selected"). `IsOrUnder` matches a taxonomy term or any term below it. A rule is empty (always applies) when neither it nor a nested group has a condition with a source.
+- The operators and groups were added with Surveys (#1349). The browser copy of the evaluator is the Resources module's `crestapps-conditions` script (`Assets/js/conditions.js`), which `conditional-fields.js` now imports, so the editor and the server decide alike.
 - A field under a hidden field is hidden too. The settings editor refuses cycles. A rule whose source field was removed is shown as such and ignored (the field shows).
 - `ConditionEvaluator.IsMet(rule, lookup)` and `ConditionalVisibility.GetHidden(...)` / `FindCycle(...)` evaluate rules in code.
 

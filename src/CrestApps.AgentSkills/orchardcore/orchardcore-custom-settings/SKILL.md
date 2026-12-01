@@ -224,7 +224,7 @@ Liquid syntax inside that HTML is not executed. Add a `LiquidPart` (or a `Liquid
 ### Permissions
 
 1. Navigate to **Security → Roles** and edit a role.
-2. Under the `OrchardCore.CustomSettings` group, check **Manage Custom Settings - {Display Name}**.
+2. Under the `OrchardCore.CustomSettings` group, check **Manage custom settings - {Display Name}**.
 
 The permission name is `ManageCustomSettings_{TypeName}`; grant it to the roles that must see and save the section.
 

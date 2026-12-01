@@ -55,7 +55,7 @@ The feature defines the **Knowledge Article** type (`KnowledgeArticle`, `Knowled
 | `Summary` | One or two sentences for lists, searches and suggestions |
 | `HelpfulCount`, `NotHelpfulCount` | Readers' answers to "Was this helpful?", used to sort the help center |
 
-Categories are terms (`KnowledgeCategory` term type) of the **Knowledge Base Categories** taxonomy the feature creates, managed under **Content → Taxonomies** and nestable. `KnowledgeArticleIndex` holds the published article's title, summary, category term, published date and helpful count.
+Categories are terms (`KnowledgeCategory` term type) of the **Knowledge Base Categories** taxonomy the feature creates, managed as the taxonomy content item under **Content > Content Items** and nestable. `KnowledgeArticleIndex` holds the published article's title, summary, category term, published date and helpful count.
 
 ### Who Can Read an Article
 
@@ -69,7 +69,7 @@ Administrators read every article. Content Access Control refuses every read per
 
 ## Admin Locations and Permission
 
-The module adds no admin menu. Articles and the categories taxonomy are under **Content → Content Items** and **Content → Taxonomies**; the feedback report is under **Reports**; widgets under **Design → Widgets**.
+The module adds no admin menu. Articles and the categories taxonomy are under **Content > Content Items**; the feedback report is under **Reports**; widgets under **Design > Widgets**.
 
 | Permission | Display name | Default roles |
 |---|---|---|
@@ -94,11 +94,11 @@ With Rate Limits on (always, it is a dependency), both feedback posts share the 
 | `KnowledgeBaseCategoriesWidget` (**Knowledge base categories**) | `KnowledgeBaseCategoriesPart` | Categories with counts the reader may open |
 | `RelatedArticlesWidget` (**Related articles**) | `RelatedArticlesPart` (`Count` 1 to 20, default 5) | On an article page: same category first, then articles sharing words, never itself |
 
-The help center and the article page (`Content-KnowledgeArticle.Detail`) render three zones themselves (`KnowledgeBaseConstants.Zones`), so widgets show whatever the theme: `KnowledgeBaseTop`, `KnowledgeBaseSidebar` (`col-md-4`) and `KnowledgeBaseAfterContent`. With no widgets in the top or sidebar zone, the help center renders its own search box and categories. Override `Content-KnowledgeArticle.Detail` or move the widgets to theme zones under **Design → Widgets**.
+The help center and the article page (`Content-KnowledgeArticle.Detail`) render three zones themselves (`KnowledgeBaseConstants.Zones`), so widgets show whatever the theme: `KnowledgeBaseTop`, `KnowledgeBaseSidebar` (`col-md-4`) and `KnowledgeBaseAfterContent`. With no widgets in the top or sidebar zone, the help center renders its own search box and categories. Override `Content-KnowledgeArticle.Detail` or move the widgets to theme zones under **Design > Widgets**.
 
 ## Recipes
 
-The `KnowledgeBaseZones` step takes no properties: it adds the three zones to `LayerSettings.Zones` (**Design → Settings → Zones**), keeping the site's zones and adding none twice.
+The `KnowledgeBaseZones` step takes no properties: it adds the three zones to `LayerSettings.Zones` (**Settings > Zones**), keeping the site's zones and adding none twice.
 
 ```json
 {

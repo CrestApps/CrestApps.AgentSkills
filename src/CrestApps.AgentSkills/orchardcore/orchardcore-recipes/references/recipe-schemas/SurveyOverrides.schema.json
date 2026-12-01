@@ -1,0 +1,50 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "const": "SurveyOverrides",
+      "description": "Recipe step discriminator. Must be \u0027SurveyOverrides\u0027."
+    },
+    "Overrides": {
+      "type": "array",
+      "items": {
+        "type": [
+          "null",
+          "object"
+        ],
+        "properties": {
+          "SurveyName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The technical name of the survey."
+          },
+          "UserName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The user name of the respondent; the user must be on the site."
+          },
+          "ActorUserName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The user name of who granted it."
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "SurveyName"
+        ]
+      },
+      "description": "The accommodations, matched by id."
+    }
+  },
+  "required": [
+    "name",
+    "Overrides"
+  ],
+  "additionalProperties": true
+}

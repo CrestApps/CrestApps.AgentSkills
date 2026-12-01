@@ -76,15 +76,15 @@ Provider keys identify a provider independently of its display name. The built-i
 
 | Permission | Grants |
 |---|---|
-| `ManagePhoneNumberVerificationSettings` | **Settings → Phone Number Verifications** and provider tabs. The settings group registers it with `AddSiteSettingsPermission`, so a role holding only this permission can open the page. |
-| `RunPhoneNumberVerificationsReport` | **Tools → Phone Verifications Queue** and the report under **Reports**. Granted to the built-in **Supervisor** role on new tenants; grant it manually on existing tenants. |
+| `ManagePhoneNumberVerificationSettings` | **Settings > Phone Number Verifications** and provider tabs. The settings group registers it with `AddSiteSettingsPermission`, so a role holding only this permission can open the page. |
+| `RunPhoneNumberVerificationsReport` | **Tools > Phone Verifications Queue** and the report under **Reports**. Granted to the built-in **Supervisor** role on new tenants; grant it manually on existing tenants. |
 | `VerifyPhoneNumbers` | Re-queuing records (**Retry now**, **Retry selected**, **Retry all failed**). |
 
 All three are granted to **Administrator** by default.
 
 ## Configure Settings
 
-Open **Settings → Phone Number Verifications**:
+Open **Settings > Phone Number Verifications**:
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -99,7 +99,7 @@ Secrets saved by a provider settings driver must be protected. Do not put API ke
 
 ## Attach the Content Part
 
-Attach **Phone Number Verification Part** to a contact content type through **Content → Content Definition → Content Types**. The migration creates an attachable `PhoneNumberVerificationPart` definition.
+Attach **Phone Number Verification Part** to a contact content type through **Design > Content Definition > Content Types**. The migration creates an attachable `PhoneNumberVerificationPart` definition.
 
 The part stores:
 
@@ -176,7 +176,7 @@ The raw provider response can be retained in `VerificationResultJson`, but UI an
 
 `PhoneNumberRevalidationBackgroundTask` runs every five minutes. It locates due records, processes bounded throttled batches, and uses distributed locking so multiple instances do not duplicate work.
 
-After the configured maximum consecutive failures, a record is shown as **Needs attention** and stops automatic retries. Administrators with the appropriate permission can requeue a single item, selected items, or all matching failed records from the **Tools → Phone Verifications Queue**.
+After the configured maximum consecutive failures, a record is shown as **Needs attention** and stops automatic retries. Administrators with the appropriate permission can requeue a single item, selected items, or all matching failed records from the **Tools > Phone Verifications Queue**.
 
 Queue retry actions set records pending and defer actual provider requests until after state is saved. Do not build a synchronous bulk web action that calls every external provider immediately.
 
@@ -184,7 +184,7 @@ The queue renders through Orchard Core's `AdminList` shape (list name `PhoneNumb
 
 ## Reporting
 
-With `CrestApps.OrchardCore.Reports` enabled, the **Phone Number Verifications** report appears under **Reports → General** for users with `RunPhoneNumberVerificationsReport`. It reads `PhoneNumberVerificationPartIndex` and uses the shared report renderer and CSV and Excel exports. See `orchardcore-reports`.
+With `CrestApps.OrchardCore.Reports` enabled, the **Phone Number Verifications** report appears under **Reports > General** for users with `RunPhoneNumberVerificationsReport`. It reads `PhoneNumberVerificationPartIndex` and uses the shared report renderer and CSV and Excel exports. See `orchardcore-reports`.
 
 ### Report Builder data source
 

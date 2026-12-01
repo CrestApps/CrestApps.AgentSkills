@@ -1,0 +1,129 @@
+{
+  "type": "object",
+  "description": "Creates or updates e-file submissions, matched by ItemId.",
+  "properties": {
+    "name": {
+      "type": "string",
+      "const": "EFileSubmissions",
+      "description": "Recipe step discriminator. Must be \u0027EFileSubmissions\u0027."
+    },
+    "Submissions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "description": "One attempt to file a document electronically, with the file built and the agency\u0027s answer.",
+        "properties": {
+          "ItemId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Optional unique identifier of the record. When it matches a stored record, that record is updated. Otherwise a new record is created under this identifier, so references to it from other entries and steps keep resolving."
+          },
+          "TargetType": {
+            "type": "string",
+            "description": "The kind of document filed, such as TaxReturn."
+          },
+          "TargetId": {
+            "type": "string",
+            "description": "The id of the document filed."
+          },
+          "TargetDisplayText": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What people see of the document, as it was when it was submitted."
+          },
+          "Format": {
+            "type": "string",
+            "description": "The name of the file format."
+          },
+          "Transport": {
+            "type": "string",
+            "description": "The name of the filing channel."
+          },
+          "IsManual": {
+            "type": "boolean",
+            "description": "Whether a person files the file and records the answer."
+          },
+          "IsTest": {
+            "type": "boolean",
+            "description": "Whether the submission went to the agency\u0027s test system (acceptance testing)."
+          },
+          "Options": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The choices made when the document was submitted, by name, such as whether the agency debits the payment."
+          },
+          "Status": {
+            "type": "string",
+            "enum": [
+              "Created",
+              "Submitted",
+              "Accepted",
+              "Rejected",
+              "Failed"
+            ],
+            "description": "Where the submission is."
+          },
+          "FileName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the file built."
+          },
+          "ContentType": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The media type of the file built."
+          },
+          "Content": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The file built, as base64."
+          },
+          "ExternalId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The id the agency or the channel gave the submission."
+          },
+          "ConfirmationNumber": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The agency\u0027s confirmation number."
+          },
+          "Messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The messages of the channel and the agency."
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "TargetType",
+          "TargetId"
+        ]
+      },
+      "description": "The records to create, or to update when their ItemId matches a stored record."
+    }
+  },
+  "required": [
+    "name",
+    "Submissions"
+  ],
+  "additionalProperties": true
+}

@@ -183,3 +183,9 @@ as `Name` (see `orchardcore-layers`).
 - Saving a JavaScript condition with a syntax error now yields a validation
   message instead of an unhandled exception.
 - A JavaScript condition is cancelled when the request is aborted.
+
+## Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Rules: Conditions That Decide When a Layer Shows](https://www.youtube.com/watch?v=hBkhnyMqNW8)

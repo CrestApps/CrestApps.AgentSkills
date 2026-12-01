@@ -2,7 +2,7 @@
 
 ## Directory Layout
 
-```
+```text
 src/Modules/Contoso.YourModule/
 ├── Manifest.cs                 # Module metadata and features
 ├── Startup.cs                  # Service registration

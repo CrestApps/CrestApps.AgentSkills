@@ -1,6 +1,6 @@
 ---
 name: orchardcore-menus
-description: Skill for creating and managing menus in Orchard Core. Covers menu content types, menu item identifiers in recipes, the menu editor actions, link, content, and HTML menu item types, the menu Razor tag helper and Liquid shape with caching, menu permissions (ManageMenu, MenuItemPermissionPart), render-time URL validation and HTML sanitization of menu items, navigation rendering, menu shape differentiators and alternates, and recipes. Use this skill when requests mention Orchard Core Menus, Create and Manage Navigation Menus, Enabling Menu Features, Menu Item Types, Creating a Menu via Recipe, Multi-Level Navigation Menu, or closely related Orchard Core implementation, setup, extension, or troubleshooting work.
+description: Skill for creating and managing menus in Orchard Core. Covers menu content types, menu item identifiers in recipes, the menu editor actions, saving menu items in their menu with MenuItemEditorActions, content events raised for menu items, the bootstrap-select permission picker, link, content, and HTML menu item types, the menu Razor tag helper and Liquid shape with caching, menu permissions (ManageMenu, MenuItemPermissionPart), render-time URL validation and HTML sanitization of menu items, navigation rendering, menu shape differentiators and alternates, and recipes. Use this skill when requests mention Orchard Core Menus, Create and Manage Navigation Menus, Enabling Menu Features, Menu Item Types, Creating a Menu via Recipe, Multi-Level Navigation Menu, or closely related Orchard Core implementation, setup, extension, or troubleshooting work.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -117,7 +117,34 @@ The menu editor finds a menu item by its `ContentItemId`, so every menu item (at
 
 ### Menu Editor
 
-In the menu editor each item row (`MenuItem.Admin`) adds its **Edit**, **Add** and **Delete** buttons to its `Actions` zone and renders them through `AdminListActions`, so they follow **Settings → Admin → Actions layout** (Buttons or one ellipsis Menu) like admin list rows. An override of `MenuItem.Admin.cshtml` should keep rendering `@await DisplayAsync(await Factory.CreateAdminListActionsAsync((IShape)Model))` (see `orchardcore-admin-lists`). The permission picker of `MenuItemPermissionPart` loads the `vue-multiselect` styles itself.
+In the menu editor each item row (`MenuItem.Admin`) adds its **Edit**, **Add** and **Delete** buttons to its `Actions` zone and renders them through `AdminListActions`, so they follow **Settings → Admin → Appearance → Actions layout** (Buttons or one ellipsis Menu) like admin list rows. An override of `MenuItem.Admin.cshtml` should keep rendering `@await DisplayAsync(await Factory.CreateAdminListActionsAsync((IShape)Model))` (see `orchardcore-admin-lists`).
+
+### Editing a Menu Item (4.0)
+
+- A menu item is not a content item of its own: it is stored in the content of its menu. Its editor (`OrchardCore.Menu` `AdminController` `Create`/`Edit`) shows **Cancel** and a **Save menu item** button, rendered by the `MenuItemEditorActions` shape (property `MenuContentItemId`), instead of the **Publish**/**Delete** actions of a content item. Override `MenuItemEditorActions.cshtml` to change them.
+- Saving a menu item of a draftable menu saves a draft of the menu; visitors see the change only after **Publish** in the menu editor. When the menu has unpublished changes, the item editor shows a warning.
+- Creating or editing a menu item raises the content handler events on the menu item's own `ContentItem`: `CreatingAsync`/`CreatedAsync` on create and `UpdatingAsync`/`UpdatedAsync` on edit (`Created`/`Updated` only when the editor is valid), so `ContentHandlerBase` implementations and part handlers can set or validate menu item data. No publish or remove events are raised for the item itself.
+
+```csharp
+using OrchardCore.ContentManagement.Handlers;
+
+public sealed class LinkMenuItemAuditHandler : ContentHandlerBase
+{
+    public override Task UpdatedAsync(UpdateContentContext context)
+    {
+        if (context.ContentItem.ContentType == "LinkMenuItem")
+        {
+            // React to the edited menu item before it is merged into its menu.
+        }
+
+        return Task.CompletedTask;
+    }
+}
+```
+
+Register it with `services.AddScoped<IContentHandler, LinkMenuItemAuditHandler>();`.
+
+- The **Permissions** picker of `MenuItemPermissionPart` (Link and HTML menu items) is a `bootstrap-select` `<select multiple data-permission-picker>` with live search and selected tags; it no longer uses Vue. The `menu-permission-picker` style, the `menu-permission-picker-created` event, the `permission-picker` JavaScript localizations and `MenuJSLocalizer` were removed, so update overrides of `MenuItemPermissionPart.Edit.cshtml` from the new view (the posted values are unchanged).
 
 Render a menu directly from a Liquid theme layout with its alias handle:
 

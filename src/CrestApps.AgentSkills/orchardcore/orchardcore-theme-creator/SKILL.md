@@ -77,8 +77,8 @@ using OrchardCore.DisplayManagement.Manifest;
 ```
 
 - The theme ID is the assembly name (`Contoso.Theme`); `Name` is only the display name.
-- `BaseTheme` takes the **ID** of another theme (`TheTheme`, `TheBlogTheme`, `TheAgencyTheme`, `TheComingSoonTheme`, `TheAdmin`, `SafeMode`, or one of yours). Templates and `placement.json` rules of the base theme apply unless your theme overrides them; static files keep their own URL (`~/TheTheme/...`). Omit it for a standalone theme.
-- Add the `Admin` tag (`ManifestConstants.AdminTag`) to `Tags` for an admin theme so it is offered as an admin theme, and usually set `BaseTheme = "TheAdmin"`.
+- `BaseTheme` takes the **ID** of another theme (`TheTheme`, `TheBlogTheme`, `TheAgencyTheme`, `TheComingSoonTheme`, `TheAdmin`, `TheOldAdmin`, `SafeMode`, or one of yours). Templates and `placement.json` rules of the base theme apply unless your theme overrides them; static files keep their own URL (`~/TheTheme/...`). Omit it for a standalone theme.
+- Add the `Admin` tag (`ManifestConstants.AdminTag`) to `Tags` for an admin theme so it is offered as an admin theme, and usually set `BaseTheme = "TheAdmin"` (restyle it through admin schemes and the `--ta-*` tokens, see `orchardcore-admin-schemes`) or `BaseTheme = "TheOldAdmin"` to keep the pre-4.0 look.
 - `Dependencies = ["OrchardCore.Menu"]` enables features the theme needs.
 - `ManifestConstants.OrchardCoreTeam`, `OrchardCoreWebsite`, and `OrchardCoreVersion` describe Orchard Core's own themes; use your own author, website, and version.
 
@@ -169,7 +169,7 @@ The Liquid equivalent:
 
 ### Step 7: Add assets (optional)
 
-```
+```text
 Assets/
 ├── scss/site.scss
 ├── js/site.js
@@ -229,7 +229,8 @@ A layout zone is filled by widgets (Layers), `placement.json` rules whose `place
 | `TheBlogTheme` | Blog theme (Liquid) |
 | `TheAgencyTheme` | Agency/business theme |
 | `TheComingSoonTheme` | Coming soon page |
-| `TheAdmin` | Admin theme |
+| `TheAdmin` | Admin theme, styled by admin schemes |
+| `TheOldAdmin` | Admin theme with the pre-4.0 look of TheAdmin, without schemes |
 | `SafeMode` | Minimal fallback theme |
 
 ### Naming Conventions

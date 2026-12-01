@@ -36,7 +36,7 @@ You are an Orchard Core expert. Generate accurate setup and extension guidance f
 | Listing seams filled | `IProductSearchDocumentContributor`, `IProductListingEntryProvider` |
 | Background task | `ReviewRequestBackgroundTask` (hourly) |
 | Permissions | `ManageProductReviews` ("Moderate product reviews"; Administrator, Store manager, Marketing), `SubmitProductReviews` ("Review products bought"; Authenticated) |
-| Report | **Product reviews** under Reports > Commerce and the **Product Reviews** dashboard widget (with `CrestApps.OrchardCore.Reports`) |
+| Report | **Product Reviews** report under **Reports > Commerce** and the **Product Reviews** dashboard widget (with `CrestApps.OrchardCore.Reports`) |
 | Report Builder | **Reviews** data source (`Reviews`) with `ProductReviews` (`ManageProductReviews`; review text and photos never exposed); recipe `ReviewsReportBuilderReports` adds editable copies to the **Store** group |
 | Structured data | With Advanced SEO, a product with approved reviews gets a schema.org `aggregateRating` (see [orchardcore-advanced-seo](../orchardcore-advanced-seo/SKILL.md)) |
 | Personal data | `ReviewPersonalDataContributor`: an erasure replaces the author name and scrubs the title and body; the rating stays. It does not take part in guest retention expiry |

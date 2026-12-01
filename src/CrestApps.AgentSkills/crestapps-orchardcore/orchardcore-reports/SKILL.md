@@ -1,6 +1,6 @@
 ---
 name: orchardcore-reports
-description: Skill for building on the CrestApps Orchard Core Reports framework (CrestApps.OrchardCore.Reports, Reports.OpenXml, Reports.Pdf). Covers coded reports with static IReport descriptors and services.AddReport, report families with IReportRunner and ReportDescriptor, ExportPermission and DefaultDateRange, ReportContext with Mode and User, ReportFilter helpers, filter display drivers and IReportFilterMetadata, ReportDocument metrics, tables, bars, charts and containers, ReportStyle cell colors, ReportValue.Link, CSV, Excel and PDF exports with IReportExportFormat, IReportManager, scheduled report subscriptions, dashboard widgets with ReportWidgetPart and DefineReportWidgetAsync, telemetry, and upgrading 2.x reports. Use this skill when requests mention the admin Reports area, writing a report, a report filter, export format or dashboard widget, PDF exports or report subscriptions. For designed reports use orchardcore-report-builder.
+description: Skill for building on the CrestApps Orchard Core Reports framework (CrestApps.OrchardCore.Reports, Reports.OpenXml, Reports.Pdf). Covers coded reports with static IReport descriptors and services.AddReport, report families with IReportRunner and ReportDescriptor, ExportPermission and DefaultDateRange, ReportContext with Mode and User, ReportFilter helpers, filter display drivers and IReportFilterMetadata, ReportDocument metrics, tables, bars, charts and containers, ReportStyle cell colors, ReportColumnColorizer color rules, ReportValue.Link (new tab, mailto, tel), CSV, Excel and PDF exports with IReportExportFormat, IReportManager, scheduled report subscriptions, dashboard widgets with ReportWidgetPart and DefineReportWidgetAsync, telemetry, and upgrading 2.x reports. Use this skill when requests mention the admin Reports area, writing a report, a report filter, export format or dashboard widget, PDF exports or report subscriptions. For designed reports use orchardcore-report-builder.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -207,8 +207,9 @@ foreach (var queue in await _queueStore.ListAsync(cancellationToken))
 - `ReportRowKind` is `Detail`, `Subtotal` or `GrandTotal`; non-detail rows are emphasized and exported bold.
 - `ReportFormat.Number(long)`, `ReportFormat.Percent(rate)` (rate 0 to 1) and `ReportFormat.Duration(seconds)` format values with the invariant culture.
 - `ReportValue.UserDisplayName(userName, fallback)` writes a token that the page and the exports replace with the user's rendered `UserDisplayName` shape.
-- `ReportValue.Link(text, url)` shows a link in a table cell on screen and its text everywhere else (metrics, bars, charts, every export). The URL must be a site path starting with a single `/` or an absolute `http`/`https` address; anything else yields the text alone. Build paths with `LinkGenerator.GetPathByAction(httpContext, ...)` so they carry the tenant prefix.
+- `ReportValue.Link(text, url)` and `ReportValue.Link(text, url, openInNewTab)` show a link in a table cell on screen (with `target="_blank"` and `rel="noopener noreferrer"` for a new tab) and its text everywhere else (metrics, bars, charts, every export). The URL must be a site path starting with a single `/` or an absolute `http`, `https`, `mailto` or `tel` address (`ReportValue.IsSafeLinkUrl(url)`); anything else yields the text alone. `ReportValue.TryGetLink(value, out text, out url, out openInNewTab)` reads one back in a custom renderer. Build paths with `LinkGenerator.GetPathByAction(httpContext, ...)` so they carry the tenant prefix.
 - `new ReportMetric(label, value).WithDescription(text)` (`ReportMetric.Description`) shows a tooltip on an information icon beside the label.
+- `ReportColumn.SortKey` and `ReportColumn.Sort` (`ReportColumnSort`: `None`, `Ascending`, `Descending`) back the header sort buttons the Report Builder gives tables that allow sorting: the page draws a sort button on a header whose `SortKey` is set, and export formats ignore both. Coded reports leave them unset.
 - `ReportSection.HeaderRows` (`ReportHeaderRow` of `ReportHeaderCell(label, span)`) are header rows drawn above the column headers, as the Report Builder's cross-tabs use. A custom renderer of table sections should draw them.
 - `ReportDocument.Containers` (`ReportContainer`: `Id`, `Title`, `Width`, `Height`) frame sections whose `ContainerId` names them. `GetSectionGroups()` returns the sections grouped as the page shows them (Excel writes one worksheet per group, PDF a title band per container, CSV lists sections in order); a custom export format can call it too. `ReportSection.Id`, `Selection` and `GetFilteringSections(section)` back the Report Builder's click-to-filter (see `orchardcore-report-builder`).
 
@@ -230,6 +231,41 @@ var rows = new List<ReportRow>
 };
 ```
 
+### Color rules shared with the Report Builder
+
+To color cells by rules instead of by hand, use the public `ReportColumnColorizer` (namespace `CrestApps.OrchardCore.Reports.Designer`, package `CrestApps.OrchardCore.Reports.Core`), the engine the Report Builder colors its columns with. Describe the colors with `ReportColumnColors` (`Color`, `BackgroundColor`, `HeaderColor`, `HeaderBackgroundColor`, a `Scale` of `ReportColorScale`, and `Rules` of `ReportColorRule` with `Operator` as an Orchard Core `DataFilterOperator`, `Values`, `Color` and `Target` `Background` or `Text`), create a colorizer for the column's `DataFieldType`, and ask it for each value's style:
+
+```csharp
+using CrestApps.OrchardCore.Reports.Designer;
+using OrchardCore.DataSources;
+
+// Inside RunAsync: red text for scores below 60. _localClock is OrchardCore.Modules.ILocalClock.
+var colors = new ReportColumnColors
+{
+    Rules = [new ReportColorRule { Operator = DataFilterOperator.LessThan, Values = ["60"], Color = "#B02A37", Target = ReportColorTarget.Text }],
+};
+
+// The values feed the color scale; pass null when the colors have no scale. Relative date rules count from "today".
+var colorizer = ReportColumnColorizer.Create(DataFieldType.Decimal, colors, values: null, today: (await _localClock.GetLocalNowAsync()).DateTime);
+
+// HeaderStyleOf returns null here, since these colors don't color the header.
+var scoreColumn = new ReportColumn(S["Score"].Value, ReportColumnAlign.End, ReportColumnColorizer.HeaderStyleOf(colors));
+
+foreach (var row in rows)
+{
+    if (colorizer?.StyleOf(row.Score) is { } style)
+    {
+        reportRows.Add(new ReportRow([row.Name, row.Score.ToString("N1")]).WithCellStyle(1, style));
+    }
+    else
+    {
+        reportRows.Add(new ReportRow([row.Name, row.Score.ToString("N1")]));
+    }
+}
+```
+
+`Create` returns `null` when the colors color nothing; rules win over the scale and the scale over cell colors; a cell given only a background gets a readable text color. `HeaderStyleOf(colors)` returns the header style or `null`. The Surveys reports use it for scores below the pass mark and Net Promoter Score bands.
+
 ## Filters
 
 `ReportFilter` is an `Entity` with a `ReportName` and a `Properties` bag. A report declares no fixed filter dimensions: every filter, including the date range, is a `DisplayDriver<ReportFilter>` that writes into the bag. Browser display and export build the filter the same way, so values apply to both.
@@ -243,10 +279,10 @@ Typed helpers from `ReportFilterExtensions`:
 
 ### The built-in date range
 
-`ReportDateRangeFilterDisplayDriver` renders for every report at `Content:1`. It uses the shared `DateRangePicker` view component and `date-range-picker` resource from CrestApps Resources (see `orchardcore-crestapps-resources`), with presets (Today, Yesterday, Last 24 Hours, Last 7/30/90 Days, This/Last Week, Month, Quarter, Year, Last 3/6/12 Months), **Custom Range**, **On or before** and **On or after**.
+`ReportDateRangeFilterDisplayDriver` renders for every report at `Content:1`. It uses the shared `DateRangePicker` view component and `date-range-picker` resource from CrestApps Resources (see `orchardcore-crestapps-resources`), with presets (today, yesterday, last 24 hours, last 7, 30 or 90 days, this or last week, month, quarter or year, last 3, 6 or 12 months), **Custom range**, **On or before** and **On or after**.
 
 - A report that declares **no** `DefaultDateRange` opens on today, from `00:00:00` to `23:59:59` in the site's time zone (2.x used the last 30 days). An empty custom range defaults to today `00:00` to `23:59`; **On or before** to today `23:59`; **On or after** to today `00:00`; inverted bounds are swapped.
-- A report that declares one opens on it: `ReportDefaultDateRange.AllTime` (no bounds), `LastDays(n)` (`n - 1` days before today through the end of today), `ThisWeek(DayOfWeek.Monday)` or `Today`, resolved in the tenant's local time. It also accepts open-ended ranges (**On or after** and **On or before** reach it with the other bound `null`), the selector offers **All Time** (key `all`, `ReportDefaultDateRange.AllTimeKey`), and only a range with both bounds is swapped. Its readers and stores must accept a `null` bound.
+- A report that declares one opens on it: `ReportDefaultDateRange.AllTime` (no bounds), `LastDays(n)` (`n - 1` days before today through the end of today), `ThisWeek(DayOfWeek.Monday)` or `Today`, resolved in the tenant's local time. It also accepts open-ended ranges (**On or after** and **On or before** reach it with the other bound `null`), the selector offers **All time** (key `all`, `ReportDefaultDateRange.AllTimeKey`), and only a range with both bounds is swapped. Its readers and stores must accept a `null` bound.
 - A submitted `23:59` upper bound is treated as `23:59:59`. Local values are converted to UTC with `ILocalClock`.
 - Any page can open a report on a period with `From`, `To` (local, `yyyy-MM-ddTHH:mm`) and `Range` in the query string.
 
@@ -366,12 +402,12 @@ Enabling Reports adds the top-level **Reports** admin menu (`ReportsAdminMenu`, 
 - For a report with an `ExportPermission`, the file is attached only while the saver holds it: saving refuses a file format without it, and a scheduled run that finds it gone sends nothing and records why in `LastError`.
 - Other recorded errors: no email service, no recipients, report unavailable (its feature is off), email send failure. Each run is measured (`crestapps.report.subscription.sends` with `reason`).
 - Subscriptions cover the coded reports only; a Report Builder report is emailed with the **Email Report** workflow task (see `orchardcore-report-builder`).
-- **Reports → Subscriptions** (`/Admin/Reports/subscriptions`) is an Orchard Core `AdminList` (see `orchardcore-admin-lists`) that needs `ManageReportSubscriptions` (**Manage report subscriptions**, Administrator by default). It lists only reports the person may run; **Save and send now** sends at once without moving the schedule.
+- **Reports → Subscriptions** (`/Admin/Reports/subscriptions`) is an Orchard Core `AdminList` (see `orchardcore-admin-lists`) that needs `ManageReportSubscriptions` (**Manage report subscriptions**, Administrator by default). It lists only reports the person may run. The editor is built with `IDisplayManager<ReportSubscriptionEditViewModel>` (`ReportSubscriptionEditDisplayDriver`) and groups its fields in the **General**, **Schedule** and **Delivery** cards; **Save and send now** sends at once without moving the schedule.
 - The Email feature must be configured, or each run records the error.
 
 ## Dashboard widgets
 
-With Orchard Core's **Admin Dashboard** (`OrchardCore.AdminDashboard`, `ReportWidgetConstants.AdminDashboardFeature`) enabled next to Reports, any report can be shown on the admin dashboard; there is no extra feature. **Manage Dashboard > Add Widget** offers the generic **Report** widget (`ReportWidget` type) and every ready-made widget, all built on `ReportWidgetPart` (`ReportName`, `Period`, `From`, `To`, `Show`, `MaxRows`, `CacheMinutes`):
+With Orchard Core's **Admin Dashboard** (`OrchardCore.AdminDashboard`, `ReportWidgetConstants.AdminDashboardFeature`) enabled next to Reports, any report can be shown on the admin dashboard; there is no extra feature. **Manage dashboard** > **Add widget** offers the generic **Report** widget (`ReportWidget` type) and every ready-made widget, all built on `ReportWidgetPart` (`ReportName`, `Period`, `From`, `To`, `Show`, `MaxRows`, `CacheMinutes`):
 
 | Option | Values |
 | --- | --- |
@@ -451,7 +487,7 @@ Orders, Inventory, Reviews, Shipping, Downloads and Subscriptions ship ready-mad
 - **Custom filter shows on every report**: the driver does not check `filter.ReportName` (or `IReportFilterMetadata`).
 - **Export differs from the screen**: the report pages rows on screen; give the full result when `context.Mode == ReportRunMode.Export`.
 - **Colors missing in Excel**: use hexadecimal colors; named colors are HTML only.
-- **Date range empty in `RunAsync`**: `GetDateRange()` returns null bounds when no date range filter wrote them, such as when a report is run from code, or when a report with a `DefaultDateRange` runs on **All Time** or an open-ended range; set it with `SetDateRange` and handle `null` bounds.
+- **Date range empty in `RunAsync`**: `GetDateRange()` returns null bounds when no date range filter wrote them, such as when a report is run from code, or when a report with a `DefaultDateRange` runs on **All time** or an open-ended range; set it with `SetDateRange` and handle `null` bounds.
 - **Export buttons missing for some users**: the report declares an `ExportPermission` they lack.
 - **PDF shows `?` instead of letters**: the host has no TrueType font with those glyphs (Helvetica fallback writes ASCII only); install a font package such as `fonts-liberation`, or export to Excel.
 - **Subscription not sent, `LastError` says the saver may no longer view it**: the person who last saved it lost the report's permission or account; open and save it as someone who holds it.

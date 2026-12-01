@@ -89,7 +89,7 @@ the `__RequestOriginatedFrom` workflow input used by HTTP workflow redirects.
 
 ## Conditional Visibility
 
-Each input widget has **Visibility Settings** stored in `FormInputElementVisibilityPart`. Rules within a group are combined with AND; groups are combined with OR. Fields appear in the rule editor only after the form has been saved with them. Operators: `Is`, `IsNot`, `Empty`, `NotEmpty`, `Contains`, `DoesNotContain`, `StartsWith`, `EndsWith`, `GreaterThan`, `LessThan`.
+Each input widget has visibility settings stored in `FormInputElementVisibilityPart`. Rules within a group are combined with AND; groups are combined with OR. Fields appear in the rule editor only after the form has been saved with them. Operators: `Is`, `IsNot`, `Empty`, `NotEmpty`, `Contains`, `DoesNotContain`, `StartsWith`, `EndsWith`, `GreaterThan`, `LessThan`.
 
 ```json
 {
@@ -155,7 +155,7 @@ Typical contact-form workflow:
 
 1. **HTTP Request** event (method `POST`, set as start activity); paste its URL path into the Form widget's **Action**.
 2. **Bind Form Model State** (`BindModelStateTask`) so entered values survive a redirect back to the form.
-3. **Fork** with one branch per check, each running **Validate Form Field** (or **Validate ReCaptcha**); connect every `Done` outcome to a **Join** in **Wait All** mode.
+3. **Fork** with one branch per check, each running **Validate Form Field** (or **Validate ReCaptcha**); connect every `Done` outcome to a **Join** with **Mode** `WaitAll`.
 4. **Validate Form** (`ValidateFormTask`): `Invalid` goes to **Redirect** back to the form (or `HttpRedirectToFormLocationTask`), where `ValidationSummary`/`Validation` widgets show the errors; `Valid` continues.
 5. **Send Email** using Liquid, e.g. subject `Contact form from {{ Request.Form.Name }}`, then **Redirect** to a thank-you page.
 

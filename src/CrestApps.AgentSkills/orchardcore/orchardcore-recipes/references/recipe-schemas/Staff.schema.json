@@ -84,7 +84,8 @@
               "Temporary",
               "Contractor",
               "Subcontractor"
-            ]
+            ],
+            "description": "The kind of employment; omit it to keep the stored one (FullTime for a new person)."
           },
           "status": {
             "type": "string",
@@ -93,7 +94,8 @@
               "OnLeave",
               "Suspended",
               "Terminated"
-            ]
+            ],
+            "description": "The employment status; omit it to keep the stored one (Active for a new person)."
           },
           "hireDate": {
             "type": "string",
@@ -106,6 +108,10 @@
           "terminationDate": {
             "type": "string",
             "description": "The last working day, yyyy-MM-dd."
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "description": "The date of birth, yyyy-MM-dd. Sensitive: the Staff deployment step exports it only when it includes sensitive data, and a recipe without it keeps the stored one."
           },
           "managerId": {
             "type": "string",
@@ -123,8 +129,37 @@
             "type": "string",
             "description": "The place they work at."
           },
+          "homeBase": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "properties": {
+              "address": {
+                "type": "string",
+                "description": "The address as one line."
+              },
+              "latitude": {
+                "type": [
+                  "null",
+                  "number"
+                ],
+                "description": "The latitude, in degrees."
+              },
+              "longitude": {
+                "type": [
+                  "null",
+                  "number"
+                ],
+                "description": "The longitude, in degrees."
+              }
+            },
+            "additionalProperties": true,
+            "description": "Where they start their day, such as for field work."
+          },
           "contractedHoursPerWeek": {
-            "type": "number"
+            "type": "number",
+            "description": "The hours a week of their contract."
           },
           "capabilities": {
             "type": "array",
@@ -238,19 +273,21 @@
                     "Lead",
                     "Scheduler",
                     "Manager"
-                  ]
+                  ],
+                  "description": "Their role in the team. Defaults to Member."
                 },
                 "effectiveFrom": {
                   "type": "string",
-                  "description": "yyyy-MM-dd"
+                  "description": "The first day of the membership, yyyy-MM-dd; omit it for always."
                 },
                 "effectiveTo": {
                   "type": "string",
-                  "description": "yyyy-MM-dd"
+                  "description": "The last day of the membership, yyyy-MM-dd; omit it for open-ended."
                 }
               },
               "additionalProperties": true
-            }
+            },
+            "description": "The teams they belong to, read while the Teams module is on; when given, it replaces the stored memberships and the first one becomes the main team."
           }
         },
         "additionalProperties": true

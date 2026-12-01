@@ -85,11 +85,11 @@ The content alternates come from Shape Tracing (`ContentTemplateAlternatesProvid
 
 ## Inspect Content
 
-With Shape Tracing, **Inspect Content** (on **Templates** and **Admin Templates**, admin route `TemplateInspector`) and the **Inspect templates** item of a content item's actions menu in **Content → Content Items** (`TemplateInspectorAction_SummaryAdmin`, `ActionsMenu:20`) show the shapes the item renders in a display type:
+With Shape Tracing, **Inspect content** (on **Templates** and **Admin Templates**, admin route `TemplateInspector`) and the **Inspect templates** item of a content item's actions menu in **Content → Content Items** (`TemplateInspectorAction_SummaryAdmin`, `ActionsMenu:20`) show the shapes the item renders in a display type:
 
 - Each shape is indented under its parent, with the template that renders it and every alternate, most specific first, including item-only ones such as `Content__Alias__[Alias]` and `Content__Slug__[Slug]`. The bound alternate is checked; clicking an alternate opens the editor of a local template with that name.
 - **View** and **Clone** work as in the lists for theme and feature templates; a Razor template is view-only.
-- The picker lists the 50 most recently modified items the user can view (`ViewContent`) and searches the rest by display text. Published versions are inspected; a never-published draft also requires `PreviewContent`.
+- The content item picker (a `bootstrap-select` list since 4.0, no longer `vue-multiselect`) lists the 50 most recently modified items the user can view (`ViewContent`) and searches the rest by display text on the server. Published versions are inspected; a never-published draft also requires `PreviewContent`.
 - Resolution matches the front end (active site theme, Templates) or the admin (active admin theme, Admin Templates). The item renders on its own, without the page layout, so layout shapes such as widgets are not listed.
 
 ## Extending
@@ -192,7 +192,7 @@ The template source and alternates pages are admin lists named `TemplateSources`
 | Symptom | Cause |
 |---|---|
 | No **Theme Templates** button | `OrchardCore.Templates.Assisted` disabled, or the user lacks `ManageLiquidTemplates`. |
-| No **Inspect Content** or content alternates | `OrchardCore.Templates.ShapeTracing` disabled. |
+| No **Inspect content** or content alternates | `OrchardCore.Templates.ShapeTracing` disabled. |
 | **Clone** missing | Razor template, inactive theme, or a template overridden by another extension. |
 | Cloned templates show **Overridden** on another tenant | Clone records are not exported with the templates. |
 | Widgets missing from Inspect Content | The item is rendered without the page layout. |

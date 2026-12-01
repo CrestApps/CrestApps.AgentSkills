@@ -4,13 +4,15 @@ This reference provides additional hands-on examples for working with the Orchar
 
 ## Complete Admin Controller with CRUD Operations
 
-This example shows a full admin controller for managing a custom entity with list, create, edit, and delete actions:
+This example shows a full admin controller for managing a custom entity with list, create, edit, and delete actions. The create and edit pages render an editor built by the display drivers of their view model (`IDisplayManager<AnnouncementEditViewModel>`), so the fields are grouped in cards and other modules can extend the form:
 
 ```csharp
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Localization;
 using OrchardCore.Admin;
+using OrchardCore.DisplayManagement;
+using OrchardCore.DisplayManagement.ModelBinding;
 using OrchardCore.DisplayManagement.Notify;
 using YesSql;
 
@@ -19,17 +21,23 @@ public sealed class AnnouncementController : Controller
 {
     private readonly ISession _session;
     private readonly IAuthorizationService _authorizationService;
+    private readonly IDisplayManager<AnnouncementEditViewModel> _editorDisplayManager;
+    private readonly IUpdateModelAccessor _updateModelAccessor;
     private readonly INotifier _notifier;
     private readonly IHtmlLocalizer H;
 
     public AnnouncementController(
         ISession session,
         IAuthorizationService authorizationService,
+        IDisplayManager<AnnouncementEditViewModel> editorDisplayManager,
+        IUpdateModelAccessor updateModelAccessor,
         INotifier notifier,
         IHtmlLocalizer<AnnouncementController> htmlLocalizer)
     {
         _session = session;
         _authorizationService = authorizationService;
+        _editorDisplayManager = editorDisplayManager;
+        _updateModelAccessor = updateModelAccessor;
         _notifier = notifier;
         H = htmlLocalizer;
     }
@@ -62,34 +70,41 @@ public sealed class AnnouncementController : Controller
             return Forbid();
         }
 
-        return View(new AnnouncementEditViewModel());
+        var model = new AnnouncementEditViewModel();
+        model.Editor = await _editorDisplayManager.BuildEditorAsync(model, _updateModelAccessor.ModelUpdater, isNew: true);
+
+        return View(model);
     }
 
-    [HttpPost]
+    [HttpPost, ActionName(nameof(Create))]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(AnnouncementEditViewModel model)
+    public async Task<IActionResult> CreatePost()
     {
         if (!await _authorizationService.AuthorizeAsync(User, AnnouncementPermissions.ManageAnnouncements))
         {
             return Forbid();
         }
 
-        if (ModelState.IsValid)
+        var model = new AnnouncementEditViewModel();
+
+        // The drivers bind and validate their own fields.
+        model.Editor = await _editorDisplayManager.UpdateEditorAsync(model, _updateModelAccessor.ModelUpdater, isNew: true);
+
+        if (!ModelState.IsValid)
         {
-            var announcement = new Announcement
-            {
-                Title = model.Title,
-                Message = model.Message,
-                IsActive = model.IsActive,
-            };
-
-            await _session.SaveAsync(announcement);
-            await _notifier.SuccessAsync(H["Announcement created successfully."]);
-
-            return RedirectToAction(nameof(Index));
+            return View(model);
         }
 
-        return View(model);
+        await _session.SaveAsync(new Announcement
+        {
+            Title = model.Title,
+            Message = model.Message,
+            IsActive = model.IsActive,
+        });
+
+        await _notifier.SuccessAsync(H["The announcement has been created."]);
+
+        return RedirectToAction(nameof(Index));
     }
 
     public async Task<IActionResult> Edit(string id)
@@ -113,6 +128,8 @@ public sealed class AnnouncementController : Controller
             IsActive = announcement.IsActive,
         };
 
+        model.Editor = await _editorDisplayManager.BuildEditorAsync(model, _updateModelAccessor.ModelUpdater, isNew: false);
+
         return View(model);
     }
 
@@ -133,11 +150,110 @@ public sealed class AnnouncementController : Controller
         }
 
         _session.Delete(announcement);
-        await _notifier.SuccessAsync(H["Announcement deleted successfully."]);
+        await _notifier.SuccessAsync(H["The announcement has been deleted."]);
 
         return RedirectToAction(nameof(Index));
     }
 }
+```
+
+## Editor Display Driver of the View Model
+
+The view model carries the editor shape, which is never bound from the request:
+
+```csharp
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using OrchardCore.DisplayManagement;
+
+public class AnnouncementEditViewModel
+{
+    public string Title { get; set; }
+
+    public string Message { get; set; }
+
+    public bool IsActive { get; set; }
+
+    [BindNever]
+    public IShape Editor { get; set; }
+}
+```
+
+The driver places each editor shape in a card (card titles are sentence case):
+
+```csharp
+using Microsoft.Extensions.Localization;
+using OrchardCore.DisplayManagement.Handlers;
+using OrchardCore.Mvc.ModelBinding;
+using OrchardCore.DisplayManagement.Views;
+
+public sealed class AnnouncementEditDisplayDriver : DisplayDriver<AnnouncementEditViewModel>
+{
+    internal readonly IStringLocalizer S;
+
+    public AnnouncementEditDisplayDriver(IStringLocalizer<AnnouncementEditDisplayDriver> stringLocalizer)
+    {
+        S = stringLocalizer;
+    }
+
+    public override IDisplayResult Edit(AnnouncementEditViewModel model, BuildEditorContext context)
+    {
+        return Combine(
+            Initialize<AnnouncementEditViewModel>("AnnouncementGeneral_Edit", m =>
+            {
+                m.Title = model.Title;
+                m.IsActive = model.IsActive;
+            }).Location(l => l.Zone("Content", "1").Card(S["General"], "10")),
+            Initialize<AnnouncementEditViewModel>("AnnouncementMessage_Edit", m => m.Message = model.Message)
+                .Location(l => l.Zone("Content", "2").Card(S["Message"], "20")));
+    }
+
+    public override async Task<IDisplayResult> UpdateAsync(AnnouncementEditViewModel model, UpdateEditorContext context)
+    {
+        await context.Updater.TryUpdateModelAsync(model, Prefix, m => m.Title, m => m.Message, m => m.IsActive);
+
+        if (string.IsNullOrWhiteSpace(model.Title))
+        {
+            context.Updater.ModelState.AddModelError(Prefix, nameof(model.Title), S["The title is required."]);
+        }
+
+        return Edit(model, context);
+    }
+
+    // Keep the posted field names unprefixed, e.g. "Title".
+    protected override void BuildPrefix(AnnouncementEditViewModel model, string htmlFieldPrefix)
+    {
+        Prefix = htmlFieldPrefix ?? string.Empty;
+    }
+}
+```
+
+Register it with `services.AddDisplayDriver<AnnouncementEditViewModel, AnnouncementEditDisplayDriver>();`. `Views/AnnouncementEditViewModel.Edit.cshtml` renders the cards:
+
+```cshtml
+@await DisplayAsync(Model.Content)
+```
+
+`Views/AnnouncementGeneral.Edit.cshtml` holds only rows, never card markup:
+
+```cshtml
+@model AnnouncementEditViewModel
+
+<div class="ocat-wrapper" asp-validation-class-for="Title">
+    <label asp-for="Title" class="ocat-label ocat-label-required">@T["Title"]</label>
+    <div class="ocat-end">
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title"></span>
+    </div>
+</div>
+
+<div class="ocat-wrapper">
+    <div class="ocat-end-offset">
+        <div class="form-check">
+            <input type="checkbox" class="form-check-input" asp-for="IsActive" />
+            <label class="form-check-label" asp-for="IsActive">@T["Active"]</label>
+        </div>
+    </div>
+</div>
 ```
 
 ## Permissions
@@ -203,13 +319,13 @@ See `orchardcore-admin-lists` for the row display driver, row templates, search,
 
 ## Admin Edit View with a Breadcrumb
 
-`Views/Announcement/Edit.cshtml` (see `orchardcore-admin-edit-views` for every row pattern and the validation rules):
+`Views/Announcement/Edit.cshtml` renders the editor built by the drivers (see `orchardcore-admin-edit-views` for every row pattern and the validation rules):
 
 ```cshtml
 @model AnnouncementEditViewModel
 
 <zone Name="Title">
-    <breadcrumb name="AnnouncementsEdit" title="@T["Edit {0}", Model.Title]">
+    <breadcrumb name="AnnouncementsEdit" title="@T["Edit Announcement - {0}", Model.Title]">
         <breadcrumb-item id="Announcements" action="Index" controller="Announcement" area="MyModule"
                          permission="@AnnouncementPermissions.ManageAnnouncements.Name">@T["Announcements"]</breadcrumb-item>
     </breadcrumb>
@@ -218,22 +334,7 @@ See `orchardcore-admin-lists` for the row display driver, row templates, search,
 <div asp-validation-summary="ModelOnly"></div>
 
 <form asp-action="Edit" method="post" class="no-multisubmit">
-    <div class="ocat-wrapper" asp-validation-class-for="Title">
-        <label asp-for="Title" class="ocat-label ocat-label-required">@T["Title"]</label>
-        <div class="ocat-end">
-            <input asp-for="Title" class="form-control" />
-            <span asp-validation-for="Title"></span>
-        </div>
-    </div>
-
-    <div class="ocat-wrapper">
-        <div class="ocat-end-offset">
-            <div class="form-check">
-                <input type="checkbox" class="form-check-input" asp-for="IsActive" />
-                <label class="form-check-label" asp-for="IsActive">@T["Active"]</label>
-            </div>
-        </div>
-    </div>
+    @await DisplayAsync(Model.Editor)
 
     <div class="action-bar-bottom">
         <a asp-action="Index" class="btn btn-secondary cancel" role="button">@T["Cancel"]</a>
@@ -291,9 +392,10 @@ public sealed class AdminMenu : AdminNavigationProvider
 
 ## Multi-Section Settings Page with Display Driver
 
-This example shows how to build a tabbed settings page using the `Location` syntax with tab notation:
+This example splits a settings page into one editor shape per card with the fluent placement API (add `.Tab(S["..."], "10")` before `.Card(...)` to also spread the cards over tabs). Tab and card names are localized sentence case strings:
 
 ```csharp
+using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement.Entities;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
@@ -303,23 +405,30 @@ public sealed class EmailDeliverySettingsDisplayDriver : SiteDisplayDriver<Email
 {
     public const string GroupId = "email-delivery";
 
+    internal readonly IStringLocalizer S;
+
+    public EmailDeliverySettingsDisplayDriver(IStringLocalizer<EmailDeliverySettingsDisplayDriver> stringLocalizer)
+    {
+        S = stringLocalizer;
+    }
+
     protected override string SettingsGroupId => GroupId;
 
     public override IDisplayResult Edit(ISite site, EmailDeliverySettings settings, BuildEditorContext context)
     {
         return Combine(
-            Initialize<EmailDeliverySettingsViewModel>("EmailDeliverySettings_Edit__General", model =>
+            Initialize<EmailDeliverySettingsViewModel>("EmailDeliverySettings_Edit__Sender", model =>
             {
                 model.SenderAddress = settings.SenderAddress;
                 model.SenderName = settings.SenderName;
-            }).Location("Content:1#General")
+            }).Location(l => l.Zone("Content", "1").Card(S["Sender"], "10"))
               .OnGroup(SettingsGroupId),
 
             Initialize<EmailDeliverySettingsViewModel>("EmailDeliverySettings_Edit__Retry", model =>
             {
                 model.MaxRetries = settings.MaxRetries;
                 model.RetryDelaySeconds = settings.RetryDelaySeconds;
-            }).Location("Content:2#Retry Policy")
+            }).Location(l => l.Zone("Content", "2").Card(S["Retry policy"], "20"))
               .OnGroup(SettingsGroupId)
         );
     }
@@ -384,7 +493,7 @@ Dashboard widget view `Views/ContentStatsDashboard.cshtml`:
 <div class="col-sm-6 col-lg-3">
     <div class="card text-bg-light mb-3">
         <div class="card-header">
-            <h5 class="card-title mb-0">@T["Content Overview"]</h5>
+            <h5 class="card-title mb-0">@T["Content overview"]</h5>
         </div>
         <div class="card-body">
             <div class="row text-center">
@@ -398,7 +507,7 @@ Dashboard widget view `Views/ContentStatsDashboard.cshtml`:
                 </div>
                 <div class="col">
                     <h3 class="mb-0">@Model.RecentlyModified</h3>
-                    <small class="text-muted">@T["Modified Today"]</small>
+                    <small class="text-muted">@T["Modified today"]</small>
                 </div>
             </div>
         </div>
@@ -484,6 +593,7 @@ public sealed class Startup : StartupBase
         services.AddPermissionProvider<Permissions>();
         services.AddNavigationProvider<AdminMenu>();
         services.AddDisplayDriver<Announcement, AnnouncementDisplayDriver>();
+        services.AddDisplayDriver<AnnouncementEditViewModel, AnnouncementEditDisplayDriver>();
         services.AddSiteDisplayDriver<EmailDeliverySettingsDisplayDriver>();
         services.AddContentPart<ContentStatsPart>()
             .UseDisplayDriver<ContentStatsPartDisplayDriver>();

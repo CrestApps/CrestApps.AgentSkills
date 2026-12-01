@@ -529,3 +529,9 @@ public sealed class Startup : StartupBase
     ]
 }
 ```
+
+## Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Razor Helpers and Tag Helpers for Orchard Core Themes](https://www.youtube.com/watch?v=lN1GW9Wna_U)

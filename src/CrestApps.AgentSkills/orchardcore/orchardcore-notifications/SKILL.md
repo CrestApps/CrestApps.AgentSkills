@@ -50,7 +50,7 @@ The email method (`Method` = `Email`) needs a configured email provider and send
 
 - **Bell**: `NotificationNavbarDisplayDriver` adds `UserNotificationNavbar` to the `Navbar` (`Content:9`, `Detail` and `DetailAdmin`) for users with `ManageNotifications`. It lists up to `TotalUnreadNotifications` unread notifications, each built with the `Header` display type, a badge with the unread count, and a **Notification Center** link. Below 576px the menu spans the screen under the bell (`.notification-navbar[data-bs-popper]` is `position: fixed`); restyle it after `UserNotificationNavbarStyles`.
 - **Notification Center**: admin route `ListNotifications` at `/Admin/notifications`, reached from the bell (there is no admin menu item). It lists only the current user's notifications (the always-run `owner` default term). Each notification has a page at `/Admin/notifications/{notificationId}` (`DisplayNotification`).
-- **Profile**: the user editor shows **Notification Methods** (`UserNotificationPreferencesPart_Edit`, `Content:11`) when at least one method feature is enabled: order the methods, opt out of some, and, when types are registered, a **Notification Types** grid with a checkbox per type and method.
+- **Profile**: the user editor shows **Notification methods** (`UserNotificationPreferencesPart_Edit`, `Content:11`) when at least one method feature is enabled: order the methods, opt out of some, and, when types are registered, a **Notification types** grid with a checkbox per type and method.
 - Opening a notification goes through `GET /Notifications/Open/{notificationId}`, which marks it read and redirects to its `Url` (or to its notification center page when it has none). `POST /Notifications/MarkAsRead` marks one read from the bell.
 
 `ManageNotifications` is granted by default to Administrator, Editor, Moderator, Author, Contributor and Authenticated, so every signed-in user has a bell.
@@ -77,7 +77,7 @@ The email method (`Method` = `Email`) needs a configured email provider and send
 |---|---|---|
 | `TotalUnreadNotifications` | `10` | Unread notifications shown in the bell menu. |
 | `MaxEvaluatedUnreadNotifications` | `100` | With a visibility handler registered, the most recent unread notifications evaluated to count the badge; more shows as `100+`. |
-| `DisableNotificationHtmlBodySanitizer` | `false` | Skips sanitizing the **HTML Body** of the notify workflow tasks when they are saved. |
+| `DisableNotificationHtmlBodySanitizer` | `false` | Skips sanitizing the **HTML body** of the notify workflow tasks when they are saved. |
 | `AbsoluteCacheExpirationSeconds` | `0` | Absolute lifetime of the cached bell menu; `0` means none. |
 | `SlidingCacheExpirationSeconds` | `1800` | Sliding lifetime of the cached bell menu; `0` disables it. |
 
@@ -172,7 +172,7 @@ public sealed class Startup : StartupBase
 
 - Its display name as a badge in the center, in the bell's meta line, and on the notification page (`NotificationsType_Header`, `NotificationsType_SummaryAdmin`).
 - A value in the center's **Type** filter and the `type:` search term, so links can open it filtered: `~/Admin/notifications?q=type:TaskAssigned status:Unread`.
-- A row in each user's **Notification Types** preferences. `UserNotificationPreferencesPart.Types` stores only choices that differ from the type defaults (`NotificationTypePreference.Optin` for methods the type disables, `Optout` for methods it enables); a method in the part's global `Optout` stays off for every type. `NotificationTypePreferences.IsMethodEnabledForType(part, type, method)` applies these rules, and `INotificationMethodProviderAccessor.GetProvidersAsync(notify, message)` uses them when sending.
+- A row in each user's **Notification types** preferences. `UserNotificationPreferencesPart.Types` stores only choices that differ from the type defaults (`NotificationTypePreference.Optin` for methods the type disables, `Optout` for methods it enables); a method in the part's global `Optout` stays off for every type. `NotificationTypePreferences.IsMethodEnabledForType(part, type, method)` applies these rules, and `INotificationMethodProviderAccessor.GetProvidersAsync(notify, message)` uses them when sending.
 
 Unregistered types still work (filter, index, queries) but show no badge or preferences row.
 
@@ -362,13 +362,13 @@ The center renders with the shared `AdminList` shape (list name `Notifications`)
 | `type:` | A type name (the **Type** filter, shown when types are registered) |
 | text | Bare text searches `NotificationIndex.Content` (summary plus text body, HTML stripped, 705 characters) |
 
-Bulk actions (`NotificationBulkAction`): **Mark as read**, **Mark as unread**, **Remove**, plus **Mark All as Read**. Add terms with an `INotificationAdminListFilterProvider` (builds the `QueryEngineBuilder<Notification>`); filter on `NotificationIndex`.
+Bulk actions (`NotificationBulkAction`): **Mark as read**, **Mark as unread**, **Remove**, plus **Mark all as read**. Add terms with an `INotificationAdminListFilterProvider` (builds the `QueryEngineBuilder<Notification>`); filter on `NotificationIndex`.
 
 `NotificationIndex` (`NotificationId`, `UserId`, `IsRead`, `ReadAtUtc`, `CreatedAtUtc`, `Type`, `ReferenceId`, `Content`) is declared `.ExclusiveToDocumentType().SingleRecordPerDocument()`, so counts read the index table without joining documents. Query it with `collection: NotificationConstants.NotificationCollection`.
 
 ## Workflow Tasks
 
-With `OrchardCore.Workflows`, the **Notifications** category adds **Notify Specific Users Task** (`NotifyUserTask`, **User names** comma-separated, Liquid allowed) and, with `OrchardCore.Users` and `OrchardCore.Contents`, **Notify Content's Owner Task** (`NotifyContentOwnerTask`). Both have **Subject** (required, Liquid), **Summary**, **URL** (Liquid), **Type**, **Text Body**, **HTML Body** and **Use HTML Body when possible**, with outcomes **Done**, **Failed** and **Failed: no user found**.
+With `OrchardCore.Workflows`, the **Notifications** category adds **Notify Specific Users Task** (`NotifyUserTask`, **User names** comma-separated, Liquid allowed) and, with `OrchardCore.Users` and `OrchardCore.Contents`, **Notify Content's Owner Task** (`NotifyContentOwnerTask`). Both have **Subject** (required, Liquid), **Summary**, **URL** (Liquid), **Type**, **Text body**, **HTML body** and **Use HTML body when possible**, with outcomes **Done**, **Failed** and **Failed: no user found**.
 
 ## Permissions
 

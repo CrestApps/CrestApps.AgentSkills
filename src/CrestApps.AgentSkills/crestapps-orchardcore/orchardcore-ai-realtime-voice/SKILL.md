@@ -29,7 +29,7 @@ You are an Orchard Core expert. Generate configuration and recipes for live spok
 For a surface in **Conversation** mode:
 
 1. the conversation deployment named on the profile or interaction;
-2. otherwise the site's default realtime deployment (**Settings → Artificial Intelligence → Default Deployments**);
+2. otherwise the site's default realtime deployment (the **Default deployments** card of **Settings > Artificial Intelligence**);
 3. otherwise the first deployment whose model declares `realtime`;
 4. otherwise the client-driven speech-to-text plus text-to-speech cascade, which needs both deployments;
 5. otherwise microphone dictation, then plain typing.
@@ -80,13 +80,13 @@ Because step 3 accepts any realtime-capable deployment, a site with one uses it 
 
 - Leave `ConversationDeploymentName` empty to inherit the site default. The same field names the model of phone calls the profile answers or places, whatever its chat mode.
 - The **Voice** picker lists the resolved realtime model's voices, or the text-to-speech deployment's when the cascade carries the conversation. Without a voice, the persona voice (see `orchardcore-ai-personas`), then the default voice, then the provider default is used.
-- **Chat mode**, **Conversation deployment**, **Voice** and **Enable text-to-speech playback** sit in the **Deployments & Interactions** card of the profile and template editors, and appear only on a saved chat profile once the site has a speech deployment.
+- **Chat mode**, **Conversation deployment**, **Voice** and **Enable text-to-speech playback** sit in the **Deployments & interactions** card of the profile and template editors, and appear only on a saved chat profile once the site has a speech deployment.
 - Saving refuses a voice the resolved speech-to-speech deployment does not list, because the provider would refuse the whole session set-up (instructions and tools included). A cascaded deployment, or a provider that lists no voices, is not checked. A saved voice the list no longer has shows as **Default voice**.
 - Profile templates use `ProfileTemplateMetadata.ConversationDeploymentName`; naming one puts the generated profile in Conversation mode unless the template sets its own chat mode.
 
 ### Chat Interactions
 
-An interaction has no chat mode. Set the **Chat Interactions** site setting `ChatInteractionChatModeSettings.ChatMode` to `Conversation`, then name a **Conversation deployment** on the interaction (`ChatInteraction.ConversationDeploymentName`); naming one is the opt-in to speak. See `orchardcore-ai-chat-interactions`.
+An interaction has no chat mode. Set the **Chat interactions** card setting `ChatInteractionChatModeSettings.ChatMode` to `Conversation`, then name a **Conversation deployment** on the interaction (`ChatInteraction.ConversationDeploymentName`); naming one is the opt-in to speak. See `orchardcore-ai-chat-interactions`.
 
 ### Cascaded Realtime
 
@@ -132,7 +132,7 @@ mic -> speech-to-text -> chat (tools, data sources) -> text-to-speech -> speaker
 Enable `CrestApps.OrchardCore.ElevenLabs` or `CrestApps.OrchardCore.Cartesia`, then add a deployment of that provider with its model name (`eleven_flash_v2_5`, `sonic-2`, ...) and its **API key** (stored encrypted; an optional **Endpoint** for regional endpoints). See `orchardcore-ai-providers`.
 
 - Both are text-to-speech legs for a cascade or for text-to-speech playback. A Cartesia deployment on `ink-2` or `ink-preview` can also be the cascade's speech-to-text leg (realtime transcription); ElevenLabs Scribe transcribes whole recordings only, so it cannot hear a cascade.
-- They have no default voice. **Artificial Intelligence > Voice library** (`ManageAIDeployments`) picks a text-to-speech deployment whose provider has a library, searches voices by name and language, plays samples, copies a voice id to a profile or persona, and clones a voice from a recording you have the right to use.
+- They have no default voice. **Artificial Intelligence > Voice Library** (`ManageAIDeployments`) picks a text-to-speech deployment whose provider has a library, searches voices by name and language, plays samples, copies a voice id to a profile or persona, and clones a voice from a recording you have the right to use.
 
 ### Live AI Phone Calls
 
