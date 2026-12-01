@@ -238,7 +238,7 @@ public sealed class Startup : StartupBase
                     </div>
                 </div>
                 <div class="col-auto">
-                    <a asp-action="Create" class="btn btn-secondary" role="button">@T["Add Announcement"]</a>
+                    <a asp-action="Create" class="btn btn-secondary" role="button">@T["Add announcement"]</a>
                 </div>
             </div>
         </div>

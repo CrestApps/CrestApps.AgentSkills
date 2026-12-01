@@ -15,16 +15,16 @@ When the site runs without an initialized tenant (no `App_Data`), it presents a 
 
 | Field | Description | Recommended Value |
 |-------|-------------|-------------------|
-| Site Name | Display name for the site | "Test Site" |
+| What is the name of your site? | Display name for the site | "Test Site" |
 | Recipe | Dropdown button backed by a hidden `RecipeName` input | **"Blog"**, or your own setup recipe |
-| Default Time Zone | Pre-filled `<select>` | Leave the default |
-| Database | Database provider | "Sqlite" (default, easiest) |
-| Table Prefix | Database table prefix | Leave empty |
-| Connection String | DB connection (if not Sqlite) | N/A for Sqlite |
-| User Name | Admin username | "admin" |
+| Default time zone | Pre-filled `<select>` | Leave the default |
+| What type of database to use? | Database provider | "Sqlite" (default, easiest) |
+| Table prefix | Database table prefix | Leave empty |
+| Connection string | DB connection (if not Sqlite) | N/A for Sqlite |
+| User name | Admin username | "admin" |
 | Email | Admin email | "admin@test.com" |
 | Password | Admin password | "Password1!" |
-| Password Confirmation | Confirm password | "Password1!" |
+| Password confirmation | Confirm password | "Password1!" |
 
 When `OrchardCore:DatabaseProvider` (and optionally `ConnectionString`) is configured, those fields are fixed and not shown.
 

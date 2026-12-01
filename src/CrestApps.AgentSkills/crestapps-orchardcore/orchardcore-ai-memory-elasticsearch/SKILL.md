@@ -19,7 +19,7 @@ embedding compatibility.
 
 - Enable the exact feature ID `CrestApps.OrchardCore.AI.Memory.Elasticsearch`.
 - Its manifest depends on `CrestApps.OrchardCore.AI.Memory` and `OrchardCore.Elasticsearch`; the base memory feature is enabled by dependency.
-- Create **AI Memory (Elasticsearch)** from **Search → Indexing**, select an embedding deployment, and choose it in **Settings → Artificial Intelligence → Memory**.
+- Create **AI memory (Elasticsearch)** from **Search > Indexes**, select an embedding deployment, and choose it on the **Memory** card of **Settings > Artificial Intelligence**.
 - The provider is registered as keyed `IMemoryVectorSearchService` using `ElasticsearchConstants.ProviderName`.
 - Vector similarity never replaces authorization. Every retrieval must remain filtered to the current authenticated `userId`.
 - Install this package in the web or startup project and secure the Elasticsearch connection with production secret configuration.
@@ -32,7 +32,7 @@ embedding compatibility.
 | `AIMemoryElasticsearchIndexProfileHandler` | Defines memory mappings, vector dimensions, and default search fields. |
 | `AIMemoryElasticsearchDocumentIndexHandler` | Maps persisted memory records to Elasticsearch documents. |
 | `ElasticsearchMemoryVectorSearchService` | Runs user-filtered k-nearest-neighbor queries. |
-| `AddElasticsearchIndexingSource` | Adds **AI Memory (Elasticsearch)** at Search → Indexing. |
+| `AddElasticsearchIndexingSource` | Adds **AI memory (Elasticsearch)** at Search > Indexes. |
 
 ### Enable the backend
 
@@ -60,7 +60,7 @@ masters unless the application intentionally manages separate indexes and migrat
 
 1. Configure Orchard Core Elasticsearch connectivity and permissions.
 2. Create an embedding deployment that declares `textEmbedding`; the picker lists deployments in the `embedding` slot only (see `orchardcore-ai-model-capabilities`).
-3. Create **AI Memory (Elasticsearch)** under **Search → Indexing**.
+3. Create **AI memory (Elasticsearch)** under **Search > Indexes**.
 4. Select the embedding deployment and save. It is stored in `DataSourceIndexProfileMetadata.EmbeddingDeploymentName` and becomes read-only once the index exists.
 5. Select the profile in the AI Memory site setting.
 6. Enable user memory for the desired AI profile or interaction, then test as an authenticated user.
@@ -133,7 +133,7 @@ It sets mapping metadata only for profiles it can handle:
 
 1. Confirm the profile provider is Elasticsearch.
 2. Confirm the selected embedding deployment is still available and dimension-compatible.
-3. Save the profile through **Search → Indexing** so managed properties remain valid.
+3. Save the profile through **Search > Indexes** so managed properties remain valid.
 4. Preserve `memoryId` as the key and the `userId` keyword mapping for filtering.
 5. Reindex through the shared memory lifecycle after mapping or embedding changes.
 

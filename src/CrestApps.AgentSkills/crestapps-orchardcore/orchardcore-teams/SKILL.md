@@ -107,6 +107,7 @@ Teams also registers the `Team` user audience rule ("Member of a team or its sub
 | `TeamAssignmentRequest` | Notes |
 |---|---|
 | `TeamId`, `IncludeSubTeams` (`true`) | Whose members are considered; members without a `UserId` are skipped and each person counts once. |
+| `CandidateUserIds` | Users considered instead of a team's members, for work whose candidates come from elsewhere (a queue's signed-in agents, the users of a role). When set, `TeamId` and `IncludeSubTeams` are not used; availability, filter, load and strategy rules still apply. `null` uses the team. |
 | `WorkKind` | Open string (Tickets uses its record kind); the load comes from the `ITeamMemberLoadSource` with that `WorkKind`. |
 | `Strategy` | `TeamAssignmentStrategies.LeastLoaded` (default: fewest open items) or `RoundRobin` (given work longest ago, never-assigned first). The user id breaks ties. |
 | `MaxOpen` | Most open items a member may hold and still be picked; `null` is no limit. |
@@ -179,7 +180,7 @@ The `Teams` step (needs `OrchardCore.Recipes.Core`) creates teams, or updates th
 | `ITeamMemberProvider` | Give the members of teams your module knows. Register with `services.AddTeamMemberProvider<T>()` (in `Teams.Abstractions`). |
 | `ITeamMemberLoadSource` | Report each user's open items of one `WorkKind` and `LastAssignedUtc`. Count in the database: it runs on every assignment. Register with `services.AddTeamMemberLoadSource<T>()`. |
 | `ITeamMemberAvailabilitySource` | Report who can't take work now (`Name`, a `[JsonIgnore]` `DisplayName`, `HonoredByDefault`). Register with `services.AddTeamMemberAvailabilitySource<T>()`. |
-| `DisplayDriver<Team>` | Add a card to the team editor (the built-in **Team** card is `TeamFields_Edit` at `Content:1`) or row actions between **Add a team under it** (`ActionsMenu:5`) and **Delete** (`ActionsMenu:100`) for `SummaryAdmin` and `SummaryAdminGrid`. |
+| `DisplayDriver<Team>` | Add a card to the team editor (the built-in **General** card is `TeamFields_Edit` at `Content:1`, **Address** comes at 20) or row actions between **Add a team under it** (`ActionsMenu:5`) and **Delete** (`ActionsMenu:100`) for `SummaryAdmin` and `SummaryAdminGrid`. |
 
 ### Keep Module Data on the Team
 
@@ -191,12 +192,19 @@ public sealed class RosterTeamSettings
 
 public sealed class RosterTeamDisplayDriver : DisplayDriver<Team>
 {
+    internal readonly IStringLocalizer S;
+
+    public RosterTeamDisplayDriver(IStringLocalizer<RosterTeamDisplayDriver> stringLocalizer)
+    {
+        S = stringLocalizer;
+    }
+
     public override IDisplayResult Edit(Team team, BuildEditorContext context)
     {
         return Initialize<RosterTeamViewModel>("RosterTeamFields_Edit", model =>
         {
             model.Color = team.TryGet<RosterTeamSettings>(out var settings) ? settings.Color : null;
-        }).Location("Content:10");
+        }).Location(l => l.Zone("Content", "10").Card(S["Roster"], "40"));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(Team team, UpdateEditorContext context)
@@ -225,7 +233,7 @@ The changelog section "Shared time, business hours, teams and parties" moved the
 
 ### Business Hours
 
-Business hours are no longer a library-only block: they are the **Business Hours** module (`CrestApps.OrchardCore.BusinessHours`, schedules under **Content → Business Hours**, permission `ManageBusinessHoursSchedules`). See `orchardcore-business-hours` for the schedule model, `IOpenHoursService`, `IHoursScheduleSource`, the `BusinessHoursSchedules` recipe step, the picker and the workflow task.
+Business hours are no longer a library-only block: they are the **Business Hours** module (`CrestApps.OrchardCore.BusinessHours`, schedules under **Content > Business Hours**, permission `ManageBusinessHoursSchedules`). See `orchardcore-business-hours` for the schedule model, `IOpenHoursService`, `IHoursScheduleSource`, the `BusinessHoursSchedules` recipe step, the picker and the workflow task.
 
 - Teams keeps no hours of its own. A team's time zone (`TimeZoneId`) is separate from any schedule; modules that need hours store a schedule id (ticket desks `HoursScheduleId`, service-level policies, Contact Center queues `BusinessHoursCalendarId`).
 - Contact Center calendars became Business Hours schedules with the same ids; Contact Center Business Hours (`CrestApps.OrchardCore.ContactCenter.BusinessHours`) now depends on the Business Hours feature and only gates queues, entry points, the dialer and Omnichannel sends (`IBusinessHoursService`, `OpenHoursBusinessHoursGate`).

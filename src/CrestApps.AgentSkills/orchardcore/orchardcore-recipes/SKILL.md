@@ -452,3 +452,10 @@ The exact API is `AddRecipeExecutionStep<TImplementation>()`; it registers the h
 - A recipe script that is running when the `IRecipeExecutor` token is cancelled now stops and fails the step with a `RecipeExecutionException`; previously the script finished and the recipe stopped before the next step.
 - Drop `RenderLiquid` from Html and Markdown part and field settings and `OrchardCore.Media.ImageSharpV3` from feature lists.
 - `OrchardCore.Recipes.RecipesPermissionProvider.ManageReCaptchaSettings` was removed; use `OrchardCore.Recipes.RecipePermissions.ManageRecipes`.
+
+## Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Recipes: Set Up and Update Sites From a File](https://www.youtube.com/watch?v=nBSha86Fk8c)
+- [Write a Recipe: Steps, Variables and Content](https://www.youtube.com/watch?v=hVMj_NCehak)

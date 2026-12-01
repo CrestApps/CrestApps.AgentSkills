@@ -236,6 +236,8 @@ public sealed class {{ServiceName}}
 
 Implement `IContentHandler` to respond to content lifecycle events. Handlers are invoked by `IContentManager` during create, update, publish, unpublish, and remove operations:
 
+Taxonomy terms and menu items are stored inside their taxonomy or menu, not saved through `IContentManager`. Their admin editors still raise `Creating`/`Created` when a term or menu item is added and `Updating`/`Updated` when it is edited (#20232), so handlers (and what is built on them, such as the content workflow events) see those items too. `Created`/`Updated` run only when the editor is valid; no `Publishing`, `Removing` or versioning events are raised for them. Check `ContentType` when a handler must ignore them.
+
 ```csharp
 public sealed class {{HandlerName}} : ContentHandlerBase
 {
@@ -387,3 +389,12 @@ public sealed class {{PartName}} : ContentPart
     public bool IsFeatured { get; set; }
 }
 ```
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Content Items: Create, Edit and Publish](https://www.youtube.com/watch?v=gQgMKIZpCNY)
+- [Content Items List: Search, Filter and Act on Many Items](https://www.youtube.com/watch?v=c6qgnS49bKQ)
+- [Drafts and Versions: Change Content Without Losing the Live Page](https://www.youtube.com/watch?v=wy2nPHfp2qE)
+- [Content Version Pruning: Remove Old Versions Automatically](https://www.youtube.com/watch?v=0c7PkSaO4Q4)

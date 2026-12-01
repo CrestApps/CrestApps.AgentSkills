@@ -297,3 +297,9 @@ Handler rules:
 | `ObjectDisposedException` when storing | The `FileCreatingResult` was disposed before `result.Stream` was stored; keep it in scope with `await using`. |
 | Stored file is empty or truncated | A handler read the stream without rewinding it. |
 | `InvalidOperationException` mentioning a null `FileCreatingResult` | A handler returned `null`; return `Success(stream)` instead. |
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [File Upload Security: Antivirus Scanning and Temporary Files](https://www.youtube.com/watch?v=o8fWqsPk0Ds)

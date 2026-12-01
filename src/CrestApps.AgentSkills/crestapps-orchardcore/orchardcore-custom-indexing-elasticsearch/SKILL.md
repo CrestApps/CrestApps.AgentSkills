@@ -30,7 +30,7 @@ You are an Orchard Core expert. Generate code that indexes custom records (not c
 
 | Piece | Namespace | Role |
 |---|---|---|
-| `AddElasticsearchIndexingSource(type, o => ...)` | `OrchardCore.Elasticsearch` | Adds the index type to **Search > Indexing** |
+| `AddElasticsearchIndexingSource(type, o => ...)` | `OrchardCore.Elasticsearch` | Adds the index type to **Search > Indexes** |
 | `IndexProfileHandlerBase` | `OrchardCore.Indexing.Core.Handlers` | Shapes the profile on initialize, create, update, and reacts to `SynchronizedAsync` |
 | `ElasticsearchIndexMetadata`, `ElasticsearchDefaultQueryMetadata` | `OrchardCore.Elasticsearch.Core.Models`, `OrchardCore.Elasticsearch.Models` | Mapping and default query fields |
 | `IDocumentIndexHandler`, `BuildDocumentIndexContext` | `OrchardCore.Indexing` | Map a record into a `DocumentIndex` |

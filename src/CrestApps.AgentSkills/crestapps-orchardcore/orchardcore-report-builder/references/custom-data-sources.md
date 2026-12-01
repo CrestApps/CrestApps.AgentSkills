@@ -501,10 +501,31 @@ public sealed class InvoicesReportDataSet : RecordDataSet<Invoice>, IAggregateRe
 
 - `MapByName` maps each field to the index column of the same name; pass your own dictionary when names differ, and map only columns that hold exactly the field's value. Pass the index collection as the second argument when records are stored in one.
 - Return `null` instead when the data set limits records per principal beyond its permission, since the statement reads the whole index.
-- `ReportIndexAggregator` declines (`null`) whatever it cannot answer exactly: an unmapped field, a text comparison other than equality, equality on non-ASCII text, an empty-text test on a text column, the smallest or largest value of a text column, a group by a text column on MySQL (its default collation also ignores accents), or more groups than `MaxGroups`. Enums are compared and grouped by name; date buckets become a `CASE` over UTC boundaries.
+- `ReportIndexAggregator` declines (`null`) whatever it cannot answer exactly: an unmapped field, a text comparison other than equality, equality on non-ASCII text, an empty-text test on a text column, the smallest or largest value of a text column, a group by a text column on MySQL (its default collation also ignores accents), or more groups than `MaxGroups`. Enums are compared and grouped by name; date buckets become a `CASE` over UTC boundaries. A `decimal` sum is exact on every database: SQLite keeps such a column as floating-point numbers, so there the statement also reads each group's most decimal places, sum of absolute values and count and rounds the sum (`ReportIndexAggregator.TryExactSum`), or declines when the error could reach the last place. Money no longer needs `CanAggregate` turned off on SQLite.
 - The engine groups text without regard to case (`Acme Corp` and `ACME CORP` are one group, shown with the smallest ordinal spelling) and regroups whatever a source returns, so a database may keep case variants apart but must never merge values that differ otherwise.
 
-To answer `AggregateAsync(DataAggregateQuery, CancellationToken)` yourself: `query.Groups` lists group fields (a group with `Boundaries` is a date bucketed by ascending UTC boundaries; its value is the zero-based bucket index as `long`, out-of-range or empty values fall in a `null` group); `query.Measures` lists `Count` (of a field, or all records when `Field` is `null`), `Sum`, `Min`, `Max`; each row holds group values then measures; apply `query.Conditions` exactly (`NotEquals` and `NotIn` keep empty values, text ignores case); answer only with records `query.Context.User` may read; return `null` for anything inexact or more than `query.MaxGroups` groups.
+To answer `AggregateAsync(DataAggregateQuery, CancellationToken)` yourself: `query.Groups` lists group fields (a group with `Boundaries` is a date bucketed by ascending UTC boundaries; its value is the zero-based bucket index as `long`, out-of-range or empty values fall in a `null` group); `query.Measures` lists `Count` (of a field, or all records when `Field` is `null`), `Sum`, `Min`, `Max`; each row holds group values then measures; apply `query.Conditions` exactly (`NotEquals` and `NotIn` keep empty values, text ignores case); answer only with records `query.Context.User` may read; return `null` for anything inexact or more than `query.MaxGroups` groups. Return money sums as exact `decimal` values: a database that stores decimals as floating-point numbers (SQLite) returns a `double` sum that can be off by a fraction of a cent, so round it to the values' decimal places as `ReportIndexAggregator.TryExactSum` does, or return `null`.
+
+## Data sets that decide which rows to release
+
+A Report Builder run lets a query whose row filters include all of those of an earlier read of the same data set reuse the kept rows and filter them again. A data set that decides which rows to release from the conditions it receives, such as one that holds back groups smaller than a threshold, must see every distinct set of conditions. Implement `IReportSharedReadPolicy` (namespace `CrestApps.OrchardCore.Reports.Designer`, package `CrestApps.OrchardCore.Reports.Core`) on the data source:
+
+```csharp
+using CrestApps.OrchardCore.Reports.Designer;
+using OrchardCore.DataSources;
+
+public sealed class FeedbackDataSource : RecordDataSource, IDataSource, IReportSharedReadPolicy
+{
+    // ...constructor, Name, DisplayName and Description as in the billing sample above...
+
+    // Anonymous feedback is released only for groups of at least five responses, so a kept read never serves a
+    // narrower query; other data sets of the source share reads as usual.
+    public bool ServesNarrowerReads(string dataSet)
+        => dataSet != "AnonymousFeedback";
+}
+```
+
+A kept read still serves queries with exactly the same row filters. The Surveys source opts out this way for its anonymous survey data sets.
 
 ## Content parts and fields
 

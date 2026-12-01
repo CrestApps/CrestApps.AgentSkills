@@ -1,6 +1,6 @@
 ---
 name: orchardcore-payroll
-description: Skill for the CrestApps Orchard Core Payroll module (CrestApps.OrchardCore.Payroll) with Pay Setup, US and Canada Payroll Filings, Garnishments, My Pay and Payroll AI Tools. Covers pay schedules and pay codes shared with the Workforce time clock, employers, permissions per employer, pay profiles with protected tax ids, elections and net pay splits, pay items, the calculation engine and IPayCalculationStep, IPayInputSource, pay runs approved through Approvals and paid by Banking direct deposit or checks, voids, income tax through Taxation, liabilities and deposits, Forms 941, 940, 945, W-2, 1099-NEC, T4 and RL-1, year end, garnishment orders, the payroll journal, data sets, reports, workflows, webhooks and recipe steps. Use this skill when requests mention payroll, pay runs, paychecks, pay stubs, pay codes, withholding, garnishments, W-2 or T4. Strong matches include PayRun, PayStatement, EmployeePayProfile, PayCode, PaySchedule, IPayRunService, AddPayInputSource and PayrollPermissions.
+description: Skill for the CrestApps Orchard Core Payroll module (CrestApps.OrchardCore.Payroll) with Pay Setup, Multiple Employers, US and Canada Payroll Filings, Garnishments, My Pay and Payroll AI Tools. Covers the company's own payroll, pay schedules and pay codes, employers and their registrations, permissions per employer, pay profiles with protected tax ids, elections and net pay splits, the calculation engine, IPayInputSource, pay runs of chosen staff approved through Approvals and paid by Banking, voids, income tax and US state and local taxes through Taxation, liabilities, Payroll tax forms (941, 940, 945, W-2, 1099-NEC, T4, RL-1), year end, garnishments, pay history import, the journal, index tables, data sets, workflows and recipe steps. Use this skill when requests mention payroll, pay runs, paychecks, pay stubs, withholding, garnishments, W-2 or T4. Strong matches include PayRun, PayStatement, EmployeePayProfile, PayCode, IPayRunService, IPayrollCompanyService and PayrollPermissions.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -26,7 +26,8 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension c
 | Feature | ID | Depends on |
 |---|---|---|
 | Pay Setup | `CrestApps.OrchardCore.Payroll.PaySetup` | none (Workforce Time Clock and Payroll turn it on) |
-| Payroll | `CrestApps.OrchardCore.Payroll` | Pay Setup, `CrestApps.OrchardCore.Staff`, `CrestApps.OrchardCore.Staff.Compensation`, `CrestApps.OrchardCore.Approvals`, Addresses, `CrestApps.OrchardCore.Taxation.IncomeTax` |
+| Payroll | `CrestApps.OrchardCore.Payroll` | Pay Setup, `CrestApps.OrchardCore.Staff`, `CrestApps.OrchardCore.Staff.Compensation`, `CrestApps.OrchardCore.Approvals`, Addresses, `CrestApps.OrchardCore.Taxation.IncomeTax`, `CrestApps.OrchardCore.Taxation.TaxForms` |
+| Multiple Employers | `CrestApps.OrchardCore.Payroll.MultipleEmployers` | Payroll (UI only: employer pickers, filters and badges, **Payroll > Management > Employers**) |
 | United States Payroll Filings | `CrestApps.OrchardCore.Payroll.UnitedStates` | Payroll, `CrestApps.OrchardCore.Taxation.IncomeTax.UnitedStates` |
 | Canada Payroll Filings | `CrestApps.OrchardCore.Payroll.Canada` | Payroll, `CrestApps.OrchardCore.Taxation.IncomeTax.Canada` |
 | Garnishments | `CrestApps.OrchardCore.Payroll.Garnishments` | Payroll |
@@ -56,23 +57,24 @@ Payroll lights up more when other features are on: Banking (employer funding acc
 
 ## Admin menu
 
-Payroll adds a top-level **Payroll** group. Items appear only for users who hold the permission for at least one employer.
+Payroll adds a top-level **Payroll** group (`PayrollAdminMenu`, `PaySetupAdminMenu`, `GarnishmentsAdminMenu`). Items appear only for users who hold the permission for at least one employer (the menu asks `IPayrollScopeService`, not a global permission).
 
 | Location | Shown with |
 |---|---|
 | **Payroll > Pay Runs** | `ViewPayRuns` (any employer) |
 | **Payroll > Garnishments** | `ManageGarnishments` (Garnishments feature) |
-| **Payroll > Liabilities and Filings > Liabilities / Filings / Year end** | `ManagePayrollFilings` |
-| **Payroll > Setup > Employers** | `ManagePayrollSettings` |
-| **Payroll > Setup > Pay Schedules / Pay Codes** | `ManagePaySetup` |
+| **Payroll > Liabilities and Filings > Liabilities / Filings / Year End** | `ManagePayrollFilings` |
+| **Payroll > Management > Company** (without Multiple Employers) or **Payroll > Management > Employers** (with it) | `ManagePayrollSettings` |
+| **Payroll > Management > Pay Schedules / Pay Codes** | `ManagePaySetup` |
 | **Settings > Payroll** (group `payroll`) | `ManagePayrollSettings` |
-| **Commerce > Taxation > Income tax rules** | `ManageIncomeTaxRules` (Taxation) |
+| **Commerce > Taxation > Income Tax Rules** | `ManageIncomeTaxRules` (Taxation) |
+| **Commerce > Taxation > Tax Forms** | `ManageTaxForms` (Taxation's Tax Forms, where Payroll's forms are edited) |
 
 There is no employees list: a person's pay profiles are the **Payroll** card in the **Pay** section of their staff profile (**Staff > All Staff**). My Pay is linked from **Staff > My Profile** and at `~/Admin/my-pay`.
 
 ## Permissions
 
-`PayrollPermissions` (Abstractions). Every permission in `PayrollPermissions.PerEmployer` also exists per employer (`PayrollPermissionTemplates.For(permission, employerId)`, named `{Permission}_{employerId}`); the role editor shows a group per employer such as **Payroll: Contoso**.
+`PayrollPermissions` (Abstractions). Every permission in `PayrollPermissions.PerEmployer` also exists per employer (`PayrollPermissionTemplates.For(permission, employerId)`, named `{Permission}_{employerId}`); with Multiple Employers on, `PayrollEmployerPermissionProvider` lists them, so the role editor shows a group per employer such as **Payroll: Contoso**.
 
 | Permission | Allows |
 |---|---|
@@ -102,37 +104,53 @@ services.AddPayCodeKind("Mileage", LocalizationSource.Create<Startup>("Mileage")
 services.AddPaySetupUsage<FleetPaySetupUsage>();
 ```
 
+## The company and Multiple Employers
+
+The Payroll feature is the company's own payroll. `IPayrollCompanyService.GetCompanyAsync()` returns the employer `PayrollSettings.CompanyEmployerId` names, or the oldest employer (`SetCompanyAsync(employerId)` changes it). **Payroll > Management > Company** (`CompanyController`, `ManagePayrollSettings`) edits it with the employer editor; its first save adds the employer and sets `CompanyEmployerId`. `PayRunCompanyEmployerHandler` and `PayProfileCompanyEmployerHandler` give a new run or profile the company as its `EmployerId` when nothing chose one, so the base editors never show an employer and a recipe, workflow or import may leave `EmployerId` out.
+
+**Multiple Employers** (`CrestApps.OrchardCore.Payroll.MultipleEmployers`) is for a site that pays the people of more than one employer. It changes no data, only the UI:
+
+- `PayrollEmployerOptions.MultipleEmployers` is set, pages name the employer of what they show, and the menu shows **Management > Employers** instead of **Company** (the company carries a **Your company** badge).
+- `PayRunEmployerDisplayDriver` and `PayProfileEmployerDisplayDriver` add the employer picker (`PayrollEmployer_Edit`) and its row badge (`PayrollEmployerName_SummaryAdmin`).
+- `PayrollEmployerFilterDisplayDriver` renders the employer picker of payroll filters: pages build `IDisplayManager<PayrollEmployerFilter>` with display type `Toolbar`, `Field` or `Card`; without the feature it renders nothing.
+- `PayrollNewEmployerSettingsDisplayDriver` adds the **New employers** card to **Settings > Payroll** (`DefaultCountryPack`, `DefaultCurrency`), and `PayrollEmployerPermissionProvider` lists each employer's permissions.
+
+`PayrollMultipleEmployersMigrations` turns the feature on for a site that already has more than one employer.
+
 ## Employers, pay profiles and pay items
 
-- **Employer** (`IEmployerManager`, a party kind `Employer`): `Name`, `LegalName`, `TaxId`, `Address`, `LogoPath`, `CountryPack`, `Currency`, `FundingBankAccountId` (with Banking, an account owned by `PartyRef("Employer", id)`), signatory and contact, `Registrations` (`Jurisdiction`, `Agency`, `AccountId`, `DepositFrequency`, dated `Rates`), `Status`, `ClosedYears`. An employer in use (`IEmployerUsage`) can't be deleted.
-- **EmployeePayProfile** (`IPayProfileManager`, one per staff member and employer): pay schedule, `WorkerType` (`Employee`, `Contractor`), `OvertimeStatus`, `Status`, legal name and `HomeAddress`, work site team, `DefaultAllocation`, `Tipped`, `BackupWithholding`, protected `TaxId` with a keyed `TaxIdHash`, `Elections` (dated `TaxElection` rows, never edited; `ElectionOn(jurisdiction, day)`) and `Distribution` (`NetPayRow`s by `Method` `BankAccount` or `Check`, `Split` amount, percent or `Remainder`; the last row is the remainder).
-- **Blockers**: `IPayProfileService.GetBlockersAsync` lists what keeps a profile from being paid (no schedule, tax id, election, net pay split or pay rate; Banking adds unverified accounts). Add your own with `IPayProfileBlockerProvider`.
+- **Employer** (`IEmployerManager`, a party kind `Employer`): `Name`, `LegalName`, `TaxId`, `Address`, `LogoPath`, `CountryPack`, `Currency`, `FundingBankAccountId` (with Banking, an account owned by `PartyRef("Employer", id)`), signatory and contact, `Registrations` (`Jurisdiction`, `Agency`, `AccountId`, `DepositFrequency`, the tax `Categories` it covers when the employer has several accounts in one jurisdiction, such as `IncomeTax` and `Unemployment`, dated `Rates`), `WorkJurisdictions` (where its people work when their profile names no work site team or the team has none, such as `US-MI` and `US-MI-DETROIT`, so a one-location business needs no Teams), `Status`, `ClosedYears`. An employer in use (`IEmployerUsage`) can't be deleted.
+- **EmployeePayProfile** (`IPayProfileManager`, one per staff member and employer, enforced by `PayProfileHandler`): pay schedule, `WorkerType` (`Employee`, `Contractor`), `OvertimeStatus`, `Status`, legal name and `HomeAddress`, work site team, `DefaultAllocation`, `Tipped`, `BackupWithholding`, protected `TaxId` with a keyed `TaxIdHash`, `Elections` (dated `TaxElection` rows, never edited; `ElectionOn(jurisdiction, day)`) and `Distribution` (`NetPayRow`s by `Method` `BankAccount` or `Check`, `Split` amount, percent or `Remainder`; the last row is the remainder). The staff profile offers **Add pay profile** until the person has one with every active employer the user manages.
+- **Tax id hash key**: the HMAC key lives in the Payroll collection, protected by the tenant's data protection keys. When it is missing, `PayrollTaxIdHasher` makes it through the scope's own session in the same unit of work, so a recipe or import that hashes tax ids works on SQLite too.
+- **Blockers**: `IPayProfileService.GetBlockersAsync` lists what keeps a profile from being paid: no schedule, tax id, net pay split or pay rate, and no election for a jurisdiction that has a tax in effect that reads one (the tax provider says which through `IIncomeTaxProvider.GetElectionJurisdictionsAsync`; when it can't tell, every jurisdiction). Banking adds unverified accounts. Add your own with `IPayProfileBlockerProvider`.
 - **EmployeePayItem** (`IPayItemManager`): a standing amount or percent on a profile with dates, a goal, period and year limits, an employer match (`EmployerMatchPercent`, `EmployerMatchLimitPercent`) and arrears.
 - `MayChangePayOfAsync` refuses a user changing their own pay unless **Settings > Payroll** allows it (`AllowChangingOwnPay`).
 
 ## Pay runs
 
-`PayRun` (`IPayRunManager`, numbered from the `Payroll:PayRuns` series): one employer, a schedule or named people, `Type` (`Regular`, `Supplemental`, `OffCycle`, `Final`, `Correction`, `Contractor`, `Reversal`, `Historical`), period, pay date and a status (`Draft`, `Calculating`, `Calculated`, `PendingApproval`, `Approved`, `Processing`, `Paid`, `PartiallyPaid`, `Failed`, `Canceled`).
+`PayRun` (`IPayRunManager`, numbered from the `Payroll:PayRuns` series): one employer, a `Title`, a schedule or named people (`StaffMemberIds`, paid whatever their schedule; the editor offers **All staff on the pay schedule** or **Only the staff members I choose**), `Type` (`Regular`, `Supplemental`, `OffCycle`, `Final`, `Correction`, `Contractor`, `Reversal`, `Historical`), period, pay date and a status (`Draft`, `Calculating`, `Calculated`, `PendingApproval`, `Approved`, `Processing`, `Paid`, `PartiallyPaid`, `Failed`, `Canceled`).
 
 | `IPayRunService` | Does |
 |---|---|
 | `OpenAsync` | Opens a run (once per employer, schedule, type and period) |
 | `CalculateAsync(run, user, staffMemberIds)` | Draft `PayStatement` per active profile, under a distributed lock; a pending approval is cancelled |
-| `SubmitAsync(run, user)` | Asks Approvals' `PayRunApproval` policy (approval type `PayRun`), scoped to the employer; the preparer may not approve unless `AllowPreparerToApprove` |
+| `SubmitAsync(run, user)` | Asks Approvals' `PayRunApproval` policy (approval type `PayRun`), scoped to the employer; the preparer may not approve unless `AllowPreparerToApprove`, read as the settings are at submit time (saved on the page, by the `Settings` step, a deployment or code) |
 | `ProcessAsync(run, user)` | Numbers statements (`Payroll:PayStatements`), marks inputs consumed (`payrun:{runId}`), pays each payment through `IPayStatementPaymentMethod`, sets Paid, PartiallyPaid or Failed |
 | `CancelAsync` | Cancels an open run and removes its drafts |
 | `VoidStatementAsync(statement, user, reason)` | Stops payments, adds a reversing statement, releases inputs |
 | `ReissuePaymentAsync(statement, index, user, reason)` | Stops a payment and pays it again |
 
-With Banking's **Direct Deposit** on, net pay goes out as an ACH `Disbursement` from the employer's funding account (idempotency key `payroll:{statementId}:{index}`); with **Checks** on, as a paycheck with the statement as voucher. A deposit row without Direct Deposit is paid by check. The calculation steps, pay inputs, accumulators, retro pay, tips and gross-up are in [references/pay-engine.md](references/pay-engine.md).
+A run saved without a title is named by `PayRunTitleHandler` (`PayRunTitles.Build`) from its type, period or pay date, schedule and people, such as "Pay for Nov 16 – Nov 29, 2026 (Weekly)" or "Final pay for Jane Doe, paid Dec 5, 2026"; a run from before titles shows as `Pay run {number}`. `PayRunPeopleHandler` refuses a run that names someone with no pay profile with its employer. **Payroll > Pay Runs** lists runs by title with the number as a badge.
+
+With Banking's **Direct Deposit** on, net pay goes out as an ACH `Disbursement` from the employer's funding account (idempotency key `payroll:{statementId}:{index}`); with **Checks** on, as a paycheck whose voucher prints the statement in sections (earnings, taxes and deductions, net pay and its split). A deposit row without Direct Deposit is paid by check. The calculation steps, pay inputs, accumulators, retro pay, tips and gross-up are in [references/pay-engine.md](references/pay-engine.md).
 
 ## Income tax
 
-The taxes step maps each statement to Taxation's `IncomeTaxRequest` (registrations and their rates on the pay date, home and work jurisdictions, elections, periods per year, regular and supplemental wages per income tax category from the pay codes' tax treatment, year-to-date totals) and maps `IncomeTaxLine`s back to tax lines. **Settings > Payroll** names the provider (`PayrollSettings.TaxProvider`); empty uses the only provider, or the only one besides the built-in income tax rules (`TaxTables`). With several engines and none named, nothing is withheld until one is chosen. Contractors have nothing withheld except backup withholding (`IncomeTaxCategories.ContractorWithholding`). Rules live under **Commerce > Taxation > Income tax rules**; Payroll never owns a rule. Run the `IncomeTaxUnitedStatesFederal2026` or `IncomeTaxCanada2026` recipe for the federal rules.
+The taxes step maps each statement to Taxation's `IncomeTaxRequest` (registrations with their rates on the pay date and categories; home jurisdictions from `IPayrollHomeJurisdictionResolver`: the country, `{Country}-{Region}` and `{Country}-{Region}-{CITY}` such as `US-MI-DETROIT`, plus every Taxation jurisdiction the home address matches; work jurisdictions from the work site team, else the employer's `WorkJurisdictions`; elections, periods per year, regular and supplemental wages per income tax category from the pay codes' tax treatment, year-to-date totals) and maps `IncomeTaxLine`s back to tax lines. **Settings > Payroll** names the provider (`PayrollSettings.TaxProvider`); empty uses the only provider, or the only one besides the built-in income tax rules (`TaxTables`). With several engines and none named, nothing is withheld until one is chosen. Contractors have nothing withheld except backup withholding (`IncomeTaxCategories.ContractorWithholding`). Rules live under **Commerce > Taxation > Income Tax Rules**; Payroll never owns a rule. Run the `IncomeTaxUnitedStatesFederal2026` or `IncomeTaxCanada2026` recipe for the federal rules. A state that withholds by its guide's annualized method uses United States Income Tax's **State income tax (withholding certificate)** rule, with each person's state certificate as the state's election; a city tax is a flat rate rule with residency and an exclusive group (see `orchardcore-taxation`).
 
 ## Settings
 
-`PayrollSettings` (**Settings > Payroll**, Settings step key `PayrollSettings`): `AllowPreparerToApprove`, `AllowChangingOwnPay`, `EmployeeReview` (people review their coming pay), `DefaultCountryPack`, `DefaultCurrency`, `TaxProvider`, `MinimumNetPay`, `MinimumHourlyWage`, `MaximumTipCredit`. `PayrollJournalSettings` (card **Journal accounts**) holds the journal's accounts. With Teams, `PayrollTeamSettings` (`LedgerCode`, `Jurisdictions`) is a **Payroll** card on the team editor.
+`PayrollSettings` (**Settings > Payroll**, Settings step key `PayrollSettings`, cards **Separation of duties**, **Calculation** and, with Multiple Employers, **New employers**): `AllowPreparerToApprove`, `AllowChangingOwnPay`, `EmployeeReview` (people review their coming pay), `DefaultCountryPack`, `DefaultCurrency`, `TaxProvider`, `MinimumNetPay`, `MinimumHourlyWage`, `MaximumTipCredit`, `CompanyEmployerId`. `PayrollJournalSettings` (card **Journal accounts**) holds the journal's accounts. With Teams, `PayrollTeamSettings` (`LedgerCode`, `Jurisdictions`) is a **Payroll** card on the team editor.
 
 ```json
 {
@@ -167,7 +185,11 @@ The taxes step maps each statement to Taxation's `IncomeTaxRequest` (registratio
 | `PayrollFilings` | `Filings` | id |
 | `PayrollPayHistory` | `Statements` | imports final statements into a historical run |
 
-Each has a deployment step (**Pay schedules**, **Pay codes**, **Employers**, **Pay profiles**, **Garnishment orders**, **Tax deposits and filings**, **Pay history**). The sensitive ones fail closed without a user and write tax ids, case numbers or people's wage statements only when asked and permitted. Full samples, the shipped recipes (`PayrollSample`, `PayrollSampleRoles`, `PayrollScheduledRun`, `PayrollPayInputsExport`, `PayrollJournalExport`, `PayrollW2Efw2`, `PayrollT4Xml`) and the data pipeline steps are in [references/payroll-recipes.md](references/payroll-recipes.md).
+Each has a deployment step (**Pay Schedules**, **Pay Codes**, **Employers**, **Pay Profiles**, **Garnishment Orders**, **Tax Deposits and Filings**, **Pay History**). The sensitive ones fail closed without a user and write tax ids, case numbers or people's wage statements only when asked and permitted. Payroll's tax forms travel with Taxation's `TaxForms` step. Full samples, the shipped recipes (`PayrollSample`, `PayrollSampleRoles`, `PayrollScheduledRun`, `PayrollPayInputsExport`, `PayrollJournalExport`, `PayrollW2Efw2`, `PayrollT4Xml`, `PayrollUnitedStatesTaxForms`, `PayrollCanadaTaxForms`), `IPayHistoryImporter` and the data pipeline steps are in [references/payroll-recipes.md](references/payroll-recipes.md).
+
+### Index tables
+
+Payroll's index types carry the module's name so an app module with a `PayRunIndex` of its own never shares a table: `PayrollPayScheduleIndex`, `PayrollPayCodeIndex`, `PayrollEmployerIndex`, `PayrollPayProfileIndex`, `PayrollPayItemIndex`, `PayrollPayStatementIndex`, `PayrollPayStatementLineIndex`, `PayrollPayRunIndex`, `PayrollPayRunInputIndex`, `PayrollTaxDepositIndex`, `PayrollGarnishmentOrderIndex` and `PayrollFilingIndex`, in tables such as `Payroll_PayrollPayRunIndex`. The Pay Setup (`UpdateFrom1`), Payroll (`UpdateFrom10`) and Garnishments (`UpdateFrom1`) migrations copy the rows of the old tables (`Payroll_PayRunIndex` and so on) and drop them. Query these names, never the old ones.
 
 ## Extension points
 
@@ -179,10 +201,12 @@ Each has a deployment step (**Pay schedules**, **Pay codes**, **Employers**, **P
 | `IPayProfileBlockerProvider` | `TryAddEnumerable` scoped | Add what keeps a profile from being paid |
 | `IPayStatementBalanceSource` | `services.AddPayStatementBalanceSource<T>()` | Balances printed on statements |
 | `IPayStatementPaymentMethod` | scoped | Pay a `NetPayMethod` |
-| `IPayrollFilingForm` | `services.AddPayrollFilingForm<T>()` | A country's return or slip |
+| `IPayrollFilingForm` | `services.AddPayrollFilingForm<T>()` | A return or slip in code; a Taxation tax form of the same name takes its place |
+| `IPayrollHomeJurisdictionResolver` | replace the scoped service | Where a person lives, as jurisdiction codes, on a day (`ResolveAsync(profile, on)`) |
+| `IPayHistoryImporter` | built in | Import another system's final statements from code |
 | `IEmployerUsage` | scoped | Keep employers your records name |
 | `IPayRunObserver`, `IPayStatementObserver`, `IPayProfileObserver`, `IPayrollFilingObserver`, `IGarnishmentObserver` | `TryAddEnumerable` scoped | React after changes are saved |
-| `AddPayrollFormBox(name, displayName)` | extension | A form box a pay code can map to |
+| `AddPayrollFormBox(name, displayName)` | extension | A form field a pay code can report to, besides the fields of Payroll tax forms whose **Pay codes report to it** is on |
 
 ```csharp
 using CrestApps.OrchardCore.Payroll.Models;
@@ -241,14 +265,17 @@ Built-in sources: Workforce's locked timesheets, Workforce Time Off payouts (`Ti
 - **Reports** (with Reports on): Payroll Register, Payroll Summary, Cash Requirement, Deductions and Contributions, Labor Distribution, Year-to-date Earnings; dashboard widgets Payroll Cash Requirement and Payroll Summary.
 - **Calendars**: the `Payroll.PayDates` source. **Audit Trail**: category **Payroll**. **Personal data**: profiles and final statements are exported, never anonymized.
 
-Filings, year end, garnishments, My Pay and the AI tools are in [references/filings-garnishments-and-self-service.md](references/filings-garnishments-and-self-service.md).
+Filings, Payroll's tax forms, year end, garnishments, My Pay and the AI tools are in [references/filings-garnishments-and-self-service.md](references/filings-garnishments-and-self-service.md).
 
 ## Troubleshooting
 
 | Symptom | Check |
 |---|---|
 | No **Payroll** menu | The user holds no payroll permission for any employer; the menu asks the payroll scope, not a global permission |
-| Nothing withheld, warning "no provider" | Income Tax rules not imported for the employer's registered jurisdictions, or several tax engines on and **Settings > Payroll > Tax provider** empty |
+| No employer picker or **Employers** menu | Multiple Employers is off: the site pays only the company (**Payroll > Management > Company**) |
+| A person is asked for an election no tax uses | The tax provider can't say which jurisdictions read elections (`GetElectionJurisdictionsAsync` returns `null`), or no provider is chosen |
+| A custom SQL query finds no payroll rows | It reads the old table names; use `Payroll_PayrollPayRunIndex` and the other module-named tables |
+| Nothing withheld, warning "no provider" | Income Tax rules not imported for the employer's registered jurisdictions, or several tax engines on and the **Tax provider** setting of **Settings > Payroll** empty |
 | **Submit for approval** disabled | The run isn't calculated or a profile has blockers; recalculating cancels a pending approval |
 | Preparer can't approve their own run | By design; turn on `AllowPreparerToApprove` |
 | Deposit paid by check | Banking's Direct Deposit is off, or the employer has no funding account |
@@ -256,3 +283,4 @@ Filings, year end, garnishments, My Pay and the AI tools are in [references/fili
 | Run can't be opened or voided | The year is closed (`Employer.ClosedYears`); reopen the year |
 | Pay inputs missing from a run | Timesheet not locked, input already consumed by another run or pipeline, or wrong schedule or period |
 | Canadian employee blocked | No province of employment on the work site team's **Payroll** card |
+| No city tax withheld | The home city doesn't give the rule's jurisdiction code (`US-MI-DETROIT`), no work jurisdiction is known (no team jurisdictions and no employer `WorkJurisdictions`), or the employer isn't registered in the city |

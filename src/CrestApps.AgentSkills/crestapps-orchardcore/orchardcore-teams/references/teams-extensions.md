@@ -182,21 +182,16 @@ public sealed class RosterTeamRowDisplayDriver : DisplayDriver<Team>
 
 ## Editor Card View
 
-Editor sections are cards with one field per row, matching the built-in **Team** card:
+The driver names the card in its placement (`.Location(l => l.Zone("Content", "10").Card(S["Roster"], "40"))`), so the view renders only the fields, one per row, like the built-in **General** card:
 
 ```cshtml
 @model RosterTeamViewModel
 
-<div class="card text-bg-theme mb-3">
-    <div class="card-header">@T["Rosters"]</div>
-    <div class="card-body">
-        <div class="ocat-wrapper">
-            <label asp-for="Color" class="ocat-label">@T["Color"]</label>
-            <div class="ocat-end">
-                <input asp-for="Color" type="color" class="form-control form-control-color" />
-                <span asp-validation-for="Color" class="text-danger"></span>
-            </div>
-        </div>
+<div class="ocat-wrapper">
+    <label asp-for="Color" class="ocat-label">@T["Color"]</label>
+    <div class="ocat-end">
+        <input asp-for="Color" type="color" class="form-control form-control-color" />
+        <span asp-validation-for="Color" class="text-danger"></span>
     </div>
 </div>
 ```

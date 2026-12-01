@@ -44,7 +44,7 @@ public sealed class Startup : StartupBase
     public override void ConfigureServices(IServiceCollection services)
     {
         services.AddCoreAITool<LookupOrderTool>(LookupOrderTool.TheName)
-            .WithTitle(S["Order Lookup"])
+            .WithTitle(S["Order lookup"])
             .WithDescription(S["Looks up a customer's order status by order number."])
             .WithCategory(S["Commerce"])
             .Selectable();
@@ -137,7 +137,7 @@ reason: as system tools they reached every chat on the site. Register channel-on
 | AI Profile Template (Profile source) | **Capabilities** tab | `ProfileTemplateMetadata.ToolNames` |
 | Chat Interaction | **Capabilities** tab | `ChatInteraction.ToolNames` |
 | AI Completion using Direct Config task | **Capabilities** tab | `ToolNames` of the task's embedded `ChatInteraction` |
-| Post-session processing | **Data Processing & Metrics → Capabilities** | Stored apart from the live selection |
+| Post-session processing | **Data processing & metrics** tab, **Post-session processing** card | Stored apart from the live selection |
 
 Pickers list only the selectable tools the editing user may access, grouped by category, and saving keeps only names the user may access.
 

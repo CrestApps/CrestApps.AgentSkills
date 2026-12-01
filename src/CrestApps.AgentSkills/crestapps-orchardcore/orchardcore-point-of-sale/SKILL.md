@@ -41,7 +41,7 @@ You are an Orchard Core expert. Generate accurate setup, API and extension guida
 | Order channel | `OrderChannels.PointOfSale` (`pos`); `OrderChannels.IsCounterSale(order)` |
 | API | `api/commerce/v1/pos/...`, tag **Point of Sale** (`PosApiEndpoints`, `StripeTerminalApiEndpoints`) |
 | Permissions | `SellAtRegister`, `ManageRegisters` (Administrator and Store manager have both) |
-| Admin | **Commerce > Point of sale > Registers** (`point-of-sale/registers`), **Shifts** (`point-of-sale/shifts`) and **Departments** (`pos-departments`), all for **Manage registers and shifts**, on the `AdminList` standard; **Commerce > Point of sale > Web register** (`pos-register`, Web Register feature, **Sell at a register**) |
+| Admin | **Commerce > Point of Sale > Registers** (`point-of-sale/registers`), **Shifts** (`point-of-sale/shifts`) and **Departments** (`pos-departments`), all for **Manage registers and shifts**, on the `AdminList` standard; **Commerce > Point of Sale > Web Register** (`pos-register`, Web Register feature, **Sell at a register**) |
 
 ### Enable the Feature
 
@@ -97,7 +97,7 @@ Downstream nothing needs a content item: Inventory holds no stock for it, refund
 
 ## Web Register
 
-`CrestApps.OrchardCore.PointOfSale.WebRegister` adds **Commerce > Point of sale > Web register** (`pos-register`, `WebRegisterController`), for users with **Sell at a register** and **Access admin panel**. It lists the registers the user may sell at, or opens the only one at `pos-register/Till/{registerId}`. The page calls the controller's JSON actions with the admin cookie and an antiforgery token (`RequestVerificationToken` header); they call the same services as the API, so its sales are the same orders and checkouts.
+`CrestApps.OrchardCore.PointOfSale.WebRegister` adds **Commerce > Point of Sale > Web Register** (`pos-register`, `WebRegisterController`), for users with **Sell at a register** and **Access admin panel**. It lists the registers the user may sell at, or opens the only one at `pos-register/Till/{registerId}`. The page calls the controller's JSON actions with the admin cookie and an antiforgery token (`RequestVerificationToken` header); they call the same services as the API, so its sales are the same orders and checkouts.
 
 | Action | Does |
 |---|---|

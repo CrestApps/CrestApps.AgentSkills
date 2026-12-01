@@ -265,6 +265,13 @@ Define built-in and custom analyzers in `appsettings.json`:
 }
 ```
 
+How the analyzer applies at index time:
+
+- A `text` field with an `analyzer` in its mapping uses that analyzer first. Text fields without one, such as `Content.ContentItem.FullText`, use the index default.
+- When Orchard Core creates or rebuilds an index whose profile selects an analyzer other than `standard` (`AnalyzerName`), it also registers that analyzer as the index's `default` analyzer, so text fields are analyzed with it. Rebuild existing indexes after changing the analyzer.
+- With `standard` or no analyzer, a matching Elasticsearch index template can still supply the default; otherwise Elasticsearch falls back to `standard`.
+- Full-text queries can specify their own analyzer (`QueryAnalyzerName`).
+
 ### Configuring Token Filters
 
 Define custom token filters in `appsettings.json` and reference them from analyzers:
@@ -390,7 +397,7 @@ public sealed class Startup : StartupBase
     {
         services.AddElasticsearchIndexingSource("CustomSource", o =>
         {
-            o.DisplayName = S["Custom Source"];
+            o.DisplayName = S["Custom source"];
             o.Description = S["Create an Elasticsearch index based on a custom data source."];
         });
     }
@@ -415,3 +422,10 @@ Adapt queries when switching between Lucene and Elasticsearch — field types ma
 - `OrchardCore.Elasticsearch.ElasticsearchIndexPermissionHelper.GetElasticIndexPermission(string)` was removed; use `OrchardCore.Indexing.Core.IndexingPermissions.CreateDynamicPermission(IndexProfile)`, or authorize `IndexingPermissions.QuerySearchIndex` against the `IndexProfile` resource.
 - `OrchardCore.Search.Permissions.QuerySearchIndex` was removed; use `IndexingPermissions.QuerySearchIndex`.
 - Roles keep their stored permissions; only code referencing the removed members must change.
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Elasticsearch: Search Indexes on an Elasticsearch Server](https://www.youtube.com/watch?v=Nmv3RxGGVgk)
+- [Lucene and Elasticsearch Queries: Search From a Saved Query](https://www.youtube.com/watch?v=oXM2A97Hvio)

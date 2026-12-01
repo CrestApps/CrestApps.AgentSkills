@@ -1,6 +1,6 @@
 ---
 name: orchardcore-module-creator
-description: Creates new Orchard Core modules in a solution that consumes Orchard Core packages, with the ocmodulecms project template, proper structure, manifest, startup, and Orchard Core 4.0 patterns. Use when the user needs to create a module, add content parts, fields, drivers, handlers, settings, admin pages with breadcrumbs and admin lists, minimal API endpoints with Problem Details errors, permissions with LocalizationSource descriptions, RequiredStartup components, temporary files with ITempDirectoryProvider, secure uploads with FileCreationService, or ES module editor scripts without jQuery. Use this skill when requests mention Orchard Core Module Creator, Module Creation Workflow, dotnet new ocmodulecms, or closely related Orchard Core work. Strong matches include OrchardCore.Modules, OrchardCore.Module.Targets, OrchardCore.ProjectTemplates, StartupBase, RequireFeatures, RequiredStartup, FeatureAttribute, OCSG002, DisplayDriver, Initialize, Factory, AdminNavigationProvider, IPermissionProvider.
+description: Creates new Orchard Core modules in a solution that consumes Orchard Core packages, with the ocmodulecms project template, proper structure, manifest, startup, and Orchard Core 4.0 patterns. Use when the user needs to create a module, add content parts, fields, drivers, handlers, settings, admin pages with breadcrumbs, admin lists and editor cards, UI text that follows the casing standard, minimal API endpoints with Problem Details errors, permissions with LocalizationSource descriptions, RequiredStartup components, temporary files with ITempDirectoryProvider, secure uploads with FileCreationService, or ES module editor scripts without jQuery. Use this skill when requests mention dotnet new ocmodulecms or creating a module. Strong matches include OrchardCore.Modules, OrchardCore.Module.Targets, OrchardCore.ProjectTemplates, StartupBase, RequireFeatures, RequiredStartup, FeatureAttribute, OCSG002, DisplayDriver, AdminNavigationProvider, IPermissionProvider.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -55,7 +55,7 @@ Add a `ConfigurationSchema.json` (and the `JsonSchemaSegment` build item) when t
 ### Step 4: Add Components Based on Type
 
 **Content Part modules:**
-```
+```text
 Models/YourPart.cs
 ViewModels/YourPartViewModel.cs
 Drivers/YourPartDisplayDriver.cs
@@ -64,7 +64,7 @@ Views/YourPart_Edit.cshtml
 ```
 
 **Admin modules:**
-```
+```text
 Controllers/AdminController.cs
 Views/Admin/Index.cshtml
 AdminMenu.cs
@@ -73,7 +73,7 @@ YourModulePermissions.cs  (static permission definitions, usually in a Core/Abst
 ```
 
 **Data-storing modules:**
-```
+```text
 Migrations.cs
 Indexes/YourIndex.cs
 ```
@@ -180,8 +180,10 @@ internal static class GetWeatherEndpoint
 
 - **Display drivers**: build shapes with `Initialize<TModel>()` (prefer the typed-state overloads with `static` lambdas) or `Factory()`; `Shape()` is obsolete. Initializer delegates are `ValueTask`-based. Overrides of the 3-parameter `Factory()` must move to `Factory<TBuilderState, TInitState>()`.
 - **Permissions**: declare them in a static `*Permissions` class with `LocalizationSource.Create("Description", typeof(DeclaringType))` descriptions, and expose them through an `IPermissionProvider` registered with `AddPermissionProvider<T>()`. Use the current permission classes (`MediaPermissions`, `SettingsPermissions`, `UsersPermissions`, `DeploymentPermissions`, `GraphQLPermissions`, ...); the old `*.Permissions.*` members and `CommonPermissions` were removed, and `StandardPermissions.SiteOwner` is gone (use the Administrator role).
-- **Deployment steps**: assign `Category` and `Title` as static `LocalizationSource` instances in the parameterless constructor.
+- **Deployment steps**: override the read-only `Category` and `Title` with untranslated sources marked `[JsonIgnore]` (`[JsonIgnore] public override LocalizationSource Title => ...;`); every instance property of type `LocalizationSource` carries `[JsonIgnore]`. Step titles are Title Case (`All Layers`), descriptions sentence case ending with a period.
 - **Admin views**: declare the page title with `<breadcrumb name="..." title="@T["..."]">` inside the `Title` zone instead of `<h1>`; render lists with `<admin-list>` so List/Grid layouts work (see `orchardcore-breadcrumbs` and `orchardcore-admin-lists`).
+- **Admin forms**: group every form's fields in cards declared by placement, `.Location(l => l.Zone("Content", "1").Card(S["General"], "10"))`, one editor shape per card, with views holding `ocat-*` rows only. A module page editing a view model renders `@await DisplayAsync(Model.Editor)` built with `IDisplayManager<TViewModel>.BuildEditorAsync`/`UpdateEditorAsync` and a `DisplayDriver<TViewModel>` (see `orchardcore-admin-edit-views`). Test views in TheAdmin with the scheme's **Horizontal form layout** on and off.
+- **UI text**: follow the casing standard below for every `S["..."]`, `T["..."]`, `H["..."]` and `LocalizationSource.Create(...)` string.
 - **Admin menu**: derive from `AdminNavigationProvider`; there is no legacy admin menu layout any more.
 - **Front-end scripts in admin**: admin pages no longer load jQuery or jQuery UI. Use native DOM APIs and Bootstrap's JS API. Field and part editor scripts that can be injected via Flow, Bag, or Widgets "Add" must use `<script at="Foot" type="module">` and must not wait for `DOMContentLoaded`. Admin Vue apps use Vue 3.
 - **Temporary files**: inject `ITempDirectoryProvider` instead of `Path.GetTempPath()`.
@@ -189,6 +191,53 @@ internal static class GetWeatherEndpoint
 - **Settings-backed options**: read `IOptionsMonitor<T>.CurrentValue`; see `orchardcore-site-settings`.
 - **Configuration sections**: name them `OrchardCore:YourService[:Provider]` without an `OrchardCore_` prefix.
 - **Static files**: module `wwwroot` files are served from `/{ModuleId}/...`; the application's own `wwwroot` is resolved through the web root, so do not build paths from `Application.Root`.
+
+### UI Text Casing
+
+| Use Title Case for | Use sentence case for |
+|---|---|
+| Admin menu items | Buttons and submit actions (**Save**, **Add widget**) |
+| Breadcrumb items | Links and dropdown actions (**Edit nodes**) |
+| Page titles and headings, including modal and dialog titles | Field, checkbox and radio labels (**Display name**) |
+| Names acting as titles: workflow activities and events, deployment steps | Select options, tab names and card titles (**Sender**) |
+| | Table column headers (**Content item ID**) |
+| | Tooltips, placeholders, hints, descriptions, messages, validation errors |
+| | Permission descriptions (**Manage admin settings**) |
+
+- Title Case capitalizes every word except *a, an, the, and, but, or, nor, as, at, by, for, from, in, of, on, to, with, vs* (unless first or last) and both halves of a hyphenated word; sentence case capitalizes only the first word, proper nouns, product names and acronyms.
+- Keep acronyms and product names: **API key**, **Link URL**, **Client ID**, **JavaScript**, **GitHub**.
+- Sentences (hints, messages, descriptions) end with a period; labels, buttons, menu items and titles don't. A menu item, its breadcrumb and its page title use the same words.
+
+```csharp
+builder.Add(S["Tools"], tools => tools
+    .Add(S["Remote Clients"], S["Remote Clients"].PrefixPosition(), clients => clients   // Menu item: Title Case
+        .Action("Index", "RemoteClient", "Contoso.Sync")
+        .Permission(SyncPermissions.ManageRemoteClients)
+        .LocalNav()));
+
+public static readonly Permission ManageRemoteClients = new("ManageRemoteClients",
+    LocalizationSource.Create("Manage remote clients", typeof(SyncPermissions)));  // Permission: sentence case
+
+await _notifier.SuccessAsync(H["The remote client has been saved."]);              // Message: sentence ending with a period
+```
+
+```cshtml
+<breadcrumb name="RemoteClientsEdit" title="@T["Edit Remote Client"]">          @* Page title: Title Case *@
+    <breadcrumb-item id="RemoteClients" action="Index" controller="RemoteClient" area="Contoso.Sync">@T["Remote Clients"]</breadcrumb-item>
+</breadcrumb>
+<label asp-for="ClientId" class="ocat-label">@T["Client ID"]</label>           @* Label: sentence case, acronym kept *@
+<button type="submit" class="btn btn-primary save">@T["Add remote client"]</button> @* Button: sentence case *@
+```
+
+| Place | Don't | Do |
+|---|---|---|
+| Admin menu item | `Remote clients` | `Remote Clients` |
+| Page heading | `Change password` | `Change Password` |
+| Button | `Add Widget` | `Add widget` |
+| Field label | `Display All Content Types` | `Display all content types` |
+| Column header | `Content Item Id` | `Content item ID` |
+| Permission | `Manage Media Profiles` | `Manage media profiles` |
+| Workflow activity | `Create content task` | `Create Content Task` |
 
 ### Step 6: Build and Test
 

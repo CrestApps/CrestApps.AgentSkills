@@ -24,7 +24,7 @@ The shared module (records, neutral document, master-index setting, indexing ser
 
 | Piece | Namespace | Role |
 |---|---|---|
-| `AddAzureAISearchIndexingSource(type, o => ...)` | `OrchardCore.AzureAI` | Adds the index type to **Search > Indexing** |
+| `AddAzureAISearchIndexingSource(type, o => ...)` | `OrchardCore.AzureAI` | Adds the index type to **Search > Indexes** |
 | `IndexProfileHandlerBase` | `OrchardCore.Indexing.Core.Handlers` | Shapes the profile on initialize, create, update, and load |
 | `AzureAISearchIndexMetadata`, `AzureAISearchIndexMap`, `AzureAISearchIndexMapVectorInfo`, `VectorSearchMappings` | `OrchardCore.AzureAI.Models` | Field and vector configuration |
 | `AzureAISearchConstants.ProviderName` | `OrchardCore.AzureAI` | The provider key (`AzureAISearch`) |
@@ -292,7 +292,7 @@ Follow `orchardcore-custom-indexing-elasticsearch` for:
 - the embedding deployment picker (`GetAllBySlotAsync(AIDeploymentSlotNames.Embedding)`, `AIDeploymentFeatureNames.TextEmbedding`, `IndexProfileEmbeddingMetadataAccessor.StoreMetadata`, locked once the index exists);
 - the indexing service that resolves the active profile through `IOptionsMonitor<TOptions>`, embeds the record, builds a `BuildDocumentIndexContext` with the `IndexProfile` in `AdditionalProperties`, and calls the keyed `IDocumentIndexManager`;
 - the catalog handler that flushes upserts and deletes in a `ShellScope` deferred task;
-- the `SynchronizedAsync` handler that rebuilds a profile when it is synchronized from **Search > Indexing**.
+- the `SynchronizedAsync` handler that rebuilds a profile when it is synchronized from **Search > Indexes**.
 
 ### Querying
 

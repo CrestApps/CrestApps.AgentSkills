@@ -92,7 +92,7 @@ The **Required learning upkeep** task (`15 * * * *`) runs each enabled rule not 
 }
 ```
 
-Rules match by `itemId` or name (case ignored); enums are written as names. The **Required learning** deployment step (category **Learning**) exports rules without people's states.
+Rules match by `itemId` or name (case ignored); enums are written as names. The **Required Learning** deployment step (category **Learning**) exports rules without people's states.
 
 ## Team Learning
 

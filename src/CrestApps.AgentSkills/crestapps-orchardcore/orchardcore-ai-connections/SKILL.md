@@ -62,7 +62,7 @@ deployment) and need no provider connection; see `orchardcore-ai-providers`.
 **Artificial Intelligence > Provider Connections** (`/Admin/ai/provider/connections`) lists stored
 connections in Orchard Core's `AdminList` (list name `AIProviderConnections`) with search, bulk **Delete**
 and the List or Grid layout. Configuration-backed connections appear below in a read-only list
-(`AIProviderConnectionsReadOnly`) without select, edit or delete. **Add Connection** asks for the provider
+(`AIProviderConnectionsReadOnly`) without select, edit or delete. **Add connection** asks for the provider
 first, then shows that provider's editor. To add a column or row action, use `IAdminListColumnsProvider` or
 a `SummaryAdminGrid` placement (see `orchardcore-admin-lists`).
 
@@ -181,7 +181,7 @@ recipe, or configuration.
 | Symptom | Check |
 | --- | --- |
 | Recipe step `AIProviderConnections` is unknown | Enable `CrestApps.OrchardCore.AI.ConnectionManagement` before the step runs |
-| Provider missing from **Add Connection** | Enable the provider feature |
+| Provider missing from **Add connection** | Enable the provider feature |
 | Stored key fails after redeploy or on another node | Data protection keys were not shared or persisted |
 | A configuration connection cannot be edited | It is read-only by design; change configuration instead |
 | A deployment cannot find its connection | `ConnectionName` must match the connection `Name` exactly |

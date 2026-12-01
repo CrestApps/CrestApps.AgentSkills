@@ -674,3 +674,9 @@ culture("en")
 - `JSON.parse()` rejects trailing commas; `JSON.stringify()` and `toISOString()` are culture-invariant.
 - The prepared script cache uses a dedicated key type in `IMemoryCache`, so other components' cache keys no longer collide with it.
 - Use the new configuration section names in `configuration()` lookups, for example `Admin:AdminUrlPrefix` instead of `OrchardCore_Admin:AdminUrlPrefix` (old names are deprecated but still read).
+
+## Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Workflows in Depth: Expressions, Variables, Branches and Loops](https://www.youtube.com/watch?v=jcUHIQeiUR0)

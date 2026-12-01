@@ -317,3 +317,9 @@ Query by origin location:
     }
 }
 ```
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Geo Point Field: Add Locations to Content Items](https://www.youtube.com/watch?v=NyJDG0sIVs8)

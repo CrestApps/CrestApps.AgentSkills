@@ -1,6 +1,6 @@
 ---
 name: orchardcore-learning
-description: Skill for the CrestApps Orchard Core Learning management system (CrestApps.OrchardCore.Learning and its companion modules). Covers courses and lessons as content items, the course outline, enrollments with grants, approval, keys and access dates, progress and completion criteria, release rules, learner pages and the player, course categories, enrollment by cohort, Secure Media lesson files, the LearningEnrollments recipe step, workflows, webhooks, reports and data sources, plus Learning Paths, Required Learning, Classes, Coursework, Surveys, Learning Commerce and Learning AI tutoring. Use this skill when requests mention an LMS, courses, lessons, enrollments, learners, instructors, learning paths, required learning, classes, coursework, surveys, selling courses or a learning tutor. Strong matches include CoursePart, CourseItemPart, IEnrollmentService, ILearnerProgressService, AddCourseItemKind, AddCourseItemReleaseRule, AddEnrollmentObserver, LearningPathPart, LearningRequirements and LearningProductPart.
+description: Skill for the CrestApps Orchard Core Learning management system (CrestApps.OrchardCore.Learning and its companion modules). Covers courses and lessons as content items, enrollments with grants, approval, keys and access dates, progress and completion criteria, release rules, learner pages, course categories, enrollment by cohort, Secure Media lesson files, the LearningEnrollments recipe step, workflows, webhooks, reports and data sources, plus Learning Paths, Required Learning, Classes, Coursework, course surveys on the Surveys module, Learning Commerce and Learning AI. Use this skill when requests mention an LMS, courses, lessons, enrollments, learners, instructors, learning paths, required learning, classes, coursework, course surveys, selling courses or a learning tutor. Strong matches include CoursePart, CourseItemPart, IEnrollmentService, ILearnerProgressService, AddCourseItemKind, AddEnrollmentObserver, CourseSurveyPart, LearningPathPart and LearningProductPart.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -11,15 +11,15 @@ metadata:
 
 ## Courses Built from Orchard Core Content
 
-You are an Orchard Core expert. Generate accurate setup, recipes and extension code for the CrestApps Learning modules. A course and its lessons are content items (versions, localization, media, the content API); Learning adds who may open a lesson, what a learner has done and when a course is complete. Learning records (enrollments, progress, attempts) are YesSql documents, not content.
+You are an Orchard Core expert. Generate accurate setup, recipes and extension code for the CrestApps Learning modules. A course and its lessons are content items (versions, localization, media, the content API); Learning adds who may open a lesson, what a learner has done and when a course is complete. Learning records (enrollments, progress, submissions) are YesSql documents, not content. Questions, quiz attempts and course survey answers are Surveys records (see `orchardcore-surveys`): course feedback surveys, choices and quizzes each own a survey.
 
 ### Guidelines
 
 - Install `CrestApps.OrchardCore.Learning` and the companion module packages you need (or the `CrestApps.OrchardCore.Cms.Core.Targets` bundle, which includes all thirteen Learning modules) in the web/startup project.
 - From your own module, reference the contracts (`CrestApps.OrchardCore.Learning.Abstractions`, `...Learning.Core`, and the `*.Abstractions`/`*.Core` project of each companion), never the module projects.
 - Write enrollments through `IEnrollmentService` and progress through `ILearnerProgressService`: they take a distributed lock per enrollment, commit the whole session inside it and raise observers after the commit. Finish your own writes before calling them.
-- Every Learning admin page lives under the top-level **Learning** menu; package settings are under **Settings > Learning packages**. Features, recipes and deployments are under **Tools**.
-- Learner records (enrollments, attempts, submissions, statements, credential awards, runtime states) move only through opt-in deployment steps that need **Export learner records**; people are written by user name.
+- Every Learning admin page lives under the top-level **Learning** menu; package settings are under **Settings > Learning Packages**. Features, recipes and deployments are under **Tools**.
+- Learner records (enrollments, submissions, statements, credential awards, runtime states) move only through opt-in deployment steps that need **Export learner records**; people are written by user name.
 - All recipe JSON must be wrapped in `{ "steps": [...] }`.
 - All C# classes must use the `sealed` modifier, except View Models.
 
@@ -37,19 +37,19 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension c
 | Team Learning | `CrestApps.OrchardCore.Learning.Programs.TeamLearning` | Required Learning, `CrestApps.OrchardCore.Staff` | this skill, [programs reference](references/learning-programs.md) |
 | Learning Classes | `CrestApps.OrchardCore.Learning.Classes` | Learning, `CrestApps.OrchardCore.Scheduling` | this skill, [activities reference](references/learning-activities.md) |
 | Learning Coursework | `CrestApps.OrchardCore.Learning.Coursework` | Learning, Learning Gradebook | this skill, [activities reference](references/learning-activities.md) |
-| Learning Surveys | `CrestApps.OrchardCore.Learning.Surveys` | Learning | this skill, [activities reference](references/learning-activities.md) |
+| Learning Surveys | `CrestApps.OrchardCore.Learning.Surveys` | Learning, Surveys (`CrestApps.OrchardCore.Surveys`) | this skill, [activities reference](references/learning-activities.md) |
 | Learning Commerce | `CrestApps.OrchardCore.Learning.Commerce` | Learning, `CrestApps.OrchardCore.Products.Listing`, `CrestApps.OrchardCore.Orders`, `CrestApps.OrchardCore.Accounts.Members` | this skill, [commerce reference](references/learning-commerce.md) |
 | Learning Assistant | `CrestApps.OrchardCore.Learning.AI` | Learning, `CrestApps.OrchardCore.AI` | this skill, [AI reference](references/learning-ai.md) |
 | Learning Authoring Assistant | `CrestApps.OrchardCore.Learning.AI.Authoring` | Learning Assistant | this skill, [AI reference](references/learning-ai.md) |
-| Learning Assessments, Learning Gradebook, Learning QTI Import, Learning Moodle Import | `CrestApps.OrchardCore.Learning.Assessments`, `...Assessments.Gradebook`, `...Assessments.QtiImport`, `...Assessments.MoodleImport` | see that skill | `orchardcore-learning-assessments` |
+| Learning Assessments, Learning Gradebook, Learning Moodle Import | `CrestApps.OrchardCore.Learning.Assessments`, `...Assessments.Gradebook`, `...Assessments.MoodleImport` | see that skill (Assessments needs Surveys) | `orchardcore-learning-assessments` |
 | Learning Certifications, Learning Competencies, Digital Credentials | `CrestApps.OrchardCore.Learning.Certifications`, `...Learning.Competencies`, `...Learning.Credentials` | see that skill | `orchardcore-learning-certifications` |
 | Learning SCORM Packages, Learning cmi5 Packages, Learning Record Store, External Tools | `CrestApps.OrchardCore.Learning.Packages.Scorm`, `...Packages.Cmi5`, `...Learning.Xapi`, `...Learning.Lti` | see that skill | `orchardcore-learning-standards` |
 
-Every feature is in the **Learning** category of **Tools > Features**.
+Every feature is in the **Learning** category of **Tools > Features**. Questions, question banks and QTI import belong to the Surveys module (`orchardcore-surveys`).
 
 ### Turn Learning On
 
-The **Learning setup** recipe (`LearningSetup`) enables Learning, Learner Pages, Self Enrollment, Secure Media (`OrchardCore.Media.Security`) and Notifications, then runs **Learning roles** (`LearningRoles`: Learning Administrator, Course Author, Instructor, Grader, Training Manager, Learner) and **Learning course catalog** (`LearningCatalog`: a Lucene index `courses` searchable at `/search/courses`). **Learning public media** (`LearningPublicMedia`) gives the media root folder to everyone while lesson files stay protected.
+The **Learning setup** recipe (`LearningSetup`) enables Learning, Learner Pages, Self Enrollment, Secure Media (`OrchardCore.Media.Security`) and Notifications, then runs **Learning roles** (`LearningRoles`: Learning Administrator, Course Author, Instructor, Grader, Training Manager, Learner; they get only the own-survey Surveys permissions, and the Learning access providers open the surveys course items own) and **Learning course catalog** (`LearningCatalog`: a Lucene index `courses` searchable at `/search/courses`). **Learning public media** (`LearningPublicMedia`) gives the media root folder to everyone while lesson files stay protected.
 
 ```json
 {
@@ -61,6 +61,7 @@ The **Learning setup** recipe (`LearningSetup`) enables Learning, Learner Pages,
         "CrestApps.OrchardCore.Learning.LearnerPages",
         "CrestApps.OrchardCore.Learning.SelfEnrollment",
         "CrestApps.OrchardCore.Learning.CourseCategories",
+        "CrestApps.OrchardCore.Surveys",
         "CrestApps.OrchardCore.Learning.Assessments",
         "CrestApps.OrchardCore.Learning.Assessments.Gradebook",
         "OrchardCore.Media.Security",
@@ -97,7 +98,7 @@ Lessons are contained in the course through Orchard's List part; `CourseOutlineP
 |---|---|
 | `CoursePart` | `Code`, `Summary`, `Level`, `EstimatedMinutes`, `EnrollmentMode` (`Closed`, `Open`, `Key`, `Approval`), `AccessDays` (self enrollments only), `StartsUtc`, `EndsUtc`, `PassMark`, `GradeCategories`, `Prerequisites`, `CompletionCriteria`, `NeverCompletes`, `ItemsInOrder`, `Staff` (`UserId` + `Instructor`, `Assistant`, `Grader` or `Observer`), `SourceIdentifier` |
 | `CourseOutlinePart` | `Sections` of `{ Id, Title, Summary, ReleaseRules, Items: [{ ContentItemId, Required }] }` |
-| `CourseItemPart` | `Kind`, `CompletionMode`, `MinimumMinutes`, `EstimatedMinutes`, `Gradable`, `Weight`, `GradeCategoryId`, `PassMark`, `FreePreview`, `AllowSelfReported`, `ReleaseRules`, `SourceIdentifier` |
+| `CourseItemPart` | `Kind`, `CompletionMode`, `MinimumMinutes`, `EstimatedMinutes`, `Gradable`, `Weight`, `GradeCategoryId`, `PassMark` (not used for a kind that decides its own pass, such as a quiz), `FreePreview`, `AllowSelfReported`, `ReleaseRules`, `SourceIdentifier` |
 
 Completion modes (`CompletionModes`): `Viewed`, `MarkedDone`, `MinimumTime`, `Watched`, `Acknowledged`, `Submitted`, `Graded`, `Passed`, `Attended`, `PackageReported`, `MinimumScore`. Each kind lists the modes it supports.
 
@@ -177,8 +178,8 @@ Records live in the `Learning` YesSql collection: `Enrollment` (`Number` such as
 | Suspended | Active, Withdrawn |
 | Completed, Expired, Withdrawn | A new enrollment (the next cycle) |
 
-- An item completes when its completion mode is met; the course completes when every required item is complete and every completion criterion passes. `NeverCompletes` courses never complete.
-- A completed enrollment never changes. When a result it rests on changes later (an attempt voided or regraded lower), `Enrollment.Review` is set, instructors get **Completion needs review**, and someone who manages the enrollment clears it with `ClearReviewAsync`.
+- An item completes when its completion mode is met; the course completes when every required item is complete and every completion criterion passes. `NeverCompletes` courses never complete. Only an active enrollment whose access has not ended completes: a result recorded after access ended (a late staff grade, or a timed quiz attempt started with access and submitted at its deadline, `CourseItemResult.WorkStartedUtc`) is kept on the item but does not complete the course.
+- A completed enrollment never changes. When a result it rests on changes later (a quiz attempt voided or regraded lower), `Enrollment.Review` is set, instructors get **Completion needs review**, and someone who manages the enrollment clears it with `ClearReviewAsync`.
 - Who may open a lesson is decided by a content authorization handler on `ViewContent`, so the display route, content API, GraphQL, the content data source and Secure Media all follow it. With Secure Media on, files in a lesson's media fields return 404 to people who are not enrolled. Never give **View media content in all folders** to Anonymous or Authenticated.
 - Long material on records, locks, access, learner pages, cohorts and categories is in [records and access](references/learning-records-and-access.md).
 
@@ -222,10 +223,10 @@ public sealed class PartnerEnrollmentService
 | **Learning > Enrollments** | `/Admin/learning/enrollments` (enroll, approve, reject, status, extend, complete an item, approve completion, clear review) | `ViewEnrollments`, else `ManageOwnCourses` for own courses |
 | **Learning > Required Learning** | `/Admin/learning/required` | `ManageRequiredLearning` |
 | **Learning > Team Learning** | `/Admin/learning/team` | `ViewTeamLearning` |
-| **Learning > Authoring assistant** | `/Admin/learning/ai/authoring` | `UseLearningAuthoringAssistant` |
+| **Learning > Authoring Assistant** | `/Admin/learning/ai/authoring` | `UseLearningAuthoringAssistant` |
 | Content > New > Learning Path | The path editor; **People** at `/Admin/learning/paths/{id}/people` | Edit the path |
 
-Companion skills add **Question banks**, **Grading**, **Gradebook**, **Grade scales**, **Education Credits**, **External Learning**, **Credential Definitions**, **Credential Awards**, **External Tools** and **Learning Statements** under **Learning**.
+Companion skills add **Grading**, **Gradebook**, **Grade Scales**, **Education Credits**, **External Learning**, **Credential Definitions**, **Credential Awards**, **External Tools** and **Learning Statements** under **Learning**. Course surveys, choices and quizzes are edited in the Surveys designer, linked from the item's editor.
 
 | Learner page | URL |
 |---|---|
@@ -280,7 +281,7 @@ The `LearningEnrollments` step imports enrollments with progress. Users are matc
 }
 ```
 
-- The **Learning enrollments (learner records)** deployment step (category **Learning**) has `CourseId` (empty for every course), `FromUtc`, `ToUtc` and `IncludeProgress`; it needs **Export learner records** and is written to the Audit Trail.
+- The **Learning Enrollments (Learner Records)** deployment step (category **Learning**) has `CourseId` (empty for every course), `FromUtc`, `ToUtc` and `IncludeProgress`; it needs **Export learner records** and is written to the Audit Trail.
 - `LearningRequirements` (required learning rules) is in [programs](references/learning-programs.md); coursework submissions (`LearningSubmissions`) are in [activities](references/learning-activities.md).
 - Courses, lessons, categories, cohorts on a course (`LearningCohortsPart`) and learning paths move with the `Content` and `ContentDefinition` steps. With CrestApps Recipes on, every Learning step publishes a JSON schema.
 
@@ -290,7 +291,7 @@ The `LearningEnrollments` step imports enrollments with progress. Users are matc
 |---|---|
 | Workflow events | Enrollment Requested, Learner Enrolled, Enrollment Status Changed, Course Started, Course Item Completed, Course Completed, Access Expiring, Learner Inactive. Each can be limited to courses and ignores changes made by a workflow unless told otherwise. |
 | Workflow tasks | Enroll User, Approve Enrollment, Reject Enrollment, Change Enrollment Status, Extend Access or Due Date, Mark Course Item Complete. Writes made earlier in the run are committed with the enrollment. |
-| Webhooks | `learning.enrollment.created`, `learning.course.completed` (assessments add `learning.attempt.submitted` and `learning.attempt.graded`). |
+| Webhooks | `learning.enrollment.created`, `learning.course.completed`. Quiz attempts and survey answers raise the Surveys webhooks and workflow events instead (`orchardcore-surveys`); filter them by the context kind `LearningEnrollment`, or `LearningCourse` for anonymous course surveys. |
 | Reports (Reports feature) | **Course completion** (`learning-course-completion`), **Learner transcript** (`learning-transcript`), **Inactive learners** (`learning-inactive-learners`); need **View learning reports**, export needs **Export learner records**. |
 | Data Pipelines | The `Learning` data source (`LearningEnrollments`, `LearningItemProgress`, `LearningCompletions`, `LearningCourseStaff`) and the **Enroll learners** step (`LearningEnrollLearners`). |
 | Notifications | Enrolled, Enrollment request declined, Course due soon, Course overdue, Completion needs review, Enrollment request to approve (types in `LearningConstants.NotificationTypes`). |
@@ -314,7 +315,8 @@ The `LearningEnrollments` step imports enrollments with progress. Users are matc
         "Upkeep": {
           "AccessEndingNoticeDays": 7,
           "InactiveDays": 14,
-          "DueSoonDays": 3
+          "DueSoonDays": 3,
+          "RecentlyExpiredHours": 48
         },
         "Coursework": {
           "MaxFilesPerSubmission": 20,
@@ -326,17 +328,17 @@ The `LearningEnrollments` step imports enrollments with progress. Users are matc
 }
 ```
 
-Zero turns an upkeep notice off. Learning never changes Media limits: raise `OrchardCore:OrchardCore_Media:MaxFileSize` and `AllowedFileExtensions` (it replaces the list, keep the defaults you need plus `.vtt`, `.srt`) for training videos.
+Zero turns an upkeep notice off. For `RecentlyExpiredHours` after access ended, each upkeep run also raises `IEnrollmentObserver.RecentlyExpiredAsync` (up to 2,000 enrollments a run), so an anonymous attempt submitted at its deadline after the expiry is still recorded; zero turns it off. Learning never changes Media limits: raise `OrchardCore:OrchardCore_Media:MaxFileSize` and `AllowedFileExtensions` (it replaces the list, keep the defaults you need plus `.vtt`, `.srt`) for training videos.
 
 ## Extension Points
 
 | Registration | Use it to |
 |---|---|
-| `AddCourseItemKind<TPart>(name, configure)` | Add a kind of course item (`CourseItemKindDescriptor`: `DisplayName`, `ContentType`, `CompletionModes`, `ProducesGrade`, `PlayerShape`, `Icon`, `Inline`, `GradableCompletesWhenGraded`) |
+| `AddCourseItemKind<TPart>(name, configure)` | Add a kind of course item (`CourseItemKindDescriptor`: `DisplayName`, `LearnerName`, `PartName`, `ContentType`, `CompletionModes`, `ProducesGrade`, `DecidesPass`, `PlayerShape`, `Icon`, `Inline`, `GradableCompletesWhenGraded`) |
 | `AddEnrollmentSource(name, displayName)` | Name a grant source such as an order or a partner |
 | `AddCourseItemReleaseRule<T>()` | `ICourseItemReleaseRule.EvaluateAsync(ReleaseRuleContext)` returns `ReleaseDecision.Released`, `Locked(reason, availableFromUtc)` or `WaitsFor(reason, blockingItemId)` |
 | `AddCourseCompletionCriterion<T>()` | `ICourseCompletionCriterion.IsMetAsync(CompletionCriterionContext)` |
-| `AddEnrollmentObserver<T>()` | `IEnrollmentObserver` (requested, enrolled, status changed, started, item completed, completed, extended, access ending, inactive, due soon, overdue, review needed, review cleared), after the commit |
+| `AddEnrollmentObserver<T>()` | `IEnrollmentObserver` (requested, enrolled, status changed, started, item completed, completed, extended, access ending, recently expired, inactive, due soon, overdue, review needed, review cleared), after the commit |
 | `AddCourseItemHandler<T>()` | `ICourseItemHandler.StartedAsync` / `CompletedAsync` |
 | `AddCohortLearningTarget<T>()` | Something a cohort can be linked to (`ICohortLearningTarget`) |
 | `services.AddScoped<ICourseCompletionLinkProvider, T>()` | Add links to the course completion panel |
@@ -396,4 +398,4 @@ public sealed class CrmCompletionObserver : IEnrollmentObserver
 - **Course outline lists items as not placed**: they are contained in the course but not in a `CourseOutlinePart` section.
 - **Cohort change not applied**: the person who published (or `LinkedBy`) lacks **Manage enrollments**; the change is logged and skipped.
 
-Related skills: `orchardcore-learning-assessments`, `orchardcore-learning-certifications`, `orchardcore-learning-standards`, `orchardcore-crestapps-users` (audiences, cohorts, My Account), `orchardcore-scheduling`, `orchardcore-products`, `orchardcore-orders`, `orchardcore-ai-tools`, `orchardcore-reports`, `orchardcore-webhooks`.
+Related skills: `orchardcore-surveys` (questions, banks, attempts, grading, Surveys workflows, webhooks, reports and data sets), `orchardcore-learning-assessments`, `orchardcore-learning-certifications`, `orchardcore-learning-standards`, `orchardcore-crestapps-users` (audiences, cohorts, My Account), `orchardcore-scheduling`, `orchardcore-products`, `orchardcore-orders`, `orchardcore-ai-tools`, `orchardcore-reports`, `orchardcore-webhooks`.

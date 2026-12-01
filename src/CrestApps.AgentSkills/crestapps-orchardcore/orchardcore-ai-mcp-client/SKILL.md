@@ -16,7 +16,7 @@ The MCP client features let AI profiles, chat interactions, and workflow tasks c
 - `CrestApps.OrchardCore.AI.Mcp` adds the client runtime and the remote **Server-Sent Events** transport (source `sse`). It depends on `CrestApps.OrchardCore.AI` and `CrestApps.OrchardCore.Resources`.
 - `CrestApps.OrchardCore.AI.Mcp.Stdio` adds the local process transport (source `stdIo`, matched case-insensitively). Enable it only on hosts that may start local processes.
 - Install `CrestApps.OrchardCore.AI.Mcp` in the web/startup project.
-- Connections are managed under **Artificial Intelligence → Model Context Protocol → MCP Hosts** (permission `ManageMcpConnections`).
+- Connections are managed under **Artificial Intelligence > Model Context Protocol > MCP Hosts** (permission `ManageMcpConnections`).
 - Credentials are encrypted at rest with ASP.NET Core Data Protection and cleared from deployment exports. Never commit plaintext secrets in recipes.
 
 ## Enable the features
@@ -41,8 +41,8 @@ Drop `CrestApps.OrchardCore.AI.Mcp.Stdio` when you only connect to remote server
 
 ## Add a remote connection
 
-1. Open **Artificial Intelligence → Model Context Protocol → MCP Hosts**.
-2. Click **Add Connection** and choose **Server-Sent Events**.
+1. Open **Artificial Intelligence > Model Context Protocol > MCP Hosts**.
+2. Click **Add connection** and choose **Server-Sent Events**.
 3. Enter a **Title**, the server **Endpoint** (for example `https://mcp.example.com/`), and an **Authentication** method.
 4. Save.
 
@@ -58,12 +58,12 @@ Drop `CrestApps.OrchardCore.AI.Mcp.Stdio` when you only connect to remote server
 | `OAuth2Mtls` | `OAuth2TokenEndpoint`, `OAuth2ClientId`, `OAuth2ClientCertificate` (Base64 PFX), optional `OAuth2ClientCertificatePassword`, `OAuth2Scopes` |
 | `CustomHeaders` | `AdditionalHeaders` as a JSON object |
 
-OAuth tokens are acquired with the client credentials grant and cached. The editor shares **Token Endpoint**, **Client ID**, and **Scopes** across the OAuth variants.
+OAuth tokens are acquired with the client credentials grant and cached. The editor shares **Token endpoint**, **Client ID**, and **Scopes** across the OAuth variants.
 
 ## Add a local (stdio) connection
 
 1. Install Docker and pull an MCP image, for example `mcp/time`.
-2. Open **MCP Hosts**, click **Add Connection**, and choose **Standard Input/Output**.
+2. Open **MCP Hosts**, click **Add connection**, and choose **Standard input/output**.
 3. Enter a **Title**, the **Command** `docker`, and **Command arguments** `["run", "-i", "--rm", "mcp/time"]`.
 4. Save.
 
@@ -118,7 +118,7 @@ After a connection exists, select it where the model should use it:
 
 | Surface | Where |
 |---|---|
-| AI Profile | **Capabilities** tab, **MCP Connections** |
+| AI Profile | **Capabilities** tab, **MCP connections** |
 | AI Profile Template (Profile source) | **Capabilities** tab |
 | Chat Interaction | **Capabilities** tab, **Connections** |
 | AI Completion using Direct Config workflow task | **Capabilities** tab (needs `CrestApps.OrchardCore.AI.Chat.Interactions` and `OrchardCore.Workflows`) |

@@ -99,33 +99,28 @@ var holds = await _assignmentService.HoldsAsync(SkillSubject.Staff(staffMemberId
 
 ## Skills Section View
 
-The section shape takes a `SubjectSkillsViewModel` whose `Skills` rows (`SkillId`, `Name`, `Category`, `Proficiency`, 0 for none) are bound back with the driver's prefix. A proficiency outside 1 to 5 removes the skill.
+The section shape takes a `SubjectSkillsViewModel` whose `Skills` rows (`SkillId`, `Name`, `Category`, `Proficiency`, 0 for none) are bound back with the driver's prefix. A proficiency outside 1 to 5 removes the skill. The base driver puts the shape in the **Skills** card, so the view renders only the rows:
 
 ```cshtml
 @model SubjectSkillsViewModel
 
-<div class="card text-bg-theme mb-3">
-    <div class="card-header">@T["Skills"]</div>
-    <div class="card-body">
-        @for (var i = 0; i < Model.Skills.Count; i++)
-        {
-            <div class="ocat-wrapper">
-                <label class="ocat-label" for="@Html.IdFor(m => m.Skills[i].Proficiency)">@Model.Skills[i].Name</label>
-                <div class="ocat-end">
-                    <input type="hidden" asp-for="Skills[i].SkillId" />
-                    <select asp-for="Skills[i].Proficiency" class="form-select" style="max-width: 14rem">
-                        <option value="0">@T["Doesn't have it"]</option>
-                        <option value="1">@T["1 - Trainee"]</option>
-                        <option value="2">@T["2"]</option>
-                        <option value="3">@T["3"]</option>
-                        <option value="4">@T["4"]</option>
-                        <option value="5">@T["5 - Expert"]</option>
-                    </select>
-                </div>
-            </div>
-        }
+@for (var i = 0; i < Model.Skills.Count; i++)
+{
+    <div class="ocat-wrapper">
+        <label class="ocat-label" for="@Html.IdFor(m => m.Skills[i].Proficiency)">@Model.Skills[i].Name</label>
+        <div class="ocat-end">
+            <input type="hidden" asp-for="Skills[i].SkillId" />
+            <select asp-for="Skills[i].Proficiency" class="form-select" style="max-width: 14rem">
+                <option value="0">@T["Doesn't hold it"]</option>
+                <option value="1">@T["1 - Trainee"]</option>
+                <option value="2">@T["2 - Basic"]</option>
+                <option value="3">@T["3 - Competent"]</option>
+                <option value="4">@T["4 - Advanced"]</option>
+                <option value="5">@T["5 - Expert"]</option>
+            </select>
+        </div>
     </div>
-</div>
+}
 ```
 
 ## Start a Workflow When Skills Change

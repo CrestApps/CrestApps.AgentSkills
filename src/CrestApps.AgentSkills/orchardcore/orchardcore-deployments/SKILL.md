@@ -14,7 +14,7 @@ Use deployment plans to export configuration or content as a recipe package, the
 ## Create and run a deployment plan
 
 1. Enable `OrchardCore.Deployment` and the features that contribute the required steps.
-2. In **Tools → Deployments → Plans**, select **Add Deployment Plan**, then open the plan and use **Add Step**. The step picker groups steps by category and can be filtered by category.
+2. In **Tools → Deployments → Plans**, select **Add deployment plan**, then open the plan and use **Add step**. The step picker groups steps by category and can be filtered by category.
 3. Configure each step and arrange the steps in the order they should be written to `Recipe.json`.
 4. Select **Execute**, then a deployment target. **File Download** generates a `.zip` package; `OrchardCore.Deployment.Remote` adds remote instances as targets.
 5. On the target site, go to **Tools → Deployments** and use **Package Import** (`.zip` package or `.json` recipe) or **JSON Import** (recipe JSON in an editor). Importing executes the recipe immediately.
@@ -136,11 +136,11 @@ Implement all three pieces in the module that owns the data.
 4. Register the source, step factory, JSON derived type, and driver with the exact `AddDeployment<TSource, TStep, TDisplayDriver>()` overload.
 5. To add an execution destination (an entry of the **Execute** dialog), implement `IDeploymentTargetProvider`. To change how imported packages are processed, implement `IDeploymentTargetHandler` and register it with `AddDeploymentTargetHandler<TImplementation>()`.
 
-`Category` groups the step in the **Add Step** picker. Use a member of `CommonLocalizationSources` (namespace `OrchardCore.Localization`, package `OrchardCore.Abstractions`) when steps of several modules share the category: `Configuration`, `Content`, `ContentManagement`, `Development`, `Infrastructure`, `Search`, `Security` or `Settings`. Declare a module-only category and the `Title` in an `internal static class {Module}LocalizationSources` at the module root. `Title` is the step's display name and the heading and breadcrumb of its add and edit screens, so the edit view needs no heading of its own.
+`Category` groups the step in the **Add step** picker. Use a member of `CommonLocalizationSources` (namespace `OrchardCore.Localization`, package `OrchardCore.Abstractions`) when steps of several modules share the category: `Configuration`, `Content`, `ContentManagement`, `Development`, `Infrastructure`, `Search`, `Security` or `Settings`. Declare a module-only category and the `Title` in an `internal static class {Module}LocalizationSources` at the module root. `Title` is the step's display name and the heading and breadcrumb of its add and edit screens, so the edit view needs no heading of its own.
 
 Both are never persisted with the plan, always read from the step's type, and translated at display time with `IStringLocalizerFactory.Localize()`. The PO context is the class that declares the source: `msgctxt "OrchardCore.Localization.CommonLocalizationSources"` for shared categories, `msgctxt "MyModule.MyModuleLocalizationSources"` for the module's own sources. `Name` is persisted; its setter only restores the stored name of a step whose type is unavailable (`UnknownDeploymentStep`).
 
-Always repeat `[JsonIgnore]` on the `Category` and `Title` overrides: `System.Text.Json` does not inherit the base property's attribute. Since Orchard Core 4.0 `System.Text.Json` writes a `LocalizationSource` as its `Value` string, so a missing `[JsonIgnore]` no longer fails the save; instead the plan silently stores untranslated labels that are never read back, and a source read back loses its `Type` (its PO context). A `LocalizationSource` property must never be serialized: put `[JsonIgnore]` on every one, and persist a plain string key in step settings instead.
+Always repeat `[JsonIgnore]` on the `Category` and `Title` overrides: `System.Text.Json` does not inherit the base property's attribute. A `LocalizationSource` is a static declaration and is never serialized or deserialized: the serializer that saves the plans also removes these properties from its contract (`LocalizationSourceJsonModifier`), and the attribute keeps them out of every other serializer. Put `[JsonIgnore]` on every `LocalizationSource` instance property, and persist a plain string key in step settings instead.
 
 Every object added to `DeploymentPlanResult.Steps` is a recipe step consumed on import. Emit an existing recipe step or ship and enable a matching custom `IRecipeStepHandler` on the target tenant. The example emits `MySettings`, so its companion recipe handler must be available there.
 
@@ -195,6 +195,7 @@ public sealed class MySettingsDeploymentSource
 ```
 
 ```csharp
+using Microsoft.Extensions.Localization;
 using OrchardCore.Deployment;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
@@ -204,6 +205,11 @@ namespace MyModule.Deployment;
 public sealed class MySettingsDeploymentStepDriver
     : DisplayDriver<DeploymentStep, MySettingsDeploymentStep>
 {
+    private readonly IStringLocalizer S;
+
+    public MySettingsDeploymentStepDriver(IStringLocalizer<MySettingsDeploymentStepDriver> stringLocalizer)
+        => S = stringLocalizer;
+
     public override Task<IDisplayResult> DisplayAsync(
         MySettingsDeploymentStep step,
         BuildDisplayContext context)
@@ -217,7 +223,7 @@ public sealed class MySettingsDeploymentStepDriver
         => Initialize<MySettingsDeploymentStepViewModel>("MySettingsDeploymentStep_Fields_Edit", model =>
         {
             model.IncludeSecrets = step.IncludeSecrets;
-        }).Location("Content");
+        }).Location(l => l.Zone("Content").Card(S["Options"], "10"));
 
     public override async Task<IDisplayResult> UpdateAsync(MySettingsDeploymentStep step, UpdateEditorContext context)
     {
@@ -233,7 +239,7 @@ public class MySettingsDeploymentStepViewModel
 }
 ```
 
-Add `Views/Items/MySettingsDeploymentStep.Fields.Summary.cshtml`, `Views/Items/MySettingsDeploymentStep.Fields.Thumbnail.cshtml`, and `Views/Items/MySettingsDeploymentStep.Fields.Edit.cshtml`.
+Add `Views/Items/MySettingsDeploymentStep.Fields.Summary.cshtml`, `Views/Items/MySettingsDeploymentStep.Fields.Thumbnail.cshtml`, and `Views/Items/MySettingsDeploymentStep.Fields.Edit.cshtml`. The edit view renders only its fields: the card (sentence-case title) comes from the `.Card(...)` of the placement location, so the view writes no card markup.
 
 ```csharp
 using Microsoft.Extensions.DependencyInjection;
@@ -274,3 +280,11 @@ public sealed class DeploymentStartup : StartupBase
 - `OrchardCore.Deployment.CommonPermissions` and `OrchardCore.Deployment.Remote.Permissions` were removed. Use `DeploymentPermissions.ManageDeploymentPlan`, `Export`, `Import`, `ManageRemoteInstances`, `ManageRemoteClients`, and `ExportRemoteInstances` (replaces `Remote.Permissions.Export`). Stored role permission names are unchanged.
 - Deployment and recipe archives are written under `OrchardCore:TempDirectory:Path` instead of `Path.GetTempPath()`.
 - Custom File step file names and paths passed to `TemporaryFileBuilder.SetFileAsync()` (the `result.FileBuilder` of file exports) that are rooted, drive-qualified or contain `..` segments escaping the package folder are now rejected.
+
+## Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Deployment: Move Configuration and Content Between Sites](https://www.youtube.com/watch?v=FdvZOOeoi9A)
+- [Deployment Plans: Choose What to Export](https://www.youtube.com/watch?v=IdScRa614tg)
+- [Import: Package and JSON Import](https://www.youtube.com/watch?v=8NVMg07NQwU)

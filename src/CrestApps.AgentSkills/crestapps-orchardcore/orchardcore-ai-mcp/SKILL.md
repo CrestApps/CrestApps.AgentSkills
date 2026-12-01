@@ -27,14 +27,14 @@ All MCP features depend on `CrestApps.OrchardCore.AI`. The client feature also d
 ## Guidelines
 
 - Client and server are independent. Enable only the side you need.
-- The server exposes **no tools by default**. Opt tools and tool instances in on the **MCP Server** card under **Settings → Artificial Intelligence**, or with `McpServerOptions.Tools` / `ExposeAllTools`.
+- The server exposes **no tools by default**. Opt tools and tool instances in on the **Exposed tools** card of **Settings > Artificial Intelligence**, or with `McpServerOptions.Tools` / `ExposeAllTools`.
 - Use `OpenId` authentication for the server in production; `None` is for local development only.
 - Credentials on client connections and FTP/SFTP resources are encrypted at rest and blanked in deployment exports.
 - Tool calls, from either direction, still go through Orchard Core permission checks (`AccessAITool_{name}` or `AccessAnyAITool`).
 
 ## Admin screens
 
-Under **Artificial Intelligence → Model Context Protocol**:
+Under **Artificial Intelligence > Model Context Protocol**:
 
 | Screen | Feature | Permission |
 |---|---|---|
@@ -42,7 +42,7 @@ Under **Artificial Intelligence → Model Context Protocol**:
 | **Prompts** | MCP Server | `ManageMcpPrompts` |
 | **Resources** | MCP Server | `ManageMcpResources` |
 
-The **MCP Server** card under **Settings → Artificial Intelligence** needs `ManageMcpServerSettings`. Calling the server in `OpenId` mode needs `AccessMcpServer` when `RequireAccessPermission` is `true`. All three lists render through Orchard Core's `AdminList` shape (`McpConnections`, `McpPrompts`, `McpResources`); see `orchardcore-admin-lists`.
+The MCP server fields of **Settings > Artificial Intelligence** (its section of the **Authentication** card and the **Exposed tools** card) need `ManageMcpServerSettings`. Calling the server in `OpenId` mode needs `AccessMcpServer` when `RequireAccessPermission` is `true`. All three lists render through Orchard Core's `AdminList` shape (`McpConnections`, `McpPrompts`, `McpResources`); see `orchardcore-admin-lists`.
 
 ## Recipe and deployment steps
 
@@ -90,7 +90,7 @@ Connect to a remote MCP server and expose Orchard Core's own content search to M
 }
 ```
 
-Then allow the tools for MCP clients in `appsettings.json` (or on the **MCP Server** card):
+Then allow the tools for MCP clients in `appsettings.json` (or on the **Exposed tools** card):
 
 ```json
 {

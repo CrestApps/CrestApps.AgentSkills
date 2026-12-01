@@ -138,6 +138,8 @@ await fileSourceStore.CreateAsync(fileSource, cancellationToken);
 - Saving validates the connector settings, refuses a data source that is not `File` or no longer exists, and refuses a vision deployment that does not accept image input.
 - `FileSourceMetadata` also has `UtilityDeploymentName`. A deployment deleted later falls back to the application's own.
 
+- FTP and SFTP connections open only the addresses `IRemoteFileEgressPolicy` returns for the stored host, and SFTP honors the stored proxy fields. When non-administrators can edit file sources, register `PublicRemoteFileEgressPolicy` to keep these connections off the host's own network (see `crestapps-core-mcp-file-resources`).
+
 ## Running
 
 | Service | Does |
@@ -174,4 +176,5 @@ Implement `IIngestionConnector` (namespace `CrestApps.Core.AI.Indexing`) and reg
 - Docs and changelog mention `IFileSourceRunService`; the shipped interface is `IIngestionRunService` in `CrestApps.Core.AI.Ingestion`.
 - FTP and SFTP connectors moved to `CrestApps.Core.AI.Ftp` and `CrestApps.Core.AI.Sftp`. Connector names stored on records are still `Ftp` and `Sftp`.
 - SFTP sources need a stored host key fingerprint, and FTP sources with credentials need `Explicit` or `Implicit` encryption (or the matching `FtpOptions` switch); otherwise runs fail.
+- FTP and SFTP connect only to addresses the egress policy returned; an SFTP source with a stored proxy type now goes through that proxy.
 - A recipe or API payload that carried `Properties` now takes effect (before, only top-level fields were copied, so FTP and SFTP sources came in without a connection).

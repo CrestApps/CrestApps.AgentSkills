@@ -55,9 +55,9 @@ Add `CrestApps.OrchardCore.AI.Documents.Pdf` and `CrestApps.OrchardCore.AI.Docum
 
 ### Setup
 
-1. Create a knowledge base index with an embedding deployment (**Search > Indexing**).
+1. Create a knowledge base index with an embedding deployment (**Search > Indexes**).
 2. Under **Artificial Intelligence > Data Sources**, add a data source of type **File** and choose the destination index. A File data source has no connection settings and no field mapping.
-3. Under **Artificial Intelligence > File Sources**, choose **Add File Source** and pick a connector (**File system**, **FTP / FTPS**, or **SFTP**).
+3. Under **Artificial Intelligence > File Sources**, choose **Add file source** and pick a connector (**File system**, **FTP / FTPS**, or **SFTP**).
 4. Fill the shared fields and the connector section, then save.
 5. Use **Read now** in the row's **Actions** menu to run immediately, or wait for the hourly task.
 6. Attach the File data source to an AI profile's **Knowledge** tab.
@@ -67,7 +67,7 @@ Add `CrestApps.OrchardCore.AI.Documents.Pdf` and `CrestApps.OrchardCore.AI.Docum
 | Field | Stored as | Notes |
 |---|---|---|
 | **Name** | `FileSource.DisplayText` | Required |
-| **Target File data source** | `FileSource.AIDataSourceId` | Required |
+| **Target file data source** | `FileSource.AIDataSourceId` | Required |
 | **Enabled** | `FileSource.Enabled` | Disabled sources are skipped by the schedule |
 | **Re-read interval (minutes)** | `FileSource.ReindexIntervalMinutes` | Empty uses `DefaultRunIntervalMinutes` |
 | **Figures** | `FileSourceMetadata.FigureMode` | `Auto` (default), `All`, or `Off` |

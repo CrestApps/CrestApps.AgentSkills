@@ -1,6 +1,6 @@
 ---
 name: orchardcore-ai-documents-azure-storage
-description: Skill for storing CrestApps Orchard Core AI Documents in Azure Blob Storage (CrestApps.OrchardCore 3.0 on Orchard Core 4.0). Covers AIDocumentBlobStorageOptions, the BlobFileStore replacement, Liquid container names and base paths per tenant, tenant container lifecycle, cleanup choices, and Azure configuration. Use this skill when requests mention Orchard Core AI Documents Azure Blob Storage, AIDocumentBlobStorageOptions, AIDocumentBlobContainerTenantEvents, document file storage, or Azure document containers. Strong matches include work with CrestApps.OrchardCore.AI.Documents.Azure, IDocumentFileStore, DefaultDocumentFileStore, BlobFileStore, MediaBlobStorageOptionsBase, and IModularTenantEvents.
+description: Skill for storing CrestApps Orchard Core AI Documents in Azure Blob Storage (CrestApps.OrchardCore 3.0 on Orchard Core 4.0). Covers the shared AddTenantFileStore registration with TenantStoreBlobStorageOptions, the BlobFileStore replacement, Liquid container names and base paths per tenant, tenant container lifecycle, cleanup choices, and Azure configuration. Use this skill when requests mention Orchard Core AI Documents Azure Blob Storage, AddTenantFileStore, TenantBlobContainerEvents, document file storage, or Azure document containers. Strong matches include work with CrestApps.OrchardCore.AI.Documents.Azure, IDocumentFileStore, DefaultDocumentFileStore, BlobFileStore, TenantBlobStorageOptions, and IModularTenantEvents.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -20,7 +20,7 @@ chunking, embedding, indexing, and RAG workflow.
 - Enable the exact feature ID `CrestApps.OrchardCore.AI.Documents.Azure`.
 - This feature depends on AI Documents through `ChatInteractionsConstants.Feature.ChatDocuments`; it enables the base document capability by dependency rather than replacing its processing pipeline.
 - The feature changes only the `IDocumentFileStore` implementation. It does not create an index, generate embeddings, or select a vector-search backend.
-- If either `ConnectionString` or `ContainerName` is empty, the feature logs an error and leaves the existing `IDocumentFileStore` registration unchanged rather than registering the Azure-backed replacement.
+- If either `ConnectionString` or `ContainerName` is empty, the feature logs an error and resolves the `IDocumentFileStore` registration it replaced (the parent feature's local store) instead of the Azure-backed one.
 - Install `CrestApps.OrchardCore.AI.Documents.Azure` in the web or startup project.
 - Keep connection strings in user secrets, environment variables, managed identity configuration, or a production secret store; never place production keys in recipes or source control.
 - Use a lowercase Azure-valid container name. Configuration normalizes the container name to lowercase.
@@ -28,16 +28,27 @@ chunking, embedding, indexing, and RAG workflow.
 
 ### What the feature registers
 
+The startup is one call to the shared tenant file store helper of `CrestApps.OrchardCore.FileStorage.Core`
+(the same helper Attachments and Protected Files use):
+
+```csharp
+services.AddTenantFileStore<IDocumentFileStore>(
+    "AIDocuments",
+    "CrestApps:AI:AzureDocuments",
+    (serviceProvider, fileStore) => new DefaultDocumentFileStore(fileStore),
+    removeOnTenantRemoval: true);
+```
+
 | Registration | Purpose |
 |---|---|
-| `AIDocumentBlobStorageOptionsConfiguration` | Binds the tenant shell configuration to `AIDocumentBlobStorageOptions`. |
-| `BlobFileStore` | Orchard Core Azure Blob file-system implementation. |
-| `DefaultDocumentFileStore` | Wraps the blob store and replaces the default `IDocumentFileStore`. |
-| `AIDocumentBlobContainerTenantEvents` | Creates or removes tenant storage during tenant lifecycle events. |
+| `TenantBlobStorageOptionsConfiguration<IDocumentFileStore>` | Binds the shell configuration section to `TenantStoreBlobStorageOptions<IDocumentFileStore>` and expands the Liquid in the container name and base path. |
+| `BlobFileStore` | Orchard Core Azure Blob file-system implementation, used when the options are complete. |
+| `DefaultDocumentFileStore` | Wraps the blob store and replaces `IDocumentFileStore`. |
+| `TenantBlobContainerEvents<IDocumentFileStore>` | Creates or removes tenant storage during tenant lifecycle events (namespace `CrestApps.OrchardCore.FileStorage`). |
 
-`AIDocumentBlobStorageOptions` derives from `MediaBlobStorageOptionsBase`. Its storage
-settings therefore include the connection string, container name, base path, create,
-and removal behavior.
+`TenantStoreBlobStorageOptions<T>` derives from `TenantBlobStorageOptions`, which extends Orchard Core's `BlobStorageOptions`
+(connection string, container name, base path) with `CreateContainer` (default `true`), `RemoveContainer` and
+`RemoveFilesFromBasePath`.
 
 ### Enable the feature
 
@@ -92,7 +103,7 @@ Configure the tenant under `OrchardCore:CrestApps:AI:AzureDocuments`.
 | `ConnectionString` | Azure Storage account connection string required to activate the replacement store. |
 | `ContainerName` | Required blob container. Supports Liquid, such as `ai-documents-{{ ShellSettings.Name }}`; the result must meet Azure naming rules. |
 | `BasePath` | Optional prefix for AI document files. Supports Liquid, such as `{{ ShellSettings.Name }}`. |
-| `CreateContainer` | Creates the container when a configured tenant activates. |
+| `CreateContainer` | Creates the container when a configured tenant activates. Defaults to `true`. |
 | `RemoveContainer` | Deletes the entire container during tenant removal. |
 | `RemoveFilesFromBasePath` | Deletes only blobs beneath `BasePath` during tenant removal. |
 
@@ -101,7 +112,7 @@ Configure the tenant under `OrchardCore:CrestApps:AI:AzureDocuments`.
 
 ### Tenant lifecycle behavior
 
-`AIDocumentBlobContainerTenantEvents` runs only when valid storage options are present.
+`TenantBlobContainerEvents<IDocumentFileStore>` runs only when valid storage options are present.
 On activation, it skips uninitialized tenants and creates the configured container only
 when `CreateContainer` is true. The container is created without public access.
 

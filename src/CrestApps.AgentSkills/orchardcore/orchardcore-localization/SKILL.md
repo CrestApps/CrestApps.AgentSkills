@@ -324,13 +324,25 @@ saying where the values are declared.
 The Localization module registers `AddDataAnnotationsPortableObjectLocalization()`,
 so `ValidationAttribute` error messages are translated with PO files. All of
 them share the `OrchardCore.Localization.DataAnnotations.LocalizedDataAnnotationsMvcOptions`
-context. The lookup tries the formatted message (with the `[Display(Name)]` or
-property name), then the message with that name replaced by `{0}`:
+context. An explicit `ErrorMessage` is looked up as is, then with the
+`[Display(Name)]` or property name replaced by `{0}`. A default message is looked
+up formatted with the name (`"The UserName field is required."`), then as its
+unformatted template (`"The field {0} must be between {1} and {2}."`), then with
+the name replaced by `{0}`. Translations of templates keep their placeholders,
+which the attribute fills with its own arguments (range, length, pattern). A
+message without a translation, or set with `ErrorMessageResourceName`, is left
+unchanged. A `[RegularExpression]` pattern containing braces, such as
+`^#[0-9a-fA-F]{6}$`, no longer fails with a `FormatException` (500) when
+localization is enabled (#20343).
 
 ```po
 msgctxt "OrchardCore.Localization.DataAnnotations.LocalizedDataAnnotationsMvcOptions"
 msgid "The {0} field is required."
 msgstr "Le champ {0} est obligatoire."
+
+msgctxt "OrchardCore.Localization.DataAnnotations.LocalizedDataAnnotationsMvcOptions"
+msgid "The field {0} must be between {1} and {2}."
+msgstr "Le champ {0} doit être compris entre {1} et {2}."
 ```
 
 ## Deferring Localization with LocalizationSource
@@ -347,10 +359,13 @@ interaction, migration) is `orchardcore-localization-source`.
 
 Decorate every instance property of type `LocalizationSource` with `[JsonIgnore]`
 (`System.Text.Json.Serialization`), and repeat it on overrides, since it is not
-inherited. `System.Text.Json` now writes a source as its `Value` string, so
-forgetting it no longer throws, but a source must never be serialized: one read
-back has no `Type`, so it loses its PO context. Persist a plain `string` key and
-map it to a static source at display time.
+inherited; static properties don't need it. A source is a static declaration
+and is never serialized or deserialized: the JSON converter of earlier 4.0
+previews was removed, and the YesSql document, `JOptions`, MVC and SignalR
+serializers drop every property holding a source from their contract
+(`LocalizationSourceJsonModifier`). Call `options.IgnoreLocalizationSources()`
+(`OrchardCore.Json.Extensions`) on your own `JsonSerializerOptions`. Persist a
+plain `string` key and map it to a static source at display time.
 
 ```csharp
 private static readonly LocalizationSource s_saved =
@@ -421,3 +436,13 @@ uses the admin culture cookie provider.
 - PO contexts of built-in deployment step categories/titles and workflow
   activity categories moved to shared `*LocalizationSources` classes; update the
   `msgctxt` of PO entries that translated them (see `orchardcore-localization-source`).
+
+## Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Cultures: Make Your Site Multilingual](https://www.youtube.com/watch?v=P4hxFHWEy9I)
+- [Admin Culture Picker and the Content-Language Header](https://www.youtube.com/watch?v=lipnVuOQ3yM)
+- [Translate the UI: Install and Write PO Files](https://www.youtube.com/watch?v=R6A3lFB5wyA)
+- [Localize a Module: Strings, Plurals and Extraction](https://www.youtube.com/watch?v=Vm9EqEN3KBI)
+- [JavaScript Localization: Translate Strings in Scripts](https://www.youtube.com/watch?v=SpnB7HcfK2o)

@@ -212,6 +212,38 @@ var generator = await clientFactory.CreateEmbeddingGeneratorAsync(embeddingDeplo
 
 When you finish a builder yourself, call `Build(serviceProvider)`, never `Build()`.
 
+## Provider Transport and Client Cache
+
+The OpenAI, Azure OpenAI (Responses API included), Azure AI Inference, Ollama and Claude SDK clients send their HTTP requests through a named `HttpClient` from `IHttpClientFactory`:
+
+| Provider | `HttpClient` name |
+|---|---|
+| OpenAI | `OpenAIConstants.HttpClientName` (`"CrestApps.OpenAI"`) |
+| Azure OpenAI | `AzureOpenAIConstants.HttpClientName` (`"CrestApps.AzureOpenAI"`) |
+| Azure AI Inference | `AzureAIInferenceConstants.HttpClientName` (`"CrestApps.AzureAIInference"`) |
+| Ollama | `OllamaConstants.HttpClientName` (`"CrestApps.Ollama"`) |
+| Claude | `ClaudeClientService.HttpClientName` (`"CrestApps.Claude"`) |
+
+`AddCoreAIProviderHttpClient(name)` registers them with no `HttpClient.Timeout` (the SDK applies its own), no redirects (an API key header never follows a redirect) and no cookies; the Claude client also decompresses, and Ollama keeps a default `HttpClient`. A host chooses the transport by configuring a client of the same name after registering the provider, for example to refuse an endpoint whose host name later resolves to an internal address:
+
+```csharp
+builder.Services
+    .AddHttpClient(OpenAIConstants.HttpClientName)
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+    {
+        AllowAutoRedirect = false,
+        UseCookies = false,
+        PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+
+        // The host's own check of the address each new connection resolves to.
+        ConnectCallback = AddressGuard.ConnectAsync,
+    });
+```
+
+`AddressGuard` stands for the host's own code. Keep `PooledConnectionLifetime` set: the SDK clients live as long as the container, and a host name is resolved again only when the pool opens a new connection. Requests are logged under `System.Net.Http.HttpClient.<name>`.
+
+The OpenAI, Azure OpenAI and Ollama SDK clients are kept in `AIProviderClientCache`, a singleton each provider registers with `TryAddSingleton`, so each container (each tenant) builds and disposes its own clients. The key includes a hash of the API key, so a rotated key gets a new client; call `Clear()` on the cache to release clients built with an old key. The OpenAI and Azure OpenAI realtime clients and the Azure Speech clients open their own connections and do not use these named clients yet.
+
 ## Custom Providers
 
 A provider that creates Microsoft.Extensions.AI clients implements `IAIClientProvider` (`CanHandle(clientName)` plus `GetChatClientAsync`, `GetEmbeddingGeneratorAsync`, `GetRealtimeClientAsync` and the other client getters for a connection), so `IAIClientFactory`, capability enforcement and metering apply to it with no extra code. A provider that owns the whole completion loop implements `IAICompletionClient` (`ClientName`, `CompleteAsync`, `CompleteStreamingAsync`) and registers it with `AddCoreAICompletionClient<TClient>(clientName, configure)`. Deriving from `AICompletionServiceBase` gives `ResolveDeploymentAsync(slotName, providerName, deploymentName)` and `ResolveRequestDeploymentAsync(context, providerName)`, which honors `AICompletionContext.IsUtilityCompletion`.
@@ -223,6 +255,9 @@ A provider that creates Microsoft.Extensions.AI clients implements `IAIClientPro
 - **Tools are never called**: the deployment declares metadata without `toolCalling`, so capability enforcement removes them and logs a warning.
 
 ## Upgrading Within 2.0 Previews
+
+- The provider clients take an `IHttpClientFactory`, and their static caches are gone. Code that constructs `OpenAIClientProvider`, `OllamaAIClientProvider`, `AzureOpenAIClientProvider` or `AzureOpenAICompletionClient` passes an `IHttpClientFactory` and an `AIProviderClientCache`; `AzureAIInferenceClientProvider` and `ClaudeClientService` take an `IHttpClientFactory`. `OpenAIClientProvider.ClearCache()` and `OllamaAIClientProvider.ClearCache()` become `Clear()` on the `AIProviderClientCache` from the container.
+- OAuth2 token requests (`DefaultOAuth2TokenService`) no longer follow redirects, and `AddCoreAIServices()` registers them through `AddCoreAIOAuth2TokenService()`; see `crestapps-core-mcp`.
 
 - The packages target `net10.0` and `net11.0`. On `net11.0`, `Microsoft.Extensions.AI` and `Microsoft.Extensions.AI.Abstractions` resolve to 11.0.0 (10.11.0 on `net10.0`); `Microsoft.Extensions.AI.OpenAI` stays on 10.9.0 for both.
 - Conversation history now carries tool calls and results (stored as `ChatTurnToolActivity` on the assistant message); a custom completion client should pass `ChatRole.Tool` messages through to its provider.

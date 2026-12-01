@@ -55,6 +55,7 @@ public class WeatherSettingsViewModel
 
 ```csharp
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.Localization;
 using MyModule.ViewModels;
 using OrchardCore.DisplayManagement.Entities;
 using OrchardCore.DisplayManagement.Handlers;
@@ -69,12 +70,16 @@ public sealed class WeatherSettingsDisplayDriver : SiteDisplayDriver<WeatherSett
     private readonly IDataProtectionProvider _dataProtectionProvider;
     private readonly IServiceProvider _serviceProvider;
 
+    internal readonly IStringLocalizer S;
+
     public WeatherSettingsDisplayDriver(
         IDataProtectionProvider dataProtectionProvider,
-        IServiceProvider serviceProvider)
+        IServiceProvider serviceProvider,
+        IStringLocalizer<WeatherSettingsDisplayDriver> stringLocalizer)
     {
         _dataProtectionProvider = dataProtectionProvider;
         _serviceProvider = serviceProvider;
+        S = stringLocalizer;
     }
 
     protected override string SettingsGroupId => WeatherConstants.GroupId;
@@ -84,7 +89,7 @@ public sealed class WeatherSettingsDisplayDriver : SiteDisplayDriver<WeatherSett
         {
             model.Endpoint = settings.Endpoint;
             model.ApiKey = SecretInputViewModel.Create(settings.ApiKey, settings.ApiKeySecretName);
-        }).Location("Content:5")
+        }).Location(l => l.Zone("Content", "5").Card(S["Weather service"], "10"))
         .OnGroup(SettingsGroupId);
 
     public override async Task<IDisplayResult> UpdateAsync(ISite site, WeatherSettings settings, UpdateEditorContext context)
@@ -468,12 +473,23 @@ builder.Services.AddOrchardCms();
 
 - `AzureClient` must equal the host service key; JSON alone doesn't register a
   client, and the reserved key `OrchardCore.Secrets.AzureKeyVault` is rejected.
+- Missing or invalid configuration doesn't stop the tenant. When `AzureClient`
+  is blank, is the reserved key, or names no host-registered keyed
+  `SecretClient`, or `NamePrefix` is blank or longer than 256 characters, the
+  feature logs an error ("The 'OrchardCore.Secrets.AzureKeyVault' feature is not
+  active on tenant ...") and registers nothing: the `AzureKeyVault` store isn't
+  listed and new secrets go to the `Database` store. Fix the configuration and
+  restart the application.
 - `NamePrefix` defaults to `oc`; use a distinct prefix per application sharing
   a vault. Changing it, or renaming a tenant, changes the namespace.
 - Vault entry names look like `myapp-default-payment-apikey-<hash>` and carry
   ownership tags; entries created outside Orchard are not adopted.
 - Other tenant services can reuse the selected client with
   `[FromKeyedServices(AzureKeyVaultSecretStore.SecretClientServiceKey)] SecretClient client`.
+  The alias isn't registered while the store is inactive, so a service that can
+  run without it resolves it with
+  `GetKeyedService<SecretClient>(AzureKeyVaultSecretStore.SecretClientServiceKey)`
+  and handles `null`.
 - Prefer a deterministic credential such as `ManagedIdentityCredential` or
   `WorkloadIdentityCredential`; `DefaultAzureCredential` is not a supported
   `CredentialSource`. Never enable diagnostics content logging.

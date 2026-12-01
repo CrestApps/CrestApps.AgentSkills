@@ -103,7 +103,8 @@ With `ClaudeOptions.EnablePromptCaching` on (the default), each request marks ep
 
 ## Upgrading Within 2.0 Previews
 
-- The Claude orchestrator cannot pause for tool approvals, so tools registered with `RequireApproval()` are left out of its requests.
+- The Claude orchestrator cannot pause for tool approvals, so a tool that requires an approval does not run in its requests: the model gets a "was not run" result, unless the profile's `AIToolApprovalSettings` lets that tool kind run without asking.
+- The Anthropic client sends its requests through the named `HttpClient` `ClaudeClientService.HttpClientName` (`"CrestApps.Claude"`), registered by `AddCoreAIClaudeOrchestrator()` without redirects or cookies and with decompression. Configure it with `AddHttpClient(ClaudeClientService.HttpClientName)` to choose the transport. Code that constructs `ClaudeClientService` passes an `IHttpClientFactory`, and a host that registers it without `AddCoreAIClaudeOrchestrator()` also calls `services.AddHttpClient()`.
 
 - The orchestrator now sends the scoped tools, so profile, interaction, system and MCP tools are called on Claude. `ClaudeOrchestrator` takes `IToolMaterializer` and `IUserAccessor` as new constructor parameters; code that constructs it directly passes them.
 - Prompt caching is on by default. Set `EnablePromptCaching` to `false` to restore uncached requests.

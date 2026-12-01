@@ -1,6 +1,6 @@
 ---
 name: orchardcore-breadcrumbs
-description: Skill for Orchard Core 4.0 breadcrumbs on admin screens and front-end views. Covers the breadcrumb and breadcrumb-item tag helpers, the required IHtmlContent title and safe HtmlContentString wrapping, ancestor links with routes, URLs, permissions and link-enabled, IBreadcrumbProvider and BreadcrumbContext postprocessing registered with AddBreadcrumbProvider, the DashboardBreadcrumbProvider ancestor, AdminSettings.ShowBreadcrumb, Breadcrumb and BreadcrumbItem shape alternates, Breadcrumb.cshtml overrides, and IShapeFactory.BreadcrumbAsync. Use this skill when requests mention Orchard Core breadcrumbs, replacing an admin page title h1, breadcrumb trails, Show breadcrumb, BreadcrumbItem-Title alternates, or closely related implementation, theming, or troubleshooting work. Strong matches include OrchardCore.Navigation, OrchardCore.Navigation.Core, OrchardCore.AdminDashboard, BreadcrumbTagHelper, BreadcrumbItem, IBreadcrumbProvider, BreadcrumbContext, HtmlContentString.
+description: Skill for Orchard Core 4.0 breadcrumbs on admin screens and front-end views. Covers the breadcrumb and breadcrumb-item tag helpers, the required IHtmlContent title and safe HtmlContentString wrapping, ancestor links with routes, URLs, permissions and link-enabled, IBreadcrumbProvider and BreadcrumbContext postprocessing registered with AddBreadcrumbProvider, the Dashboard ancestor and the container ancestor of contained list items, AdminSettings.ShowBreadcrumb, Breadcrumb and BreadcrumbItem shape alternates, Breadcrumb.cshtml overrides, and IShapeFactory.BreadcrumbAsync. Use this skill when requests mention Orchard Core breadcrumbs, replacing an admin page title h1, breadcrumb trails, Show breadcrumb, BreadcrumbItem-Title alternates, or related implementation, theming, or troubleshooting work. Strong matches include OrchardCore.Navigation.Core, OrchardCore.AdminDashboard, BreadcrumbTagHelper, BreadcrumbItem, IBreadcrumbProvider, BreadcrumbContext, ContainerBreadcrumbProvider, HtmlContentString.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -190,6 +190,16 @@ services.AddBreadcrumbProvider<RecordsBreadcrumbProvider>();
 ## Dashboard Ancestor
 
 Enabling `OrchardCore.AdminDashboard` registers `OrchardCore.AdminDashboard.Services.DashboardBreadcrumbProvider`. On admin requests it inserts a localized `Dashboard` ancestor (ID `Dashboard`) at index `0`, unless `context.Name == "Dashboard"` or an ancestor already has that ID. Its `Url` is `"~/" + AdminOptions.AdminUrlPrefix` and its `Permissions` list holds the static `OrchardCore.AdminDashboard.Permissions.AccessAdminDashboard` permission, so a denied user sees it as plain text. It never changes front-end trails or the title, and later providers can move it. The dashboard page itself uses `<breadcrumb name="Dashboard" title="@T["Dashboard"]" />`.
+
+## Container Ancestor of Contained Items
+
+`OrchardCore.Lists` registers `OrchardCore.Lists.Services.ContainerBreadcrumbProvider`. On the admin `ContentsEdit` and `ContentsCreate` trails of an item that belongs to a list (a blog post in a blog), it adds the container as a `Container` item, for example **Dashboard / Manage Content / Blog / New Blog Post**:
+
+- The container comes from the `ListPart.ContainerId` query string on create and from the latest version's `ContainedPart.ListContentItemId` on edit; the published container is preferred, then its latest version.
+- The item text is the container's `DisplayText`, or, when empty, its content type display name localized with `IDataLocalizer` (`DataLocalizationContext.ContentType`), else the technical type name.
+- It links to the container's admin `Display` action (`OrchardCore.Contents` `Admin/Display`) with `Resource = container` and `CommonPermissions.ViewContent`, so a user who can't view it sees plain text.
+- It **replaces** the generic `ContentType` item when present, otherwise it is appended; it does nothing when an item with the `Container` id already exists, so a provider or view can supply its own.
+- Target it in alternates with the `Container` id (for example `BreadcrumbItem-ContentsEdit-Container.DetailAdmin.cshtml`).
 
 ## Hiding Admin Breadcrumbs
 

@@ -112,7 +112,7 @@ With the CrestApps Webhooks feature on (`WebhooksStartup`), events in category *
 | `ticket-solved` | `TicketRequestSolved` (**Your requests solved**) |
 | `ticket-rating` | `TicketRatingRequested` (**Rating your solved requests**) |
 
-- Templates (`TicketEmailSettings`: `Layout`, `Templates`) are edited under **Settings → Service Desk → Notification templates**. Template model: `Ticket` (`Number`, `Subject`, `Status`, `RequesterName`, `Category`, `Link`) and, for replies, `Reply.Body` (plain) and `Reply.Html` (`{{ Reply.Html | raw }}`). Reply files are linked with signed links valid 30 days, from the site's **Base URL**.
+- Templates (`TicketEmailSettings`: `Layout`, `Templates`) are edited under **Settings > Service Desk**: the **Notification layout** card, then one card per notification template. Template model: `Ticket` (`Number`, `Subject`, `Status`, `RequesterName`, `Category`, `Link`) and, for replies, `Reply.Body` (plain) and `Reply.Html` (`{{ Reply.Html | raw }}`). Reply files are linked with signed links valid 30 days, from the site's **Base URL**.
 - Every message goes through the outbox (`TicketEmailOutboxItem`) and the **Send ticket e-mails** task; while undelivered, the reply shows a "not delivered" notice (`TimelineConstants.Properties.Notice`).
 - A guest's unconfirmed address (web form) gets only fixed text and the number: `Ticket.Subject`, `Ticket.RequesterName` and `Ticket.Link` are empty.
 - Tickets created with `TicketCreateRequest.IsImport`, or by a recipe's `Content` step, tell no observer: no e-mail, workflow or webhook.
@@ -148,7 +148,7 @@ Pick them on an AI profile's tools (see `orchardcore-ai-tools`).
 
 ## AI Assistant
 
-- **Settings → Service Desk → AI profile for replies** (`TicketAISettings.ReplyProfileId`): the chat profile used for every desk that names none.
+- **Settings > Service Desk**, **AI profile for replies** (`TicketAISettings.ReplyProfileId`, **AI assistant** card): the chat profile used for every desk that names none.
 - A desk's **AI assistant** card (`TicketDeskAISettings`): `ProfileId`, `Disabled` (**No AI assistant on this desk**), `ApplyPriority` (**A triage sets the priority it suggests**).
 - The ticket page's **AI assistant** panel: **Suggest a reply** (`POST Admin/ticket/{id}/assistant/reply`, Reply permission) reads the latest 30 replies and notes and fills the composer; nothing is sent on its own and internal notes are never quoted. **Triage** (`POST Admin/ticket/{id}/assistant/triage`, Edit permission) adds an internal note from "AI assistant" with a summary and a suggested priority; it may lower the priority or raise it at most one step above the type's default (`TicketAssistant.PriorityToApply`), a higher suggestion is only noted.
 - `TicketAssistant` runs with the profile's tools off, counts usage under the `Tickets` category, and answers "not available" when the profile, model or connection fails.

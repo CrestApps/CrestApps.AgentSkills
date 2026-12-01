@@ -67,7 +67,7 @@ Feature `CrestApps.OrchardCore.Orders.GiftCards`.
 - `GiftCardService.IssueAsync` and `AdjustAsync` (under the checkout tender lock).
 - Paying: `GiftCardTenderProvider` is the `ICheckoutTenderProvider` with key `gift-card` (`OrderConstants.GiftCardTenderKey`), applied after tax.
 - Selling: the migration creates a `GiftCard` content type with `GiftCardPart`; any product type with the part sells cards. `GiftCardOrderEventHandler.PaidAsync` issues one card per unit, disabled while an offline payment is owed. Cancels and full refunds disable unspent cards.
-- Admin: **Commerce > Gift cards** (`Admin/gift-cards`, `ManageGiftCards`), on `AdminList`.
+- Admin: **Commerce > Gift Cards** (`Admin/gift-cards`, `ManageGiftCards`), on `AdminList`.
 
 ## Returns
 

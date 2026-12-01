@@ -133,7 +133,7 @@
                         "All",
                         "Any"
                       ],
-                      "description": "All: every condition must be met. Any: one is enough."
+                      "description": "All: every condition and group must be met. Any: one is enough."
                     },
                     "Conditions": {
                       "type": "array",
@@ -157,7 +157,15 @@
                               "Contains",
                               "GreaterThan",
                               "LessThan",
-                              "IsOrUnder"
+                              "IsOrUnder",
+                              "NotContains",
+                              "StartsWith",
+                              "EndsWith",
+                              "GreaterThanOrEqual",
+                              "LessThanOrEqual",
+                              "Between",
+                              "CountAtLeast",
+                              "CountAtMost"
                             ],
                             "description": "How the source\u0027s values are compared."
                           },
@@ -166,12 +174,280 @@
                             "items": {
                               "type": "string"
                             },
-                            "description": "The values compared, in the invariant culture. IsOneOf and IsNoneOf use them all, IsEmpty and IsNotEmpty none, the others the first."
+                            "description": "The values compared, in the invariant culture. IsOneOf and IsNoneOf use them all, Between the first two (in either order), IsEmpty and IsNotEmpty none, the others the first. Numbers and ISO 8601 dates compare by value."
                           }
                         },
                         "additionalProperties": true
                       },
-                      "description": "The conditions. A rule without any always applies."
+                      "description": "The conditions. A rule without any, in itself or its groups, always applies."
+                    },
+                    "Groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "description": "A nested group of conditions, counted as one item of its parent rule.",
+                        "properties": {
+                          "Match": {
+                            "type": "string",
+                            "enum": [
+                              "All",
+                              "Any"
+                            ],
+                            "description": "All: every condition and group must be met. Any: one is enough."
+                          },
+                          "Conditions": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "description": "One test of the rule.",
+                              "properties": {
+                                "Source": {
+                                  "type": "string",
+                                  "description": "The id of an earlier question of the checklist."
+                                },
+                                "Operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "Is",
+                                    "IsNot",
+                                    "IsOneOf",
+                                    "IsNoneOf",
+                                    "IsEmpty",
+                                    "IsNotEmpty",
+                                    "Contains",
+                                    "GreaterThan",
+                                    "LessThan",
+                                    "IsOrUnder",
+                                    "NotContains",
+                                    "StartsWith",
+                                    "EndsWith",
+                                    "GreaterThanOrEqual",
+                                    "LessThanOrEqual",
+                                    "Between",
+                                    "CountAtLeast",
+                                    "CountAtMost"
+                                  ],
+                                  "description": "How the source\u0027s values are compared."
+                                },
+                                "Values": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "description": "The values compared, in the invariant culture. IsOneOf and IsNoneOf use them all, Between the first two (in either order), IsEmpty and IsNotEmpty none, the others the first. Numbers and ISO 8601 dates compare by value."
+                                }
+                              },
+                              "additionalProperties": true
+                            },
+                            "description": "The conditions. A rule without any, in itself or its groups, always applies."
+                          },
+                          "Groups": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "description": "A nested group of conditions, counted as one item of its parent rule.",
+                              "properties": {
+                                "Match": {
+                                  "type": "string",
+                                  "enum": [
+                                    "All",
+                                    "Any"
+                                  ],
+                                  "description": "All: every condition and group must be met. Any: one is enough."
+                                },
+                                "Conditions": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "description": "One test of the rule.",
+                                    "properties": {
+                                      "Source": {
+                                        "type": "string",
+                                        "description": "The id of an earlier question of the checklist."
+                                      },
+                                      "Operator": {
+                                        "type": "string",
+                                        "enum": [
+                                          "Is",
+                                          "IsNot",
+                                          "IsOneOf",
+                                          "IsNoneOf",
+                                          "IsEmpty",
+                                          "IsNotEmpty",
+                                          "Contains",
+                                          "GreaterThan",
+                                          "LessThan",
+                                          "IsOrUnder",
+                                          "NotContains",
+                                          "StartsWith",
+                                          "EndsWith",
+                                          "GreaterThanOrEqual",
+                                          "LessThanOrEqual",
+                                          "Between",
+                                          "CountAtLeast",
+                                          "CountAtMost"
+                                        ],
+                                        "description": "How the source\u0027s values are compared."
+                                      },
+                                      "Values": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        },
+                                        "description": "The values compared, in the invariant culture. IsOneOf and IsNoneOf use them all, Between the first two (in either order), IsEmpty and IsNotEmpty none, the others the first. Numbers and ISO 8601 dates compare by value."
+                                      }
+                                    },
+                                    "additionalProperties": true
+                                  },
+                                  "description": "The conditions. A rule without any, in itself or its groups, always applies."
+                                },
+                                "Groups": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "description": "A nested group of conditions, counted as one item of its parent rule.",
+                                    "properties": {
+                                      "Match": {
+                                        "type": "string",
+                                        "enum": [
+                                          "All",
+                                          "Any"
+                                        ],
+                                        "description": "All: every condition and group must be met. Any: one is enough."
+                                      },
+                                      "Conditions": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "description": "One test of the rule.",
+                                          "properties": {
+                                            "Source": {
+                                              "type": "string",
+                                              "description": "The id of an earlier question of the checklist."
+                                            },
+                                            "Operator": {
+                                              "type": "string",
+                                              "enum": [
+                                                "Is",
+                                                "IsNot",
+                                                "IsOneOf",
+                                                "IsNoneOf",
+                                                "IsEmpty",
+                                                "IsNotEmpty",
+                                                "Contains",
+                                                "GreaterThan",
+                                                "LessThan",
+                                                "IsOrUnder",
+                                                "NotContains",
+                                                "StartsWith",
+                                                "EndsWith",
+                                                "GreaterThanOrEqual",
+                                                "LessThanOrEqual",
+                                                "Between",
+                                                "CountAtLeast",
+                                                "CountAtMost"
+                                              ],
+                                              "description": "How the source\u0027s values are compared."
+                                            },
+                                            "Values": {
+                                              "type": "array",
+                                              "items": {
+                                                "type": "string"
+                                              },
+                                              "description": "The values compared, in the invariant culture. IsOneOf and IsNoneOf use them all, Between the first two (in either order), IsEmpty and IsNotEmpty none, the others the first. Numbers and ISO 8601 dates compare by value."
+                                            }
+                                          },
+                                          "additionalProperties": true
+                                        },
+                                        "description": "The conditions. A rule without any, in itself or its groups, always applies."
+                                      },
+                                      "Groups": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "description": "A nested group of conditions, counted as one item of its parent rule.",
+                                          "properties": {
+                                            "Match": {
+                                              "type": "string",
+                                              "enum": [
+                                                "All",
+                                                "Any"
+                                              ],
+                                              "description": "All: every condition and group must be met. Any: one is enough."
+                                            },
+                                            "Conditions": {
+                                              "type": "array",
+                                              "items": {
+                                                "type": "object",
+                                                "description": "One test of the rule.",
+                                                "properties": {
+                                                  "Source": {
+                                                    "type": "string",
+                                                    "description": "The id of an earlier question of the checklist."
+                                                  },
+                                                  "Operator": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                      "Is",
+                                                      "IsNot",
+                                                      "IsOneOf",
+                                                      "IsNoneOf",
+                                                      "IsEmpty",
+                                                      "IsNotEmpty",
+                                                      "Contains",
+                                                      "GreaterThan",
+                                                      "LessThan",
+                                                      "IsOrUnder",
+                                                      "NotContains",
+                                                      "StartsWith",
+                                                      "EndsWith",
+                                                      "GreaterThanOrEqual",
+                                                      "LessThanOrEqual",
+                                                      "Between",
+                                                      "CountAtLeast",
+                                                      "CountAtMost"
+                                                    ],
+                                                    "description": "How the source\u0027s values are compared."
+                                                  },
+                                                  "Values": {
+                                                    "type": "array",
+                                                    "items": {
+                                                      "type": "string"
+                                                    },
+                                                    "description": "The values compared, in the invariant culture. IsOneOf and IsNoneOf use them all, Between the first two (in either order), IsEmpty and IsNotEmpty none, the others the first. Numbers and ISO 8601 dates compare by value."
+                                                  }
+                                                },
+                                                "additionalProperties": true
+                                              },
+                                              "description": "The conditions. A rule without any, in itself or its groups, always applies."
+                                            },
+                                            "Groups": {
+                                              "type": "array",
+                                              "items": {
+                                                "type": "object",
+                                                "description": "A nested group of conditions, counted as one item of its parent rule."
+                                              },
+                                              "description": "Nested groups, such as (A or B) in C and (A or B). Each counts as one item, met when its own rule is met."
+                                            }
+                                          },
+                                          "additionalProperties": true
+                                        },
+                                        "description": "Nested groups, such as (A or B) in C and (A or B). Each counts as one item, met when its own rule is met."
+                                      }
+                                    },
+                                    "additionalProperties": true
+                                  },
+                                  "description": "Nested groups, such as (A or B) in C and (A or B). Each counts as one item, met when its own rule is met."
+                                }
+                              },
+                              "additionalProperties": true
+                            },
+                            "description": "Nested groups, such as (A or B) in C and (A or B). Each counts as one item, met when its own rule is met."
+                          }
+                        },
+                        "additionalProperties": true
+                      },
+                      "description": "Nested groups, such as (A or B) in C and (A or B). Each counts as one item, met when its own rule is met."
                     }
                   },
                   "additionalProperties": true

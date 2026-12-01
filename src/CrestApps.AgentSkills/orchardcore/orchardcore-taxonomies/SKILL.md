@@ -1,6 +1,6 @@
 ---
 name: orchardcore-taxonomies
-description: Skill for creating and managing taxonomies in Orchard Core. Covers taxonomies and hierarchical terms, TaxonomyField settings, the Tags editor and TagNames, Term and TermItem shapes, routable taxonomies and term listings, TaxonomyIndex queries, Orchard helpers, Liquid filters, admin contents list taxonomy filters, the ManageTaxonomy permission, and IContentsTaxonomyListFilter. Use this skill when requests mention Orchard Core Taxonomies, categories, tags, terms, TaxonomyField, taxonomy_terms, inherited_terms, or closely related Orchard Core implementation, setup, extension, or troubleshooting work. Strong matches include OrchardCore.Taxonomies, OrchardCore.Taxonomies.ContentsAdminList, TaxonomyField, TaxonomyPart, TermPart, TaxonomyIndex, TaxonomyFieldSettings, AliasPart, and QueryCategorizedContentItemsAsync, plus migrations, recipes, and examples.
+description: Skill for creating and managing taxonomies in Orchard Core. Covers taxonomies and hierarchical terms, saving terms in their taxonomy with TermEditorActions, content events raised for terms, TaxonomyField settings, the bootstrap-select Tags editor and TagNames, Term and TermItem shapes, routable taxonomies and term listings, TaxonomyIndex queries, Orchard helpers, Liquid filters, admin contents list taxonomy filters, the ManageTaxonomy permission, and IContentsTaxonomyListFilter. Use this skill when requests mention Orchard Core Taxonomies, categories, tags, terms, TaxonomyField, taxonomy_terms, inherited_terms, or closely related Orchard Core implementation, setup, extension, or troubleshooting work. Strong matches include OrchardCore.Taxonomies, OrchardCore.Taxonomies.ContentsAdminList, TaxonomyField, TaxonomyPart, TermPart, TaxonomyIndex, TaxonomyFieldSettings, AliasPart, and QueryCategorizedContentItemsAsync, plus migrations, recipes, and examples.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -157,9 +157,11 @@ await _contentDefinitionManager.AlterPartDefinitionAsync("BlogPost", part => par
 | `TaxonomyContentItemId` | The taxonomy whose terms can be selected. |
 | `Unique` | Only one term can be selected (radio buttons). |
 | `LeavesOnly` | Only terms without children can be selected. |
-| `Open` | Editors can create new terms from the field editor (the `Tags` editor defaults this to `true` through `TaxonomyFieldTagsEditorSettings`). |
+| `Open` | Editors can create new terms from the field editor (the `Tags` editor defaults this to `true` through `TaxonomyFieldTagsEditorSettings`). With the `Tags` editor a tag typed in the search box is created by pressing Enter or clicking its **Create the tag: {0}** item. |
 | `Placeholder` | Placeholder of the tags input. |
 | `Required` / `Hint` | Standard field settings. |
+
+The `Tags` editor (`TaxonomyField-Tags.Edit.cshtml`) is a `bootstrap-select` list since 4.0 (no Vue): the `tags-editor` style, the `taxonomies-tags-editor` JavaScript localizations and `TaxonomiesJSLocalizer` were removed, so update overrides of that view from the new one (the posted values are unchanged). The default `TaxonomyField.cshtml` and `TaxonomyField-Tags.Display.cshtml` templates render the field name before the terms, and `TaxonomyField-Tags.Display.DetailAdmin.cshtml` renders it as an admin row.
 
 The field stores `TaxonomyContentItemId` and `TermContentItemIds`. With the `Tags` editor and display mode, the term display texts are also stored as `TagNames`:
 
@@ -191,7 +193,7 @@ Republish categorized items after renaming a tag, because `TagNames` is a stored
 
 ### Querying by Taxonomy Terms in Liquid
 
-Create a SQL query named `ContentItemsByTaxonomyTerm` with **Return Content Items** disabled:
+Create a SQL query named `ContentItemsByTaxonomyTerm` with **Return content items** disabled:
 
 ```sql
 SELECT DISTINCT ContentItemId
@@ -214,7 +216,7 @@ Execute the query, then load its returned content item ids with the `content_ite
 
 ### Routable Taxonomies and Term Listings
 
-Add `AutoroutePart` to the `Taxonomy` type with `AllowRouteContainedItems`, then enable **Route Contained Items** on the taxonomy item. The taxonomy renders through the `TaxonomyPart` shape and each term route renders `TermPart`, which lists the content items categorized with that term (and its children) with a full pager.
+Add `AutoroutePart` to the `Taxonomy` type with `AllowRouteContainedItems`, then enable **Route contained items** on the taxonomy item. The taxonomy renders through the `TaxonomyPart` shape and each term route renders `TermPart`, which lists the content items categorized with that term (and its children) with a full pager.
 
 ### Filtering Taxonomy Content Listings
 
@@ -276,7 +278,11 @@ With `OrchardCore.Taxonomies.ContentsAdminList` enabled, choose which taxonomies
 
 ### Editing Terms in the Admin
 
-Taxonomies are content items edited from **Content → Content Items** (filter by the `Taxonomy` type). In the taxonomy editor each term row (`Content.TermAdmin`) puts its **Edit**, **Add** and **Delete** buttons in its `Actions` zone and renders them through `AdminListActions`, so they follow **Settings → Admin → Actions layout** (Buttons or one ellipsis Menu) like admin list rows. An override of `Content.TermAdmin.cshtml` should add extra buttons to that zone and render `@await DisplayAsync(await Factory.CreateAdminListActionsAsync((IShape)Model))` (see `orchardcore-admin-lists`). The editor finds terms by `ContentItemId`, so give every term in a recipe a unique one (for example `"[js: uuid()]"`).
+Taxonomies are content items edited from **Content → Content Items** (filter by the `Taxonomy` type). In the taxonomy editor each term row (`Content.TermAdmin`) puts its **Edit**, **Add** and **Delete** buttons in its `Actions` zone and renders them through `AdminListActions`, so they follow **Settings → Admin → Appearance → Actions layout** (Buttons or one ellipsis Menu) like admin list rows. An override of `Content.TermAdmin.cshtml` should add extra buttons to that zone and render `@await DisplayAsync(await Factory.CreateAdminListActionsAsync((IShape)Model))` (see `orchardcore-admin-lists`). The editor finds terms by `ContentItemId`, so give every term in a recipe a unique one (for example `"[js: uuid()]"`).
+
+- A term is not a content item of its own: it is stored in the content of its taxonomy. The term editor (`OrchardCore.Taxonomies` `AdminController` `Create`/`Edit`) shows **Cancel** and a **Save term** button rendered by the `TermEditorActions` shape, instead of the **Publish**/**Delete** actions of a content item; override `TermEditorActions.cshtml` to change them.
+- Saving a term of a draftable taxonomy saves a draft of the taxonomy; visitors see it only after **Publish** in the taxonomy editor. When the taxonomy has unpublished changes, the term editor shows a warning.
+- Creating or editing a term raises the content handler events on the term's `ContentItem` (with `TermPart` welded): `CreatingAsync`/`CreatedAsync` on create and `UpdatingAsync`/`UpdatedAsync` on edit, the `-ed` events only when the editor is valid and before the term is merged into the taxonomy. Content handlers can therefore stamp or validate term data like any other content item; publish and remove events are not raised for the term itself.
 
 ### Displaying Taxonomy Terms
 

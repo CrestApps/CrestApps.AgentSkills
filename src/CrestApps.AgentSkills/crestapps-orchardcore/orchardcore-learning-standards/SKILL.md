@@ -1,6 +1,6 @@
 ---
 name: orchardcore-learning-standards
-description: Skill for the e-learning standards of CrestApps Orchard Core Learning. Covers Learning Packages (SCORM 1.2, SCORM 2004 3rd and 4th Edition, IMS content packages and cmi5) with safe import, the sandboxed player, the package content host and run-time data checked on the server; the xAPI 1.0.3 Learning Record Store with OpenID application clients and launch tokens; and LTI 1.3 External Tools with the site as platform, Deep Linking 2.0, Names and Role Provisioning Services 2.0 and Assignment and Grade Services 2.0, with the LearningPackageRuntimeStates, LearningStatements and LearningExternalTools recipe steps. Use this skill when requests mention SCORM, cmi5, xAPI, Tin Can, LRS, LTI, external tools, Articulate packages or learning statements in CrestApps Learning. Strong matches include LearningPackagePart, LearningPackageContentHostSettings, XapiStatementService, IXapiStatementFilter, AddXapiStatementObserver, ExternalTool, ExternalToolItemPart and ILtiScoreObserver.
+description: Skill for the e-learning standards of CrestApps Orchard Core Learning. Covers Learning Packages (SCORM 1.2, SCORM 2004 3rd and 4th Edition, IMS content packages and cmi5) with safe import, protected storage, the sandboxed player, the package content host and run-time data checked on the server; the xAPI 1.0.3 Learning Record Store with OpenID application clients and launch tokens; and LTI 1.3 External Tools with the site as platform, Deep Linking 2.0, Names and Role Provisioning Services 2.0 and Assignment and Grade Services 2.0, with the LearningPackageRuntimeStates, LearningStatements and LearningExternalTools recipe steps. Use this skill when requests mention SCORM, cmi5, xAPI, Tin Can, LRS, LTI, external tools, Articulate packages or learning statements in CrestApps Learning. Strong matches include LearningPackagePart, LearningPackageContentHostSettings, XapiStatementService, IXapiStatementFilter, AddXapiStatementObserver, ExternalTool, ExternalToolItemPart and ILtiScoreObserver.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -65,11 +65,11 @@ A `LearningPackage` content item (`TitlePart`, `HtmlBodyPart`, `LearningPackageP
 - Only the first SCO of the default organization runs: no SCORM 2004 sequencing, rollup or navigation between SCOs (the editor says when the manifest has sequencing). Choose **Marked done** for a SCO that never reports `completion_status`.
 - The **How learners run it** card sets `OpenInNewWindow`, `MaxAttempts` and `GradingMethod` (`Highest`, `Average`, `First`, `Latest`).
 - Programs, scripts, server pages, macro Office files and `web.config` are refused at import.
-- The package is kept as a clean archive in the protected file store, never in the media library.
+- The package is kept as a clean archive in the protected file store (the tenant's `App_Data`, or a blob container with **Protected Files - Azure Blob Storage**, which a launch reads through a local copy, `PackageArchiveCache`), never in the media library.
 
 ### Package Content Host
 
-Multi-frame packages (Articulate Rise and Storyline 360 with `scormdriver/scormdriver.js`) fail in strict opaque-origin mode ("LMS Initialize Failed"). Give them a content host: a separate origin that serves only package files, set under **Settings > Learning packages** (`ManageLearningPackageSettings`). Add the host to the tenant's host names, give it TLS, and prefer another registrable domain so it never shares cookies with the site.
+Multi-frame packages (Articulate Rise and Storyline 360 with `scormdriver/scormdriver.js`) fail in strict opaque-origin mode ("LMS Initialize Failed"). Give them a content host: a separate origin that serves only package files, set in the **Package content host** card of **Settings > Learning Packages** (`ManageLearningPackageSettings`). Add the host to the tenant's host names, give it TLS, and prefer another registrable domain so it never shares cookies with the site.
 
 ```json
 {
@@ -104,7 +104,7 @@ Details in [xAPI Learning Record Store](references/xapi-lrs.md).
 ## External Tools (LTI 1.3 Platform)
 
 1. Under **Settings > OpenID Connect > Authorization Server**, turn on the token endpoint, allow the client credentials flow and use the `JWT` access token format. Under **Settings > OpenID Connect > Token Validation**, choose this tenant.
-2. Register the tool under **Learning > External Tools** (`ManageExternalTools`): client id, deployment id, login initiation URL, redirect URIs, target link URI, Deep Linking URL, JWKS URL or key set, custom parameters, privacy level (`Anonymous`, `Name`, `NameAndEmail`), roster and grade access, **Can be launched**. Saving creates or updates the tool's OpenID application (confidential, `private_key_jwt`).
+2. Register the tool under **Learning > External Tools** (`ManageExternalTools`), whose editor groups its fields in the **Tool**, **Client**, **Launch**, **Privacy and services** and **Platform details** cards: client id, deployment id, login initiation URL, redirect URIs, target link URI, Deep Linking URL, JWKS URL or key set, custom parameters, privacy level (`Anonymous`, `Name`, `NameAndEmail`), roster and grade access, **Can be launched**. Saving creates or updates the tool's OpenID application (confidential, `private_key_jwt`).
 3. Add an **External tool** course item (`ExternalToolItem`, `ExternalToolItemPart`: `ToolId`, `TargetLinkUri`, `CustomParameters`, `ScoreMaximum`, `LineItemLabel`), or let course staff use **Content from external tools** (Deep Linking) on the course editor.
 
 Platform endpoints to give the tool: issuer (site Base URL), `/learning/lti/authorize`, `/learning/lti/jwks`, `/connect/token`, `/learning/lti/deep-linking/return`. Launches open in a new window from `GET /learning/lti/launch/{itemId}`. A tool never gets a user id: `sub` is an HMAC of the user id with the tool's `SubjectSalt` (`LtiSubjects.For`). The platform key is the `Learning.Lti.Platform` key set in Secrets, rotated every 90 days. Details in [LTI platform](references/lti-platform.md).
@@ -113,7 +113,7 @@ Platform endpoints to give the tool: issuer (site Base URL), `/learning/lti/auth
 
 | Menu | Page | Permission |
 |---|---|---|
-| **Settings > Learning packages** | Site settings group `learning-packages` | `ManageLearningPackageSettings` |
+| **Settings > Learning Packages** | Site settings group `learning-packages` | `ManageLearningPackageSettings` |
 | **Learning > Learning Statements** | `/Admin/learning/statements` | `ReadAllLearningStatements` |
 | **Learning > External Tools** | `/Admin/learning/external-tools` | `ManageExternalTools` |
 | Package item editor | **Import a package** at `/Admin/learning/packages/{contentItemId}/upload` | `ImportLearningPackages` + edit the item |
@@ -159,9 +159,9 @@ Platform endpoints to give the tool: issuer (site Base URL), `/learning/lti/auth
 
 | Step | Carries | Deployment step |
 |---|---|---|
-| `LearningExternalTools` | `Tools` by `ItemId`, including `SubjectSalt` so tool-side ids stay stable; the OpenID applications move with Orchard Core's OpenID application step | **External tools** (category Learning) |
-| `LearningPackageRuntimeStates` | `States` (learner by `UserName`, `EnrollmentId`, `PackageItemId`, `CourseId`, `Standard`, SCORM 2004 `Attempts` and `Cmi2004`); imported only into an enrollment of the named person in the named course, with values valid for the standard | **Learning package runtime states (learner records)**, opt-in, **Export learner records** |
-| `LearningStatements` | `Statements` of `{ Statement, Voided, ClientId, AuthorityKey }`; keeps id, `stored` and `authority`, skips identical statements, reports different ones | **Learning statements (learner records)**, opt-in, **Export learner records** |
+| `LearningExternalTools` | `Tools` by `ItemId`, including `SubjectSalt` so tool-side ids stay stable; the OpenID applications move with Orchard Core's OpenID application step | **External Tools** (category Learning) |
+| `LearningPackageRuntimeStates` | `States` (learner by `UserName`, `EnrollmentId`, `PackageItemId`, `CourseId`, `Standard`, SCORM 2004 `Attempts` and `Cmi2004`); imported only into an enrollment of the named person in the named course, with values valid for the standard | **Learning Package Runtime States (Learner Records)**, opt-in, **Export learner records** |
+| `LearningStatements` | `Statements` of `{ Statement, Voided, ClientId, AuthorityKey }`; keeps id, `stored` and `authority`, skips identical statements, reports different ones | **Learning Statements (Learner Records)**, opt-in, **Export learner records** |
 
 Package items export as content, but the package file does not: import it again on the target site.
 
@@ -235,4 +235,4 @@ public sealed class LtiScoreLogger : ILtiScoreObserver
 - **LTI client id refused when saving**: another OpenID application not made by External Tools already uses it.
 - **Tool scores do not reach the gradebook**: only `FullyGraded` scores on a line item bound to an External tool item count.
 
-Related skills: `orchardcore-learning`, `orchardcore-learning-certifications`, `orchardcore-openid`, `orchardcore-secrets`, `orchardcore-rate-limits`.
+Related skills: `orchardcore-learning`, `orchardcore-learning-certifications`, `orchardcore-learning-assessments`, `orchardcore-openid`, `orchardcore-secrets`, `orchardcore-rate-limits`.

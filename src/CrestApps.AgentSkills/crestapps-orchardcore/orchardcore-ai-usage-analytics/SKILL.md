@@ -55,7 +55,7 @@ no voice summary and the Report Builder data sets below are not listed.
 | **Completions** | Chat completions that belong to a chat session or chat interaction: calls, sessions, interactions, tokens, average latency, **Est. cost** | **User and model**, **Model**, **Deployment**, **AI profile**, **Connection** |
 | **Voice** | One summary per automated AI call: calls, AI, caller and silence minutes, average call, handoff rate, barge-ins, text and audio tokens, answer and model latency | **Deployment (model)**, **AI profile**, **Campaign**, **Channel**, **Engine**, **Day** |
 
-Filters are a **Date range** (site time zone; the report starts on **All Time** through
+Filters are a **Date range** (site time zone; the report starts on **All time** through
 `IReport.DefaultDateRange`) and an optional **AI profile**; requests that belong to no profile, such as
 indexing, drop out while a profile is selected.
 
@@ -73,7 +73,7 @@ requests also keep the sample rate, audio format, speed, pitch, voice and langua
 | Category (`ContextType`) | Source |
 | --- | --- |
 | Chat sessions, Chat interactions | Set by the chat surfaces |
-| `Sms`, `Voice`, `Api`, `Workflow`, `A2A`, `Tickets` | `AIUsageCategories` in `CrestApps.OrchardCore.AI.Core` (`A2A` is `AIUsageCategories.AgentToAgent`; `Tickets` is the help desk assistant: triage and suggested replies) |
+| `Sms`, `Voice`, `Email`, `Api`, `Workflow`, `A2A`, `Tickets` | `AIUsageCategories` in `CrestApps.OrchardCore.AI.Core` (`A2A` is `AIUsageCategories.AgentToAgent`; `Email` is automated email conversations; `Tickets` is the help desk assistant: triage and suggested replies) |
 
 Purposes come from CrestApps.Core `AIUsagePurposes` (`Conversation`, `Planning`, `SearchQueryGeneration`,
 `Retrieval`, `Indexing`, `TitleGeneration`, `SubAgent`, `DataExtraction`, `PostSessionProcessing`,
@@ -174,7 +174,7 @@ review that concludes a call runs on the call's chat session, so its tokens coun
 
 ## Deployment pricing and estimated cost
 
-Each deployment carries its prices on a **Pricing** card (**Artificial Intelligence > Deployments > Edit**),
+Each deployment carries its prices on a **Pricing** card (the deployment editor under **Artificial Intelligence > Deployments**),
 stored as CrestApps.Core's `AIDeploymentPricing`: a `Currency` (default `USD`) and `Prices`, each an
 `AIDeploymentPrice` with `Meter`, `Amount`, `Per` (the base units the amount is for), optional `CountName`
 (for `AdditionalCount`), `AboveInputTokens` (a long-context price that replaces the regular one above that

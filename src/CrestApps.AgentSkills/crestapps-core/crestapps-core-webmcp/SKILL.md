@@ -60,8 +60,10 @@ Without the suite builder: `services.AddCoreAIWebMcp().AddCoreAIWebMcpPageTools<
 
 | `WebMcpOptions` | Default | Meaning |
 |---|---|---|
-| `ExposeAllTools` | `false` | Every selectable tool and tool instance; system and hidden tools are never given |
-| `Tools` | empty | Names given when `ExposeAllTools` is `false`, case-insensitive |
+| `ExposeAllTools` | `false` | Every selectable tool and tool instance except `Destructive` and `Security` tools and tools that require an approval; system and hidden tools are never given |
+| `Tools` | empty | Names given, case-insensitive, also matched by a tool's aliases. With `ExposeAllTools` on, it only decides which destructive, security and approval tools are given |
+
+A browser agent calls a tool directly and cannot approve a call, so a tool that requires an approval (`.RequireApproval()`, or `.AsExternal()` without `.RequireApproval(false)`) runs without one once `Tools` names it. Each tool in the endpoint's list has a `kind` value (`read`, `write`, `destructive`, `external` or `security`, `WebMcpToolDescriptor.Kind`) when its registration sets one. A tool is listed for a user only when `IAIToolAccessEvaluator` authorizes its name or an alias that carries access. The sample settings page stores an empty `Tools` list while **Give all tools and tool instances** is ticked; to give a destructive or security tool, untick it and pick tools by name.
 
 WebMCP adds no tools of its own: the source is the same tool catalog (`AddCoreAITool<T>()`) and tool instances. `DefaultWebMcpAccessEvaluator` allows every signed-in user; replace it to require a role or permission:
 
@@ -144,7 +146,7 @@ Built-in page tools:
 1. Before each message, `ai-chat.js` reads `getTools()` and, when the list changed, calls the hub's `SetPageTools(WebMcpPageToolDescriptor[])`. It leaves out the AI tools `webmcp.js` registered, because the server already has those.
 2. `IWebMcpPageToolRegistry` keeps the tools per connection after `WebMcpPageToolValidator` checks them: at most 64, names matching `^[A-Za-z0-9_.-]{1,128}$`, descriptions up to 2,000 characters, object schemas up to 16 KB. `ClearPageTools()` and a closed connection forget them.
 3. `AIChatResponseHandler` puts the connection id in `AICompletionContextKeys.ChatConnectionId`.
-4. The page-tool registry provider adds a `WebMcpPageToolFunction` per tool when the session's profile has `WebMcpProfileSettings.AllowPageTools`. A tool with `consequentialHint` is offered in an AG-UI run (the chat UI's default, see `crestapps-core-ag-ui`) as a tool that requires approval, so each call waits for the user's **Allow** or **Deny**; with `AllowConsequentialPageTools` it runs without asking. Other chat runs offer it only when `AllowConsequentialPageTools` is on.
+4. The page-tool registry provider adds a `WebMcpPageToolFunction` per tool when the session's profile has `WebMcpProfileSettings.AllowPageTools`. A tool with `consequentialHint` is offered in an AG-UI run (the chat UI's default, see `crestapps-core-ag-ui`) as a tool that requires approval, so each call waits for the user's **Allow** or **Deny**; with `AllowConsequentialPageTools` it runs without asking. While that switch is off the tool has an approval floor (`ToolRegistryEntry.ApprovalFloor`), so no profile approval policy lets it run unasked. Other chat runs offer it only when `AllowConsequentialPageTools` is on.
 5. A call invokes the client method `ExecutePageTool` (`WebMcpConstants.ExecutePageToolMethod`) with SignalR client results and returns `{ text, isError }` (`WebMcpPageToolResult`) within `WebMcpPageToolOptions.ToolCallTimeout` (60 s). For a page tool that `webmcp-page-tools.js` registered in the same window, the tab runs the tool's own `execute` (found with `CrestAppsWebMcpPageTools.getRegisteredTool(modelContext, name)`), so the model reads the tool's real failure message (for example a 404 from `page_navigate`) instead of WebMCP's generic "Tool execution failed". Every other tool (third-party, frames, a tool registered first under a page tool's name) runs through `executeTool()`.
 
 In an AG-UI run on the chat hub, `page_navigate` ends the turn: the turn is saved with `ChatTurnToolActivity.ContinuesOnNextPage`, and the chat on the opened page continues it with that page's tools (`forwardedProps.continueRun`), up to five pages in a row. See `crestapps-core-ag-ui`.

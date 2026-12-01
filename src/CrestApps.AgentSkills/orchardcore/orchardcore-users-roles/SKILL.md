@@ -341,7 +341,9 @@ See `orchardcore-rate-limits` to tune them.
 ### Roles Admin
 
 - `ViewRoles` (implied by `ManageRoles`) gives read-only access to the roles list and a role's permissions.
-- The role Create page has **Save & Configure** to go straight to the permission editor; the Edit page has **Save and continue**.
+- The role Create page has **Save & configure** to go straight to the permission editor; the Edit page has **Save and continue**.
+- The Create, Edit and Clone role pages render `Model.Editor` built by drivers of `CreateRoleViewModel`, `EditRoleViewModel` and `CloneRoleViewModel`: a **General** card (`CreateRoleGeneral_Edit`, `EditRoleGeneral_Edit`, `CloneRoleGeneral_Edit`) and, on Edit and Clone, a **Permissions** card (`RolePermissions_Edit`). Overrides of the old page views must render `Model.Editor`; another module can add a card with a `DisplayDriver<EditRoleViewModel>` (see `orchardcore-admin-edit-views`).
+- The **Search permissions** box of the permissions editor stays visible (sticky) while scrolling, and shows **Your search returned no results.** when nothing matches.
 - System roles (`Administrator`, `Anonymous`, `Authenticated`) cannot be deleted, and `Administrator` cannot be edited.
 - Permission descriptions are translated with PO files; only context-free descriptions, templated permissions such as "Edit Article", and categories use Data Localization.
 

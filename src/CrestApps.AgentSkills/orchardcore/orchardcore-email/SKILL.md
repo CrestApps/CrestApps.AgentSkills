@@ -334,3 +334,9 @@ or `Html`. Keep provider configuration outside the workflow definition.
 - SMTP and Azure credentials can reference secrets (`PasswordSecretName`,
   `ConnectionStringSecretName`); saved credentials keep working, and
   configuration credentials log `LegacySecretConfiguration`.
+
+## Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Workflows: Send an Email When Content Is Published](https://www.youtube.com/watch?v=1VGSI2vwPqg)

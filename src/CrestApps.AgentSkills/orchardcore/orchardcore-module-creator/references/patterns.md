@@ -344,6 +344,7 @@ When building admin CRUD for custom models (not content items), use `DisplayDriv
 ### Custom Model Display Driver
 
 ```csharp
+using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
 
@@ -351,6 +352,13 @@ namespace YourModule.Drivers;
 
 internal sealed class YourModelDisplayDriver : DisplayDriver<YourModel>
 {
+    internal readonly IStringLocalizer S;
+
+    public YourModelDisplayDriver(IStringLocalizer<YourModelDisplayDriver> stringLocalizer)
+    {
+        S = stringLocalizer;
+    }
+
     public override Task<IDisplayResult> DisplayAsync(YourModel model, BuildDisplayContext context)
     {
         return CombineAsync(
@@ -366,7 +374,7 @@ internal sealed class YourModelDisplayDriver : DisplayDriver<YourModel>
         return Initialize<YourModelViewModel, YourModel>("YourModelFields_Edit", static (m, model) =>
         {
             m.DisplayText = model.DisplayText;
-        }, model).Location("Content:1");
+        }, model).Location(l => l.Zone("Content", "1").Card(S["General"], "10"));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(YourModel model, UpdateEditorContext context)
@@ -383,7 +391,7 @@ internal sealed class YourModelDisplayDriver : DisplayDriver<YourModel>
 
 For `DisplayDriver<TModel>`, Orchard Core resolves a **root shape** per display type. If the wrapper template is missing, you get:
 
-```
+```text
 InvalidOperationException: The shape type 'YourModel_Edit' is not found
 ```
 
@@ -398,6 +406,8 @@ InvalidOperationException: The shape type 'YourModel_Edit' is not found
 2. **`Views/YourModel.SummaryAdmin.cshtml`** — root wrapper for admin list items:
 
 ```cshtml
+@using OrchardCore.Admin
+
 <div class="row g-0">
     <div class="col-lg col-12 title d-flex align-items-center">
         <div class="summary">
@@ -425,10 +435,8 @@ InvalidOperationException: The shape type 'YourModel_Edit' is not found
     </div>
     <div class="col-lg-auto col-12 d-flex justify-content-end align-items-center">
         <div class="actions">
-            @if (Model.Actions != null)
-            {
-                @await DisplayAsync(Model.Actions)
-            }
+            @* Renders the Actions and ActionsMenu zones in the configured actions layout (Buttons or Menu). *@
+            @await DisplayAsync(await Factory.CreateAdminListActionsAsync((IShape)Model))
         </div>
     </div>
 </div>
@@ -438,7 +446,7 @@ InvalidOperationException: The shape type 'YourModel_Edit' is not found
 
 | Shape name in driver | Template file |
 |-----|------|
-| `YourModelFields_Edit` | `Views/YourModelFields.Edit.cshtml` |
+| `YourModelFields_Edit` | `Views/YourModelFields.Edit.cshtml` (`ocat-*` rows only; its **General** card comes from the location) |
 | `YourModel_Fields_SummaryAdmin` | `Views/Items/YourModel.Fields.SummaryAdmin.cshtml` |
 | `YourModel_Buttons_SummaryAdmin` | `Views/Items/YourModel.Buttons.SummaryAdmin.cshtml` |
 | `YourModel_DefaultMeta_SummaryAdmin` | `Views/Items/YourModel.DefaultMeta.SummaryAdmin.cshtml` |

@@ -282,6 +282,14 @@ The Liquid `Culture` object lists the site cultures:
   query to emit localized URLs with alternates.
 - GraphQL exposes `localizationPart { culture localizationSet localizations { contentItemId } }`
   on content types with the part.
+- The **Localization Set Content Picker** field (`LocalizationSetContentPickerField`) is a
+  `bootstrap-select` picker in 4.0, like the content picker (see `orchardcore-content-fields`);
+  update overrides of `LocalizationSetContentPickerField.Edit.cshtml` from the new view.
+- The settings editors place their fields in a **General** card (see `orchardcore-admin-edit-views`).
+- The admin culture picker of the top bar (`AdminCulturePicker.cshtml`, OrchardCore.Localization)
+  renders each language as a `<button type="button" class="language-menu-item dropdown-item" data-language-value="...">`
+  instead of a `<div>`, so it is keyboard and screen reader accessible, and no longer overflows the
+  top bar on small screens. Overrides should keep the `language-menu-item` class and `data-language-value`.
 
 ## Upgrading from 3.x
 

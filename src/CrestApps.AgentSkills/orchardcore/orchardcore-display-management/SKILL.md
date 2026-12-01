@@ -27,7 +27,8 @@ model ──display drivers──▶ shapes ──placement──▶ zones ─�
 | Reposition or hide a shape someone else built | `placement.json` |
 | Move a shape to a layout zone | `placement.json` (`place` starting with `/`) |
 | Swap the template, add alternates or wrappers | `placement.json` (`shape`, `alternates`, `wrappers`) or a shape table provider |
-| Lay out an admin editor in tabs, cards, columns | `placement.json` groupings or the driver's `.Location(...)` |
+| Lay out an admin editor in tabs, cards, columns | `placement.json` groupings or the driver's `.Location(...)` (every admin form groups its fields in cards: `.Location(l => l.Zone("Content", "1").Card(S["General"], "10"))`) |
+| Build the form of an admin page editing a view model | `IDisplayManager<TViewModel>.BuildEditorAsync`/`UpdateEditorAsync` and a `DisplayDriver<TViewModel>`, rendered with `@await DisplayAsync(Model.Editor)` |
 | Produce a new shape from your part, field, or model | A display driver |
 | Read and validate posted editor values | A display driver (`UpdateAsync`) |
 
@@ -322,6 +323,13 @@ Example driver:
 ```csharp
 internal sealed class CampaignActionDisplayDriver : DisplayDriver<CampaignAction>
 {
+    internal readonly IStringLocalizer S;
+
+    public CampaignActionDisplayDriver(IStringLocalizer<CampaignActionDisplayDriver> stringLocalizer)
+    {
+        S = stringLocalizer;
+    }
+
     public override Task<IDisplayResult> DisplayAsync(CampaignAction model, BuildDisplayContext context)
     {
         return CombineAsync(
@@ -337,7 +345,7 @@ internal sealed class CampaignActionDisplayDriver : DisplayDriver<CampaignAction
         {
             viewModel.Name = model.Name;
         }, model)
-        .Location("Content:1");
+        .Location(l => l.Zone("Content", "1").Card(S["General"], "10"));
 }
 ```
 
@@ -377,13 +385,15 @@ Summary admin wrapper with zones:
 </div>
 ```
 
-Admin rows render their `Actions` and `ActionsMenu` zones through `CreateAdminListActionsAsync` (`OrchardCore.Admin` namespace) rather than `DisplayAsync(Model.Actions)`, so **Settings → Admin → Actions layout** applies; see `orchardcore-admin-lists`.
+Admin rows render their `Actions` and `ActionsMenu` zones through `CreateAdminListActionsAsync` (`OrchardCore.Admin` namespace) rather than `DisplayAsync(Model.Actions)`, so **Settings → Admin → Appearance → Actions layout** applies; see `orchardcore-admin-lists`.
+
+The edit wrapper renders `Model.Content` through the zone shapes, which group the shapes placed in cards: a `CardContainer` shape holds one `Card` shape (`GroupingViewModel`) per card name, rendered by the admin theme as a `<fieldset>` titled by its `<legend>`. Since 4.0 a zone whose shapes are all in a single card renders that card too (it used to ignore it), and shapes placed in no card render as they are. An admin page editing a view model builds this editor with `IDisplayManager<TViewModel>.BuildEditorAsync(model, updater, isNew)` (and `UpdateEditorAsync` on post) into a `[BindNever] IShape Editor` property and renders `@await DisplayAsync(Model.Editor)`; see `orchardcore-admin-edit-views`.
 
 Child shape file-name mapping:
 
 - `CampaignAction_Fields_SummaryAdmin` → `Views/Items/CampaignAction.Fields.SummaryAdmin.cshtml`
 - `CampaignAction_Buttons_SummaryAdmin` → `Views/Items/CampaignAction.Buttons.SummaryAdmin.cshtml`
-- `CampaignActionFields_Edit` → `Views/CampaignActionFields.Edit.cshtml`
+- `CampaignActionFields_Edit` → `Views/CampaignActionFields.Edit.cshtml` (rows only; the **General** card comes from the location)
 
 ### Placing Shapes in Zones
 
@@ -575,7 +585,7 @@ Liquid shape templates are rendered by `LiquidShapeTemplateViewEngine` with Flui
 - Display types do not inherit placement: `SummaryAdmin` locations do not reach `SummaryAdminGrid`.
 - Shapes with the same position keep registration order, which is not predictable across modules; use distinct positions when order matters.
 - A shape placed in a zone the parent template never renders is silently dropped. Check the wrapper template first when a shape disappears.
-- Enable **Write shape debug information** to see the actual shape type and the winning template binding of every fragment before writing placement or overrides, or use **Inspect Content** from the Shape Tracing feature for a content item (see `orchardcore-assisted-templates`).
+- Enable **Write shape debug information** to see the actual shape type and the winning template binding of every fragment before writing placement or overrides, or use **Inspect content** from the Shape Tracing feature for a content item (see `orchardcore-assisted-templates`).
 
 ## Upgrading from 3.x
 
@@ -584,3 +594,4 @@ Liquid shape templates are rendered by `LiquidShapeTemplateViewEngine` with Flui
 - Initializer delegates are `ValueTask`-based: `new ShapeResult(type, builder, Func<IShape, ValueTask>)` and `Dynamic(type, Func<dynamic, ValueTask>)` replace the former `Func<..., Task>` parameters. Async lambdas compile unchanged; explicit `Task`-returning method groups must return `ValueTask`.
 - Inject `IOptionsMonitor<ShapeRenderingOptions>` instead of `IOptions<ShapeRenderingOptions>`.
 - Lists returned by the content handler and display driver resolvers are shared for the scope; copy them before mutating.
+- Admin editor shapes declare their card in their location (`.Card(S["..."], "10")`), and a single card is now rendered as a card. Several shipped editor shapes were split into one shape per card (for example `Settings_Edit__Site`), and admin pages editing a view model render `Model.Editor`; re-check overrides of those templates and page views.

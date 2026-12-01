@@ -124,6 +124,8 @@ msgid "Manage teams"
 msgstr "Gérer les équipes"
 ```
 
+`Permission.Description` and `PermissionTemplate.Description` are `[JsonIgnore]`: a source is never serialized, so the description is not part of a permission's JSON (an API response or a cached permission carries `Name`, `Category`, `ImpliedBy` and `IsSecurityCritical`, not the description). Read descriptions from the permission providers in code.
+
 Typed descriptions are not listed in Data Localization; context-free descriptions, permissions built from templates (for example "Edit Article"), and categories still are. `orchardcore-localization-source` covers the API, the Data Localization interaction, and migration in detail.
 
 ### Dynamic Permission Templates

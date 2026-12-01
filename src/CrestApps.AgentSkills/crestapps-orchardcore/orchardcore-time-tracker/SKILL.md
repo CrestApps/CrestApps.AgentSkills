@@ -212,7 +212,7 @@ When the time clock starts, every activity code gets a stage (one with the same 
 | Symptom | Check |
 |---|---|
 | "Clock in" refused on My Time | Another clock keeps this person (the Workforce time clock); use its buttons, or remove the team's time clock policy. |
-| Entry can't be edited or removed | It has `ManagedBy`; correct the punch (Workforce > Time Management > Timesheets) and the clock syncs it again. |
+| Entry can't be edited or removed | It has `ManagedBy`; correct the punch (**Workforce > Time Management > Timesheets**) and the clock syncs it again. |
 | Update or delete refused | A reason is required, the change would overlap another entry, the time is in the future, or the entry is billed on an invoice (take the line off or void the invoice first). |
 | `InsertAsync` refused | The entry overlaps time of its own source (another ticket's) or a `ManagedBy` entry, has no end, or ends in the future. |
 | Old entries have no `ChargedTo` | The **TimeTracker.ChargeEntries** resumable step runs a page at a time; entries no resolver knows stay uncharged. |

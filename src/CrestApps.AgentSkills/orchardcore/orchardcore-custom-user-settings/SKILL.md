@@ -75,12 +75,12 @@ public sealed class Migrations : DataMigration
         await _contentDefinitionManager.AlterPartDefinitionAsync("UserProfile", part => part
             .WithField("FirstName", field => field
                 .OfType("TextField")
-                .WithDisplayName("First Name")
+                .WithDisplayName("First name")
                 .WithPosition("0")
             )
             .WithField("LastName", field => field
                 .OfType("TextField")
-                .WithDisplayName("Last Name")
+                .WithDisplayName("Last name")
                 .WithPosition("1")
             )
             .WithField("Bio", field => field
@@ -142,7 +142,7 @@ After creation, each custom user settings section appears as a tab when editing 
               "Name": "FirstName",
               "Settings": {
                 "ContentPartFieldSettings": {
-                  "DisplayName": "First Name",
+                  "DisplayName": "First name",
                   "Position": "0"
                 }
               }
@@ -152,7 +152,7 @@ After creation, each custom user settings section appears as a tab when editing 
               "Name": "LastName",
               "Settings": {
                 "ContentPartFieldSettings": {
-                  "DisplayName": "Last Name",
+                  "DisplayName": "Last name",
                   "Position": "1"
                 }
               }
@@ -355,13 +355,20 @@ public sealed class UserProfile
 ```csharp
 public sealed class UserProfileDisplayDriver : SectionDisplayDriver<User, UserProfile>
 {
+    internal readonly IStringLocalizer S;
+
+    public UserProfileDisplayDriver(IStringLocalizer<UserProfileDisplayDriver> stringLocalizer)
+    {
+        S = stringLocalizer;
+    }
+
     public override IDisplayResult Edit(User model, UserProfile section, BuildEditorContext context)
     {
         return Initialize<UserProfileViewModel, UserProfile>("UserProfile_Edit", static (viewModel, section) =>
         {
             viewModel.DisplayName = section.DisplayName;
             viewModel.Location = section.Location;
-        }, section).Location("Content:5#Profile");
+        }, section).Location(l => l.Zone("Content", "5").Card(S["Profile"], "50"));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(User model, UserProfile section, UpdateEditorContext context)
@@ -389,6 +396,8 @@ public sealed class Startup : StartupBase
     }
 }
 ```
+
+The user editor groups its fields in cards (**Account**, **Password**, **Regional settings**, ...), so give the section's editor shape its own card; the view renders `ocat-*` rows only (see `orchardcore-admin-edit-views`). Custom user settings content types keep rendering as their own tab, since they are content item editors.
 
 ### View Model (Not Sealed)
 

@@ -69,17 +69,17 @@ Override a single shape with a template such as `AuditTrailEventCategory.Summary
 
 | Feature | Description |
 |---------|-------------|
-| **Date Range Filter** | Filter events to a specific time period (`date:` term). |
-| **Category Filter** | Filter by event category (`category:` term, e.g. Content, User). |
-| **Event Filter** | Filter by event name (`event:` term). |
-| **User Filters** | Bare text searches the user name (`username` default term); `userid:` filters by user ID. |
-| **Correlation ID** | `id:` lists every event of one correlation ID, such as one content item. |
-| **Sorting** | Sort entries with the `sort:` term. |
-| **Version Link** | Click to view the read-only editor of a content item at that version. |
-| **Display Text Link** | Click to edit the latest version of the content item. |
-| **View Button** | View the content item at the recorded version. |
-| **Restore Button** | Restore a content item to a previous version (creates a draft). |
-| **Details Link** | View detailed event information, including textual diffs for content events. |
+| Date range filter | Filter events to a specific time period (`date:` term). |
+| Category filter | Filter by event category (`category:` term, e.g. Content, User). |
+| Event filter | Filter by event name (`event:` term). |
+| User filters | Bare text searches the user name (`username` default term); `userid:` filters by user ID. |
+| Correlation ID | `id:` lists every event of one correlation ID, such as one content item. |
+| Sorting | Sort entries with the `sort:` term. |
+| Version link | Click to view the read-only editor of a content item at that version. |
+| Display text link | Click to edit the latest version of the content item. |
+| **View** button | View the content item at the recorded version. |
+| **Restore** button | Restore a content item to a previous version (creates a draft). |
+| **Details** link | View detailed event information, including textual diffs for content events. |
 
 ### Adding a Custom Admin List Filter
 
@@ -193,10 +193,10 @@ Configure at **Settings** → **Audit Trail**:
 
 | Setting | Description |
 |---------|-------------|
-| **Event Recording** | Enable or disable recording for specific event types. |
-| **Client IP Logging** | When enabled, the client IP address is included in audit trail events. Requires GDPR/privacy compliance. |
-| **Trimming** | Configure retention period for audit events. Disable trimming to keep events indefinitely. |
-| **Content Tab** | Select which content types should have their events recorded. |
+| **Events** tab, **Events** card (**Events to record**) | Enable or disable recording for specific event types. |
+| **Events** tab, **Privacy** card (**Allow client IP address**) | When enabled, the client IP address is included in audit trail events. Requires GDPR/privacy compliance. |
+| **Trimming** tab, **Trimming task** card | **Retention period** (days) for audit events; **Disable trimming task** keeps events indefinitely. |
+| **Content** tab, **Content types** card | Select which content types should have their events recorded. |
 
 ### Audit Trail Settings Recipe
 
@@ -380,3 +380,11 @@ Only events for selected content types will be recorded, reducing noise in the a
 - Set a reasonable trimming period (e.g., 90–365 days) to manage database size.
 - Use the Details/Diff view to investigate content changes before restoring.
 - Custom event providers should use descriptive category and event names for easy filtering.
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Audit Trail: See Who Changed What and When](https://www.youtube.com/watch?v=oQmcZt6AfPo)
+- [Audit Trail Settings: Events, Retention and User Events](https://www.youtube.com/watch?v=USRg14mPtHI)
+- [Audit Trail: Compare and Restore Content Versions](https://www.youtube.com/watch?v=KI6OK55KCH8)

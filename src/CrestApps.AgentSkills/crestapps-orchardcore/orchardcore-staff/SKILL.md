@@ -281,7 +281,7 @@ Workforce's `WorkerProfile`, `IWorkerManager`, `WorkerQuery`, `WorkerStatus` and
 | Name or email edits on the staff editor are refused or ignored | The staff member is linked to a user; change them on the user account. |
 | The user picker on the staff editor doesn't offer a user | That user is already linked to another staff member (`StaffUnlinked` audience). |
 | A capability is missing from the editor or a picker | It's turned off under **Staff > Capabilities**, or the module that registers it is off. |
-| Pickers still offer every user | **Settings > Staff > Offer only staff where people are assigned work** is off (by design, until staff are set up). |
+| Pickers still offer every user | **Offer only staff where people are assigned work** on **Settings > Staff** is off (by design, until staff are set up). |
 | A manager can't see someone | They are not `Manager`/`Scheduler` of the person's team (or a parent team) and the person doesn't report to them. |
 | Teams card or team filter missing | The Teams feature is off. |
 | Recipe dropped teams | Teams is off, or the `teamName` doesn't exist (reported as an error). |

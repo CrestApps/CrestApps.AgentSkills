@@ -21,7 +21,7 @@ You are an Orchard Core expert. Generate admin dashboard widgets, content types,
 - To create a widget content type, set its stereotype to `DashboardWidget`.
 - `DashboardPart` is added automatically to every `DashboardWidget` type and stores `Position`, `Width`, and `Height`.
 - `Position`, `Width`, and `Height` are `double` values (defaults `0`, `1.0`, `1.0`). The grid has 6 columns on large screens (3 on tablets, 1 on phones), so a `Width` of `1` is one sixth and `6` is the full width; use whole numbers from 1 to 6 for `Width` and `Height`.
-- In **Manage Dashboard** mode, drag a widget by its handle to change its `Position` and resize it to change `Width` and `Height`; both the latest and published versions are updated.
+- In **Manage dashboard** mode, drag a widget by its handle to change its `Position` and resize it to change `Width` and `Height`; both the latest and published versions are updated.
 - `ManageAdminDashboard` permission is required to manage (add/edit/arrange/remove) widgets; it implies `AccessAdminDashboard`.
 - `AccessAdminDashboard` permission is required for users without `ManageAdminDashboard` to view the dashboard. By default it is granted to Editor, Moderator, Author, and Contributor; Administrator has both.
 - Users with only `AccessAdminDashboard` also need `ViewContent` or the applicable per-content-type view permission to see a widget.
@@ -267,8 +267,8 @@ public sealed class StatsDashboardMigrations : DataMigration
 
 1. Log in with a user that has the `ManageAdminDashboard` permission.
 2. Navigate to the admin dashboard (`/admin`).
-3. Click the **Manage Dashboard** button.
-4. Click **Add Widget** and select your dashboard widget content type.
+3. Click the **Manage dashboard** button.
+4. Click **Add widget** and select your dashboard widget content type.
 5. Fill in the form, set Position, Width, and Height, then click **Publish**.
 
 ### Dashboard Breadcrumb Ancestor

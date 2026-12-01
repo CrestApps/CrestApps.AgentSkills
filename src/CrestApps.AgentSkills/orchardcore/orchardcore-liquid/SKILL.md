@@ -458,3 +458,11 @@ also an `IFluidOutput`, so a block can render its statements into it, and its
 
 See [references/liquid-examples.md](references/liquid-examples.md) for layout,
 content, and zone examples.
+
+## Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Liquid: Objects, Filters and Tags in Orchard Core](https://www.youtube.com/watch?v=CnTlbB-g9EE)
+- [Liquid: Display Content Items, Shapes and Zones](https://www.youtube.com/watch?v=LqerV-y6Rpc)
+- [Liquid Part and Liquid Field: Content That Runs Templates](https://www.youtube.com/watch?v=VEhtOhVEmu8)

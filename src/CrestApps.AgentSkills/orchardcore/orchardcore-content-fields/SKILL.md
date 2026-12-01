@@ -1,6 +1,6 @@
 ---
 name: orchardcore-content-fields
-description: Skill for adding and configuring common Orchard Core content fields. Covers field settings, TextField minimum and maximum length, the new LiquidField, HTML and Markdown field rendering and sanitization, supported editor options, display modes, custom field editors as ES modules, and migration patterns. Use this skill when requests mention Orchard Core Content Fields, Add and Configure Content Fields, General Pattern for Adding a Field, TextField, TextField Settings, TextField Editors or closely related Orchard Core work. Strong matches include work with OrchardCore.Taxonomies, OrchardCore.ContentLocalization, OrchardCore.Application.Cms.Targets, FieldSettings, HtmlFieldSettings, MarkdownFieldSettings, LiquidField, TextFieldSettings, MinLength, MaxLength, NumericFieldSettings, ContentPartFieldSettings, WithField, WithSettings, TextField, TextFieldPredefinedListEditorSettings.
+description: Skill for adding and configuring common Orchard Core content fields. Covers field settings, TextField minimum and maximum length, the new LiquidField, HTML and Markdown field rendering and sanitization, supported editor options, display modes, custom field editors as ES modules, field templates that render the field name, DetailAdmin field templates, the bootstrap-select content, user, localization set and multi text pickers, and migration patterns. Use this skill when requests mention Orchard Core Content Fields, Add and Configure Content Fields, General Pattern for Adding a Field, TextField, TextField Settings, TextField Editors or related Orchard Core work. Strong matches include OrchardCore.ContentFields, OrchardCore.Taxonomies, OrchardCore.ContentLocalization, FieldSettings, HtmlFieldSettings, MarkdownFieldSettings, LiquidField, TextFieldSettings, NumericFieldSettings, ContentPartFieldSettings, WithField, WithSettings, TextFieldPredefinedListEditorSettings.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -400,7 +400,7 @@ References other content items.
 | `DisplayAllContentTypes` | bool | `false` | Whether to show all content types in the picker. |
 | `DisplayedContentTypes` | string[] | `[]` | Content types to display in the picker. |
 | `DisplayedStereotypes` | string[] | `[]` | Stereotypes to filter displayed content types. |
-| `Placeholder` | string | `""` | Placeholder text. |
+| `Placeholder` | string | `""` | Placeholder of the search list (4.0 shows it in the picker; defaults to **Type to search**). |
 | `TitlePattern` | string | `"{{ Model.ContentItem \| display_text }}"` | Liquid pattern for the displayed title. |
 
 ### ContentPickerField Migration
@@ -719,6 +719,38 @@ For related content-part and route configuration, see `orchardcore-content-parts
 
 ---
 
+## Field Templates Render the Field Name (4.0)
+
+The default display templates of the content fields render the localized display name of the field next to its value, so every field is labeled the same way:
+
+```cshtml
+<div class="field field-type-textfield field-name-@name">
+    <span class="name">@localizedFieldName</span>
+    <span class="value">@Model.Text</span>
+</div>
+```
+
+- Applies to the **Boolean**, **Date**, **Date Time**, **Html**, **Link**, **Liquid**, **Markdown**, **Media**, **Numeric**, **Text**, **Time**, **Youtube**, **Geo Point** and **Taxonomy** fields and the **Tags** display mode, which used to render the value alone. The **Media** field name is now localized like the others (`IDataLocalizer` with `DataLocalizationContext.ContentField(partName)`).
+- New `{FieldType}.DetailAdmin.cshtml` templates (plus `TextField-Header.Display.DetailAdmin.cshtml`, `TaxonomyField-Tags.Display.DetailAdmin.cshtml` and `UserPickerField-UserNames.Display.DetailAdmin.cshtml`) render fields placed in the `DetailAdmin` display type as admin rows: `ocat-wrapper` with an `ocat-label` caption and the value in `ocat-end`.
+- Where a theme or template must render a field without its name (for example a widget's body), override the field template, for instance with a `{PartType}-{FieldName}` alternate such as `Paragraph-Content.liquid` (TheBlogTheme and TheAgencyTheme do this for `RawHtml-Content` and `Paragraph-Content`). The HTML field view model already holds sanitized HTML:
+
+```liquid
+<div class="field field-type-htmlfield field-name-paragraph-content">
+    {{ Model.Html | raw }}
+</div>
+```
+
+## Pickers Use bootstrap-select (4.0)
+
+The **Content Picker**, **User Picker**, **Localization Set Content Picker** fields, the **Picker** editor of **Multi Text** and the **Tags** editor of **Taxonomy** no longer use Vue or `vue-multiselect`. Each renders a `<select>` configured with `bootstrap-select` `data-*` attributes; selected items are listed above the picker with their links, their *Not published* or *Not enabled* status, a remove button and drag-and-drop ordering, and items are searched on the server.
+
+- The `OrchardCore.ContentFields/Scripts/vue-multiselect-fields/vue-multiselect-fields.js` script was replaced by `OrchardCore.ContentFields/Scripts/picker-fields/picker-fields.js` (`depends-on="bootstrap-select, Sortable"`, `type="module"`).
+- Removed: the `vue-multiselect-created` and `vue-multiselect-userpicker-created` events and the `content-fields-multiselect-picker` and `content-fields-multitextfield-picker` JavaScript localization groups; the texts are localized in the views.
+- Overrides of `ContentPickerField.Edit.cshtml`, `UserPickerField.Edit.cshtml`, `LocalizationSetContentPickerField.Edit.cshtml` or `MultiTextField-Picker.Edit.cshtml` must be updated from the new views; the posted values are unchanged.
+- A custom picker follows the same pattern: a hidden input holding the values, a `<select>` with `data-live-search`, `data-show-selected-tags` and `data-open-options` as needed, the `source.data` and `source.search` options of `bootstrap-select` to load options from the server, and `<style asp-name="bootstrap-select" at="Head">` plus `<script asp-name="bootstrap-select" at="Foot">`.
+
+---
+
 ## Custom Field Editors
 
 Create `{FieldType}-{Editor}.Option.cshtml` (an `<option>` for the editor list)
@@ -774,6 +806,10 @@ items.
   `Field.Html` with `raw` must render the field shape or use `sanitize_html`.
 - AJAX-injected field editors are ES modules and the admin no longer ships
   jQuery implicitly; port custom editors as described above.
+- Field display templates render the field name (`<span class="name">`) before
+  the value; override the template where the name isn't wanted.
+- Picker editors use `bootstrap-select`; code that hooked the removed
+  `vue-multiselect-created` events must be rewritten against the new views.
 
 ---
 

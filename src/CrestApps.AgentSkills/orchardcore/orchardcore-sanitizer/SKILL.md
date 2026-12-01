@@ -175,7 +175,7 @@ To disable sanitization for a specific field or part:
 
 1. Navigate to the content type definition in the admin UI.
 2. Edit the field or part settings (e.g., `HtmlBodyPart`).
-3. Uncheck the **Sanitize Html** option.
+3. Uncheck the **Sanitize HTML** option.
 
 Or in a migration: `.WithSettings(new HtmlBodyPartSettings { SanitizeHtml = false })`.
 Only do this when every editor of the content type is trusted.
@@ -200,3 +200,9 @@ Only do this when every editor of the content type is trusted.
   sanitize it themselves.
 - Sanitizer configuration actions must be deterministic because of the new
   sanitized result cache.
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [HTML Sanitizer: Keep Unsafe Markup Out of Content](https://www.youtube.com/watch?v=6bJC0Vtr94s)

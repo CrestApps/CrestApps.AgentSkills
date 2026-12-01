@@ -56,8 +56,8 @@ Use `OrchardCore.AzureAI` and `CrestApps.OrchardCore.AI.Memory.AzureAI` for Azur
 ### Setup
 
 1. Create an embedding deployment that declares `textEmbedding` (see `orchardcore-ai-model-capabilities`).
-2. Go to **Search > Indexing** and add **AI Memory (Elasticsearch)** or **AI Memory (Azure AI Search)**, then pick the embedding deployment.
-3. In the **Memory** section of **Settings > Artificial Intelligence**, select the **Index profile** and the **Default top N** (1 to 20, default 5).
+2. Go to **Search > Indexes** and add **AI memory (Elasticsearch)** or **AI memory (Azure AI Search)**, then pick the embedding deployment.
+3. On the **Memory** card of **Settings > Artificial Intelligence**, select the **Index profile** and the **Default top N** (1 to 20, default 5).
 4. Turn on **Enable user memory** on the profiles that should remember (off by default).
 5. Optionally turn off **Enable preemptive memory retrieval** in the **General** section to keep the tools but skip the upfront memory search.
 
@@ -174,14 +174,14 @@ Each memory has a stable `name` (for example `preferred_name`), a `description` 
 1. `AIMemoryEntryHandler` collects created, updated, and deleted entries and adds one `ShellScope` deferred task per request.
 2. `AIMemoryIndexingService` loads the index named by `AIMemoryOptions.IndexProfileName`, embeds the memory with the index's deployment (`UseUsageLabels(purpose: AIUsagePurposes.Indexing)`), and builds an `AIMemoryEntryIndexDocument`.
 3. The provider `IDocumentIndexHandler` maps it to `memoryId`, `userId`, `name`, `description`, `content`, `updatedUtc`, and `embedding`, and the keyed `IDocumentIndexManager` writes it.
-4. Synchronizing the memory index from **Search > Indexing** rebuilds every memory into it (`SyncByIndexProfileIdsAsync`).
+4. Synchronizing the memory index from **Search > Indexes** rebuilds every memory into it (`SyncByIndexProfileIdsAsync`).
 5. Retrieval uses the keyed `IMemoryVectorSearchService`, always filtered to the current user.
 
 Because indexing hangs off the store lifecycle, memories written by admin actions, tools, or custom code stay in sync. This pattern is the template for `orchardcore-custom-indexing-elasticsearch` and `orchardcore-custom-indexing-azureai`.
 
 ### Clearing memory
 
-With `OrchardCore.Users` enabled, the user editor gets an **AI Memory** section with a **Danger zone** and **Clear saved AI memory** button, shown only when the viewer is authorized and the user has memories. It uses the standard admin confirmation dialog, then removes the records and their index documents.
+With `OrchardCore.Users` enabled, the user editor gets an **AI memory** card with a **Danger zone** and **Clear saved AI memory** button, shown only when the viewer is authorized and the user has memories. It uses the standard admin confirmation dialog, then removes the records and their index documents.
 
 | Permission | Meaning |
 |---|---|

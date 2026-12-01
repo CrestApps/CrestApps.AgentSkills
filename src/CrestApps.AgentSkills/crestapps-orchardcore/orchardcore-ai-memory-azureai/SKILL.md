@@ -19,7 +19,7 @@ and use the provider-managed profile mappings.
 
 - Enable the exact feature ID `CrestApps.OrchardCore.AI.Memory.AzureAI`.
 - Its manifest depends on `CrestApps.OrchardCore.AI.Memory`, `OrchardCore.Indexing`, and `OrchardCore.AzureAI`; the base AI Memory feature is enabled by dependency.
-- Create **AI Memory (Azure AI Search)** from **Search → Indexing**, select its embedding deployment, then choose it in **Settings → Artificial Intelligence → Memory**.
+- Create **AI memory (Azure AI Search)** from **Search > Indexes**, select its embedding deployment, then choose it on the **Memory** card of **Settings > Artificial Intelligence**.
 - Memory remains authenticated-user scoped even though all users can occupy a shared external index.
 - The backend registers `AzureAISearchMemoryVectorSearchService` as a keyed `IMemoryVectorSearchService` using `AzureAISearchConstants.ProviderName`.
 - Install the package in the web or startup project and store Azure endpoint and credential configuration securely.
@@ -32,7 +32,7 @@ and use the provider-managed profile mappings.
 | `AIMemoryAzureAISearchIndexProfileHandler` | Creates, updates, and normalizes Azure Search memory mappings. |
 | `AIMemoryAzureAISearchDocumentIndexHandler` | Builds Azure index documents from persisted memory records. |
 | `AzureAISearchMemoryVectorSearchService` | Retrieves semantically similar memories for one user. |
-| `AddAzureAISearchIndexingSource` | Adds **AI Memory (Azure AI Search)** as an index source. |
+| `AddAzureAISearchIndexingSource` | Adds **AI memory (Azure AI Search)** as an index source. |
 
 ### Enable the backend
 
@@ -59,7 +59,7 @@ standalone backend; enable this provider or the Elasticsearch provider alongside
 
 1. Configure the Orchard Core Azure AI Search connection.
 2. Create an embedding deployment that declares `textEmbedding`; the picker lists deployments in the `embedding` slot only (see `orchardcore-ai-model-capabilities`).
-3. Create **AI Memory (Azure AI Search)** in **Search → Indexing**.
+3. Create **AI memory (Azure AI Search)** in **Search > Indexes**.
 4. Select the embedding deployment and save the profile. It is stored in `DataSourceIndexProfileMetadata.EmbeddingDeploymentName` and becomes read-only once the index exists.
 5. Select that profile as the Memory **Index profile** site setting.
 6. Enable user memory for a supported profile or interaction and test with an authenticated user.

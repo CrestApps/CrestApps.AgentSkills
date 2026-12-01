@@ -312,7 +312,7 @@ The **SQL Queries** feature (`OrchardCore.Queries.Sql`, depends on `OrchardCore.
 - The admin editor validates the SQL when saving a query that contains no Liquid syntax and shows parse errors with their line and column. Queries containing Liquid are validated after rendering, when executed.
 - Supported constructs include `DISTINCT`, aggregates such as `count(distinct a)`, `GROUP BY`, `UNION`, joins, sub-queries, and `LIMIT n OFFSET m` (translated per dialect, e.g. `OFFSET ... FETCH NEXT` on SQL Server).
 - Helper functions translated per dialect: `second()`, `minute()`, `hour()`, `day()`, `month()`, `year()`, `now()` (UTC), and `random()` in `ORDER BY`.
-- Return `DocumentId` and check **Return Documents** (`ReturnContentItems`) to load content items.
+- Return `DocumentId` and check **Return documents** (`ReturnContentItems`) to load content items.
 
 ```sql
 select DocumentId
@@ -554,3 +554,11 @@ public sealed class Startup : StartupBase
 - `ContentItemIndex` loses its `DocumentId`-led `Owner`, `Author` and `DisplayText` indexes and gains indexes led by `ContentType`, `Owner` and `ContentItemVersionId`. Saved SQL queries or custom code filtering on `Author` or `DisplayText` on large tables should add their own index in a migration.
 - YesSql 6.3: `IQuery<T>.NoDuplicates()` is obsolete, use `SkipDeduplication()`. A query that skips the deduplication is counted with `count(*)`, so a document it returns several times is counted several times. Queries joining only `ContentItemIndex`, `ContainedPartIndex` or `LocalizedContentItemIndex` are no longer grouped by document; add `NoIndexOptimizations()` to a query (such as a rare-match text search) that becomes slower. Items with the same modified date in the content items admin list are now ordered by `DocumentId` descending.
 - Generated API clients for `api/queries/{name}` get new method names (`ApiExecuteQueryGet`, `ApiExecuteQueryPost`, previously `ApiExecuteQuery`) on regeneration.
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Queries: Save and Reuse Search and Database Queries](https://www.youtube.com/watch?v=wmHNPx2ksnM)
+- [Lucene and Elasticsearch Queries: Search From a Saved Query](https://www.youtube.com/watch?v=oXM2A97Hvio)
+- [Queries in Liquid, Razor and the API](https://www.youtube.com/watch?v=yVYgTTSOdbA)

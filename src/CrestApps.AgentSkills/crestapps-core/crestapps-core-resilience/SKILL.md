@@ -42,6 +42,28 @@ Builder-based retry middleware for Microsoft.Extensions.AI clients, from the sta
 
 The default produces an approximate schedule of ~1-2s, ~2-4s, ~4-8s, ~8-16s, ~16-32s across five retries. Actual delays vary because jitter is on.
 
+When the provider asks for a delay, `UseDefaultResilience()` waits as long as it asks instead of the backoff: it reads `retry-after-ms`, `x-ms-retry-after-ms` and `Retry-After` from the failed response of a `ClientResultException` (thrown by the OpenAI and Azure OpenAI SDKs), never longer than `MaxRetryDelay`. A failure without those headers, such as an `HttpRequestException`, uses the backoff. `AIRetryAfterHelper` reads the same headers for a pipeline of your own:
+
+```csharp
+using CrestApps.Core.AI.Resilience;
+using Polly;
+using Polly.Retry;
+
+var maxDelay = TimeSpan.FromSeconds(30);
+
+var chatClient = await clientFactory.CreateChatClientAsync(deployment, builder => builder
+    .UseResilience(pipeline => pipeline.AddRetry(new RetryStrategyOptions
+    {
+        MaxRetryAttempts = 3,
+        DelayGenerator = args => ValueTask.FromResult<TimeSpan?>(
+            AIRetryAfterHelper.TryGetRetryAfter(args.Outcome.Exception, TimeProvider.System, out var retryAfter)
+                ? AIRetryAfterHelper.Cap(retryAfter, maxDelay)
+                : null),
+    })));
+```
+
+`TryGetRetryAfter(Func<string, string> getHeaderValue, TimeProvider, out TimeSpan)` reads the headers from any response.
+
 ## Chat Example
 
 Through the factory (recommended when the factory creates the client):
@@ -166,6 +188,10 @@ var client = await aiClientFactory.CreateChatClientAsync(deployment, builder => 
 ```
 
 `AIProviderErrorHelper.IsRateLimitException(ex)` (used by the default policy) and `IsNotFoundException(ex)` (a missing model or deployment, such as an Ollama model that was never pulled) help write custom `ShouldHandle` predicates and error messages.
+
+## Upgrading Within 2.0 Previews
+
+- `UseDefaultResilience()` and the Azure OpenAI SDK retry policy wait for the provider's `Retry-After` delay (capped by `MaxRetryDelay`) instead of retrying too early. New: `AIRetryAfterHelper`, and `AzureClientOptions.NetworkTimeout` (see `crestapps-core-azure-openai`).
 
 ## Upgrading from 1.x
 

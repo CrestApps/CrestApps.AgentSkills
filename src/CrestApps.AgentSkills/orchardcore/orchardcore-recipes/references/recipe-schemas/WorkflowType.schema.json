@@ -173,11 +173,6 @@
                     "AssignSkillTask",
                     "AssignTicketTask",
                     "AssignUserRoleTask",
-                    "AttemptGradedEvent",
-                    "AttemptNeedsGradingEvent",
-                    "AttemptScoreChangedEvent",
-                    "AttemptStartedEvent",
-                    "AttemptSubmittedEvent",
                     "AwardCredentialTask",
                     "AwardEducationCreditsTask",
                     "BankAccountChanged",
@@ -223,7 +218,10 @@
                     "CheckStaleEvent",
                     "CheckStopPaymentEvent",
                     "CheckTicketServiceLevelTask",
+                    "CheckUnclearedEvent",
+                    "CheckUpdatedEvent",
                     "CheckVoidedEvent",
+                    "CloseSurveyTask",
                     "CommitTransactionTask",
                     "ConfirmAppointmentTask",
                     "ContactCenterEvent",
@@ -247,6 +245,7 @@
                     "CreateCreditNoteTask",
                     "CreateInvoiceTask",
                     "CreateReportShareLinkTask",
+                    "CreateSurveyLinkTask",
                     "CreateTenantTask",
                     "CreateTicketTask",
                     "CreateTicketWorkOrderTask",
@@ -309,6 +308,7 @@
                     "GetUsersByRoleTask",
                     "GiveSeatTask",
                     "GrantRequiredLearningExemptionTask",
+                    "GrantSurveyOverrideTask",
                     "HttpRedirectTask",
                     "HttpRedirectToFormLocationTask",
                     "HttpRequestEvent",
@@ -346,6 +346,7 @@
                     "NotifyTicketTask",
                     "NotifyUserTask",
                     "OpenPayRunTask",
+                    "OpenSurveyTask",
                     "OrderCanceledEvent",
                     "OrderPaidEvent",
                     "OrderRefundedEvent",
@@ -373,7 +374,7 @@
                     "RecurringInvoiceGeneratedEvent",
                     "RecurringRunFailedEvent",
                     "RegisterUserTask",
-                    "RegradeAttemptTask",
+                    "RegradeSurveyResponseTask",
                     "RejectEnrollmentTask",
                     "RejectPayRunTask",
                     "RejectRequestTask",
@@ -399,12 +400,14 @@
                     "SeatsPurchasedEvent",
                     "SendInvoiceTask",
                     "SendSignedWebhookTask",
+                    "SendSurveyInvitationTask",
                     "SendTextMessageTask",
                     "ServiceAgreementExpiring",
                     "SetAgentPresenceTask",
                     "SetConversationVariablesTask",
                     "SetOutputTask",
                     "SetPropertyTask",
+                    "SetSurveyResponsePropertyTask",
                     "SetVariableTask",
                     "SettleDisbursementBatchesTask",
                     "SetupTenantTask",
@@ -441,6 +444,20 @@
                     "SubscriptionPastDueEvent",
                     "SubscriptionRenewedEvent",
                     "SubscriptionStartedEvent",
+                    "SurveyClosedEvent",
+                    "SurveyPageCompletedEvent",
+                    "SurveyPublishedEvent",
+                    "SurveyQuotaReachedEvent",
+                    "SurveyResponseAbandonedEvent",
+                    "SurveyResponseCompletedEvent",
+                    "SurveyResponseFailedEvent",
+                    "SurveyResponseGradedEvent",
+                    "SurveyResponseMatchesConditionEvent",
+                    "SurveyResponseNeedsGradingEvent",
+                    "SurveyResponsePassedEvent",
+                    "SurveyResponseScoreChangedEvent",
+                    "SurveyResponseScreenedOutEvent",
+                    "SurveyResponseStartedEvent",
                     "TaxDepositRecordedEvent",
                     "TicketActionRequested",
                     "TicketAgentReplied",
@@ -495,8 +512,8 @@
                     "VisitAssigned",
                     "VisitAtRisk",
                     "VisitStatusChanged",
-                    "VoidAttemptTask",
                     "VoidInvoiceTask",
+                    "VoidSurveyResponseTask",
                     "WaitlistSlotAvailableEvent",
                     "WhileLoopTask",
                     "WizardCompletedEvent",
@@ -598,11 +615,6 @@
                           "ApprovalRejectedEvent",
                           "ApprovalRequestedEvent",
                           "ApprovalStageApprovedEvent",
-                          "AttemptGradedEvent",
-                          "AttemptNeedsGradingEvent",
-                          "AttemptScoreChangedEvent",
-                          "AttemptStartedEvent",
-                          "AttemptSubmittedEvent",
                           "BankAccountChanged",
                           "BankAccountStatusChangedEvent",
                           "BookingCanceledEvent",
@@ -636,6 +648,8 @@
                           "CheckReissuedEvent",
                           "CheckStaleEvent",
                           "CheckStopPaymentEvent",
+                          "CheckUnclearedEvent",
+                          "CheckUpdatedEvent",
                           "CheckVoidedEvent",
                           "ContactCenterEvent",
                           "ContentCreatedEvent",
@@ -755,6 +769,20 @@
                           "SubscriptionPastDueEvent",
                           "SubscriptionRenewedEvent",
                           "SubscriptionStartedEvent",
+                          "SurveyClosedEvent",
+                          "SurveyPageCompletedEvent",
+                          "SurveyPublishedEvent",
+                          "SurveyQuotaReachedEvent",
+                          "SurveyResponseAbandonedEvent",
+                          "SurveyResponseCompletedEvent",
+                          "SurveyResponseFailedEvent",
+                          "SurveyResponseGradedEvent",
+                          "SurveyResponseMatchesConditionEvent",
+                          "SurveyResponseNeedsGradingEvent",
+                          "SurveyResponsePassedEvent",
+                          "SurveyResponseScoreChangedEvent",
+                          "SurveyResponseScreenedOutEvent",
+                          "SurveyResponseStartedEvent",
                           "TaxDepositRecordedEvent",
                           "TicketActionRequested",
                           "TicketAgentReplied",
@@ -4380,281 +4408,6 @@
                   "if": {
                     "properties": {
                       "Name": {
-                        "const": "AttemptGradedEvent"
-                      }
-                    },
-                    "required": [
-                      "Name"
-                    ]
-                  },
-                  "then": {
-                    "properties": {
-                      "Properties": {
-                        "type": "object",
-                        "properties": {
-                          "ActivityMetadata": {
-                            "type": "object",
-                            "properties": {
-                              "Title": {
-                                "type": [
-                                  "null",
-                                  "string"
-                                ],
-                                "description": "A custom title displayed for this activity in the workflow editor."
-                              }
-                            },
-                            "additionalProperties": false,
-                            "description": "Editor metadata shared by every workflow activity."
-                          },
-                          "OutputBindings": {
-                            "type": "object",
-                            "additionalProperties": {
-                              "type": "string"
-                            },
-                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
-                          },
-                          "QuizIds": {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            },
-                            "description": "The content item ids of the quizzes whose attempts start the workflow. Empty for every quiz."
-                          },
-                          "IncludeWorkflowChanges": {
-                            "type": "boolean",
-                            "description": "Whether a change a workflow task made starts the workflow too. False by default."
-                          }
-                        },
-                        "additionalProperties": true,
-                        "description": "Properties for the \u0027AttemptGradedEvent\u0027 workflow event. Category: Learning. Starts when every answer of a quiz attempt has a score. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
-                      }
-                    }
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "Name": {
-                        "const": "AttemptNeedsGradingEvent"
-                      }
-                    },
-                    "required": [
-                      "Name"
-                    ]
-                  },
-                  "then": {
-                    "properties": {
-                      "Properties": {
-                        "type": "object",
-                        "properties": {
-                          "ActivityMetadata": {
-                            "type": "object",
-                            "properties": {
-                              "Title": {
-                                "type": [
-                                  "null",
-                                  "string"
-                                ],
-                                "description": "A custom title displayed for this activity in the workflow editor."
-                              }
-                            },
-                            "additionalProperties": false,
-                            "description": "Editor metadata shared by every workflow activity."
-                          },
-                          "OutputBindings": {
-                            "type": "object",
-                            "additionalProperties": {
-                              "type": "string"
-                            },
-                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
-                          },
-                          "QuizIds": {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            },
-                            "description": "The content item ids of the quizzes whose attempts start the workflow. Empty for every quiz."
-                          },
-                          "IncludeWorkflowChanges": {
-                            "type": "boolean",
-                            "description": "Whether a change a workflow task made starts the workflow too. False by default."
-                          }
-                        },
-                        "additionalProperties": true,
-                        "description": "Properties for the \u0027AttemptNeedsGradingEvent\u0027 workflow event. Category: Learning. Starts when a submitted quiz attempt has answers a person must grade. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
-                      }
-                    }
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "Name": {
-                        "const": "AttemptScoreChangedEvent"
-                      }
-                    },
-                    "required": [
-                      "Name"
-                    ]
-                  },
-                  "then": {
-                    "properties": {
-                      "Properties": {
-                        "type": "object",
-                        "properties": {
-                          "ActivityMetadata": {
-                            "type": "object",
-                            "properties": {
-                              "Title": {
-                                "type": [
-                                  "null",
-                                  "string"
-                                ],
-                                "description": "A custom title displayed for this activity in the workflow editor."
-                              }
-                            },
-                            "additionalProperties": false,
-                            "description": "Editor metadata shared by every workflow activity."
-                          },
-                          "OutputBindings": {
-                            "type": "object",
-                            "additionalProperties": {
-                              "type": "string"
-                            },
-                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
-                          },
-                          "QuizIds": {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            },
-                            "description": "The content item ids of the quizzes whose attempts start the workflow. Empty for every quiz."
-                          },
-                          "IncludeWorkflowChanges": {
-                            "type": "boolean",
-                            "description": "Whether a change a workflow task made starts the workflow too. False by default."
-                          }
-                        },
-                        "additionalProperties": true,
-                        "description": "Properties for the \u0027AttemptScoreChangedEvent\u0027 workflow event. Category: Learning. Starts when a graded quiz attempt is overridden, regraded or voided. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
-                      }
-                    }
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "Name": {
-                        "const": "AttemptStartedEvent"
-                      }
-                    },
-                    "required": [
-                      "Name"
-                    ]
-                  },
-                  "then": {
-                    "properties": {
-                      "Properties": {
-                        "type": "object",
-                        "properties": {
-                          "ActivityMetadata": {
-                            "type": "object",
-                            "properties": {
-                              "Title": {
-                                "type": [
-                                  "null",
-                                  "string"
-                                ],
-                                "description": "A custom title displayed for this activity in the workflow editor."
-                              }
-                            },
-                            "additionalProperties": false,
-                            "description": "Editor metadata shared by every workflow activity."
-                          },
-                          "OutputBindings": {
-                            "type": "object",
-                            "additionalProperties": {
-                              "type": "string"
-                            },
-                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
-                          },
-                          "QuizIds": {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            },
-                            "description": "The content item ids of the quizzes whose attempts start the workflow. Empty for every quiz."
-                          },
-                          "IncludeWorkflowChanges": {
-                            "type": "boolean",
-                            "description": "Whether a change a workflow task made starts the workflow too. False by default."
-                          }
-                        },
-                        "additionalProperties": true,
-                        "description": "Properties for the \u0027AttemptStartedEvent\u0027 workflow event. Category: Learning. Starts when a learner starts a quiz attempt. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
-                      }
-                    }
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "Name": {
-                        "const": "AttemptSubmittedEvent"
-                      }
-                    },
-                    "required": [
-                      "Name"
-                    ]
-                  },
-                  "then": {
-                    "properties": {
-                      "Properties": {
-                        "type": "object",
-                        "properties": {
-                          "ActivityMetadata": {
-                            "type": "object",
-                            "properties": {
-                              "Title": {
-                                "type": [
-                                  "null",
-                                  "string"
-                                ],
-                                "description": "A custom title displayed for this activity in the workflow editor."
-                              }
-                            },
-                            "additionalProperties": false,
-                            "description": "Editor metadata shared by every workflow activity."
-                          },
-                          "OutputBindings": {
-                            "type": "object",
-                            "additionalProperties": {
-                              "type": "string"
-                            },
-                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
-                          },
-                          "QuizIds": {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            },
-                            "description": "The content item ids of the quizzes whose attempts start the workflow. Empty for every quiz."
-                          },
-                          "IncludeWorkflowChanges": {
-                            "type": "boolean",
-                            "description": "Whether a change a workflow task made starts the workflow too. False by default."
-                          }
-                        },
-                        "additionalProperties": true,
-                        "description": "Properties for the \u0027AttemptSubmittedEvent\u0027 workflow event. Category: Learning. Starts when a quiz attempt is submitted, by the learner or when the time is up. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
-                      }
-                    }
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "Name": {
                         "const": "AwardCredentialTask"
                       }
                     },
@@ -7269,7 +7022,7 @@
                           }
                         },
                         "additionalProperties": true,
-                        "description": "Properties for the \u0027CheckClearedEvent\u0027 workflow event. Category: Checks. Starts when the bank paid a check. Input: CheckId, Number, BankAccountId, PayeeName, Amount, Currency, CheckDate, SourceKind, SourceId, Status, Change, ReplacedById, Reason, Actor. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                        "description": "Properties for the \u0027CheckClearedEvent\u0027 workflow event. Category: Checks. Starts when the bank paid a check. Input: CheckId, Number, BankAccountId, PayeeName, Amount, Currency, CheckDate, SourceKind, SourceId, Status, Change, ReplacedById, Reason, Actor, VoidedOn, ClearedOn. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
                       }
                     }
                   }
@@ -7493,7 +7246,7 @@
                           }
                         },
                         "additionalProperties": true,
-                        "description": "Properties for the \u0027CheckIssuedEvent\u0027 workflow event. Category: Checks. Starts when a check is issued with its number. Input: CheckId, Number, BankAccountId, PayeeName, Amount, Currency, CheckDate, SourceKind, SourceId, Status, Change, ReplacedById, Reason, Actor. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                        "description": "Properties for the \u0027CheckIssuedEvent\u0027 workflow event. Category: Checks. Starts when a check is issued with its number. Input: CheckId, Number, BankAccountId, PayeeName, Amount, Currency, CheckDate, SourceKind, SourceId, Status, Change, ReplacedById, Reason, Actor, VoidedOn, ClearedOn. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
                       }
                     }
                   }
@@ -7537,7 +7290,7 @@
                           }
                         },
                         "additionalProperties": true,
-                        "description": "Properties for the \u0027CheckPrintedEvent\u0027 workflow event. Category: Checks. Starts when a check is printed. Input: CheckId, Number, BankAccountId, PayeeName, Amount, Currency, CheckDate, SourceKind, SourceId, Status, Change, ReplacedById, Reason, Actor. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                        "description": "Properties for the \u0027CheckPrintedEvent\u0027 workflow event. Category: Checks. Starts when a check is printed. Input: CheckId, Number, BankAccountId, PayeeName, Amount, Currency, CheckDate, SourceKind, SourceId, Status, Change, ReplacedById, Reason, Actor, VoidedOn, ClearedOn. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
                       }
                     }
                   }
@@ -7581,7 +7334,7 @@
                           }
                         },
                         "additionalProperties": true,
-                        "description": "Properties for the \u0027CheckReissuedEvent\u0027 workflow event. Category: Checks. Starts when a check is replaced by a new one; ReplacedById is the new check. Input: CheckId, Number, BankAccountId, PayeeName, Amount, Currency, CheckDate, SourceKind, SourceId, Status, Change, ReplacedById, Reason, Actor. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                        "description": "Properties for the \u0027CheckReissuedEvent\u0027 workflow event. Category: Checks. Starts when a check is replaced by a new one; ReplacedById is the new check. Input: CheckId, Number, BankAccountId, PayeeName, Amount, Currency, CheckDate, SourceKind, SourceId, Status, Change, ReplacedById, Reason, Actor, VoidedOn, ClearedOn. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
                       }
                     }
                   }
@@ -7625,7 +7378,7 @@
                           }
                         },
                         "additionalProperties": true,
-                        "description": "Properties for the \u0027CheckStaleEvent\u0027 workflow event. Category: Checks. Starts when an outstanding check becomes too old to pay. Input: CheckId, Number, BankAccountId, PayeeName, Amount, Currency, CheckDate, SourceKind, SourceId, Status, Change, ReplacedById, Reason, Actor. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                        "description": "Properties for the \u0027CheckStaleEvent\u0027 workflow event. Category: Checks. Starts when an outstanding check becomes too old to pay. Input: CheckId, Number, BankAccountId, PayeeName, Amount, Currency, CheckDate, SourceKind, SourceId, Status, Change, ReplacedById, Reason, Actor, VoidedOn, ClearedOn. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
                       }
                     }
                   }
@@ -7669,7 +7422,7 @@
                           }
                         },
                         "additionalProperties": true,
-                        "description": "Properties for the \u0027CheckStopPaymentEvent\u0027 workflow event. Category: Checks. Starts when the bank is asked not to pay a check. Input: CheckId, Number, BankAccountId, PayeeName, Amount, Currency, CheckDate, SourceKind, SourceId, Status, Change, ReplacedById, Reason, Actor. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                        "description": "Properties for the \u0027CheckStopPaymentEvent\u0027 workflow event. Category: Checks. Starts when the bank is asked not to pay a check. Input: CheckId, Number, BankAccountId, PayeeName, Amount, Currency, CheckDate, SourceKind, SourceId, Status, Change, ReplacedById, Reason, Actor, VoidedOn, ClearedOn. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
                       }
                     }
                   }
@@ -7782,6 +7535,94 @@
                   "if": {
                     "properties": {
                       "Name": {
+                        "const": "CheckUnclearedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027CheckUnclearedEvent\u0027 workflow event. Category: Checks. Starts when a cleared check is recorded as not paid after all and goes back to the status it cleared from. Input: CheckId, Number, BankAccountId, PayeeName, Amount, Currency, CheckDate, SourceKind, SourceId, Status, Change, ReplacedById, Reason, Actor, VoidedOn, ClearedOn. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "CheckUpdatedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027CheckUpdatedEvent\u0027 workflow event. Category: Checks. Starts when a check waiting to print is edited: its payee, address, amount, date or memo changed. Input: CheckId, Number, BankAccountId, PayeeName, Amount, Currency, CheckDate, SourceKind, SourceId, Status, Change, ReplacedById, Reason, Actor, VoidedOn, ClearedOn. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
                         "const": "CheckVoidedEvent"
                       }
                     },
@@ -7817,7 +7658,115 @@
                           }
                         },
                         "additionalProperties": true,
-                        "description": "Properties for the \u0027CheckVoidedEvent\u0027 workflow event. Category: Checks. Starts when a check is voided. A stopped or reissued check starts Check Stop Payment or Check Reissued instead. Input: CheckId, Number, BankAccountId, PayeeName, Amount, Currency, CheckDate, SourceKind, SourceId, Status, Change, ReplacedById, Reason, Actor. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                        "description": "Properties for the \u0027CheckVoidedEvent\u0027 workflow event. Category: Checks. Starts when a check is voided (VoidedOn is the void date), or when a misprinted sheet of a print run is kept as a spoiled check (Change is Spoiled). A stopped or reissued check starts Check Stop Payment or Check Reissued instead. Input: CheckId, Number, BankAccountId, PayeeName, Amount, Currency, CheckDate, SourceKind, SourceId, Status, Change, ReplacedById, Reason, Actor, VoidedOn, ClearedOn. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "CloseSurveyTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "SurveyId": {
+                            "type": "string",
+                            "description": "The id of the survey, a Liquid expression such as Workflow.Input.SurveyId between double braces. A plain string that supports Liquid."
+                          },
+                          "OutputName": {
+                            "type": "string",
+                            "description": "The workflow output that holds the result. A plain string that supports Liquid."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027CloseSurveyTask\u0027 workflow task. Category: Surveys. Closes a survey so it collects no more responses. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Failed."
                       }
                     }
                   }
@@ -10056,6 +10005,134 @@
                         },
                         "additionalProperties": true,
                         "description": "Properties for the \u0027CreateReportShareLinkTask\u0027 workflow task. Category: Reports. Creates a share link to a designed report for users of the site and writes its address to a workflow output. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Failed."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "CreateSurveyLinkTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "SurveyId": {
+                            "type": "string",
+                            "description": "The id of the survey, a Liquid expression such as Workflow.Input.SurveyId between double braces. A plain string that supports Liquid."
+                          },
+                          "UserId": {
+                            "type": "string",
+                            "description": "The id of the user. Supports Liquid. A plain string that supports Liquid."
+                          },
+                          "Email": {
+                            "type": "string",
+                            "description": "The e-mail address. Supports Liquid. A plain string that supports Liquid."
+                          },
+                          "ContextKind": {
+                            "type": "string",
+                            "description": "The kind of record the response will belong to, such as Ticket. Supports Liquid. A plain string that supports Liquid."
+                          },
+                          "ContextId": {
+                            "type": "string",
+                            "description": "The id of the record the response will belong to. Supports Liquid. A plain string that supports Liquid."
+                          },
+                          "ExpiresInDays": {
+                            "type": "string",
+                            "description": "In how many days the link expires. Leave it empty for a link that does not expire. A plain string that supports Liquid."
+                          },
+                          "OutputName": {
+                            "type": "string",
+                            "description": "The workflow output that holds the result. A plain string that supports Liquid."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027CreateSurveyLinkTask\u0027 workflow task. Category: Surveys. Makes a personal link to respond, or the public link, and writes it to the output. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Failed."
                       }
                     }
                   }
@@ -16034,6 +16111,130 @@
                   "if": {
                     "properties": {
                       "Name": {
+                        "const": "GrantSurveyOverrideTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "SurveyId": {
+                            "type": "string",
+                            "description": "The id of the survey, a Liquid expression such as Workflow.Input.SurveyId between double braces. A plain string that supports Liquid."
+                          },
+                          "UserId": {
+                            "type": "string",
+                            "description": "The id of the user. Supports Liquid. A plain string that supports Liquid."
+                          },
+                          "ExtraMinutes": {
+                            "type": "string",
+                            "description": "The minutes added to the time limit. A plain string that supports Liquid."
+                          },
+                          "ExtraAttempts": {
+                            "type": "string",
+                            "description": "The attempts added to the limit. A plain string that supports Liquid."
+                          },
+                          "Reason": {
+                            "type": "string",
+                            "description": "Why. Required; kept with the change. A plain string that supports Liquid."
+                          },
+                          "OutputName": {
+                            "type": "string",
+                            "description": "The workflow output that holds the result. A plain string that supports Liquid."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027GrantSurveyOverrideTask\u0027 workflow task. Category: Surveys. Gives a respondent extra minutes or extra attempts, with a reason. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Failed."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
                         "const": "HttpRedirectTask"
                       }
                     },
@@ -19788,6 +19989,114 @@
                   "if": {
                     "properties": {
                       "Name": {
+                        "const": "OpenSurveyTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "SurveyId": {
+                            "type": "string",
+                            "description": "The id of the survey, a Liquid expression such as Workflow.Input.SurveyId between double braces. A plain string that supports Liquid."
+                          },
+                          "OutputName": {
+                            "type": "string",
+                            "description": "The workflow output that holds the result. A plain string that supports Liquid."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027OpenSurveyTask\u0027 workflow task. Category: Surveys. Opens a published survey again. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Failed."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
                         "const": "OrderCanceledEvent"
                       }
                     },
@@ -21400,7 +21709,7 @@
                   "if": {
                     "properties": {
                       "Name": {
-                        "const": "RegradeAttemptTask"
+                        "const": "RegradeSurveyResponseTask"
                       }
                     },
                     "required": [
@@ -21489,25 +21798,21 @@
                             "additionalProperties": true,
                             "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
                           },
-                          "AttemptId": {
+                          "ResponseId": {
                             "type": "string",
-                            "description": "The attempt id. A plain string that supports Liquid."
+                            "description": "The id of the response, a Liquid expression such as Workflow.Input.ResponseId between double braces. A plain string that supports Liquid."
                           },
                           "Reason": {
                             "type": "string",
-                            "description": "Why. Required; kept in the attempt\u0027s score history. A plain string that supports Liquid."
+                            "description": "Why. Required; kept with the change. A plain string that supports Liquid."
                           },
                           "OutputName": {
                             "type": "string",
-                            "description": "The workflow output name of the result. Defaults to Attempt."
+                            "description": "The workflow output that holds the result. A plain string that supports Liquid."
                           }
                         },
-                        "required": [
-                          "AttemptId",
-                          "Reason"
-                        ],
                         "additionalProperties": true,
-                        "description": "Properties for the \u0027RegradeAttemptTask\u0027 workflow task. Category: Learning. Scores a quiz attempt again with the key it kept, such as after a question was fixed. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, NotFound, Failed."
+                        "description": "Properties for the \u0027RegradeSurveyResponseTask\u0027 workflow task. Category: Surveys. Scores a survey response again with its version\u0027s key. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, NotFound, Failed."
                       }
                     }
                   }
@@ -23917,6 +24222,134 @@
                   "if": {
                     "properties": {
                       "Name": {
+                        "const": "SendSurveyInvitationTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "SurveyId": {
+                            "type": "string",
+                            "description": "The id of the survey, a Liquid expression such as Workflow.Input.SurveyId between double braces. A plain string that supports Liquid."
+                          },
+                          "UserId": {
+                            "type": "string",
+                            "description": "The id of the user. Supports Liquid. A plain string that supports Liquid."
+                          },
+                          "Email": {
+                            "type": "string",
+                            "description": "The e-mail address. Supports Liquid. A plain string that supports Liquid."
+                          },
+                          "DisplayName": {
+                            "type": "string",
+                            "description": "The name of the person invited. Supports Liquid. A plain string that supports Liquid."
+                          },
+                          "ContextKind": {
+                            "type": "string",
+                            "description": "The kind of record the response will belong to, such as Ticket. Supports Liquid. A plain string that supports Liquid."
+                          },
+                          "ContextId": {
+                            "type": "string",
+                            "description": "The id of the record the response will belong to. Supports Liquid. A plain string that supports Liquid."
+                          },
+                          "OutputName": {
+                            "type": "string",
+                            "description": "The workflow output that holds the result. A plain string that supports Liquid."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SendSurveyInvitationTask\u0027 workflow task. Category: Surveys. Creates and sends a personal survey invitation. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Failed."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
                         "const": "SendTextMessageTask"
                       }
                     },
@@ -24684,6 +25117,122 @@
                         ],
                         "additionalProperties": true,
                         "description": "Properties for the \u0027SetPropertyTask\u0027 workflow task. Category: Primitives. Stores a value in a workflow property so later activities can read it. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "SetSurveyResponsePropertyTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "ResponseId": {
+                            "type": "string",
+                            "description": "The id of the response, a Liquid expression such as Workflow.Input.ResponseId between double braces. A plain string that supports Liquid."
+                          },
+                          "PropertyName": {
+                            "type": "string",
+                            "description": "The name of the property to write. A plain string that supports Liquid."
+                          },
+                          "PropertyValue": {
+                            "type": "string",
+                            "description": "The value to write. Supports Liquid. A plain string that supports Liquid."
+                          },
+                          "OutputName": {
+                            "type": "string",
+                            "description": "The workflow output that holds the result. A plain string that supports Liquid."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SetSurveyResponsePropertyTask\u0027 workflow task. Category: Surveys. Writes a value into the properties of a survey response. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, NotFound, Failed."
                       }
                     }
                   }
@@ -27420,6 +27969,1044 @@
                         },
                         "additionalProperties": true,
                         "description": "Properties for the \u0027SubscriptionStartedEvent\u0027 workflow event. Category: Subscriptions. Starts when a subscription starts. The input carries the subscription id, title, owner, status and the date access runs through; the workflow is correlated by the subscription id. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "SurveyClosedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "SurveyIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the surveys that start the workflow. Empty for every survey."
+                          },
+                          "Kinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The survey kinds. Empty for every kind."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SurveyClosedEvent\u0027 workflow event. Category: Surveys. Starts when a survey closes. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "SurveyPageCompletedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "SurveyIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the surveys whose responses start the workflow. Empty for every survey."
+                          },
+                          "Kinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The survey kinds, such as Survey, Quiz or Poll. Empty for every kind."
+                          },
+                          "CollectorIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the collectors. Empty for every collector."
+                          },
+                          "ContextKinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The kinds of record responses belong to, such as LearningEnrollment. Empty for every response."
+                          },
+                          "IncludeWorkflowChanges": {
+                            "type": "boolean",
+                            "description": "Whether a change a workflow task made starts the workflow too. False by default."
+                          },
+                          "PageNames": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The names of the pages that start the workflow. Empty for every page."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SurveyPageCompletedEvent\u0027 workflow event. Category: Surveys. Starts when a respondent completes a page of a survey. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "SurveyPublishedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "SurveyIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the surveys that start the workflow. Empty for every survey."
+                          },
+                          "Kinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The survey kinds. Empty for every kind."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SurveyPublishedEvent\u0027 workflow event. Category: Surveys. Starts when a survey version is published. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "SurveyQuotaReachedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "SurveyIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the surveys that start the workflow. Empty for every survey."
+                          },
+                          "Kinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The survey kinds. Empty for every kind."
+                          },
+                          "QuotaNames": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The names of the quotas that start the workflow. Empty for every quota."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SurveyQuotaReachedEvent\u0027 workflow event. Category: Surveys. Starts when a quota of a survey reaches its limit. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "SurveyResponseAbandonedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "SurveyIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the surveys whose responses start the workflow. Empty for every survey."
+                          },
+                          "Kinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The survey kinds, such as Survey, Quiz or Poll. Empty for every kind."
+                          },
+                          "CollectorIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the collectors. Empty for every collector."
+                          },
+                          "ContextKinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The kinds of record responses belong to, such as LearningEnrollment. Empty for every response."
+                          },
+                          "IncludeWorkflowChanges": {
+                            "type": "boolean",
+                            "description": "Whether a change a workflow task made starts the workflow too. False by default."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SurveyResponseAbandonedEvent\u0027 workflow event. Category: Surveys. Starts when an unfinished survey response is abandoned. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "SurveyResponseCompletedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "SurveyIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the surveys whose responses start the workflow. Empty for every survey."
+                          },
+                          "Kinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The survey kinds, such as Survey, Quiz or Poll. Empty for every kind."
+                          },
+                          "CollectorIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the collectors. Empty for every collector."
+                          },
+                          "ContextKinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The kinds of record responses belong to, such as LearningEnrollment. Empty for every response."
+                          },
+                          "IncludeWorkflowChanges": {
+                            "type": "boolean",
+                            "description": "Whether a change a workflow task made starts the workflow too. False by default."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SurveyResponseCompletedEvent\u0027 workflow event. Category: Surveys. Starts when a survey response is completed. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "SurveyResponseFailedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "SurveyIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the surveys whose responses start the workflow. Empty for every survey."
+                          },
+                          "Kinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The survey kinds, such as Survey, Quiz or Poll. Empty for every kind."
+                          },
+                          "CollectorIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the collectors. Empty for every collector."
+                          },
+                          "ContextKinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The kinds of record responses belong to, such as LearningEnrollment. Empty for every response."
+                          },
+                          "IncludeWorkflowChanges": {
+                            "type": "boolean",
+                            "description": "Whether a change a workflow task made starts the workflow too. False by default."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SurveyResponseFailedEvent\u0027 workflow event. Category: Surveys. Starts when a graded response stays under the pass mark. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "SurveyResponseGradedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "SurveyIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the surveys whose responses start the workflow. Empty for every survey."
+                          },
+                          "Kinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The survey kinds, such as Survey, Quiz or Poll. Empty for every kind."
+                          },
+                          "CollectorIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the collectors. Empty for every collector."
+                          },
+                          "ContextKinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The kinds of record responses belong to, such as LearningEnrollment. Empty for every response."
+                          },
+                          "IncludeWorkflowChanges": {
+                            "type": "boolean",
+                            "description": "Whether a change a workflow task made starts the workflow too. False by default."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SurveyResponseGradedEvent\u0027 workflow event. Category: Surveys. Starts when every answer of a response has a score. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "SurveyResponseMatchesConditionEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "SurveyIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the surveys whose responses start the workflow. Empty for every survey."
+                          },
+                          "Kinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The survey kinds, such as Survey, Quiz or Poll. Empty for every kind."
+                          },
+                          "CollectorIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the collectors. Empty for every collector."
+                          },
+                          "ContextKinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The kinds of record responses belong to, such as LearningEnrollment. Empty for every response."
+                          },
+                          "IncludeWorkflowChanges": {
+                            "type": "boolean",
+                            "description": "Whether a change a workflow task made starts the workflow too. False by default."
+                          },
+                          "Rule": {
+                            "type": [
+                              "null",
+                              "object"
+                            ],
+                            "description": "The rule over the answers: Match, Conditions (Source, Operator, Values) and Groups. Sources are question names or ids, or question.row."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SurveyResponseMatchesConditionEvent\u0027 workflow event. Category: Surveys. Starts when a completed response matches a rule over its answers. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "SurveyResponseNeedsGradingEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "SurveyIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the surveys whose responses start the workflow. Empty for every survey."
+                          },
+                          "Kinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The survey kinds, such as Survey, Quiz or Poll. Empty for every kind."
+                          },
+                          "CollectorIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the collectors. Empty for every collector."
+                          },
+                          "ContextKinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The kinds of record responses belong to, such as LearningEnrollment. Empty for every response."
+                          },
+                          "IncludeWorkflowChanges": {
+                            "type": "boolean",
+                            "description": "Whether a change a workflow task made starts the workflow too. False by default."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SurveyResponseNeedsGradingEvent\u0027 workflow event. Category: Surveys. Starts when a completed response has answers a person must grade. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "SurveyResponsePassedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "SurveyIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the surveys whose responses start the workflow. Empty for every survey."
+                          },
+                          "Kinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The survey kinds, such as Survey, Quiz or Poll. Empty for every kind."
+                          },
+                          "CollectorIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the collectors. Empty for every collector."
+                          },
+                          "ContextKinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The kinds of record responses belong to, such as LearningEnrollment. Empty for every response."
+                          },
+                          "IncludeWorkflowChanges": {
+                            "type": "boolean",
+                            "description": "Whether a change a workflow task made starts the workflow too. False by default."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SurveyResponsePassedEvent\u0027 workflow event. Category: Surveys. Starts when a graded response reaches the pass mark. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "SurveyResponseScoreChangedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "SurveyIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the surveys whose responses start the workflow. Empty for every survey."
+                          },
+                          "Kinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The survey kinds, such as Survey, Quiz or Poll. Empty for every kind."
+                          },
+                          "CollectorIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the collectors. Empty for every collector."
+                          },
+                          "ContextKinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The kinds of record responses belong to, such as LearningEnrollment. Empty for every response."
+                          },
+                          "IncludeWorkflowChanges": {
+                            "type": "boolean",
+                            "description": "Whether a change a workflow task made starts the workflow too. False by default."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SurveyResponseScoreChangedEvent\u0027 workflow event. Category: Surveys. Starts when the score of a graded response is regraded or changed. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "SurveyResponseScreenedOutEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "SurveyIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the surveys whose responses start the workflow. Empty for every survey."
+                          },
+                          "Kinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The survey kinds, such as Survey, Quiz or Poll. Empty for every kind."
+                          },
+                          "CollectorIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the collectors. Empty for every collector."
+                          },
+                          "ContextKinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The kinds of record responses belong to, such as LearningEnrollment. Empty for every response."
+                          },
+                          "IncludeWorkflowChanges": {
+                            "type": "boolean",
+                            "description": "Whether a change a workflow task made starts the workflow too. False by default."
+                          },
+                          "EndingNames": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The names of the endings that start the workflow. Empty for every ending."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SurveyResponseScreenedOutEvent\u0027 workflow event. Category: Surveys. Starts when a respondent is screened out. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "SurveyResponseStartedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "SurveyIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the surveys whose responses start the workflow. Empty for every survey."
+                          },
+                          "Kinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The survey kinds, such as Survey, Quiz or Poll. Empty for every kind."
+                          },
+                          "CollectorIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the collectors. Empty for every collector."
+                          },
+                          "ContextKinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The kinds of record responses belong to, such as LearningEnrollment. Empty for every response."
+                          },
+                          "IncludeWorkflowChanges": {
+                            "type": "boolean",
+                            "description": "Whether a change a workflow task made starts the workflow too. False by default."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SurveyResponseStartedEvent\u0027 workflow event. Category: Surveys. Starts when a respondent starts a survey. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
                       }
                     }
                   }
@@ -31818,122 +33405,6 @@
                   "if": {
                     "properties": {
                       "Name": {
-                        "const": "VoidAttemptTask"
-                      }
-                    },
-                    "required": [
-                      "Name"
-                    ]
-                  },
-                  "then": {
-                    "properties": {
-                      "Properties": {
-                        "type": "object",
-                        "properties": {
-                          "ActivityMetadata": {
-                            "type": "object",
-                            "properties": {
-                              "Title": {
-                                "type": [
-                                  "null",
-                                  "string"
-                                ],
-                                "description": "A custom title displayed for this activity in the workflow editor."
-                              }
-                            },
-                            "additionalProperties": false,
-                            "description": "Editor metadata shared by every workflow activity."
-                          },
-                          "OutputBindings": {
-                            "type": "object",
-                            "additionalProperties": {
-                              "type": "string"
-                            },
-                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
-                          },
-                          "ActivityRetryPolicy": {
-                            "type": "object",
-                            "properties": {
-                              "MaxRetries": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 10,
-                                "description": "How many times the task is retried when it faults, from 0 to 10."
-                              },
-                              "DelaySeconds": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
-                              },
-                              "Backoff": {
-                                "anyOf": [
-                                  {
-                                    "type": "string",
-                                    "enum": [
-                                      "Fixed",
-                                      "Exponential"
-                                    ]
-                                  },
-                                  {
-                                    "type": "integer",
-                                    "enum": [
-                                      0,
-                                      1
-                                    ]
-                                  }
-                                ],
-                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
-                              },
-                              "OnFailure": {
-                                "anyOf": [
-                                  {
-                                    "type": "string",
-                                    "enum": [
-                                      "FaultWorkflow",
-                                      "FollowFailedOutcome"
-                                    ]
-                                  },
-                                  {
-                                    "type": "integer",
-                                    "enum": [
-                                      0,
-                                      1
-                                    ]
-                                  }
-                                ],
-                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
-                              }
-                            },
-                            "additionalProperties": true,
-                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
-                          },
-                          "AttemptId": {
-                            "type": "string",
-                            "description": "The attempt id. A plain string that supports Liquid."
-                          },
-                          "Reason": {
-                            "type": "string",
-                            "description": "Why. Required; kept in the attempt\u0027s score history. A plain string that supports Liquid."
-                          },
-                          "OutputName": {
-                            "type": "string",
-                            "description": "The workflow output name of the result. Defaults to Attempt."
-                          }
-                        },
-                        "required": [
-                          "AttemptId",
-                          "Reason"
-                        ],
-                        "additionalProperties": true,
-                        "description": "Properties for the \u0027VoidAttemptTask\u0027 workflow task. Category: Learning. Voids a quiz attempt with a reason; it no longer counts toward the quiz result. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, NotFound, Failed."
-                      }
-                    }
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "Name": {
                         "const": "VoidInvoiceTask"
                       }
                     },
@@ -32042,6 +33513,118 @@
                         ],
                         "additionalProperties": true,
                         "description": "Properties for the \u0027VoidInvoiceTask\u0027 workflow task. Category: Invoicing. Voids an open invoice nothing was paid toward. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, NotFound, Failed."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "VoidSurveyResponseTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "ResponseId": {
+                            "type": "string",
+                            "description": "The id of the response, a Liquid expression such as Workflow.Input.ResponseId between double braces. A plain string that supports Liquid."
+                          },
+                          "Reason": {
+                            "type": "string",
+                            "description": "Why. Required; kept with the change. A plain string that supports Liquid."
+                          },
+                          "OutputName": {
+                            "type": "string",
+                            "description": "The workflow output that holds the result. A plain string that supports Liquid."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027VoidSurveyResponseTask\u0027 workflow task. Category: Surveys. Voids a survey response with a reason. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, NotFound, Failed."
                       }
                     }
                   }

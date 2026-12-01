@@ -125,7 +125,7 @@ Add your AI provider connection and deployment with the steps described in `orch
 }
 ```
 
-Enabling the features exposes nothing yet. Opt in the tools on **Settings → Artificial Intelligence → MCP Server**, or in configuration:
+Enabling the features exposes nothing yet. Opt in the tools on the **Exposed tools** card of **Settings > Artificial Intelligence**, or in configuration:
 
 ```json
 {
@@ -195,7 +195,7 @@ public sealed class Startup : StartupBase
 
         services.AddCoreAIMcpResourceType<ApiEndpointResourceHandler>("api", entry =>
         {
-            entry.DisplayName = S["API Endpoint"];
+            entry.DisplayName = S["API endpoint"];
             entry.Description = S["Fetch data from REST API endpoints."];
             entry.SupportedVariables =
             [

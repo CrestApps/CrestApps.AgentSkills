@@ -53,7 +53,7 @@ If the request is not specific, inspect the live page that shows the undesired o
 
 ### 2. Enable shape debug information
 
-Enable the tenant setting **Settings → Debugging → Write shape debug information**. The value flows into `ShapeRenderingOptions` through `IOptionsMonitor`, so the next request renders the markers without a shell release. In code, the equivalent setting is:
+Enable the tenant setting **Write shape debug information** under **Settings → Debugging**. The value flows into `ShapeRenderingOptions` through `IOptionsMonitor`, so the next request renders the markers without a shell release. In code, the equivalent setting is:
 
 ```csharp
 public sealed class DebugSettings

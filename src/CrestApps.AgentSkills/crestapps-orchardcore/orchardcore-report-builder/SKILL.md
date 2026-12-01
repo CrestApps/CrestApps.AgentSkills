@@ -1,6 +1,6 @@
 ---
 name: orchardcore-report-builder
-description: Skill for the CrestApps Orchard Core Report Builder (CrestApps.OrchardCore.Reports.Builder), the drag-and-drop report designer on Orchard Core Data Pipelines Core. Covers ReportDesign, ReportView and ReportGroup, built-in and custom data sources (IndexedReportDataSet, ReportIndexPages), joins, formulas, exposed filters, cross-tabs, color rules, ShowAs calculations, charts and reference lines, interactive dashboards with click-to-filter, CSV, Excel and PDF exports, ReportDesignerPermissions and the owner's-access model, share links, drafts and versions, scheduled views, the Custom Report widget, ReportQueryLimits, OpenTelemetry metrics, the ReportDesigns recipe and deployment steps, workflow tasks and IReportEventHandler. Use this skill when requests mention the Report Builder, designed reports, report dashboards, views or groups, or report data sources. Strong matches include ReportQueryDefinition, ReportTelemetry and ReportDesignAuthorizationHandler.
+description: Skill for the CrestApps Orchard Core Report Builder (CrestApps.OrchardCore.Reports.Builder), the drag-and-drop report designer on Orchard Core Data Pipelines Core. Covers ReportDesign, ReportView and ReportGroup, built-in and custom data sources, joins, formulas, viewer filters (choice lists, exclude, calendar periods), cross-tabs, color rules, column links, header sorting, reports run on request, charts, click-to-filter dashboards, CSV, Excel and PDF exports, ReportDesignerPermissions and the owner's-access model, share links, drafts and versions, scheduled views, the Custom Report widget, ReportQueryLimits, telemetry, the ReportDesigns recipe step with default owners, the deployment step, workflow tasks and IReportEventHandler. Use this skill when requests mention the Report Builder, designed reports, report dashboards, views or groups, or report data sources. Strong matches include ReportQueryDefinition, ReportColumnLink, ReportFilterOptionSource and ReportDesignAuthorizationHandler.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -94,18 +94,18 @@ The store sources (data sets named in `CommerceReportDataSets`) and their permis
 | `Reviews`, `Downloads`, `Bookings`, `Marketplace`, `PointOfSale` | Reviews (no text), download entitlements, bookings, vendors and payouts, registers and shifts | `ManageProductReviews`, `ManageDigitalDownloads`, `ManageBookings`, `ManageMarketplace`, `ManageRegisters` |
 | `PhoneNumberVerifications`, `DncRegistry` | Verifications; DNC lists and entries (without the number) | `RunPhoneNumberVerificationsReport`, `ManageDncRegistrySettings` |
 
-Other CrestApps modules publish sources the same way, each gated by its own screens' permissions (see the module's skill): `Calendars`, `Scheduling`, `Tickets`, `Timeline`, `ServiceLevels`, `KnowledgeBase`, `Approvals`, `Banking`, `Checks`, `Disbursements`, `Payroll`, `FieldService`, `Staff`, `Skills`, `Workforce`, the learning sources (`Learning`, `LearningAssessments`, `LearningCertifications`, `LearningCommerce`, `LearningCoursework`, `Learning.Credentials`, `LearningPrograms`, `Learning.Xapi`), and the Data Connectors sources `ConnectedData` (live) and `ImportedData` (see `orchardcore-data-connectors`).
+Other CrestApps modules publish sources the same way, each gated by its own screens' permissions (see the module's skill): `Calendars`, `Scheduling`, `Tickets`, `Timeline`, `ServiceLevels`, `KnowledgeBase`, `Approvals`, `Banking`, `Checks`, `Disbursements`, `Payroll`, `FieldService`, `Staff`, `Skills`, `Workforce`, `Surveys`, the learning sources (`Learning`, `LearningAssessments`, `LearningCertifications`, `LearningCommerce`, `LearningCoursework`, `Learning.Credentials`, `LearningPrograms`, `Learning.Xapi`), and the Data Connectors sources `ConnectedData` (live) and `ImportedData` (see `orchardcore-data-connectors`).
 
 - Related data sets join automatically through field references (an order to its customer, a line to its product); every money field has a `Currency` field beside it. Ready-made recipes add adaptable reports in a **Store** report group (`CommerceReportBuilderReports`, `InventoryReportBuilderReports`, `ReviewsReportBuilderReports`, `DownloadsReportBuilderReports`, `SubscriptionsReportBuilderReports`, `ShippingReportBuilderReports`).
 - Content items: common fields (`ContentItemId`, `ContentItemVersionId`, `ContentType`, `DisplayText`, `Owner`, `Author`, `Published`, `Latest`, `CreatedUtc`, `ModifiedUtc`, `PublishedUtc`), part values `{Part}.{Property}`, single-value fields `{Part}.{Field}`, multi-value fields `{Part}.{Field}.{Property}`. Only `Owner` declares a relationship (to `Users.UserId`); join pickers explicitly (`Order.Customer` = `ContentItemId`). Make sensitive types **Securable**.
 - Queries run once per report run without parameters, so give parameters defaults.
 - Fields of earlier builder versions that are gone: picked items' `DisplayText`, sampled **(more)** properties, custom user settings `Properties.*`, and `UserRoles.Role` (now `RoleName`). Re-pick them in the builder.
 
-To add your own data source (record-backed, over a YesSql map index with `IndexedReportDataSet`, or external), see [references/custom-data-sources.md](references/custom-data-sources.md).
+To add your own data source (record-backed, over a YesSql map index with `IndexedReportDataSet`, or external), see [references/custom-data-sources.md](references/custom-data-sources.md); it also covers `IReportSharedReadPolicy`, for a source whose data sets decide which rows to release from the conditions they receive.
 
 ## Designer
 
-The builder fills the window: title, save state, **Versions**, **Run report** and **Publish** at the top, and four tabs: **Settings** (title, description, group, pin to menu, allow export), **Design** (the **Data** pane, the **Joins**, **Columns**, **Rows** and **Filters** shelves with **Sort** and **Top rows**, the live **Preview**, and the **Properties and visuals** pane), **Data model** (data sets as cards, joined by dragging one column onto another) and **Sharing** (people, roles, share links).
+The builder fills the window: title, save state, **Versions**, **Run report** and **Publish** at the top, and four tabs: **Settings** (title, description, group, pin to menu, allow export, **Wait for viewers to run the report**), **Design** (the **Data** pane, the **Joins**, **Columns**, **Rows** and **Filters** shelves with **Sort** and **Top rows**, the live **Preview**, and the **Properties and visuals** pane), **Data model** (data sets as cards, joined by dragging one column onto another) and **Sharing** (people, roles, share links).
 
 ### Columns, rows and colors
 
@@ -117,16 +117,29 @@ The builder fills the window: title, save state, **Versions**, **Run report** an
 | `colors` (`ReportColumnColors`) | `headerColor`, `headerBackgroundColor`, `color`, `backgroundColor`, `scale` (`lowColor`, `midColor`, `highColor`, `target`), `rules` (`operator` as a `DataFilterOperator`, `values`, `color`, `target`) | `target` is `Background` or `Text`. Rules win over the scale, the scale over cell colors; the first matching rule wins. Colors reach Excel, PDF and workflow emails, never CSV. |
 | `showAs` (`ReportShowAs`) | `Value`, `PercentOfTotal`, `RunningTotal`, `DifferenceFromPrevious`, `PercentDifference`, `Rank` | A quick table calculation over the values each table, cross-tab and chart shows, in display order. Totals keep plain aggregates. Percentages default to `P1`, ranks to `N0`. Color rules compare the shown value (20% is `0.2`). |
 | `showAsDirection` (`ReportShowAsDirection`) | `Down`, `Across`, `Table` | Direction in a cross-tab; in a chart split into series, along each series or across the series of each category. |
+| `link` (`ReportColumnLink`) | `url`, `text`, `openInNewTab` | Each cell becomes a link (a URL action). In `url`, `{value}` is the cell's raw value and `{columnId}` another column of the row, hidden ones included; values are URL-encoded (`@` and `+` stay in `mailto:` and `tel:`) unless the whole address is one placeholder. `text` uses the same placeholders with the values as shown (empty shows the cell value). Only site paths (`/...`) and `http`, `https`, `mailto` and `tel` addresses render as links; anything else, or a row missing a named value, stays text. A table that doesn't list a dimension its links name is grouped by it too. Links work in on-screen tables; exports write the text. Templates are kept to 2,000 characters (`ReportLinkTemplates.MaxLength`). |
 
-Every shelf pill has a menu (dimension or measure with any aggregate its type allows, transform, sort, filter, move shelf, format and colors, hide, remove). The **Data** pane's field menu and the formula window's **ƒ** button wrap a field in a common formula (Sum, Average, Minimum, Maximum, Median, Count, Count (distinct), Round, Upper case, Year, Start of the month, Days until today); **Custom formula…** accepts any formula. Dragging a measure onto **Filters** adds a result filter (**is at least**). The formula language is in [references/formulas.md](references/formulas.md).
+Every shelf pill has a menu (dimension or measure with any aggregate its type allows, transform, sort, filter, move shelf, format and colors, **Link…**, hide, remove). Under **Properties**, **Cells link to** offers **The web address in the cell**, **An email to the address in the cell** (`mailto:{value}`), **A call to the number in the cell** (`tel:{value}`) and **An address I write**, plus **Link text** and **Open in a new tab**. The **Data** pane's field menu and the formula window's **ƒ** button wrap a field in a common formula (Sum, Average, Minimum, Maximum, Median, Count, Count (distinct), Round, Upper case, Year, Start of the month, Days until today); **Custom formula…** accepts any formula. Dragging a measure onto **Filters** adds a result filter (**is at least**). The formula language is in [references/formulas.md](references/formulas.md).
 
 ### Filters
 
-`ReportFilterDefinition`: `id`, `field`, `stage` (`Rows` before grouping, `Result` on a column id after it), `operator` (`DataFilterOperator`), `values`, `exposed`, `label`, `control` (`Auto`, `Text`, `Select`, `MultiSelect`, `DateRange`, `NumberRange`, `Boolean`, `RelativeDate`). A new report on a data set with a main date starts with an exposed `RelativeDate` filter on the last 30 days. Viewers change only `exposed` filters; fixed filters are neither changeable nor visible. Filters with the same `id` in several queries are linked and shown as one control. Drop-downs list at most `MaxFilterOptions` values.
+`ReportFilterDefinition`: `id`, `field`, `stage` (`Rows` before grouping, `Result` on a column id after it), `operator` (`DataFilterOperator`), `values`, `exposed`, `label`, `control` (`Auto`, `Text`, `Select`, `MultiSelect`, `DateRange`, `NumberRange`, `Boolean`, `RelativeDate`), `optionSource`, `allowExclude`. A new report on a data set with a main date starts with an exposed `RelativeDate` filter on the last 30 days. Viewers change only `exposed` filters; fixed filters are neither changeable nor visible. Filters with the same `id` in several queries are linked and shown as one control. Drop-downs list at most `MaxFilterOptions` values.
+
+| Member | Effect |
+| --- | --- |
+| `optionSource` (`ReportFilterOptionSource`: `kind`, `source`, `dataSet`, `valueField`, `textField`, `items` of `{ value, text }`) | Where a `Select` or `MultiSelect` filter takes its choices (**Choices** in the designer). `kind` (`ReportFilterOptionKind`) is `Data` (the values in the report's data, the default, stored as `null`), `DataSet` (distinct value and text pairs of another data set, sorted by text, at most `MaxFilterOptions`, read with the report **owner's** access, such as `Users` with `UserId` and `UserName` for a field holding user ids) or `List` (typed in the designer as `value = text` lines, at most 500). A `DataSet` or `List` filter doesn't stop the data source from grouping rows itself. |
+| `allowExclude` | Shows an **Exclude** switch next to an exposed multi-select filter (**Let viewers exclude the picked values**): turned on, `In` becomes `NotIn`. |
+| Relative date values | A `RelativeDate` filter (operator `InLastDays`) holds a number of days back or a period token resolved by `ReportRelativeDates`: `this:{unit}`, `previous:{unit}`, `next:{unit}`, `todate:{unit}`, `last:{n}:{unit}` (the current period and the `n - 1` before it), `next:{n}:{unit}`; units `day`, `week`, `month`, `quarter`, `year`. Each run turns a token into a `Between` range of whole days in the site's time zone; weeks start on the first day of the week of the site's default culture (`ReportQueryExecutionContext.FirstDayOfWeek`). The control offers periods such as **Yesterday**, **This week**, **Last month**, **Month to date**, **Last 3 months**, **Year to date** and **All time**. |
+
+The recipe sample under [Recipes, deployment and workflows](#recipes-deployment-and-workflows) shows a multi-select filter with choices from the **Users** data set and a last-month period.
+
+### Reports that wait to be run
+
+`ReportDesign.runOnRequest` (**Wait for viewers to run the report**) opens the report with its filters only, their choices still listed (`ReportQueryEngine.ListFilterOptionsAsync`, span `report.filter_options`), until the viewer clicks **Run report** (the form posts `applied=1`). Use it for slow reports or when every viewer should pick filters first. Exports, workflow tasks, share link exports and the Custom Report widget always run it. Every run page also has **Reset filters**, which returns to the report's default filters without click picks or sorts.
 
 ### Visuals
 
-`ReportVisualDefinition.type` is `Table`, `Chart`, `Metrics` (headline numbers) or `Pivot`. Charts take `chartType` (`Line`, `Bar`, `Doughnut`, `Pie`, `Area`, `HorizontalBar`), `categoryColumnId`, `seriesColumnId`, `valueColumnIds`, `stacked`, `showLegend`. Tables take `columnIds`, `showTotals`, `showSubtotals` (a subtotal after each group of the leading dimensions, innermost first). Bar, line and area charts can draw up to 10 `referenceLines` (`columnId`, `kind` of `Average`, `Median` or `Constant`, `value`, `label`), drawn dashed on screen and in PDF and carried by `ReportChart.ReferenceLines`.
+`ReportVisualDefinition.type` is `Table`, `Chart`, `Metrics` (headline numbers) or `Pivot`. Charts take `chartType` (`Line`, `Bar`, `Doughnut`, `Pie`, `Area`, `HorizontalBar`), `categoryColumnId`, `seriesColumnId`, `valueColumnIds`, `stacked`, `showLegend`. Tables take `columnIds`, `showTotals`, `showSubtotals` (a subtotal after each group of the leading dimensions, innermost first) and `allowSorting` (**Let viewers sort by clicking a column header**: each header cycles ascending, descending, then the report's own order; only that table reloads; the sort applies to the rows the table shows after `limit` and is kept in the form, the page address and exports; cross-tabs keep their order and the builder preview shows plain headers; the document builder sets `ReportColumn.SortKey` and `ReportColumn.Sort`). Bar, line and area charts can draw up to 10 `referenceLines` (`columnId`, `kind` of `Average`, `Median` or `Constant`, `value`, `label`), drawn dashed on screen and in PDF and carried by `ReportChart.ReferenceLines`.
 
 ### Interactive dashboards
 
@@ -200,7 +213,7 @@ Everything sits under the top-level **Reports** menu (from `ReportDesignerAdminM
 | `/reports/view/{id}`, `/reports/view/{id}/export/{format}` | A shared report outside the admin |
 | `/SharedLinks/{linkId}?token=...` | A report opened through a share link |
 
-Run and export pages read exposed filter values from the query string: `applied=1`, then `f.{filterId}` (repeatable) or `f.{filterId}.from` and `f.{filterId}.to`. Click picks travel as `sel.{visualId}`, and `rv` (comma-separated visual ids) refreshes only those visuals. The JSON endpoints under `/Admin/reports/builder/api/` (`sources`, `datasets`, `schema`, `functions`, `plan`, `users`), the save, draft, version and link endpoints are internal and may change.
+Run and export pages read exposed filter values from the query string: `applied=1`, then `f.{filterId}` (repeatable) or `f.{filterId}.from` and `f.{filterId}.to`. `f.{filterId}.not=1` turns around a multi-select filter that sets `allowExclude`, and `sort.{visualId}=columnId` (`-columnId` for descending) sorts a table that sets `allowSorting`. Click picks travel as `sel.{visualId}`, and `rv` (comma-separated visual ids) refreshes only those visuals. The JSON endpoints under `/Admin/reports/builder/api/` (`sources`, `datasets`, `schema`, `functions`, `plan`, `users`), the save, draft, version and link endpoints are internal and may change.
 
 ## Report groups
 
@@ -228,6 +241,7 @@ With Orchard Core's **Admin Dashboard** enabled, `DesignWidgetsStartup` adds the
   "steps": [
     {
       "name": "ReportDesigns",
+      "OwnedBySuperUser": true,
       "Groups": [ { "itemId": "sales", "displayText": "Sales", "order": 1 } ],
       "Views": [],
       "Reports": [
@@ -236,15 +250,39 @@ With Orchard Core's **Admin Dashboard** enabled, `DesignWidgetsStartup` adds the
           "displayText": "Orders by channel",
           "groupId": "sales",
           "showInAdminMenu": true,
+          "runOnRequest": false,
           "query": {
             "dataSets": [ { "alias": "o", "source": "Orders", "dataSet": "Orders" } ],
+            "filters": [
+              {
+                "id": "period",
+                "field": "o.CreatedUtc",
+                "stage": "Rows",
+                "operator": "InLastDays",
+                "values": [ "previous:month" ],
+                "exposed": true,
+                "label": "Period",
+                "control": "RelativeDate"
+              },
+              {
+                "id": "customer",
+                "field": "o.UserId",
+                "stage": "Rows",
+                "operator": "In",
+                "values": [],
+                "exposed": true,
+                "label": "Customer",
+                "control": "MultiSelect",
+                "allowExclude": true,
+                "optionSource": { "kind": "DataSet", "source": "Users", "dataSet": "Users", "valueField": "UserId", "textField": "UserName" }
+              }
+            ],
             "columns": [
               { "id": "channel", "field": "o.Channel", "label": "Sales channel" },
               { "id": "orders", "field": "o.ItemId", "label": "Orders", "aggregate": "Count" }
             ]
           },
-          "visuals": [ { "id": "table", "type": "Table", "showTotals": true } ],
-          "OwnerUserName": "admin"
+          "visuals": [ { "id": "table", "type": "Table", "showTotals": true, "allowSorting": true } ]
         }
       ]
     }
@@ -252,11 +290,12 @@ With Orchard Core's **Admin Dashboard** enabled, `DesignWidgetsStartup` adds the
 }
 ```
 
-- The `ReportDesigns` step imports `Groups`, then `Views`, then `Reports`, matched by `itemId` and replaced. Owners match by `OwnerUserName`, else `ownerId`; an item with neither belongs to the person running the recipe (no owner at setup with nobody signed in). A report names its group by `groupId`, a `group` path such as `"Sales / Regional"` (created when missing) or a legacy `category`.
+- The `ReportDesigns` step imports `Groups`, then `Views`, then `Reports`, matched by `itemId` and replaced. Owners match by `OwnerUserName`, else `ownerId`. An item that names no owner the site knows goes to the step's `DefaultOwnerUserName` (a user name; one that is not a user logs warning 14113 and is skipped), else, with `OwnedBySuperUser: true`, the site's super user (during setup, the one setup is creating: Orchard Core runs the setup recipe before creating that user, and the step reads its id and user name from the recipe environment; after setup, the enabled super user the site settings name, else warning 14114), else the person running the recipe. With none of these (a setup recipe without `OwnedBySuperUser`) the item has no owner and cannot run. An item given a default owner and no `author` takes the owner's user name as its author. Code that seeds reports outside a request, such as a feature-enabled handler, sets `DefaultOwnerUserName` or `OwnedBySuperUser` instead of writing `ownerId` into each item.
+- A report names its group by `groupId`, a `group` path such as `"Sales / Regional"` (created when missing) or a legacy `category`. Designs carry `runOnRequest`, column `link`, filter `optionSource` and `allowExclude`, and visual `allowSorting`.
 - The **Designed Reports and Views** deployment step (`ReportDesignsDeploymentStep`: `IncludeAll` default `true`, `ReportIds`, `ViewIds`) writes a `ReportDesigns` step with the views their queries read and the groups they sit in (parents first), and each owner's user name.
 - With `OrchardCore.Workflows`: events `ReportRunEvent`, `ReportExportedEvent`, `ReportPublishedEvent`; tasks `RunReportTask`, `ExportReportTask`, `CreateReportShareLinkTask`, and (with `OrchardCore.Email`) `EmailReportTask`. Tasks run with the owner's access. The **Email Report** task is the way to email a designed report on a schedule; Report Subscriptions cover coded reports only. Code reacts without Workflows through `IReportEventHandler` (`ReportEventHandlerBase`).
 
-The sample reads the **Orders** data set's `Channel` and `ItemId` (order id) fields; take other field names from the builder's **Data** pane. Full shapes, the deployment plan JSON, every workflow activity and an `IReportEventHandler` sample are in [references/designs-recipes-and-workflows.md](references/designs-recipes-and-workflows.md).
+The sample reads the **Orders** data set's `Channel`, `ItemId` (order id), `CreatedUtc` and `UserId` fields, and lists the customer choices from Orchard Core's **Users** data set (`UserId`, `UserName`); take other field names from the builder's **Data** pane. Full shapes, the deployment plan JSON, every workflow activity and an `IReportEventHandler` sample are in [references/designs-recipes-and-workflows.md](references/designs-recipes-and-workflows.md).
 
 ## Configuration and large data
 
@@ -305,7 +344,7 @@ The sample reads the **Orders** data set's `Channel` and `ItemId` (order id) fie
 
 Other limits: designer payloads 1 MB, formulas nested 64 levels, views reading views 8 levels deep, a view that reads itself is refused.
 
-Large data in short: keep a date filter on the data set's main date, let sources apply conditions and join keys, group in the source (`IDataAggregateSource`, `ReportIndexAggregator`), page with `ReportIndexPages`, and schedule heavy views (`RefreshIntervalMinutes` 15, 60, 360 or 1440; the **Report view refresh** task runs every 5 minutes and locks each view). Spans and metrics come from the `CrestApps.OrchardCore.Reports` source and meter; metrics carry only bounded tags (`crestapps.report.source`, `crestapps.report.data_source`, `outcome`, and `crestapps.report.level` on `crestapps.report.run.failures`), while report, query and data set ids are span tags only. Details, every span, metric and log id: [references/large-data-and-telemetry.md](references/large-data-and-telemetry.md); the shared rules and helpers are in `orchardcore-observability`.
+Large data in short: keep a date filter on the data set's main date, let sources apply conditions and join keys, group in the source (`IDataAggregateSource`, `ReportIndexAggregator`, whose decimal sums are exact on every database, SQLite included), page with `ReportIndexPages`, and schedule heavy views (`RefreshIntervalMinutes` 15, 60, 360 or 1440; the **Report view refresh** task runs every 5 minutes and locks each view). Spans and metrics come from the `CrestApps.OrchardCore.Reports` source and meter; metrics carry only bounded tags (`crestapps.report.source`, `crestapps.report.data_source`, `outcome`, and `crestapps.report.level` on `crestapps.report.run.failures`), while report, query and data set ids are span tags only. Details, every span, metric and log id: [references/large-data-and-telemetry.md](references/large-data-and-telemetry.md); the shared rules and helpers are in `orchardcore-observability`.
 
 ## Troubleshooting
 
@@ -323,3 +362,9 @@ Large data in short: keep a date filter on the data set's main date, let sources
 - **A scheduled view refresh reports `busy`**: another node is refreshing that view; it is not an error.
 - **Dashboards broke after upgrading telemetry**: metrics no longer carry `crestapps.report.id`, `crestapps.report.query.id` or `crestapps.report.data_set`, and `crestapps.report.outcome` is now `outcome` (`ok`, `error`, `cancelled`); filter failures by `crestapps.report.level`.
 - **Slow dashboards**: trace with the `CrestApps.OrchardCore.Reports` spans; compare `report.read` counts with `crestapps.report.read_shared`, and keep data sets under `MaxSharedReadRows` with a date filter.
+- **A report shows only its filters**: it has `runOnRequest`; viewers click **Run report**. Exports, workflows and widgets still run it.
+- **A column link shows as plain text**: the address is not a site path or an `http`, `https`, `mailto` or `tel` address, or the row has no value for a column the address names. Exports always write the text.
+- **No sort buttons on a table**: set `allowSorting` on the table visual; cross-tabs and the builder preview never show them.
+- **A filter's choices from another data set are empty**: the report owner can't read that data set, or `valueField` or `textField` names a field it doesn't have.
+- **Reports imported by a setup recipe have no owner and cannot run**: add `"OwnedBySuperUser": true` (or `DefaultOwnerUserName`) to the `ReportDesigns` step; warnings 14113 and 14114 name an unknown default owner or a missing super user.
+- **Group totals on SQLite differ from row totals by a cent**: update CrestApps; the current `ReportIndexAggregator` rounds SQLite decimal sums to the values' decimal places, or declines (`crestapps.report.aggregate.index` `result=inexact_sum`) so the engine adds the exact values. A data set no longer needs to turn off `CanAggregate` for money.

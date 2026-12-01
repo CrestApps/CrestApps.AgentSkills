@@ -272,6 +272,7 @@ Create the table with `schema.CreateMapIndexTableAsync<TicketCategoryIndex>(tabl
 - `YesSqlAIChatSessionManager.PageAsync` filters by `AIChatSessionQueryContext.UserId` when set, and new sessions record the profile's `AIProfileVersionMetadata`.
 - `AIChatSessionIndex` gained `ClientId`. Run `AddAIChatSessionIndexClientIdColumnAsync(storeOptions, store.Configuration.Schema)` on existing databases and `BackfillAIChatSessionIndexClientIdAsync(storeOptions)` once.
 - YesSql moved from 6.1.0 to 6.3.0.
+- `YesSqlAICompletionUsageStore` writes and commits each usage record at once in a session of its own (`IStore.CreateSession()`), bounded to 30 seconds, instead of staging it in the caller's scoped session. The record is kept when the caller rolls back and is not dropped by a cancelled caller token; reads still use the scoped session. Code that constructs the store passes the new `IStore` argument.
 
 ## Upgrading from 1.x
 

@@ -64,9 +64,9 @@
 `CrestApps.OrchardCore.AI.Documents.AzureAI` enables `OrchardCore.AzureAI` and `OrchardCore.Indexing` for you. After running the recipe:
 
 1. Configure the Azure AI Search connection for `OrchardCore.AzureAI`.
-2. In **Search → Indexing**, create an **AI Documents** index that uses `text-embedding-3-small`.
-3. In **Settings → Artificial Intelligence**, select the index in the document settings and turn on **Allow document uploads in chat interactions**.
-4. Open **Artificial Intelligence → Chat Interactions**, click **New Chat**, and upload a file on the **Knowledge** panel.
+2. In **Search > Indexes**, create an **AI Documents** index that uses `text-embedding-3-small`.
+3. In **Settings > Artificial Intelligence**, select the index on the **Documents** card and turn on **Allow document uploads in chat interactions**.
+4. Open **Artificial Intelligence > Chat Interactions**, click **New chat**, and upload a file on the **Knowledge** panel.
 
 ## Recipe: Chat Interactions with Elasticsearch
 
@@ -142,7 +142,7 @@
 }
 ```
 
-Configuration only declares what each model can do. Assign the chat, utility, embedding and image slots under **Settings → Artificial Intelligence → Default Deployments**, or pick deployments on each interaction.
+Configuration only declares what each model can do. Assign the chat, utility, embedding and image slots on the **Default deployments** card of **Settings > Artificial Intelligence**, or pick deployments on each interaction.
 
 ## Recipe: Site-Wide Conversation Mode for Interactions
 

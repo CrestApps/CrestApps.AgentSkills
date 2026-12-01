@@ -19,8 +19,8 @@ The `CrestApps.OrchardCore.AI.WebMcp` module is a thin Orchard Core layer over C
   - the AI chat bridge switches on by itself with **AI Chat** (`[RequireFeatures]` on `CrestApps.OrchardCore.AI.Chat`);
   - the **WebMCP tools** content part switches on with Orchard Core's **Contents** feature;
   - page tools are a setting (`EnablePageTools`).
-- **Nothing is offered by default.** Tools are selected on the **WebMCP** card under **Settings → Artificial Intelligence**, or with `ExposeAllTools`. Front-end pages are off by default.
-- Only signed-in users with **Use WebMCP tools in the browser** (`UseWebMcpTools`) get the site tools. Anonymous visitors get nothing unless **Offer storefront tools to visitors** is on, and then only selected tools marked safe for anyone (see [Storefront tools](#storefront-tools)). Changing the card needs **Manage the WebMCP settings** (`ManageWebMcpSettings`). Administrators hold both by default.
+- **Nothing is offered by default.** Tools are selected on the **Exposed tools** card of **Settings > Artificial Intelligence** (the MCP server shares it; front-end pages are on the **Availability** card), or with `ExposeAllTools`. Front-end pages are off by default.
+- Only signed-in users with **Use WebMCP tools in the browser** (`UseWebMcpTools`) get the site tools. Anonymous visitors get nothing unless **Offer storefront tools to visitors** is on, and then only selected tools marked safe for anyone (see [Storefront tools](#storefront-tools)). Changing the WebMCP settings needs **Manage the WebMCP settings** (`ManageWebMcpSettings`). Administrators hold both by default.
 - Every tool also needs the user's **Access AI tool** permission (`AccessAnyAITool` or the per-tool permission), checked on the server on every list and call. A browser agent can never do more than the user.
 - The tool catalog is the same one the MCP Server reads: selectable tools registered with `AddCoreAITool<T>().Selectable()` plus configured tool instances. System and hidden tools are never offered. WebMCP adds no tools of its own to that catalog.
 - WebMCP needs a secure context (HTTPS, or `localhost` while developing).
@@ -32,7 +32,7 @@ The `CrestApps.OrchardCore.AI.WebMcp` module is a thin Orchard Core layer over C
 | Caller | A remote MCP client | An agent in the user's browser |
 | Transport | Streamable HTTP at `/mcp` | `document.modelContext` plus same-origin endpoints |
 | Authentication | API key, OpenID Connect or none | The user's cookie, plus the antiforgery token on calls |
-| Tool selection | **MCP Server** card | **WebMCP** card |
+| Tool selection | **Exposed tools** card (MCP server fields) | **Exposed tools** card (WebMCP fields) |
 | Per-user tool permission | No | Yes |
 
 ## Site tools

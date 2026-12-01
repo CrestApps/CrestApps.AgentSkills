@@ -20,7 +20,7 @@ and configure an embedding deployment before creating an index.
 - Enable the exact feature ID `CrestApps.OrchardCore.AI.Documents.AzureAI`.
 - Its manifest depends on the AI Documents feature through `ChatInteractionsConstants.Feature.ChatDocuments`, `OrchardCore.Indexing`, and `OrchardCore.AzureAI`. The base AI Documents capability is enabled by dependency.
 - Configure an Azure AI Search connection and an embedding deployment before creating the document index.
-- Create the index at **Search → Indexing** with source **AI Documents (Azure AI Search)**.
+- Create the index at **Search > Indexes** with source **AI documents (Azure AI Search)**.
 - The module registers its vector search service keyed by `AzureAISearchConstants.ProviderName`; do not resolve an unkeyed replacement when extending the pipeline.
 - Select the appropriate document context feature such as Chat Interactions, Profiles, or Chat Sessions in addition to this backend.
 - Install `CrestApps.OrchardCore.AI.Documents.AzureAI` in the web or startup project and protect Azure credentials through secret configuration.
@@ -32,7 +32,7 @@ and configure an embedding deployment before creating an index.
 | `AIDocumentAzureAISearchIndexProfileHandler` | Establishes and normalizes provider-specific Azure AI Search mappings. |
 | `AIDocumentAzureAISearchDocumentIndexHandler` | Builds the provider document from document chunk records. |
 | `AzureAISearchVectorSearchService` | Performs filtered vector similarity search for RAG. |
-| `AddAzureAISearchIndexingSource` | Adds **AI Documents (Azure AI Search)** to Search → Indexing. |
+| `AddAzureAISearchIndexingSource` | Adds **AI documents (Azure AI Search)** to Search > Indexes. |
 
 ### Enable document indexing
 
@@ -60,11 +60,11 @@ They are optional processors and not dependencies of this index provider.
 1. Configure an Azure AI Search connection in the Orchard Core Azure AI Search feature.
 2. Create an embedding deployment that declares the `textEmbedding` capability. The
    picker lists deployments in the `embedding` slot only (see `orchardcore-ai-model-capabilities`).
-3. Go to **Search → Indexing** and create **AI Documents (Azure AI Search)**.
+3. Go to **Search > Indexes** and create **AI documents (Azure AI Search)**.
 4. Select the embedding deployment. It is stored in
    `DataSourceIndexProfileMetadata.EmbeddingDeploymentName` and locked once the index exists.
-5. Select the profile as the **Index profile** in the documents section of
-   **Settings → Artificial Intelligence**.
+5. Select the profile as the **Index profile** on the **Documents** card of
+   **Settings > Artificial Intelligence**.
 6. Upload a document and verify chunks appear in the Azure AI Search index.
 
 The embedding deployment determines vector dimensions: the handler embeds a sample text

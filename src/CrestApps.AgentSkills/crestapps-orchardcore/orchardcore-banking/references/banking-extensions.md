@@ -158,7 +158,32 @@ public sealed class VendorPaymentVoucherSource : ICheckVoucherSource
 // services.AddCheckVoucherSource<VendorPaymentVoucherSource>();
 ```
 
-Observers of checks and batches: `AddCheckObserver<T>()`, `AddDisbursementObserver<T>()` (`OnChangedAsync(DisbursementChange)`, kinds `Created`, `Batched`, `Unbatched`, `Submitted`, `Settled`, `Returned`, `Failed`, `Canceled`, `Reversed`) and `AddDisbursementBatchObserver<T>()`.
+A voucher is either one table (`Columns`, `Lines`) or `Sections` (`CheckVoucherSection`, each with its own `Title`, `Columns` and `Lines`), such as Payroll's pay stub: earnings (hours, rate, current, year to date), taxes and deductions (current, year to date), then net pay and its split. Up to six value columns fit; a long stub prints smaller to fit its third of the sheet. The voucher is built when the check prints, so data the source keeps in the check's `Properties` (edited before print) shows on it.
+
+```csharp
+public Task<CheckVoucher> GetVoucherAsync(CheckRecord check, CancellationToken cancellationToken = default)
+    => Task.FromResult(new CheckVoucher
+    {
+        Title = "Remittance advice",
+        Sections =
+        [
+            new CheckVoucherSection
+            {
+                Title = "Invoices paid",
+                Columns = ["Amount"],
+                Lines = [new CheckVoucherLine { Label = check.Memo, Values = [check.Amount.ToString("N2")] }],
+            },
+            new CheckVoucherSection
+            {
+                Title = "Total",
+                Columns = ["Amount"],
+                Lines = [new CheckVoucherLine { Label = "Paid", Values = [check.Amount.ToString("N2")], IsEmphasized = true }],
+            },
+        ],
+    });
+```
+
+Write handlers and change handlers of checks (`AddCheckWriteHandler<T>()`, `AddCheckChangeHandler<T>()`) are in [checks-and-disbursements.md](checks-and-disbursements.md). Observers of checks and batches: `AddCheckObserver<T>()` (also told of edits, un-clears and spoiled sheets), `AddDisbursementObserver<T>()` (`OnChangedAsync(DisbursementChange)`, kinds `Created`, `Batched`, `Unbatched`, `Submitted`, `Settled`, `Returned`, `Failed`, `Canceled`, `Reversed`) and `AddDisbursementBatchObserver<T>()`.
 
 ## Who sees your checks and disbursements
 

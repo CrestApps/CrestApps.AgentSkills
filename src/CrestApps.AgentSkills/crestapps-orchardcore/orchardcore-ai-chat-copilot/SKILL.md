@@ -90,10 +90,10 @@ CrestApps.Core reads `CopilotOptions` through `IOptionsMonitor<CopilotOptions>`.
 
 Use OAuth when sessions should use models entitled to a GitHub identity:
 
-1. In GitHub, open **Settings → Developer settings → GitHub Apps → New GitHub App**, with an app name and the site's homepage URL. The **Copilot** card shows these steps with the exact callback URL to copy.
-2. Set the **Callback URL** to `https://your-domain.example/copilot/OAuthCallback`, uncheck **Webhook → Active** (webhooks are not needed), and grant **Copilot Chat → Read-only** under **Account permissions** so models can be listed.
-3. Create the app, copy the **Client ID**, generate a client secret, and enter both in **Settings → Artificial Intelligence → Copilot** (the secret is stored encrypted).
-4. Select **GitHub Signed-in User** authentication.
+1. In GitHub, open **Settings > Developer settings > GitHub Apps > New GitHub App**, with an app name and the site's homepage URL. The Copilot section of the **Authentication** card shows these steps with the exact callback URL to copy.
+2. Set the **Callback URL** to `https://your-domain.example/copilot/OAuthCallback`, uncheck **Webhook > Active** (webhooks are not needed), and grant **Copilot Chat > Read-only** under **Account permissions** so models can be listed.
+3. Create the app, copy the **Client ID**, generate a client secret, and enter both on the **Authentication** card of **Settings > Artificial Intelligence** (the secret is stored encrypted).
+4. Set **Authentication type** to **GitHub signed-in user**.
 5. Ask the user to select **Sign in with GitHub**.
 6. Select an available Copilot model after authorization.
 
@@ -103,8 +103,8 @@ The OAuth flow requests `user:email` and `read:org`. `CopilotAuthController.Auth
 
 Use API-key mode when the Copilot orchestration API should call a configured provider without a Copilot subscription:
 
-1. Go to **Settings → Artificial Intelligence → Copilot**.
-2. Select **API Key** authentication.
+1. Go to the **Authentication** card of **Settings > Artificial Intelligence**.
+2. Set **Authentication type** to **API key (BYOK)**.
 3. Select `openai`, `azure`, or `anthropic`.
 4. Set the base URL, encrypted API key, default model, and wire API format.
 5. For Azure, set the Azure API version.
@@ -115,7 +115,7 @@ Use `completions` for the compatible chat-completions wire format. Use `response
 ### Select Copilot on a Profile
 
 1. Edit an AI Profile.
-2. Select **GitHub Copilot Orchestrator**.
+2. Select the **Copilot** orchestrator.
 3. In OAuth mode, complete GitHub sign-in if necessary.
 4. Select a model and effort level.
 5. Decide whether **Allow all tool executions** is appropriate.

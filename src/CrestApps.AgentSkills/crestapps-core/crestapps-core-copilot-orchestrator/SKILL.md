@@ -151,7 +151,17 @@ profile.Put(new CopilotSessionMetadata { CopilotModel = "gpt-4o", ReasoningEffor
 4. BYOK sets the provider type, base URL, key, `WireApi` and Azure API version; OAuth uses `GitHubOAuthService.GetValidAccessTokenAsync`.
 5. MCP connections in the context are only described in the system message under `[Available MCP Servers]`. The current SDK `SessionConfig` has no MCP server support, and MCP tools are excluded from the tool list, so the model cannot call MCP tools through this orchestrator. Use the default orchestrator for profiles that depend on MCP tools.
 
-Tool access follows the profile's configuration, the same boundary as the default orchestrator. The Copilot orchestrator creates tools straight from the registry entries rather than through `IToolMaterializer`, so a tool registered with `RequireApproval()` is not filtered out here the way the default and Claude orchestrators filter it; do not attach approval-required tools to a Copilot profile.
+Tool access follows the profile's configuration, the same boundary as the default orchestrator. The Copilot orchestrator creates tools straight from the registry entries rather than through `IToolMaterializer`, but applies the same approval rule: it cannot pause for an approval, so a tool that requires one is replaced with a stand-in that does not run it and tells the model why, unless the profile's `AIToolApprovalSettings` lets that kind run without asking (then each call is logged and counted).
+
+The Copilot CLI makes its own model requests. Register a `CopilotRequestHandler` (an experimental Copilot SDK API, `GHCP001`) to send them through an `HttpClient` you choose; the orchestrator passes it as `CopilotClientOptions.RequestHandler`. WebSocket connections reach the handler too, but it opens them with its own `ClientWebSocket`.
+
+```csharp
+#pragma warning disable GHCP001 // The request handler API of the Copilot SDK is experimental.
+builder.Services.AddHttpClient("CopilotModelRequests", client => client.Timeout = Timeout.InfiniteTimeSpan);
+builder.Services.AddSingleton(services => new CopilotRequestHandler(
+    services.GetRequiredService<IHttpClientFactory>().CreateClient("CopilotModelRequests")));
+#pragma warning restore GHCP001
+```
 
 ## Troubleshooting
 

@@ -146,6 +146,7 @@ Configurers run inside `OnModelCreating` in registration order. Access the table
 - `EntityCoreAIChatSessionStore` implements the new `IAIChatSessionStore.ListByLastActivityAsync` and `DeleteAsync`. A host with its own session store must add both.
 - `EntityCoreAIChatSessionManager.PageAsync` filters by `AIChatSessionQueryContext.UserId` when set, and new sessions record the profile's `AIProfileVersionMetadata`.
 - `AIChatSessionQueryContext.ClientId` (new) lists one anonymous visitor's sessions; `EntityCoreAIChatSessionManager.PageAsync` filters on it.
+- `EntityCoreAICompletionUsageStore` writes and saves each usage record at once in a context of its own (from an `IServiceScopeFactory` scope), bounded to 30 seconds, instead of adding it to the caller's scoped context. The record is kept when the caller rolls back; reads still use the scoped context. Code that constructs the store passes the new `IServiceScopeFactory` argument.
 
 ## Upgrading from 1.x
 

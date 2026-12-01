@@ -128,12 +128,12 @@ To add a local CMS module to the web project (your own or any third-party module
 
 After running the application, navigate to `/` to access the setup screen:
 
-1. Choose a **Site Name**.
+1. Enter the site name (**What is the name of your site?**).
 2. Select a **Recipe** (Blog, Agency, SaaS, Blank, or custom).
-3. Choose a **Database Provider** (Sqlite, SQL Server, PostgreSQL, MySQL).
-4. Provide the **Connection String** (except for Sqlite).
-5. Set an **Admin Username** and **Password**.
-6. Click **Finish Setup**.
+3. Choose the database (**What type of database to use?**: Sqlite, SQL Server, PostgreSQL, MySQL).
+4. Provide the **Connection string** (except for Sqlite).
+5. Under **Super user**, set the **User name**, **Email** and **Password** (and **Password confirmation**).
+6. Click **Finish setup**.
 
 If `OrchardCore:DatabaseProvider` is configured, the provider is fixed and
 cannot be changed on the Setup screen. If the provider requires a connection
@@ -268,3 +268,9 @@ Place recipe files in the `Recipes` folder of your module:
 ### Upgrading from 3.x
 
 - Rename `OrchardCore_AutoSetup` to `AutoSetup` and `OrchardCore_Setup` to `Setup` under the `OrchardCore` section; the old names are deprecated but still read.
+
+### Videos
+
+Official Orchard Core videos shown on the documentation page:
+
+- [Starter Recipes: Choose How Your Site Starts](https://www.youtube.com/watch?v=VtnARneJ6GY)

@@ -176,10 +176,10 @@ Both answer `404` with no provider and `429` over the limit. They are in the `ad
 
 ### Google Places
 
-`GooglePlacesAddressAutocompleteProvider` calls the Places API (New) with the named `HttpClient` `GooglePlaces` (5-second timeout). The key is set under **Settings > Address suggestions** (group `address-suggestions`, permission `ManageAddressSuggestions`) and kept protected in `GooglePlacesSettings.ApiKey` (purpose `CrestApps.OrchardCore.Addresses.GooglePlaces.ApiKey`); it is never shown again, a blank field keeps it, and **Remove the key** clears it. Restrict the key to the Places API (New). Errors and timeouts are logged and give no suggestions.
+`GooglePlacesAddressAutocompleteProvider` calls the Places API (New) with the named `HttpClient` `GooglePlaces` (5-second timeout). The key is set under **Settings > Address Suggestions** (group `address-suggestions`, permission `ManageAddressSuggestions`) and kept protected in `GooglePlacesSettings.ApiKey` (purpose `CrestApps.OrchardCore.Addresses.GooglePlaces.ApiKey`); it is never shown again, a blank field keeps it, and **Remove the key** clears it. Restrict the key to the Places API (New). Errors and timeouts are logged and give no suggestions.
 
 ## Permissions
 
 | Permission | Allows | Default roles |
 | --- | --- | --- |
-| `ManageAddressSuggestions` | **Settings > Address suggestions** | Administrator |
+| `ManageAddressSuggestions` | **Settings > Address Suggestions** | Administrator |

@@ -144,7 +144,7 @@ public sealed class IntakeFormDisplayDriver : DisplayDriver<AppointmentType>
         => Initialize<IntakeFormViewModel>("AppointmentTypeIntakeForm_Edit", model =>
         {
             model.FormId = type.GetOrCreate<IntakeFormSettings>().FormId;
-        }).Location("Content:5");
+        }).Location(l => l.Zone("Content", "5").Card(S["Intake form"], "50"));
 
     public override async Task<IDisplayResult> UpdateAsync(AppointmentType type, UpdateEditorContext context)
     {

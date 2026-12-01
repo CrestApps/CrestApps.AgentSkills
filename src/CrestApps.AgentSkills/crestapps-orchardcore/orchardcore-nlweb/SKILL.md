@@ -24,7 +24,7 @@ metadata:
 | `CrestApps.OrchardCore.AI.DataSources` | Vector retriever over an AI data source's knowledge base index |
 | `OrchardCore.RateLimits` | 30 questions a minute per IP address, in the `NLWeb` rate limit group |
 
-- Settings are under **Settings → Search → NLWeb** and need **Manage the NLWeb settings** (`ManageNLWebSettings`, Administrator). Asking needs **Ask the site questions with NLWeb** (`QueryNLWeb`), held by Anonymous, Authenticated and Administrator by default.
+- Settings are under **Settings > Search > NLWeb** and need **Manage the NLWeb settings** (`ManageNLWebSettings`, Administrator). Asking needs **Ask the site questions with NLWeb** (`QueryNLWeb`), held by Anonymous, Authenticated and Administrator by default.
 - Answers include only published content items the caller may view (`ViewContent`) and of the allowed content types.
 - With **Allow calls from other sites** (`AllowCrossOrigin`), endpoints send `Access-Control-Allow-Origin: *`; browsers then send no credentials, so cross-site calls get anonymous answers.
 
@@ -65,7 +65,7 @@ curl -X POST https://example.com/ask \
 
 AI steps use the deployment picked in the settings (`DeploymentName`) or the default utility deployment, and record usage under the `NLWeb` purpose. Their prompts are overridable prompt templates: `nlweb-decontextualize`, `nlweb-rank`, `nlweb-summarize`, `nlweb-generate`.
 
-The `ask` AI tool takes the same `query`, `context` and `prefer` arguments as `POST /ask`, returns the NLWeb JSON response, and answers as the calling user. Select it on the **MCP Server** card (`orchardcore-ai-mcp-server`), on the **WebMCP** card (`orchardcore-ai-webmcp`), or in an AI profile.
+The `ask` AI tool takes the same `query`, `context` and `prefer` arguments as `POST /ask`, returns the NLWeb JSON response, and answers as the calling user. Select it on the **Exposed tools** card of **Settings > Artificial Intelligence** (`orchardcore-ai-mcp-server`), on the **WebMCP** card (`orchardcore-ai-webmcp`), or in an AI profile.
 
 ## Settings and deployment
 
