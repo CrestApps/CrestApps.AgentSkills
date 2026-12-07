@@ -1,6 +1,6 @@
 ---
 name: orchardcore-banking
-description: Skill for the CrestApps Orchard Core Banking module (Bank Accounts, Checks, Disbursements, Direct Deposit) and the Plaid module. Covers bank accounts of every kind with protected or optional numbers, verification and the audited reveal, IBankAccountService and its extension points, check layouts with the MICR line, the check register, numbering from a series, at print or by hand, print runs, editing before print, void dates, un-clear, check write and change handlers, voucher sections, positive pay, disbursements recorded once by an idempotency key and released in batches, Nacha ACH files, prenotes, return files, ISourceAccess, Plaid Link and the shared Plaid seams, recipe and deployment steps, data sets, workflows and permissions. Use this skill when requests mention bank accounts, paying by check or direct deposit, ACH files, payouts or Plaid in CrestApps. Strong matches include BankAccount, IBankAccountService, ICheckService, ICheckWriteHandler, IDisbursementService, IPlaidClient and PlaidSettings.
+description: Skill for the CrestApps Orchard Core Banking module (Bank Accounts, Checks, Disbursements, Direct Deposit) and the Plaid module (Plaid Link, Plaid Transfer). Covers bank accounts with protected or optional numbers, verification and the audited reveal, IBankAccountService and its extension points, check layouts with the MICR line, the check register, numbering, print runs, editing before print, void dates, check write and change handlers, voucher sections, positive pay, disbursements recorded once by an idempotency key and released in batches, Nacha ACH files, prenotes, return files, ACH sent through Plaid Transfer, ISourceAccess, Plaid Link and the shared Plaid seams, recipe and deployment steps, data sets, workflows and permissions. Use this skill when requests mention bank accounts, paying by check or direct deposit, ACH files, payouts or Plaid in CrestApps. Strong matches include BankAccount, IBankAccountService, ICheckService, IDisbursementService, IPlaidClient, PlaidSettings and PlaidTransferSettings.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -11,7 +11,7 @@ metadata:
 
 ## Bank Accounts, Checks, Disbursements, Direct Deposit and Plaid
 
-You are an Orchard Core expert. Generate accurate setup, recipes and extension code for the CrestApps Banking module, the building block every module that sends money by bank uses (Payroll net pay and garnishments, Marketplace payouts). It keeps one protected record per bank account, prints checks, records money sent out once and releases it in batches through a provider, and writes ACH bank files. The Plaid module links a person's bank so the account is saved with the bank's own numbers and verified at once.
+You are an Orchard Core expert. Generate accurate setup, recipes and extension code for the CrestApps Banking module, the building block every module that sends money by bank uses (Payroll net pay and garnishments, Marketplace payouts). It keeps one protected record per bank account, prints checks, records money sent out once and releases it in batches through a provider, and writes ACH bank files. The Plaid module links a person's bank so the account is saved with the bank's own numbers and verified at once, and its **Plaid Transfer** feature sends ACH batches straight to each payee's bank instead of a file.
 
 ### Guidelines
 
@@ -35,6 +35,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension c
 | Disbursements | `CrestApps.OrchardCore.Banking.Disbursements` | Bank Accounts |
 | Direct Deposit | `CrestApps.OrchardCore.Banking.DirectDeposit` | Disbursements |
 | Plaid Bank Account Linking | `CrestApps.OrchardCore.Plaid` | Bank Accounts, `OrchardCore.Secrets`, Provider Webhook Inbox (`CrestApps.OrchardCore.ContactCenter.ProviderInbox`, `WebhooksConstants.Feature.ProviderInbox`) |
+| Plaid Transfer | `CrestApps.OrchardCore.Plaid.Transfer` (`PlaidConstants.Features.Transfer`) | Plaid Bank Account Linking, Disbursements |
 
 All are in the Finance category. Optional integrations light up when their feature is on: Audit Trail, Workflows, Recipes, Deployment, CrestApps Recipes (step schemas), Data Pipelines Core (data sets) and Data Pipelines (the **Read a disbursement batch file** step).
 
@@ -106,22 +107,35 @@ Code samples for a verifier, a usage, an observer, a disbursement provider, a ch
 
 - **Checks** keeps `CheckLayout`s (stock, form, field positions in points, calibration, MICR settings, payer, signatures) and a register of `CheckRecord`s. A check is numbered from the account's series `Checks:{bankAccountId}` (`CheckNumbering.Next`, starting at 1001), at print for pre-printed stock (`AtPrint`: `Queued` with number 0 until a print run numbers it), or recorded as written by hand (`Handwritten`, with its own number, `Printed` and never printed by the site). `ICheckService` issues, edits a check waiting to print (`UpdateAsync`), runs print runs, prints, reprints, voids on a date, reissues, stops, clears, un-clears and marks stale. Every issue passes through the `ICheckWriteHandler`s, and every void, reissue, clear, un-clear and edit through the `ICheckChangeHandler`s, which may refuse it. Signature images and the MICR font live in an encrypted tenant file store, never in the media library. A business account's default layout is its **Checks** card (`BankAccountCheckSettings.DefaultLayoutId`).
 - **Disbursements** records a `Disbursement` once per idempotency key (`IDisbursementService.CreateAsync`), batches pending ones by provider, source account, currency, source kind and scope (`CreateBatchAsync`), and releases them (`ReleaseBatchAsync`). Built-in providers: **Printed check** (`Check`, when Checks is on) and **Paid outside the system** (`Manual`).
-- **Direct Deposit** adds the **Bank file (ACH)** provider (`Nacha`, method `Ach`, US dollars only), the `NachaOriginSettings` card (**Bank file (ACH)**) on the business's bank account, the prenote verifier, the return and change file import, and the **Read a disbursement batch file** pipeline step (`ReadDisbursementBatchFile`).
+- **Direct Deposit** adds the **Bank file (ACH)** provider (`Nacha`, method `Ach`, US dollars only), the `NachaOriginSettings` card (**Bank File (ACH)**) on the business's bank account, the prenote verifier, the return and change file import, and the **Read a disbursement batch file** pipeline step (`ReadDisbursementBatchFile`).
+- **Plaid Transfer** adds a second ACH provider, **Plaid Transfer (ACH)** (`PlaidTransfer`, `PlaidConstants.TransferProviderName`, method `Ach`): a disbursement records only the method, and the provider is picked when it is batched (**Batch to send by Plaid Transfer (ACH)** on **Banking > Disbursements**), so a module that writes ACH disbursements, such as Payroll, changes nothing. Releasing sends one Plaid credit transfer per disbursement; settlements and returns come back on Plaid's webhook and every 30 minutes. When several providers send ACH, the method filters show **ACH** once. See [references/plaid.md](references/plaid.md#plaid-transfer).
 
 Statuses, numbering and print runs, write and change handlers, layouts, the MICR line, providers, batches, returns and the full workflow input lists are in [references/checks-and-disbursements.md](references/checks-and-disbursements.md).
 
 ## Plaid
 
-Plaid is Banking's first link provider, and a tenant's one Plaid setup that other modules share (a bank transaction feed, for example) through `CrestApps.OrchardCore.Plaid.Abstractions`: `IPlaidClient` (calls with the tenant's credentials, including `/accounts/get`, `/transactions/sync` and `/item/webhook/update`), `IPlaidLinkSite` (link token requests with this tenant's webhook URL), `IPlaidWebhookHandler` (`AddPlaidWebhookHandler<T>()`, every verified webhook) and `IPlaidCredentialsProvider` (`AddPlaidCredentialsProvider<T>()`, keys from the host). Settings (`PlaidSettings`: `Environment` `Sandbox` or `Production`, `ClientId`, `SecretName`) hold only the name of an Orchard secret. Setup, the link flow, tokenized account numbers, the signed webhook, the shared seams and the CSP entries are in [references/plaid.md](references/plaid.md).
+Plaid is Banking's first link provider, and a tenant's one Plaid setup that other modules share (a bank transaction feed, for example) through `CrestApps.OrchardCore.Plaid.Abstractions`: `IPlaidClient` (calls with the tenant's credentials, including `/accounts/get`, `/transactions/sync` and `/item/webhook/update`), `IPlaidLinkSite` (link token requests with this tenant's webhook URL), `IPlaidWebhookHandler` (`AddPlaidWebhookHandler<T>()`, every verified webhook) and `IPlaidCredentialsProvider` (`AddPlaidCredentialsProvider<T>()`, keys from the host). Settings (`PlaidSettings`: `Environment` `Sandbox` or `Production`, `ClientId`, `SecretName`) hold only the name of an Orchard secret. Setup, the link flow, tokenized account numbers, the signed webhook, the shared seams, Plaid Transfer and the CSP entries are in [references/plaid.md](references/plaid.md).
+
+**Plaid Transfer** (`CrestApps.OrchardCore.Plaid.Transfer`) sends ACH disbursements from the Plaid Ledger instead of a bank file. Its **Transfer** card on **Settings > Plaid** stores `PlaidTransferSettings`: `SameDayAch`, `SendToAccountsEnteredByNumber` (**Pay accounts entered by number**, through Plaid's `/transfer/migrate_account`, which Plaid enables on request), `MaxDaysEarly` (0 to 10, default 3) and `LedgerId` (empty for the default ledger). Set the Transfer webhook in the Plaid dashboard to the tenant's webhook URL shown on **Settings > Plaid**. Payroll writes its net pay disbursements only while Banking's **Direct Deposit** is on, so paying staff through Plaid Transfer needs both features.
 
 ```json
 {
   "steps": [
-    { "name": "Feature", "enable": [ "OrchardCore.Secrets", "CrestApps.OrchardCore.Plaid" ], "disable": [] },
+    {
+      "name": "Feature",
+      "enable": [
+        "OrchardCore.Secrets",
+        "CrestApps.OrchardCore.Plaid",
+        "CrestApps.OrchardCore.Banking.DirectDeposit",
+        "CrestApps.OrchardCore.Plaid.Transfer"
+      ],
+      "disable": []
+    },
     { "name": "Secrets", "Secrets": [ { "Name": "Plaid.Secret", "Store": "Database" } ] },
     {
       "name": "Settings",
-      "PlaidSettings": { "Environment": "Sandbox", "ClientId": "your-client-id", "SecretName": "Plaid.Secret" }
+      "PlaidSettings": { "Environment": "Sandbox", "ClientId": "your-client-id", "SecretName": "Plaid.Secret" },
+      "PlaidTransferSettings": { "SameDayAch": false, "SendToAccountsEnteredByNumber": true, "MaxDaysEarly": 3, "LedgerId": null }
     }
   ]
 }
@@ -137,7 +151,7 @@ Plaid is Banking's first link provider, and a tenant's one Plaid setup that othe
 | **Banking > Check Layouts** | Checks | `ManageCheckLayouts` |
 | **Banking > Disbursements** | Disbursements | `ViewDisbursements` (actions `ManageDisbursements`) |
 | **Banking > Disbursement Batches** (release, download, mark paid, cancel, **Import a return file**, **Reopen after checking**) | Disbursements | `ManageDisbursements` |
-| **Settings > Plaid** | Plaid | `ManagePlaidSettings` |
+| **Settings > Plaid** (cards **Credentials**, **Webhook**, **Connection Test**, and **Transfer** with Plaid Transfer) | Plaid | `ManagePlaidSettings` |
 
 The Plaid secret itself is added under **Tools > Security > Secrets**.
 
@@ -214,7 +228,7 @@ Administrators get all of them by default.
 }
 ```
 
-More step samples (layouts, register, disbursements) and the **Checks: positive pay file** recipe (`ChecksPositivePay`) are in [references/checks-and-disbursements.md](references/checks-and-disbursements.md).
+`PlaidSettings` and `PlaidTransferSettings` travel in Orchard's `Settings` step; with CrestApps Recipes on, `PlaidSettingsSchema` and `PlaidTransferSettingsSchema` describe them. More step samples (layouts, register, disbursements) and the **Checks: positive pay file** recipe (`ChecksPositivePay`) are in [references/checks-and-disbursements.md](references/checks-and-disbursements.md).
 
 ## Data Sets
 
@@ -234,7 +248,7 @@ With Data Pipelines Core on:
 | Checks | Check Issued, Check Edited, Check Printed, Check Voided, Check Stop Payment, Check Reissued, Check Stale, Check Cleared, Check Uncleared | **Mark Stale Checks** (`AgeInDays`, default 180; output `StaleChecks`) |
 | Disbursements | Disbursement Created, Added to Batch, Removed from Batch, Submitted, Settled, Returned, Failed, Canceled, Reversed; Disbursement Batch Created, Released, Reopened, Canceled, Settled; Disbursement Returns Applied | **Settle Disbursement Batches** (`AgeInDays`, default 3; output `SettledDisbursements`) |
 
-There is no background task: schedule **Mark Stale Checks** and **Settle Disbursement Batches** from a Timer Event once a day. No event input carries an account number.
+Banking has no background task: schedule **Mark Stale Checks** and **Settle Disbursement Batches** from a Timer Event once a day for checks and bank files. Batches sent by Plaid Transfer settle on their own: the **Plaid transfer events** background task (`PlaidTransferEventSyncBackgroundTask`, every 30 minutes) and Plaid's `TRANSFER: TRANSFER_EVENTS_UPDATE` webhook mark each disbursement settled, returned, failed or canceled, which starts the usual Disbursement events. No event input carries an account number.
 
 ## Troubleshooting
 
@@ -252,3 +266,8 @@ There is no background task: schedule **Mark Stale Checks** and **Settle Disburs
 | ACH file refused | No company entry description, an account number over 17 characters, or an arrival date in the past. |
 | Plaid button missing | Plaid settings not configured (`IsAvailableAsync` false), or the secret has no value for the environment. |
 | Plaid Link doesn't open | The site's CSP blocks `https://cdn.plaid.com` (scripts) or `https://*.plaid.com` (frames). |
+| No **Batch to send by Plaid Transfer (ACH)** | The Plaid Transfer feature is off. Payroll's net pay disbursements also need Direct Deposit on. |
+| Plaid Transfer release refused: "wasn't linked through Plaid" | Only a tokenized account keeps its Plaid item after linking, so most payee accounts need **Pay accounts entered by number** on (and Plaid's account migration enabled). |
+| Plaid Transfer release refused before the arrival date | Plaid sends at once, so a batch can't be released more than `MaxDaysEarly` days before its arrival date; a date in the past is refused too. |
+| Plaid Transfer refuses a batch with a test entry | Prenotes go only in bank files; batch them by **Bank file (ACH)**. Plaid Transfer also pays United States dollars only. |
+| Plaid Transfer disbursements stay `Submitted` | The Transfer webhook isn't set in the Plaid dashboard (the 30-minute task still catches up), or Plaid has no keys on the site, so the event sync does nothing. |

@@ -1,6 +1,6 @@
 ---
 name: crestapps-core-chat
-description: Skill for building deployment-aware chat completion and streaming loops in CrestApps.Core 2.0. Covers IAICompletionService CompleteAsync and CompleteStreamingAsync with AICompletionContext, resolving chat and utility deployments through slots with ResolveSlotAsync and ResolveUtilityOrDefaultAsync instead of the removed AIDeploymentPurpose, model parameters such as reasoningEffort through AICompletionContext ModelParameters and UtilityModelParameters, IsUtilityCompletion for background work, capability enforcement that strips tools, structured outputs and streaming a deployment does not declare, reasoning requests with tools routed to the Responses API, and running a profile or interaction through IOrchestrationContextBuilder, IOrchestratorResolver and IOrchestrator ExecuteStreamingAsync inside an AIInvocationScope. Use it when writing server code that sends prompts to a model, streams a reply, runs the full orchestration pipeline outside the chat hubs, or upgrades completion code from 1.x.
+description: Skill for deployment-aware chat completion and streaming in CrestApps.Core 2.0, and the chat widget's display modes. Covers IAICompletionService CompleteAsync and CompleteStreamingAsync with AICompletionContext, resolving chat and utility deployments through slots (ResolveSlotAsync, ResolveUtilityOrDefaultAsync) instead of AIDeploymentPurpose, ModelParameters and UtilityModelParameters such as reasoningEffort, IsUtilityCompletion, capability enforcement, reasoning requests routed to the Responses API, running a profile through IOrchestrationContextBuilder, IOrchestratorResolver and IOrchestrator inside an AIInvocationScope, and the ai-chat-widget.js floating or offcanvas display mode (data-coreai-chat-widget-display-mode, placement, width) restored before first paint. Use it when writing server code that sends prompts to a model, streams a reply, runs the orchestration pipeline outside the chat hubs, docks the chat widget as a side panel, or upgrades completion code from 1.x.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -9,7 +9,7 @@ metadata:
 
 # CrestApps.Core Chat Completions
 
-This skill is the server-side completion and orchestration surface. Persisted conversations, hubs, chat UI and response handlers are covered by `crestapps-core-chat-interactions`; voice sessions by `crestapps-core-realtime-voice`; providers by `crestapps-core-openai`, `crestapps-core-azure-openai`, `crestapps-core-ollama` and `crestapps-core-azure-ai-inference`.
+This skill is the server-side completion and orchestration surface, plus the chat widget's display modes. Persisted conversations, hubs, the rest of the chat UI and response handlers are covered by `crestapps-core-chat-interactions`; voice sessions by `crestapps-core-realtime-voice`; providers by `crestapps-core-openai`, `crestapps-core-azure-openai`, `crestapps-core-ollama` and `crestapps-core-azure-ai-inference`.
 
 ## Guidelines
 
@@ -204,6 +204,52 @@ public sealed class ProfileRunner
 | Speech-to-speech conversations | `crestapps-core-realtime-voice` |
 | Let the chat run tools the user's browser page exposes | `crestapps-core-webmcp` |
 | Show tool calls, ask before a tool runs, share page state (AG-UI) | `crestapps-core-ag-ui` |
+| A chat widget that floats or docks to the edge of the page | `ai-chat-widget.js`, see [Chat Widget Display Mode](#chat-widget-display-mode) |
+
+## Chat Widget Display Mode
+
+The chat widget (`ai-chat-widget.js` and `chat-widget.css` in `@crestapps/ai-chat-ui`) shows in one of two styles, set on the shell element or in the `widget` section of a JSON config. A host that sets neither keeps the floating widget.
+
+| Attribute | Config | Values |
+|---|---|---|
+| `data-coreai-chat-widget-display-mode` | `widget.displayMode` | `floating` (default): a small window beside its toggle button, draggable and resizable. `offcanvas`: a full-height panel docked to the edge of the screen, without a backdrop; the toggle button hides while it is open and the panel's close button closes it |
+| `data-coreai-chat-widget-offcanvas-placement` | `widget.offcanvasPlacement` | `end` (default; the right edge in a left-to-right page) or `start` |
+
+```html
+<div
+  id="ai-chat-admin-widget-shell"
+  data-coreai-chat-widget-container-selector="#widget-panel"
+  data-coreai-chat-widget-state-name="support-chat"
+  data-coreai-chat-widget-toggle-button-selector="#widget-toggle"
+  data-coreai-chat-widget-display-mode="offcanvas"
+  data-coreai-chat-widget-offcanvas-placement="end">
+  ...
+</div>
+```
+
+- The panel is `420px` wide by default; change it with the `--ai-widget-offcanvas-width` CSS custom property. Below `576px` it takes the full width.
+- With `enableResizing` on, users widen or narrow the panel by dragging its inner edge or with the arrow keys once it has focus, and the reset-size button restores the default width. Dragging the panel is off in this mode.
+- With `persistLayout` on, the panel's width is kept in `localStorage` apart from the floating window's size and position, so switching modes never mixes the two layouts.
+
+### State Restored Before the First Paint
+
+The widget remembers whether it was open and, with `persistLayout`, its size and position. Load `ai-chat-widget.js` in the `<head>`: it has no dependencies until the chat starts, and it restores the open state, display mode, size and position as soon as the widget's markup is parsed (a `MutationObserver` watches while the page loads). The other chat scripts can stay at the end of the page; the chat itself still starts once the page has loaded. Loaded later, the script restores the widgets already in the page when it runs, so keep `visibility:hidden` on the shell element until it shows it. The offcanvas panel slides in only when the user opens it, never on a restore.
+
+While an offcanvas panel is open, `<html>` carries `data-ai-chat-widget-offcanvas` (`end` or `start`) and the `--ai-chat-widget-offcanvas-inset` variable (the panel's width in pixels), so the page can make room for it with CSS alone:
+
+```css
+@media (min-width: 768px) {
+  html[data-ai-chat-widget-offcanvas="end"] body {
+    padding-inline-end: var(--ai-chat-widget-offcanvas-inset, 0px);
+  }
+
+  html[data-ai-chat-widget-offcanvas="start"] body {
+    padding-inline-start: var(--ai-chat-widget-offcanvas-inset, 0px);
+  }
+}
+```
+
+The MVC and Blazor sample hosts offer it as **Display style** (Floating or Offcanvas) on the **Admin widget** card of their settings page, stored on the samples' own `AIChatAdminWidgetSettings.DisplayMode`; the MVC host loads the widget script in its layout's `<head>` and pads the page with the CSS above.
 
 ## Provider Behavior Worth Knowing
 

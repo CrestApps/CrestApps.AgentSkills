@@ -1,6 +1,6 @@
 ---
 name: orchardcore-workforce
-description: Skill for the CrestApps Orchard Core Workforce module (CrestApps.OrchardCore.Workforce) and its features. Covers workers (Staff members with WorkforceStaffSettings), WorkforceTeamSettings on shared teams, activity codes, team Workforce calendars, Shift Planning under the Calendars menu (templates, rotations, coverage, auto-schedule, open shifts, shift trades, segment placement), Time Off (accruals, grants, allotments, waitlist, the shared ledger), Labor Rules with AddLaborRule, Time Clock (policies, timesheets, kiosks, pay inputs for Payroll Pay Setup), the My Work portal, web push, the Workforce API, AI tools, the report data source, workflow events, the Scheduling card on the staff editor, telemetry and the WorkforceSample recipe. Use this skill when requests mention workforce management, shifts, schedules, time off, labor rules, punches or timesheets. Strong matches include WorkforceStaffSettings, ISchedulePlanningService, IShiftService, ITimeOffRequestService and ILaborRule.
+description: Skill for the CrestApps Orchard Core Workforce module (CrestApps.OrchardCore.Workforce) and its features. Covers workers (Staff members with WorkforceStaffSettings), WorkforceTeamSettings on shared teams, activity codes, team Workforce calendars, Shift Planning under the Calendars menu (templates, rotations, coverage, auto-schedule, open shifts, shift trades, segment placement), Time Off (accruals, grants, allotments, waitlist, the shared ledger), Labor Rules with AddLaborRule, Time Clock (policies, timesheets, kiosks, pay inputs for Payroll Pay Setup), the My Work portal, web push, the Workforce API, AI tools, the report data source, workflow events, the Workforce Shifts card on the staff editor, telemetry and the WorkforceSample recipe. Use this skill when requests mention workforce management, shifts, schedules, time off, labor rules, punches or timesheets. Strong matches include WorkforceStaffSettings, ISchedulePlanningService, IShiftService, ITimeOffRequestService and ILaborRule.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -64,7 +64,7 @@ Forecasting, intraday and adherence live in the Workforce for Contact Center mod
 |---|---|
 | `CrestApps.OrchardCore.TimeTracker` | Time Off keeps approved time off as Time Tracker entries (the Time Clock always does for punches). |
 | `CrestApps.OrchardCore.Geo` | A team's time clock geofence point is geocoded from the team's address (`orchardcore-geo`); Staff geocodes home bases. |
-| `CrestApps.OrchardCore.AI` | The Workforce AI tools. |
+| `CrestApps.OrchardCore.AI.Agent` (Orchard Core AI Agent, `AIFeatureIds.Agent`) | The Workforce AI tools; the AI feature alone no longer registers them. |
 | `OrchardCore.Workflows` | The workforce events. |
 | `OrchardCore.DataPipelines.Core` | The **Workforce** report data source (`orchardcore-report-builder`), and the payroll CSV export as a data pipeline over Payroll's **Pay inputs** data set. |
 | `OrchardCore.Email` | The email notification channel of My Work. |
@@ -74,7 +74,8 @@ Forecasting, intraday and adherence live in the Workforce for Contact Center mod
 
 A worker is a `StaffMember` (Staff, `Staff` collection; see `orchardcore-staff`): the person, employment, manager, dated `TeamMemberships`, time zone, home base and contracted hours belong to Staff. Workforce keeps its scheduling values on the staff member in `WorkforceStaffSettings` (`MinHoursPerWeek`, `MaxHoursPerWeek`, `MaxHoursPerDay`, `Availability` windows of `Day`, `Start`, `End`, `Preference` `Available`/`Preferred`/`Unavailable`), read and written with the C# extension properties `staff.MinHoursPerWeek`, `staff.MaxHoursPerWeek`, `staff.MaxHoursPerDay` and `staff.Availability` (`GetWorkforceSettings()` for the whole object). Workforce's own catalog handler refuses fewest hours above most hours. Other Workforce records stay in the `Workforce` collection; the time-off ledger has its own (`WorkforceTimeOffLedger`, a shared quantity ledger).
 
-- **Editing workers.** Workers are listed and edited under **Staff > All Staff**. Workforce adds a **Scheduling** card (`WorkforceStaffFields_Edit` at `Content:5`, `WorkforceStaffDisplayDriver`) to the staff editor and a **Work** section (shift rules, time clock, timesheets, time off) to the staff profile. The user editor's **Staff** card (from Staff) replaces the old Workforce card.
+- **Editing workers.** Workers are listed and edited under **Staff > All Staff**; there is no separate Workers list. Workforce adds a **Workforce Shifts** card (`WorkforceStaffFields_Edit` at `Content:5`, `WorkforceStaffDisplayDriver`) to the staff editor and a **Work** section (shift rules, time clock, timesheets, time off) to the staff profile. The user editor's **Staff** card (from Staff) replaces the old Workforce card.
+- **Staff editor fields.** Workforce sets Staff's `StaffEditorOptions.ShowSchedulingFields` (the seniority date and contracted hours a week, which the scheduler, shift claims and accruals read) and `ShowRatesByKindOfWork` (the **For work** column of the staff **Pay** card, a rate per activity code), so the staff editor shows them only while Workforce is on (or the person already has a value).
 - **Managers.** Workforce registers `AddStaffScopePermissions(ManageAllWorkforce, ManageWorkers)`, so Workforce managers see and edit the staff of their teams in Staff.
 - **Leaving.** `WorkforceStaffLifecycleObserver` removes a terminated person's published shifts from the day after their last day, so planners see the gaps.
 - **Team assignment.** `WorkforceShiftAvailabilitySource` (an `ITeamMemberAvailabilitySource` of Teams) reports members who work to a schedule but are off shift or on a break right now.
@@ -102,7 +103,7 @@ Full details of time off, the time clock and the portal are in [references/workf
 
 | Menu | Routes (all under `Admin/`) | Permission |
 |---|---|---|
-| **Staff > All Staff** (workers are staff members; Scheduling card) | Staff module | `ViewWorkers`/`ManageWorkers` through `AddStaffScopePermissions`, or Staff's own permissions |
+| **Staff > All Staff** (workers are staff members; Workforce Shifts card) | Staff module | `ViewWorkers`/`ManageWorkers` through `AddStaffScopePermissions`, or Staff's own permissions |
 | A worker's time clock page and PIN | `workforce/workers/{workerId}/time-clock`, `workforce/workers/{workerId}/time-clock/pin` | `ApproveTimesheets`; rates need `ManageStaffPay` or `ExportPayrollData` |
 | **Workforce > Activity Codes** | `workforce/activity-codes` | `ManageActivityCodes` |
 | Get started checklist | `workforce/get-started` | `ManageWorkforceTeams` |
@@ -175,7 +176,7 @@ A team's Workforce calendar shows **Shift schedules** in its actions on Manage C
 ```
 
 - Properties are camelCase, enums are names, records are matched by id or name so a rerun updates them; a missing name is reported and that record skipped.
-- `Workers` entries are read as `StaffMember`: use Staff's field names (`managerId`, not `managerWorkerId`). Scheduling hours and availability aren't `StaffMember` properties, so set them on the staff editor's Scheduling card. New recipes create people with the `Staff` step (`orchardcore-staff`).
+- `Workers` entries are read as `StaffMember`: use Staff's field names (`managerId`, not `managerWorkerId`). Scheduling hours and availability aren't `StaffMember` properties, so set them on the staff editor's **Workforce Shifts** card. New recipes create people with the `Staff` step (`orchardcore-staff`).
 - New recipes put pay schedules and pay codes in Payroll's `PaySchedules` and `PayCodes` steps; a pay code's shift differential window goes in its `WorkforcePayCodeSettings`.
 - Deployment steps (category **Workforce**): **Workforce teams and workers** (step `Workforce`, `IncludeWorkers`, never the date of birth) and **Workforce settings** (writes the settings steps of the features that are on; no longer `PayrollCsv`, which travels with the data pipelines). Kiosk tokens are never exported; after importing a kiosk, open it and choose **Give it a new address**.
 - The **Workforce sample** recipe (`WorkforceSample`) sets up a region, a clinic, two teams, six workers, templates, time off, a rule set and a time clock. Every step with full JSON is in [references/workforce-recipes.md](references/workforce-recipes.md).
@@ -198,14 +199,14 @@ Services raise them through `IWorkforceEvents.RaiseAsync(name, input, correlatio
 ## API, AI Tools and Reports
 
 - **API** (`api/workforce/v1`): `GET me`, `GET me/schedule?from=&days=`, `GET me/balances`, `GET|POST me/time-off`, `GET me/clock`, `POST me/punch`, `GET me/timesheet?date=`; for managed teams `GET teams`, `GET workers?teamId=`, `GET shifts?teamId=&from=&to=` (up to 62 days), `GET time-off/requests`, `POST time-off/requests/{id}/approve|decline`, `POST punches` (needs `EditPunches`), `GET timesheets`, `POST timesheets/{id}/approve`. Punches are recorded once per `Idempotency-Key` header; refusals answer 400.
-- **AI tools** (with `CrestApps.OrchardCore.AI`): `workforceWhoIsWorking`, `workforceMySchedule`, `workforceTimeOffBalance`, `workforceRequestTimeOff`, `workforceFindCover`, `workforceExplainViolations`, each running as the signed-in user with the admin's checks. See `orchardcore-ai-tools`.
+- **AI tools** (with the Orchard Core AI Agent feature, `CrestApps.OrchardCore.AI.Agent`): `workforceWhoIsWorking`, `workforceMySchedule`, `workforceTimeOffBalance`, `workforceRequestTimeOff`, `workforceFindCover`, `workforceExplainViolations`, each running as the signed-in user with the admin's checks. See `orchardcore-ai-tools`.
 - **Report data source** `Workforce`: `WorkforceWorkers`, `WorkforceScheduleChanges`, `WorkforcePunches`, `WorkforceTimesheetLines`, `WorkforceAttendanceExceptions`, `WorkforceTimeOffRequests`, `WorkforcePredictabilityPay`, rows limited to the reader's teams.
 
 ## Extension Points
 
 | Seam | Use it to |
 |---|---|
-| `DisplayDriver<StaffMember>` | Add a card to the staff editor where workers are edited (Staff's fields `StaffMemberFields_Edit` at `Content:1`, Workforce's `WorkforceStaffFields_Edit` at `Content:5`), or to the profile's **Work** section (`StaffProfileSections.Work`). See `orchardcore-staff`. |
+| `DisplayDriver<StaffMember>` | Add a card to the staff editor where workers are edited (Staff's `StaffMemberPerson_Edit` at `Content:1`, `StaffMemberEmployment_Edit` at `Content:2` and the optional `StaffMemberPlace_Edit` at `Content:3`; Workforce's `WorkforceStaffFields_Edit` at `Content:5`), or to the profile's **Work** section (`StaffProfileSections.Work`). See `orchardcore-staff`. |
 | `IShiftService.PlaceSegmentAsync(ShiftSegmentPlacement)`, `RemoveSegmentsAsync` | Put your own time (such as a class as training) on a worker's published shifts with a `Source` and `SourceId`; the draft follows and a `SegmentsChanged` schedule change is logged. Fails when no published shift covers the time. |
 | `ILaborRule` + `services.AddLaborRule<T>()` | Add a rule to the labor rule catalog. |
 | `IShiftScheduleSolver` | Replace the auto-scheduler (`TryAddEnumerable`, pick it with `ShiftPlanningOptions.DefaultSolver`). |
@@ -306,7 +307,7 @@ More examples (notification channel, publish handler, segment placement, solver,
 | Auto-schedule adds nothing | No coverage requirements or templates for the team, or workers are unavailable, lack the skills or hit their hour limits. |
 | Worker can't open My Work | Needs a staff member linked to the user (not terminated), the Portal feature, and `UseWorkforcePortal`. |
 | No Workers menu | Workers are staff members: use **Staff > All Staff**. |
-| Hours or availability from a `Workers` recipe entry are lost | They are `WorkforceStaffSettings`, not `StaffMember` fields; set them on the Scheduling card. |
+| Hours or availability from a `Workers` recipe entry are lost | They are `WorkforceStaffSettings`, not `StaffMember` fields; set them on the **Workforce Shifts** card. |
 | Accruals don't run after an upgrade | The time-off ledger copy hasn't finished; watch the log for *The time-off ledger copy is complete*. |
 | Punch refused | No time clock policy on the team (or a parent), the source isn't allowed, too early before the shift, or the timesheet is locked. |
 | Time off refused | Blackout dates, the balance below the negative limit, an overlapping request, a missing reason, or a full allotment set to `Pending`. |

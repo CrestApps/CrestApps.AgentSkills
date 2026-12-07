@@ -194,7 +194,9 @@ search syntax are parsed as typed.
 address (lower case) of every published or latest contact and lead, and
 `OmnichannelContactIndex` gained `NormalizedPrimaryEmailAddress`. The email
 channel reads them, so an inbound email or an unsubscribe from any of a
-record's addresses finds it. On upgrade, `ContactEmailAddressIndexStep`
+record's addresses finds it. Addresses are compared with the shared
+`EmailAddresses` (`Normalize`, `IsUsable`, `WithCanonicalForms`; see
+`orchardcore-omnichannel`), which replaced `OmnichannelEmailAddress`. On upgrade, `ContactEmailAddressIndexStep`
 (resumable step `Omnichannel.ContactEmailAddresses`) indexes older records in
 the **Resumable upgrade steps** task, up to 2,000 a minute; a record saved in
 the meantime is indexed by the save.
@@ -218,22 +220,38 @@ API for whether a person may be contacted on `ConsentChannels.Phone`, `Sms` or
   order until one says the person opted out.
 - `RecordAsync(channel, address, ConsentChange)` records an opt-out or opt-in
   with every source that keeps that channel.
+- **Purposes.** `ConsentQuery.Purpose` and `ConsentChange.Purpose` say why the
+  site contacts the person; `ConsentPurposes.Marketing` is the one the platform
+  uses, and empty means every purpose. An opt-out with a purpose blocks that
+  purpose only ("stop all marketing" still lets order notices and replies
+  through); one with no purpose blocks every purpose. Ask with
+  `Purpose = ConsentPurposes.Marketing` before a marketing send. Outreach runs
+  pass it as `OutreachRun.ConsentPurpose` (Marketing campaigns and mailing list
+  sends set `Marketing`).
 - Sources are `IConsentSource` implementations added with
   `services.AddConsentSource<T>()`. Shipped: `contact-preferences` (contact flags
-  and address opt-outs), `do-not-call-lists` (local DNC lists, read only),
-  `customer-marketing` (commerce customers' e-mail marketing consent),
-  `survey-invitations` (Surveys unsubscribe) and `email-suppression-list`
-  (Email Messaging Channel: hard bounces, repeated soft bounces and complaints,
-  read only).
+  and address opt-outs; answers any purpose but records only no-purpose
+  changes, so a "stop all marketing" never sets **Do not email**, and a
+  contact's **Do not email** is read only for a send that names the contact),
+  `do-not-call-lists` (local DNC lists, read only), `customer-marketing`
+  (commerce customers' **Accepts marketing**, the `Marketing` purpose),
+  `address-opt-outs` (E-mail Preferences: purpose opt-outs kept per address,
+  also for people who are neither customers nor contacts), `mailing-lists`
+  (reacts only: a marketing or every-purpose e-mail opt-out unsubscribes every
+  mailing list), `survey-invitations` (Surveys unsubscribe) and
+  `email-suppression-list` (Email Messaging Channel: hard bounces, repeated
+  soft bounces and complaints, read only). Purposes, the e-mail preferences
+  page and its links are in `orchardcore-email-preferences`.
 - A source that can't tell answers `ConsentAnswer.Unknown` from
   `GetAnswerAsync`; the status then has `IsUnknown` and `UnknownSources`, and
   `HasOptedOut` stays false. A caller that must not send on an unknown answer
   checks `IsUnknown`. `ConsentQuery.ExcludedSources` leaves sources out.
 
-SMS STOP and START, campaign and email unsubscribe links, email provider
-unsubscribe events and spam complaints, the SMS and email channels' opt-out
-checks, automated SMS and email and the dialer's do-not-call check go through
-it. Consent to record a call is not kept here.
+SMS STOP and START, the e-mail preferences page's unsubscribe links (campaigns,
+broadcasts, mailing lists), email provider unsubscribe events and spam
+complaints, the SMS and email channels' opt-out checks, automated SMS and email
+and the dialer's do-not-call check go through it. Consent to record a call is
+not kept here.
 
 ## Omnichannel Addresses
 
@@ -334,6 +352,21 @@ back a contact the dialer reached, give the disposition a **Try Again** with
 **Dial with** set to manual and **Assign to** the agent the dialer called for.
 Replies to texts are routed by messaging routing rules instead
 (`orchardcore-omnichannel-messaging`).
+
+Omnichannel defines the seams the follow-up routing runs through, in
+`CrestApps.OrchardCore.Omnichannel.Core` (namespaces `...Core.Services` and
+`...Core.Models`); the Contact Center fills them, and without it they do
+nothing:
+
+| Seam | Contract | Contact Center fills it with |
+|---|---|---|
+| `IFollowUpActivityHandler` | `CreatingAsync(FollowUpActivityContext)` before a follow-up is saved. The context has `PreviousActivity`, `FollowUpActivity` (unsaved, may be changed), `CreatedBy` (an action type such as `OmnichannelConstants.ActionTypes.TryAgain`, or a workflow task's name), `HasNamedOwner`, `MaxAttempts`, `HasChosenSchedule`, `Route` (`FollowUpRoutingTarget`: `SameAsBefore`, `Agent`, `Dialer`), and `Cancel` with `CancelReason` to refuse it | `DialerFollowUpActivityHandler`: queues dialer work on the follow-up's campaign, applies the profile's retry delay and **Max attempts** |
+| `IActivityCallAgentResolver` | `FindAgentUserIdAsync(activityItemId)`: the user of the agent a call of the activity was placed or connected for, or `null` | `InteractionActivityCallAgentResolver`; behind **Assign to** **The agent the dialer called for** |
+| `IActivityDialerContributor` | `GetProfilesAsync`, `FindByIdAsync`, `GetWaitingRecordsAsync`, `EnqueueAsync`, `MoveToCampaignAsync`, `WithdrawAsync`, `GetActivitiesInFlightAsync` | `ContactCenterActivityDialerContributor`; dialer profiles on loads and **Manage Activities**, and leaving live calls alone |
+
+Register your own with `services.AddScoped<IFollowUpActivityHandler, T>()`
+(every handler runs) to refuse or reshape follow-ups for a carrier of your
+own.
 
 Add an action type:
 

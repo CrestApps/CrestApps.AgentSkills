@@ -1,6 +1,6 @@
 ---
 name: crestapps-core-orchestration
-description: Skill for the default CrestApps.Core 2.0 orchestration pipeline. Covers AddCoreAIOrchestration and AddAISuite registration, IOrchestrator ExecuteStreamingAsync, IOrchestratorResolver and OrchestratorOptions DefaultOrchestratorName, building an OrchestrationContext with IOrchestrationContextBuilder, the tool registry and its providers (system, profile, agent and tool instance tools), tool materialization with approvals, agents that pause for an approval, progressive tool scoping with DefaultOrchestratorOptions ScopingThreshold and PlanningThreshold, the utility-deployment planning call with its model parameters, chat-slot deployment resolution, preemptive RAG with DefaultOrchestratorSettings, built-in system tools, registering a custom orchestrator with AddOrchestrator, error handling, and usage labels for planning. Use it when running orchestrated chat in a host, writing a custom orchestrator, or tuning how many tools reach the model.
+description: Skill for the default CrestApps.Core 2.0 orchestration pipeline. Covers AddCoreAIOrchestration and AddAISuite registration, IOrchestrator ExecuteStreamingAsync, IOrchestratorResolver and OrchestratorOptions DefaultOrchestratorName, building an OrchestrationContext with IOrchestrationContextBuilder, the tool registry and its providers (system, profile, agent and tool instance tools), tool materialization with approvals, agents that pause for an approval, progressive tool scoping with DefaultOrchestratorOptions ScopingThreshold and PlanningThreshold, MustIncludeTools and agents keeping all their tools, the utility-deployment planning call with its model parameters, chat-slot deployment resolution, preemptive RAG with DefaultOrchestratorSettings, built-in system tools, registering a custom orchestrator with AddOrchestrator, error handling, and usage labels for planning. Use it when running orchestrated chat in a host, writing a custom orchestrator, or tuning how many tools reach the model.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -119,6 +119,8 @@ Built-in system tools: `GenerateImageTool` and `GenerateChartTool` (purpose `con
 | Above that, at or below `PlanningThreshold` (100), no MCP tools | Token relevance scoring against the latest user and assistant messages; top `InitialToolCount` (20) plus must-include tools |
 | Above `PlanningThreshold`, or any MCP tools | A planning call on the utility deployment, then relevance scoring |
 
+The tools in `OrchestrationContext.MustIncludeTools` are always kept, on top of the `InitialToolCount` budget: the knowledge base search, the tools other tools depend on, and the tools of an agent while it runs. `AgentProxyTool` adds every tool an agent's profile names (`FunctionInvocationMetadata.Names`), so an agent run with more tools than `ScopingThreshold` sends all of the agent's tools plus up to `InitialToolCount` of the run's other tools. See `crestapps-core-ai-agents`.
+
 If planning fails, the orchestrator logs a warning and still scopes by the user message and recent conversation. Planning resolves the utility deployment with `ResolveUtilityOrDefaultAsync`, applies `UseDefaultResilience()` and the utility model parameters (`UseModelParameters(..., AIDeploymentParameterScope.Utility)`), and is labeled `AIUsagePurposes.Planning` in usage records.
 
 ```csharp
@@ -222,6 +224,7 @@ The completion context already carries the system message the handlers built, so
 - A past-messages count of 1 now keeps one message; it used to send the whole conversation, like a blank count.
 - Turning off site-wide preemptive RAG no longer turns off preemptive memory retrieval.
 - A tool that requires an approval never runs in a request that cannot ask: it is replaced with a stand-in that returns a "was not run" message (it used to be left out). Inside an agent of an AG-UI run, the agent now pauses for the approval.
+- An agent run with more tools than `ScopingThreshold` (30) now sends every tool the agent's profile names plus up to `InitialToolCount` (20) of its other tools; it sent at most 20 plus the must-include tools before. This applies to agents made in an editor too, and costs more tokens per request. Remove tools an agent does not need, or split it into narrower agents.
 - A tool can end the turn after its round of tool calls: when the completion context carries `AICompletionContextKeys.ContinuesOnNextPage`, it sets `AICompletionContextKeys.EndTurnAfterToolCalls` in `AIInvocationScope.Current.Items` and terminates the function invocation loop, as `WebMcpPageToolFunction` does for `page_navigate`. A run that resumes after a tool approval (the history ends with `ToolApprovalResponseContent`) goes to the model as it is.
 
 ## Upgrading from 1.x

@@ -48,7 +48,15 @@
             "items": {
               "type": "string"
             },
-            "description": "The addresses the message goes to."
+            "description": "The addresses the message goes to, unless it goes to an audience."
+          },
+          "AudienceProvider": {
+            "type": "string",
+            "description": "The audience the message goes to instead of recipients, such as MailingList."
+          },
+          "AudienceId": {
+            "type": "string",
+            "description": "The id of the audience, such as the mailing list\u0027s."
           },
           "OwnerAgentId": {
             "type": [
@@ -63,8 +71,7 @@
           "Name",
           "Channel",
           "ServiceAddress",
-          "Body",
-          "Recipients"
+          "Body"
         ]
       },
       "description": "The records to create, or to update when their ItemId matches a stored record."

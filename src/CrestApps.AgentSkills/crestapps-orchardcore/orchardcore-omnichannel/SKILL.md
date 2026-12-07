@@ -126,7 +126,7 @@ After enabling it:
 | Telnyx inbound SMS | `POST ~/api/telnyx/webhook/sms` | Telnyx SMS (`orchardcore-telephony-telnyx`) |
 | Inbound email (`sendgrid`, `mailgun`, `postmark`, `ses`, `mime`, `json`) | `POST ~/api/omnichannel/email/inbound/{provider}?key=...` | `CrestApps.OrchardCore.Omnichannel.Messaging.Email`; 404 until the site's webhook key exists |
 | Email bounces and complaints | `POST ~/api/omnichannel/email/events/{provider}?key=...` | `CrestApps.OrchardCore.Omnichannel.Messaging.Email` |
-| Email unsubscribe | `GET`/`POST ~/omnichannel/email/unsubscribe/{token}` | `CrestApps.OrchardCore.Omnichannel.Messaging.Email` |
+| Email unsubscribe and one-click `List-Unsubscribe` | `GET`/`POST ~/email-preferences?token=...` (the site's e-mail preferences page; the channel adds its `AllEmail` scope) | E-mail Preferences (`CrestApps.OrchardCore.Consent`, see `orchardcore-email-preferences`), a dependency of the Email Messaging Channel |
 
 Every SMS receiver raises the same `OmnichannelConstants.Events.SmsReceived`
 event on the `SMS` channel, so SMS Automation and the SMS Messaging Channel act
@@ -141,7 +141,8 @@ loses nothing and redeliveries are absorbed on every node.
 
 Whether a person may be contacted on a channel is answered by the shared
 `IConsentService` (`CrestApps.OrchardCore.Consent`); see
-`orchardcore-omnichannel-management`.
+`orchardcore-omnichannel-management`. Consent purposes, the e-mail preferences
+page and its signed unsubscribe links are in `orchardcore-email-preferences`.
 
 ## Shared Contracts
 
@@ -162,6 +163,32 @@ All types are in `CrestApps.OrchardCore.Omnichannel.Core` (models in
 | `OmnichannelConstants.SmsErrorCodes` | Provider-neutral refusals such as `recipient_opted_out` and `media_not_supported`. |
 | `OmnichannelConstants.MessagingErrorCodes` | Refusals on any channel: `recipient_rejected` (hard bounce, never retried), `deferred` (held back by a sending limit or pause, not a failed attempt), `sender_blocked` (policy block on the sender; slow the sending address, keep the recipient). |
 | `OmnichannelActivityDeferredException`, `OmnichannelActivityRefusedException` | Thrown by `IOmnichannelProcessor.StartAsync`: deferred reschedules the activity at `RetryAtUtc` without spending an attempt; refused cancels it with `TerminalReasonCode` (such as `address_undeliverable`). |
+
+### Compare Email Addresses
+
+Omnichannel, the Email Messaging Channel, consent, the suppression list,
+mailing lists and contacts all compare addresses with the shared static
+`EmailAddresses` (namespace `CrestApps.OrchardCore.Emails`, in
+`CrestApps.OrchardCore.Abstractions`):
+
+| Method | Use |
+|---|---|
+| `Normalize(address)` | The canonical address: trimmed, lower case, read out of a display name (`"Ann" <ann@example.com>`), a `mailto:` link or stray angle brackets; `null` for empty input. Sub-addresses (`name+tag@`) are kept |
+| `IsValid(address)` | A typed address: one plain address, a dotted domain, at most 254 characters |
+| `IsUsable(address)` | An address read from a message, a provider or a record; refuses quoted local parts a sender could use to pose as another address |
+| `WithCanonicalForms(addresses)` | The distinct spellings to look up where an address may be stored as typed or canonical |
+| `AbuseKey(address)` | One key for a mailbox's aliases (plus tags removed, Gmail dots folded); only to notice a repeat sign-up, never to send to |
+
+```csharp
+using CrestApps.OrchardCore.Emails;
+
+var canonical = EmailAddresses.Normalize(inbound.From);
+
+if (canonical is null || !EmailAddresses.IsUsable(canonical))
+{
+    return;
+}
+```
 
 ### Handle an Inbound Event
 
@@ -265,3 +292,14 @@ implementation.
 - CrestApps SignalR is deprecated in favor of `OrchardCore.SignalR`; the
   messaging hub is mapped with `SignalRHubRoutes.GetHubPath<T>()` (see
   `orchardcore-signalr`).
+
+## Changes Since Earlier 3.0 Previews
+
+- `OmnichannelEmailAddress` is removed. Call `EmailAddresses.Normalize`,
+  `IsValid`, `IsUsable` or `WithCanonicalForms` (namespace
+  `CrestApps.OrchardCore.Emails`) instead; see Compare Email Addresses above.
+- The Email Messaging Channel's own unsubscribe page
+  (`omnichannel/email/unsubscribe/{token}`) is gone: its links open the site's
+  e-mail preferences page, and the channel now depends on E-mail Preferences
+  (`CrestApps.OrchardCore.Consent`). A site upgraded with the channel on gets
+  it turned on once by a migration.

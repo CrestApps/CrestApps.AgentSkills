@@ -338,6 +338,9 @@
                     "LiquidTask",
                     "LogTask",
                     "LowStockEvent",
+                    "MailingListMemberSubscribedEvent",
+                    "MailingListMemberUnsubscribedEvent",
+                    "MailingListMemberVerifiedEvent",
                     "MarkCourseItemCompleteTask",
                     "MarkStaleChecksTask",
                     "MetaConversionsApiEventTask",
@@ -437,6 +440,7 @@
                     "StripeRequestFailedEvent",
                     "StripeSubscriptionCreatedEvent",
                     "SubmitPayRunTask",
+                    "SubscribeToMailingListTask",
                     "SubscribedTenantFailedSetupEvent",
                     "SubscribedTenantSetupSucceededEvent",
                     "SubscriptionCanceledEvent",
@@ -488,6 +492,7 @@
                     "TriageTicketTask",
                     "UnassignUserRoleTask",
                     "UnpublishContentTask",
+                    "UnsubscribeFromMailingListTask",
                     "UpdateCalendarEventTask",
                     "UpdateContactMemoryTask",
                     "UpdateContactTask",
@@ -713,6 +718,9 @@
                           "LearningStatementStoredEvent",
                           "LicensePoolRunningLowEvent",
                           "LowStockEvent",
+                          "MailingListMemberSubscribedEvent",
+                          "MailingListMemberUnsubscribedEvent",
+                          "MailingListMemberVerifiedEvent",
                           "OrderCanceledEvent",
                           "OrderPaidEvent",
                           "OrderRefundedEvent",
@@ -18656,6 +18664,138 @@
                   "if": {
                     "properties": {
                       "Name": {
+                        "const": "MailingListMemberSubscribedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027MailingListMemberSubscribedEvent\u0027 workflow event. Category: Mailing Lists. Starts when a member of a mailing list becomes subscribed. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "MailingListMemberUnsubscribedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027MailingListMemberUnsubscribedEvent\u0027 workflow event. Category: Mailing Lists. Starts when a member of a mailing list is unsubscribed or cleaned. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "MailingListMemberVerifiedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027MailingListMemberVerifiedEvent\u0027 workflow event. Category: Mailing Lists. Starts when a member of a mailing list proves they own the address. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
                         "const": "MarkCourseItemCompleteTask"
                       }
                     },
@@ -24454,6 +24594,10 @@
                           "UserName": {
                             "type": "string",
                             "description": "The optional Liquid expression that resolves the user name or user id of the agent a new conversation belongs to. Without one, the text is a system send."
+                          },
+                          "Campaign": {
+                            "type": "string",
+                            "description": "The optional Liquid expression that resolves the identifier of the campaign the text is sent for. Empty uses the campaign of the activity that started the workflow, when its event carries one."
                           }
                         },
                         "required": [
@@ -27661,6 +27805,126 @@
                         },
                         "additionalProperties": true,
                         "description": "Properties for the \u0027SubmitPayRunTask\u0027 workflow task. Category: Payroll. Submits a calculated pay run under the Pay run approval policy. Writes ApprovalRequestId to the output. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Failed."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "SubscribeToMailingListTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "List": {
+                            "type": "string",
+                            "description": "The mailing list\u0027s id or technical name. A plain string that supports Liquid."
+                          },
+                          "Email": {
+                            "type": "string",
+                            "description": "The e-mail address. A plain string that supports Liquid."
+                          },
+                          "PersonName": {
+                            "type": "string",
+                            "description": "The person\u0027s name, optional. A plain string that supports Liquid."
+                          },
+                          "SourceName": {
+                            "type": "string",
+                            "description": "The name of where the person signed up, such as contact-form, optional. A new member keeps it. A plain string that supports Liquid."
+                          }
+                        },
+                        "required": [
+                          "List",
+                          "Email"
+                        ],
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SubscribeToMailingListTask\u0027 workflow task. Category: Mailing Lists. Signs an address up to a mailing list, as the list says. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Failed."
                       }
                     }
                   }
@@ -31197,6 +31461,117 @@
                         },
                         "additionalProperties": true,
                         "description": "Properties for the \u0027UnpublishContentTask\u0027 workflow task. Category: Content. Unpublishes a content item resolved from the provided expression or the current workflow content item context. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Unpublished, Noop."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "UnsubscribeFromMailingListTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "List": {
+                            "type": "string",
+                            "description": "The mailing list\u0027s id or technical name; empty for every list. A plain string that supports Liquid."
+                          },
+                          "Email": {
+                            "type": "string",
+                            "description": "The e-mail address. A plain string that supports Liquid."
+                          }
+                        },
+                        "required": [
+                          "Email"
+                        ],
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027UnsubscribeFromMailingListTask\u0027 workflow task. Category: Mailing Lists. Unsubscribes an address from a mailing list, or from every list. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Failed."
                       }
                     }
                   }

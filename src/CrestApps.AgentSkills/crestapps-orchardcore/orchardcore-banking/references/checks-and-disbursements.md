@@ -235,12 +235,13 @@ public sealed class VendorPayoutSender
 | `Nacha` | Bank file (ACH) | `Ach` | Direct Deposit | Nacha file: PPD batch for people, CCD for businesses, prenotes (codes 23 and 33), optional offset debit, entry hashes, trace numbers, file id modifier per day, blocks of ten. USD only. Each account number read once per file as an audited reveal. |
 | `Check` | Printed check | `Check` | Disbursements, when Checks is on | One check per disbursement, dated the effective date. Cleared settles, voided or stopped cancels, reissue moves it to the new check. |
 | `Manual` | Paid outside the system | `Manual` | Disbursements | Releasing records them settled. |
+| `PlaidTransfer` | Plaid Transfer (ACH) | `Ach` | Plaid Transfer (`CrestApps.OrchardCore.Plaid.Transfer`) | One Plaid credit transfer per disbursement from the Plaid Ledger, `ppd` for people and `ccd` for businesses, the disbursement id as the idempotency key and the transfer id as the trace number. USD only, no prenotes. Settles, returns and fails disbursements from Plaid's transfer events (see [plaid.md](plaid.md#plaid-transfer)). |
 
-Add your own with `AddDisbursementProvider<T>()` (see [banking-extensions.md](banking-extensions.md)).
+Several providers may send one method: the disbursement records `Ach`, and the provider is picked when it is batched (**Batch to send by** a provider). The method filter and the disbursement editor then list **ACH** once. Add your own with `AddDisbursementProvider<T>()` (see [banking-extensions.md](banking-extensions.md)).
 
 ### Direct Deposit details
 
-- `NachaOriginSettings` (in the business account's `Properties`, card **Bank file (ACH)**): `Enabled`, `ImmediateDestination`, `ImmediateDestinationName`, `ImmediateOrigin`, `ImmediateOriginName`, `CompanyName`, `CompanyIdentification`, `CompanyEntryDescription`, `IncludeOffset`.
+- `NachaOriginSettings` (in the business account's `Properties`, card **Bank File (ACH)**): `Enabled`, `ImmediateDestination`, `ImmediateDestinationName`, `ImmediateOrigin`, `ImmediateOriginName`, `CompanyName`, `CompanyIdentification`, `CompanyEntryDescription`, `IncludeOffset`.
 - **Prenotes**: **Check with > Test entry (prenote)** (`NachaPrenoteVerifier`) records a zero-amount disbursement (`IsPrenote`, source kind `Prenote`) from the first business account set up for bank files and moves the account to `VerificationSent`. A settled batch without return verifies it; a return fails it (`NachaPrenoteObserver`).
 - **Return and change files**: **Import a return file** on **Banking > Disbursement Batches** reads type 99 (returns) and type 98 (notices of change) addenda.
 - **Read a disbursement batch file** (`ReadDisbursementBatchFile`, with Data Pipelines on): the bank files of batches released since the last successful run, for the SFTP, FTP, web API or email destinations. The publisher needs `ManageDisbursements` and must be allowed every disbursement of a batch. The watermark moves only on success. Each file sent is logged and, with Audit Trail, recorded as **Bank file sent**.

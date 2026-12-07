@@ -1,6 +1,6 @@
 ---
 name: orchardcore-ai-agent
-description: Skill for the CrestApps Orchard Core AI Agent module (CrestApps.OrchardCore.AI.Agent) and agent profiles. Covers the Orchard-aware AI tools it registers and the feature that enables each group (content, content definitions, features, tenants, recipes, users, roles, workflows, email, SMS, notifications, AI profiles, AI conversations, AI quality, chat analytics), system tools and tool dependencies, AI profiles of type Agent with AgentMetadata Availability and AllowToolInvocation, AgentInvocationMetadata, the ready-made Content, Workflow and AI Operations agent templates, agents versus tools, exposing agents through A2A and MCP, and the security model for agent tools. Use this skill when requests mention AI Agent tools, natural-language site management, agent profiles, Let this agent use its tools, searchForContentItems, createOrUpdateContentItem, importOrchardCoreRecipe, enableSiteFeature, listWorkflowActivities, listAIConversations, summarizeAIQuality or queryChatSessionMetrics.
+description: Skill for the CrestApps Orchard Core AI Agent module (CrestApps.OrchardCore.AI.Agent), which turns on the AI tools and agents of every module. Covers the catalog of about 700 tools for Orchard Core (content, media, users, settings, tenants, recipes, workflows) and CrestApps modules (AI, reports, commerce, CRM, contact center, workforce) with the feature each needs, the 59 code-defined agents (AddAIAgent), agent profiles with AgentMetadata Availability and AllowToolInvocation, the Access AI agent permissions and the Anonymous role for visitors, voice and SMS, tools that check the caller's permission or ask for approval, the 3.0 upgrade that turns AI Agent on, and agents versus tools. Use this skill when requests mention AI Agent tools, natural-language site management, agent profiles, AccessAnyAIAgent, Let this agent use its tools, AI tools missing after an upgrade, searchForContentItems, createOrUpdateContentItem, listContentItems, updateSiteSettings, importOrchardCoreRecipe, refundOrder or content-agent.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -9,15 +9,16 @@ metadata:
 
 # Orchard Core AI Agent
 
-The AI Agent module registers Orchard-aware tools that let an AI profile manage the site in natural language: content, content definitions, features, tenants, recipes, users, roles, workflows, communications, and AI profiles. Agent **profiles** (profiles of type Agent) are a separate concept that comes from the base AI module and can use these tools.
+The **Orchard Core AI Agent** feature turns on the AI tools and agents of every module, so an assistant can do in natural language what the admin can do: content, media, users and roles, settings, tenants, recipes, workflows, AI configuration, reports, commerce, CRM, contact center and workforce. Agent **profiles** (profiles of type Agent) come from the base AI module and can use these tools; features also bring 59 ready-made agents defined in code.
 
 ## Guidelines
 
 - Feature ID `CrestApps.OrchardCore.AI.Agent`; it depends on `CrestApps.OrchardCore.AI` and `CrestApps.OrchardCore.Recipes`. Install `CrestApps.OrchardCore.AI.Agent` in the web/startup project.
-- Each tool group registers only when its Orchard Core feature is enabled.
+- A module's tools and agents register only while **Orchard Core AI Agent** and the module's own feature are both on. [references/tool-catalog.md](references/tool-catalog.md) lists every tool with its feature, permission and whether it asks for approval.
 - Almost every tool is **selectable**: it appears grouped by category in the **Tools** section of the **Capabilities** tab, and nothing runs until a profile, template, or interaction selects it.
 - `getContentItemSchema` is a **system** tool (auto-included, never in pickers). `createOrUpdateContentItem` depends on it and `importOrchardCoreRecipe` depends on `getOrchardCoreRecipeJsonSchema`, so selecting the main tool brings in its schema tool.
-- AI profile sessions run the profile as configured and the tools do not re-check site permissions, so attach management tools only to profiles whose query permission is restricted (see `orchardcore-ai-tools`).
+- Tools that change the site act as the signed-in person: they check the permission the matching admin page checks and refuse a caller who is not signed in. The older lookups (`getContentItemById`, `searchForContentItems`) and `sendEmail`, `sendSmsMessage` and `sendNotification` check nothing, so attach them only to profiles whose query permission is restricted.
+- Registering tools, agents or record kinds from your own module is covered in `orchardcore-ai-tools`.
 
 ## Enable
 
@@ -43,38 +44,45 @@ The AI Agent module registers Orchard-aware tools that let an AI profile manage 
 }
 ```
 
-Add `OrchardCore.Tenants`, `OrchardCore.Email`, `OrchardCore.Sms`, `OrchardCore.Notifications`, or `CrestApps.OrchardCore.AI.Chat.Analytics` only when you want those tool groups.
+Every other feature in the catalog adds its own tools and agents as soon as it is on.
+
+## Upgrading to 3.0
+
+| Change | What to do |
+|---|---|
+| Every module's AI tools and agents need **Orchard Core AI Agent** plus the module's feature (before, the AI feature was enough). | Turn on Orchard Core AI Agent. The first start after the upgrade does it once per tenant (`AIAgentUpgradeMigrations`, plus a Chat Interactions counterpart) when a saved AI profile (tools or post-session tools), a chat interaction, or the MCP Server or WebMCP tool list names a tool that needed only AI before: the storefront tools, NLWeb's `ask`, and the Calendars, Dispatch, Invoicing, Learning AI, Payroll AI, Scheduling, SEO, Staff, Surveys AI, Tickets, Workforce and Workforce contact center tools. A site that only uses **Expose all tools** or names those tools in an AI workflow task must turn it on by hand. |
+| Using an agent needs **Access AI agent - *agent name*** or **Access any AI agent**. | Grant them under **Access Control > Roles** to every role that used agents, and to **Anonymous** for public widgets, voice calls and SMS. |
+| The **Orchard Core AI Agent** tools that delete, disable, import or send ask for approval, and a tool that asks does not run where nobody can click **Allow**. | Run them from the admin chat or chat widget; in workflows, voice, SMS and MCP clients they now return a "not run" result instead of running without asking. |
+| Tools that change the site check the caller's permission; the import tools check **Import Data**. | A background task, or a workflow or recipe outside a signed-in person's request, has no caller, so those tools refuse there. |
+| Agents run their own tools only when **Let this agent use its tools** is on. | Tick it on existing agents that should act; they run without tools until then. |
+| Ticking an agent on the **Capabilities** tab hides the tools it already has from the **Tools** list (with a count). | Nothing; they are unticked because the agent brings them. Unticking the agent shows them again. |
+
+Module-author changes (`AIFeatureIds`, `SelectedToolNames` pickers, preview tokens, record kinds) are in `orchardcore-ai-tools`.
 
 ## Tool catalog
 
-| Group | Requires | Tools |
-|---|---|---|
-| System and AI profiles | Base feature | `listTimeZones`, `listAIProfiles`, `viewAIProfile` |
-| AI Conversations | Base feature | `listAIConversations` (every channel, newest first, by profile, status and time), `viewAIConversation` (transcript, variables, extracted fields, analysis, evaluations, flow stages), `getAIContactMemory` |
-| AI Quality | `CrestApps.OrchardCore.AI.Quality` | `summarizeAIQuality`, `listAITestCases`, `runAITests`, `listAIAlerts` |
-| Recipes | `OrchardCore.Recipes.Core` | `applySiteSettings`, `getOrchardCoreRecipeJsonSchema`, `listOrchardCoreRecipeStepsAndSchemas`, `importOrchardCoreRecipe`, `listNonStartupRecipes`, `executeNonStartupRecipe` |
-| Tenants | `OrchardCore.Tenants` | `listStartupRecipes`, `createTenant`, `getTenant`, `listTenant`, `enableTenant`, `disableTenant`, `removeTenant`, `reloadTenant`, `setupTenant` |
-| Content | `OrchardCore.Contents` | `searchForContentItems`, `getSampleContentItemForContentType`, `publishContentItem`, `unpublishContentItem`, `getContentItemById`, `deleteContentItem`, `cloneContentItem`, `createOrUpdateContentItem`, `getLinkForContentItem` |
-| Content schema (system) | `OrchardCore.Contents` + `CrestApps.OrchardCore.Recipes` | `getContentItemSchema` |
-| Content definitions | `OrchardCore.ContentTypes` | `getContentTypeDefinition`, `getContentPartDefinition`, `listContentTypesDefinitions`, `listContentPartsDefinitions`, `listContentFieldDefinitions` |
-| Content definition changes | `OrchardCore.ContentTypes` + `OrchardCore.Recipes.Core` | `removeContentTypeDefinition`, `removeContentPartDefinition`, `applyContentTypeDefinitionFromRecipe` |
-| Features | `OrchardCore.Features` | `disableSiteFeature`, `enableSiteFeature`, `searchSiteFeature`, `listSiteFeature`, `getSiteFeature` |
-| Notifications | `OrchardCore.Notifications` | `sendNotification` |
-| Email | `OrchardCore.Email` | `sendEmail` |
-| SMS | `OrchardCore.Sms` | `sendSmsMessage` |
-| Users | `OrchardCore.Users` | `getUserInfo`, `searchForUsers` |
-| Roles | `OrchardCore.Roles` | `getRoleInfo` |
-| Workflows | `OrchardCore.Workflows` | `getWorkflowType`, `listWorkflowTypes` |
-| Workflow changes | `OrchardCore.Workflows` + `OrchardCore.Recipes.Core` | `createOrUpdateWorkflow`, `listWorkflowActivities` |
-| Analytics | `CrestApps.OrchardCore.AI.Chat.Analytics` | `queryChatSessionMetrics` |
+The full list is [references/tool-catalog.md](references/tool-catalog.md). The core Orchard groups:
 
-`listWorkflowActivities` takes no parameters and returns every workflow activity with its name, display text,
-category and whether it is an event or a task (it used to refuse calls without a `workflowTypeId`).
+| Group | Requires | Examples |
+|---|---|---|
+| Content | `OrchardCore.Contents` | `listContentItems`, `getContentItem`, `createOrUpdateContentItem`, `publishContentItem`, `restoreContentItemVersion`, **`deleteContentItem`** |
+| Content definitions | `OrchardCore.ContentTypes` | `listContentTypesDefinitions`, `saveContentTypePart`, `saveContentPartField`, `listShapeAlternates` |
+| Site structure | `OrchardCore.Menu`, `OrchardCore.Taxonomies`, `OrchardCore.Flows`, `OrchardCore.Autoroute` | `saveMenuItem`, `saveTaxonomyTerm`, `saveNestedContentItem`, **`setHomepage`** |
+| Media and search | `OrchardCore.Media`, `OrchardCore.Indexing`, `OrchardCore.Queries` | `listMediaFiles`, **`importMediaFromUrl`**, `saveIndexProfile`, `runQuery` |
+| Users and security | `OrchardCore.Users`, `OrchardCore.Roles` | `listUsers`, **`saveUser`**, **`setUserRoles`**, `explainUserAccess`, **`saveRole`** |
+| Settings and features | `OrchardCore.Settings`, `OrchardCore.Features`, `OrchardCore.Admin` | `getSiteSettings`, **`updateSiteSettings`**, `enableSiteFeature`, `findAdminPage` |
+| Tenants, recipes, deployment | `OrchardCore.Tenants`, `OrchardCore.Recipes.Core`, `OrchardCore.Deployment` | `createTenant`, **`importOrchardCoreRecipe`**, **`saveDeploymentPlan`** |
+| Workflows | `OrchardCore.Workflows` | `listWorkflowTypes`, `editWorkflowDraft`, **`runWorkflowType`**, `listWorkflowActivities` |
+| AI configuration | `CrestApps.OrchardCore.AI` and its features | `saveAIProfile`, `diagnoseAIProfile`, **`testAIProfile`**, `listAIConversations`, `summarizeAIQuality` |
+
+**Bold** tools ask for approval. `listWorkflowActivities` takes no parameters and returns every workflow activity with its name, display text, category and whether it is an event or a task.
 
 ### Schema-driven writes
 
 - Call `getOrchardCoreRecipeJsonSchema` before `importOrchardCoreRecipe`. It returns the root `{ "steps": [...] }` schema and can expand one step while still listing every valid step name. Recipe steps contributed by enabled features (including CrestApps steps such as `Customers` or `IndexUsers`) are listed by these tools and by the MCP recipe-step resource.
 - Call `getContentItemSchema` for the parent and nested content types before `createOrUpdateContentItem`, and send nested items (`BagPart`, `FlowPart`, widgets) inside the parent payload. With `CrestApps.OrchardCore.Recipes` enabled the payload is validated against the content type's recipe schema and corrective guidance is returned when it does not match.
+- To change one widget or term without resending the whole item, use `saveNestedContentItem`, `saveMenuItem` or `saveTaxonomyTerm`; `getContentItem` with `include: ["nested"]` returns the nested IDs.
+- `updateSiteSettings` and `saveRecord` replay the admin editor through its display drivers, so validation and side effects match a save from the page; secrets are never returned or accepted.
 
 ## Agent profiles
 
@@ -121,27 +129,69 @@ Select on-demand agents in the **Agents** section of another profile's or templa
 
 An agent called by another agent never delegates further, so delegation is one level deep.
 
+### Agents that come with features
+
+Features define 59 **On demand** agents in code, each with its own instructions and at most 20 tools. They are listed unticked under **Agents** on the **Capabilities** tab of every profile, profile template and chat interaction while **Orchard Core AI Agent** and their feature are on. An agent only carries the tools whose features are on, and its instructions and tools cannot be edited in the admin.
+
+| Area | Agents (technical names) |
+|---|---|
+| Orchard Core | `content-agent`, `content-type-agent`, `site-structure-agent`, `media-agent`, `seo-agent`, `search-agent`, `user-access-agent`, `security-agent`, `site-configuration-agent`, `tenant-agent`, `deployment-agent`, `workflow-agent`, `admin-design-agent` |
+| AI | `ai-profiles-agent`, `ai-models-agent`, `ai-integrations-agent`, `ai-operations-agent`, `ai-knowledge-agent` |
+| Commerce | `catalog-agent`, `inventory-agent`, `orders-agent`, `fulfillment-agent`, `payments-agent`, `transactions-agent`, `invoicing-agent`, `subscriptions-agent`, `bookings-agent`, `marketing-agent`, `shop-agent` |
+| CRM and contact center | `crm-agent`, `omnichannel-setup-agent`, `customer-service-agent`, `contact-center-setup-agent`, `contact-center-supervisor-agent`, `contact-center-workspace-agent`, `visitor-help-agent` |
+| Operations and workforce | `calendar-agent`, `calendar-setup-agent`, `work-orders-agent`, `dispatch-agent`, `field-service-setup-agent`, `workforce-scheduling-agent`, `workforce-requests-agent`, `time-and-attendance-agent`, `workforce-planning-agent`, `my-work-agent` |
+| People, data and platform | `tenant-hierarchy-agent`, `parent-tenants-agent`, `staff-agent`, `skills-agent`, `customer-agent`, `account-agent`, `reports-agent`, `report-builder-agent`, `data-connectors-agent`, `webhooks-agent`, `learning-tutor-agent`, `surveys-agent`, `admin-inbox-agent` |
+
+`visitor-help-agent` and `shop-agent` are the ones meant for the **Anonymous** role. A module adds its own agent the same way, with `services.AddAIAgent(...)` from CrestApps.Core in a startup that requires `AIFeatureIds.Agent`:
+
+```csharp
+using CrestApps.Core.AI.Agents;
+using CrestApps.OrchardCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+using OrchardCore.Modules;
+
+namespace MyModule;
+
+[RequireFeatures(AIFeatureIds.Agent)]
+public sealed class AIAgentStartup : StartupBase
+{
+    public const string AgentName = "order-desk-agent";
+
+    internal readonly IStringLocalizer S;
+
+    public AIAgentStartup(IStringLocalizer<AIAgentStartup> stringLocalizer)
+    {
+        S = stringLocalizer;
+    }
+
+    public override void ConfigureServices(IServiceCollection services)
+    {
+        services.AddAIAgent(AgentName, agent =>
+        {
+            agent.DisplayText = S["Order Desk Agent"];
+            agent.Description = S["Looks up and explains customer orders. Hand it any question about an order's status; pass the order number."];
+            agent.Instructions = """
+                You answer questions about customer orders.
+                - Look the order up with lookupOrder before you answer.
+                """;
+
+            // Unregistered tools are skipped; an agent with none of its tools registered is not listed.
+            agent.AddTools("lookupOrder");
+        });
+    }
+}
+```
+
+The name (letters, digits, `-` and `_`) names the agent's permission, `AccessAIAgent_{name}`. Without a **Description** the agent is not listed.
+
 ### Ready-made agent templates
 
-The module ships **Agent** profile templates (category **Site management**) on the **New AI Profile** picker,
-greyed out until their features are enabled. Each sets `ProfileType: Agent`, `AgentAvailability: OnDemand` and
-`AllowToolInvocation: true` and lists its tools in `ToolNames`:
-
-| Template (`Name`) | Requires | Tools |
-| --- | --- | --- |
-| Content Agent | `OrchardCore.Contents`, `OrchardCore.ContentTypes` | The content management and content definition tools |
-| Workflow Agent | `OrchardCore.Workflows` | The workflow tools |
-| AI Operations Agent (`AIOperationsAgent`) | Base feature | `listAIProfiles`, `viewAIProfile`, `listAIConversations`, `viewAIConversation`, `getAIContactMemory`, `summarizeAIQuality`, `listAITestCases`, `runAITests`, `listAIAlerts`, `queryChatSessionMetrics` |
-
-A tool whose feature is off is skipped when the agent runs. No template ticks the tenant, feature, recipe or
-settings tools. Template front-matter keys are in `orchardcore-ai-profile-templates`.
+The **New AI Profile** picker still has **Agent** profile templates (category **Site management**), greyed out until their features are on: **Content Agent**, **Workflow Agent** and **AI Operations Agent** from this module, and **Calendar Agent** from Calendars (listed only while Orchard Core AI Agent is on). Each sets `ProfileType: Agent`, `AgentAvailability: OnDemand` and `AllowToolInvocation: true` and lists its tools in `ToolNames`. They still work, but the code-defined agents above replace them. Template front-matter keys are in `orchardcore-ai-profile-templates`.
 
 ### Agents or tools
 
-Each delegation costs at least one more completion plus the caller reading the answer, and details can be
-lost in the hand-off. The default orchestrator already trims large tool sets (scoping above 30 tools,
-planning above 100). Use an agent when an area needs many tools and its own instructions; tick tools directly
-when an assistant needs only a few. Never give one profile both an agent and that agent's tools.
+Each delegation costs at least one more completion plus the caller reading the answer, and details can be lost in the hand-off. The default orchestrator already trims large tool sets (scoping above 30 tools, planning above 100). Use an agent when an area needs many tools and its own instructions; tick tools directly when an assistant needs only a few. Never give one profile both an agent and that agent's tools: the **Capabilities** tab hides an agent's tools once the agent is ticked.
 
 Agent profiles can be exposed outside the site:
 
@@ -150,19 +200,23 @@ Agent profiles can be exposed outside the site:
 
 ## Security
 
-- The tools call Orchard Core services directly (for example `deleteContentItem` calls `IContentManager.RemoveAsync`) and do **not** run their own content, feature, or tenant permission checks in the current source. The tool permission and the profile permission are the gates.
-- Tools are authorized per user only in chat interactions, which re-check each selected tool's `AccessAITool_{toolName}` at send time. An AI profile, and every agent it calls, runs exactly as configured: the profile is the authorization boundary and its conversations may be anonymous. Restrict who may query a profile that carries management tools.
-- An agent adds no access the calling profile could not have had by ticking the same tools, but an **Always available** agent is offered to every profile on the site, including public chat widgets. Keep agents that change the site **On demand**.
-- Background callers (workflows, recipes) have no user and skip tool access checks.
-- Keep destructive groups (tenants, features, content deletion, recipe import) on dedicated, tightly permissioned profiles.
-- These tools are registered with `.RequireApproval()`, so in the chat UI and the admin widget the user must **Allow** each call first: `deleteContentItem`, `removeContentTypeDefinition`, `removeContentPartDefinition`, `disableSiteFeature`, `disableTenant`, `removeTenant`, `setupTenant`, `importOrchardCoreRecipe`, `executeNonStartupRecipe`, `sendEmail` and `sendSmsMessage`. Workflows, SMS and voice conversations cannot ask and run them as before.
+- **Tools act as the caller.** A tool that changes the site checks the signed-in person's permission, on the item where the admin checks one (for example `deleteContentItem` checks `DeleteContent` on the item, `importOrchardCoreRecipe` **Import Data**), and returns "You are not allowed to use this function." otherwise. No signed-in user means no, so these tools refuse anonymous chats and background runs (a workflow or recipe outside a signed-in person's request).
+- **Agents need a permission.** `AccessAnyAIAgent` (**Access any AI agent**, security critical, Administrator by default) or `AccessAIAgent_{name}` (**Access AI agent - *name***). A chat only offers the ticked agents the person may use; visitors who are not signed in, and voice calls and SMS that reach an assistant through a provider webhook, get the **Anonymous** role's agents; API-key and A2A requests get the agents of the user they sign in as. A workflow or background task with no person chatting keeps every agent its profile names, and an **Always available** agent has no permission and runs for everyone, including public widgets, so keep agents that change the site **On demand**.
+- **Tool permissions** (`AccessAITool_{toolName}`) still gate only pickers and chat interactions; see `orchardcore-ai-tools`.
+- **Approval.** Destructive, External and Security tools, and the write tools registered with `.RequireApproval()` (such as `setHomepage`, `saveCoupon`, `saveDeploymentPlan` and `setDefaultAdminScheme`), ask the user to **Allow** each call in the chat UI and admin widget, also when an agent calls them. Among the older tools these are `deleteContentItem`, `removeContentTypeDefinition`, `removeContentPartDefinition`, `disableSiteFeature`, `disableTenant`, `removeTenant`, `setupTenant`, `applySiteSettings`, `importOrchardCoreRecipe`, `executeNonStartupRecipe`, `createOrUpdateWorkflow`, `sendEmail` and `sendSmsMessage`; `enableSiteFeature` and `createTenant` do not ask. Where nobody can approve, the tool is offered but not run.
+- Keep destructive groups (tenants, features, content deletion, recipe import, money tools) on dedicated, tightly permissioned profiles.
 
 ## Troubleshooting
 
 | Symptom | Check |
 |---|---|
-| A tool group is missing from the picker | Its Orchard Core feature is disabled, or the editing user lacks the tool permission. |
+| A module's tools or agents vanished after the upgrade | Turn on **Orchard Core AI Agent**; the module's feature must be on too. |
+| A tool group is missing from the picker | Its feature is off, or the editing user lacks the tool permission. |
+| A tool answers "You are not allowed to use this function." | The caller lacks the admin permission it checks, is not signed in, or it ran in the background. |
+| A tool reports it was not run because it needs approval | It asks for approval and the chat cannot ask (workflow, voice, SMS, MCP). Run it from the chat UI. |
+| An agent ticked on an assistant is never used for some people | Grant **Access AI agent - *name*** to their role, or to **Anonymous** for visitors, phone and SMS. |
+| Tools disappear from the **Tools** list when an agent is ticked | Expected: the agent already carries them. |
 | `createOrUpdateContentItem` produces invalid items | Enable `CrestApps.OrchardCore.Recipes` so `getContentItemSchema` is registered and payloads are validated. |
-| An agent is not offered on another profile | It is `AlwaysAvailable` (already included) or not of type Agent. |
+| An agent is not offered on another profile | It is `AlwaysAvailable` (already included), not of type Agent, or its feature is off. |
 | An agent answers without using its tools | **Let this agent use its tools** (`AllowToolInvocation`) is off. |
 | A2A clients see no agents | No profile has type Agent, or the A2A Host feature is disabled. |

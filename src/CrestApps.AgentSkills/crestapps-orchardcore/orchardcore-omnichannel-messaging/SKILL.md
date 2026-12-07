@@ -44,7 +44,7 @@ through its contracts instead of changing the workspace.
 |---|---|---|
 | Omnichannel Messaging Workspace | `CrestApps.OrchardCore.Omnichannel.Messaging` | `CrestApps.OrchardCore.Omnichannel.ChannelEndpoints`, `CrestApps.OrchardCore.ContactCenter.AgentServices`, `CrestApps.OrchardCore.ContactCenter.EntryPoints`, `OrchardCore.SignalR`, `CrestApps.OrchardCore.Teams` (routing rules pick through it), `CrestApps.OrchardCore.Outreach` (sends broadcasts) |
 | SMS Messaging Channel | `CrestApps.OrchardCore.Omnichannel.Messaging.Sms` | the workspace, `CrestApps.OrchardCore.ContactCenter.ProviderInbox` (the **Provider Webhook Inbox** of the Webhooks module), `OrchardCore.Sms` |
-| Email Messaging Channel | `CrestApps.OrchardCore.Omnichannel.Messaging.Email` | the workspace, `CrestApps.OrchardCore.ContactCenter.ProviderInbox`, `OrchardCore.Email` |
+| Email Messaging Channel | `CrestApps.OrchardCore.Omnichannel.Messaging.Email` | the workspace, `CrestApps.OrchardCore.ContactCenter.ProviderInbox`, E-mail Preferences (`CrestApps.OrchardCore.Consent`, its unsubscribe page; see `orchardcore-email-preferences`), `OrchardCore.Email` |
 | Email Omnichannel Automation | `CrestApps.OrchardCore.Omnichannel.Email` | `CrestApps.OrchardCore.AI`, `CrestApps.OrchardCore.AI.Chat.Core`, `CrestApps.OrchardCore.Omnichannel.Managements`, the Email Messaging Channel, `CrestApps.OrchardCore.ContactCenter.BusinessHours` |
 | Omnichannel Messaging Routed Distribution | `CrestApps.OrchardCore.Omnichannel.Messaging.RoutedDistribution` | the workspace, `CrestApps.OrchardCore.ContactCenter.Queues` |
 | Omnichannel Messaging - Azure Blob Storage | `CrestApps.OrchardCore.Omnichannel.Messaging.Azure` | the workspace. Keeps pictures in Azure Blob Storage (see Pictures below) |
@@ -204,9 +204,13 @@ step, AI email automation, extension points and troubleshooting are in
   queues otherwise) and **Campaign** (`campaign=`). They only narrow what the
   viewer may already see, carry through links, live refresh and the open
   conversation, and show as removable chips. The campaign filter reads
-  `MessagingConversation.CampaignId`, recorded from the activity a conversation
-  was handed off from (indexed by messaging migration 7; step 8 adds the column
-  and index where they are missing); older conversations have none.
+  `MessagingConversation.CampaignId` (indexed by messaging migration 7; step 8
+  adds the column and index where they are missing). It is recorded from the
+  activity an AI agent handed the conversation off from, from
+  `MessagingDirectSendRequest.CampaignId` when a send names one (the **Send
+  Text Message** task's campaign), and, when a routing rule names campaigns
+  and the conversation has none, from the contact's latest campaign activity
+  on any channel, which the rules then keep on the conversation.
 - The thread header shows the customer and their number; when the conversation
   is linked to a contact or a lead, the name opens it with a **Contact** or
   **Lead** badge, and **Our number** shows the service address. The **Customer**
@@ -311,8 +315,22 @@ if (!await _authorizationService.AuthorizeConversationAsync(User, conversation, 
   exported, an import never queues a message, and a queued or sent broadcast on
   the target is left alone. Recipients are personal data.
 - With `OrchardCore.Workflows`, the SMS channel adds the **Send Text Message**
-  task (`SendTextMessageTask`: `From`, `To`, `Body`, optional `UserName`;
-  outcomes **Done** and **Failed**), which sends into the customer's conversation.
+  task (`SendTextMessageTask`: `From`, `To`, `Body`, optional `UserName` and
+  `Campaign`; outcomes **Done** and **Failed**), which sends into the
+  customer's conversation through `SendDirectAsync(MessagingDirectSendRequest)`.
+  The conversation is moved to the campaign `Campaign` resolves (Liquid), or,
+  when it is empty, to `{{ Workflow.Input.Data.CampaignId }}`, the campaign a
+  Contact Center event such as a disposition carries, so routing rules that
+  name the campaign take the contact's reply.
+- Broadcasts on the email channel can **Send to** an Outreach audience instead
+  of the recipients picked (`MessagingBroadcast.AudienceProvider` and
+  `AudienceId`, `IOutreachAudienceProvider`), such as a mailing list
+  (`orchardcore-mailing-lists`, needs **Manage mailing lists**). Bulk email
+  (broadcasts, campaigns, group messages) is refused from an address that
+  sends through the site's **Email** settings, which can't add
+  `List-Unsubscribe` (`IBulkSendCheck`, `EmailBulkSendCheck`,
+  `BulkSendCheckExtensions.FindProblemAsync`); a queued broadcast is checked
+  again when it starts and fails.
 - With `OrchardCore.DataPipelines.Core`, a **Messaging** data source exposes
   conversations and messages to report builders (`orchardcore-reports`).
 

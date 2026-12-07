@@ -11,7 +11,7 @@ comes in.
 
 | Feature | ID | Depends on |
 |---|---|---|
-| Email Messaging Channel | `CrestApps.OrchardCore.Omnichannel.Messaging.Email` (`MessagingConstants.Feature.Email`) | `CrestApps.OrchardCore.Omnichannel.Messaging`, `CrestApps.OrchardCore.ContactCenter.ProviderInbox`, `OrchardCore.Email` |
+| Email Messaging Channel | `CrestApps.OrchardCore.Omnichannel.Messaging.Email` (`MessagingConstants.Feature.Email`) | `CrestApps.OrchardCore.Omnichannel.Messaging`, `CrestApps.OrchardCore.ContactCenter.ProviderInbox`, `CrestApps.OrchardCore.Consent` (E-mail Preferences, turned on once by a migration on upgraded sites), `OrchardCore.Email` |
 | Email Omnichannel Automation | `CrestApps.OrchardCore.Omnichannel.Email` (`OmnichannelConstants.Features.EmailAutomation`) | `CrestApps.OrchardCore.AI`, `CrestApps.OrchardCore.AI.Chat.Core`, `CrestApps.OrchardCore.Omnichannel.Managements`, the Email Messaging Channel, `CrestApps.OrchardCore.ContactCenter.BusinessHours` |
 
 Both are in the **Contact Center** category. The channel's contracts live in
@@ -89,7 +89,7 @@ exist.
 |---|---|
 | `POST ~/api/omnichannel/email/inbound/{provider}` | Inbound mail: `sendgrid`, `mailgun`, `postmark`, `ses`, `mime`, `json` |
 | `POST ~/api/omnichannel/email/events/{provider}` | Bounces, complaints, blocks and deferrals: `sendgrid`, `mailgun`, `postmark`, `ses`, `json` |
-| `GET` and `POST ~/omnichannel/email/unsubscribe/{token}` | Unsubscribe page and one-click unsubscribe |
+| `GET` and `POST ~/email-preferences?token=...` | Unsubscribe page and one-click unsubscribe: the site's e-mail preferences page of E-mail Preferences (`orchardcore-email-preferences`), not a route of the channel |
 
 - Mailgun: paste the **Mailgun HTTP webhook signing key** so every call's
   signature is checked; until then each call is logged as a warning.
@@ -172,9 +172,23 @@ link is created. Each send passes `IEmailSendingGovernor`:
   (`email-suppression-list`), so every send path skips it.
 - **Sending health, last 7 days** on the card pauses bulk mail at a 5% bounce or
   0.3% complaint rate until **Resume bulk sending when I save** is ticked.
-- Broadcasts and campaign email carry an unsubscribe link (400 days) and, over
-  SMTP, the `List-Unsubscribe` header; unsubscribing records the opt-out through
-  `IConsentService` and marks every contact holding the address **Do not email**.
+- Bulk email (broadcasts and outreach email) carries an unsubscribe link when
+  the address has **Add an unsubscribe link to bulk and campaign email**
+  (`IncludeUnsubscribeLink`) and, over SMTP, the `List-Unsubscribe` and
+  `List-Unsubscribe-Post` headers. The link is created with `IUnsubscribeLinks`
+  (400 days) and opens the site's e-mail preferences page with the channel's
+  `AllEmail` scope (`EmailChannelConstants.UnsubscribeScopeKind`,
+  `EmailUnsubscribeScopeHandler`, `StopsAllMarketing = true`, so the page shows
+  one **Unsubscribe** button). It opts the address out through
+  `IEmailOptOutService` and `IConsentService` and marks every contact holding
+  the address **Do not email**. A message that carries its own link
+  (`MessagingOutboundMessage.UnsubscribeUrl`, such as a Marketing campaign's,
+  which stops one list or all marketing) keeps it, in the headers too.
+- Bulk email is refused from an address whose **Send through** is the Orchard
+  Core email service, which can't add `List-Unsubscribe` (`EmailBulkSendCheck`).
+- Addresses are compared with the shared `EmailAddresses` (`Normalize`,
+  `IsUsable`, `WithCanonicalForms`; see `orchardcore-omnichannel`), which
+  replaced `OmnichannelEmailAddress`.
 - Broadcast emails open no conversation; one opens when a recipient replies. A
   held email counts as queued and the broadcast shows **Sending** until it goes.
 

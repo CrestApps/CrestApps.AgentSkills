@@ -20,6 +20,7 @@ Related skills: `orchardcore-commerce` (suite map and API conventions), `orchard
 | `CrestApps.OrchardCore.Checkout` | Checkout | Engine, public checkout pages, payment endpoints, coupons, tenders, refund and reconciliation services, **Settings > Commerce > Checkout** | `CrestApps.OrchardCore.Commerce` |
 | `CrestApps.OrchardCore.Checkout.TestProvider` | Test payments | Provider key `test` that confirms every payment without moving money | Checkout |
 | `CrestApps.OrchardCore.Checkout.Api` | Checkout API | Checkout endpoints in the commerce JSON API (`api/commerce/v1`) | Checkout |
+| `CrestApps.OrchardCore.Checkout.MailingLists` | Mailing List Welcome Coupon (separate bridge module **Checkout for Mailing Lists**) | A **Welcome Coupon** card on mailing lists and one code per new subscriber through `ICouponIssuer` (see `orchardcore-mailing-lists`) | Checkout, `CrestApps.OrchardCore.MailingLists` |
 
 Feature IDs are constants on `CheckoutConstants.Features` (`Area`, `TestProvider`, `Api`). Install `CrestApps.OrchardCore.Checkout` and at least one provider module (Stripe, Pay Later) in the web/startup project. A module that only builds on checkout references `CrestApps.OrchardCore.Checkout.Abstractions` (contracts) and, for step drivers, `CrestApps.OrchardCore.Checkout.Core`.
 
@@ -338,6 +339,7 @@ Coupons are part of the Checkout feature (not Marketing): `Coupon` is in Checkou
 - **Who and what it is for.** `Coupon.Sources`, `ReferenceTypes`, `CustomerId` and `CustomerEmail` limit a code to transaction sources, reference types or one customer. They are matched against the session and the `CheckoutDiscountScope` the module that knows what is paid stores on it (Transactions stores the transaction's source, reference type, owner and guest email). A scoped coupon is refused when the checkout cannot answer (fail closed).
 - **On a transaction payment.** A checkout that settles an existing balance accepts codes only when `AcceptsDiscountsOnBalance` is set (Transactions sets it). Each one-time discount becomes a `Discount` adjustment on the transaction, and the code is redeemed only once nothing is owed, so a 100% code settles the balance with no payment.
 - **Uses are held, then consumed on purchase.** `CouponHoldPaymentGate` holds a use before payment begins; the redemption is recorded on completion and released when the checkout ends unpaid, so an abandoned checkout never burns a single-use code and the last use cannot be taken twice.
+- **One code per person.** `ICouponIssuer.IssueAsync(CouponIssueRequest)` issues one single-use code of a template code coupon to one person (`CustomerEmail`, `ValidFor`, `Source`, required `IdempotencyKey`), idempotently: a repeated key returns the first code. The code (`CouponCode.CustomerEmail`, `ExpiresUtc`, `Source`, `IdempotencyKey`) shows in the coupon's codes CSV. The **Mailing List Welcome Coupon** feature (`CrestApps.OrchardCore.Checkout.MailingLists`, module **Checkout for Mailing Lists**) uses it to give each new mailing list subscriber a welcome code; see `orchardcore-mailing-lists`.
 
 ## Tenders and payment gates
 

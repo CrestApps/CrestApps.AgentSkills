@@ -91,6 +91,7 @@
               "CheckRegister",
               "command",
               "ConnectedDataSet",
+              "ConsentAddressOptOuts",
               "ContactCenterAgentEntitlement",
               "ContactCenterBusinessHoursCalendar",
               "ContactCenterDialerProfile",
@@ -154,6 +155,8 @@
               "lucene-index",
               "lucene-index-rebuild",
               "lucene-index-reset",
+              "MailingListMembers",
+              "MailingLists",
               "MarketingCampaigns",
               "MarketingSegments",
               "Markets",
@@ -19156,6 +19159,86 @@
             "if": {
               "properties": {
                 "name": {
+                  "const": "ConsentAddressOptOuts"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "const": "ConsentAddressOptOuts",
+                  "description": "Recipe step discriminator. Must be \u0027ConsentAddressOptOuts\u0027."
+                },
+                "OptOuts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "description": "An opt-out for one purpose recorded against an address. It is matched by Channel, Address and Purpose.",
+                    "properties": {
+                      "Channel": {
+                        "type": "string",
+                        "examples": [
+                          "Email",
+                          "SMS",
+                          "Phone"
+                        ],
+                        "description": "The channel the person stopped, such as \u0027Email\u0027."
+                      },
+                      "Address": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The address: an e-mail address, or a phone number in E.164 form. It is stored trimmed, and an e-mail address in lower case."
+                      },
+                      "Purpose": {
+                        "type": "string",
+                        "examples": [
+                          "Marketing"
+                        ],
+                        "minLength": 1,
+                        "description": "The purpose the person stopped, such as \u0027Marketing\u0027. Opt-outs of every purpose are not kept by this step."
+                      },
+                      "Source": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "description": "What recorded the opt-out, such as \u0027unsubscribe-link\u0027."
+                      },
+                      "OptedOutUtc": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "format": "date-time",
+                        "description": "When the opt-out was recorded, in UTC. The time of the import when empty."
+                      }
+                    },
+                    "required": [
+                      "Channel",
+                      "Address",
+                      "Purpose"
+                    ],
+                    "additionalProperties": true
+                  },
+                  "description": "The opt-outs to add or update."
+                }
+              },
+              "required": [
+                "name",
+                "OptOuts"
+              ],
+              "additionalProperties": true
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "name": {
                   "const": "ContactCenterAgentEntitlement"
                 }
               },
@@ -33557,6 +33640,7 @@
                                 "CalendarsDeploymentStep",
                                 "CheckLayoutsDeploymentStep",
                                 "CheckRegisterDeploymentStep",
+                                "ConsentAddressOptOutsDeploymentStep",
                                 "ContentDefinitionDeploymentStep",
                                 "ContentDeploymentStep",
                                 "ContentItemDeploymentStep",
@@ -33602,6 +33686,8 @@
                                 "LuceneIndexDeploymentStep",
                                 "LuceneIndexRebuildDeploymentStep",
                                 "LuceneIndexResetDeploymentStep",
+                                "MailingListMembersDeploymentStep",
+                                "MailingListsDeploymentStep",
                                 "MarketingDeploymentStep",
                                 "MarketsDeploymentStep",
                                 "MediaDeploymentStep",
@@ -34236,6 +34322,27 @@
                                   "Step": {
                                     "type": "object",
                                     "description": "Check register step. Exports every check of the register; the importing site keeps them as history. Payload for the \u0027CheckRegisterDeploymentStep\u0027 deployment step.",
+                                    "additionalProperties": true
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "Type": {
+                                    "const": "ConsentAddressOptOutsDeploymentStep"
+                                  }
+                                },
+                                "required": [
+                                  "Type"
+                                ]
+                              },
+                              "then": {
+                                "properties": {
+                                  "Step": {
+                                    "type": "object",
+                                    "description": "Address opt-outs step. Exports every opt-out for one purpose (such as marketing) recorded against an address, as a \u0027ConsentAddressOptOuts\u0027 recipe step. The opt-outs hold e-mail addresses and phone numbers, which are personal data. Payload for the \u0027ConsentAddressOptOutsDeploymentStep\u0027 deployment step.",
                                     "additionalProperties": true
                                   }
                                 }
@@ -35572,6 +35679,48 @@
                                         "description": "The names of the Lucene indexes to reset."
                                       }
                                     },
+                                    "additionalProperties": true
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "Type": {
+                                    "const": "MailingListMembersDeploymentStep"
+                                  }
+                                },
+                                "required": [
+                                  "Type"
+                                ]
+                              },
+                              "then": {
+                                "properties": {
+                                  "Step": {
+                                    "type": "object",
+                                    "description": "Mailing list members step. Exports the members of every mailing list with the evidence of their consent. Members are personal data: add the step to a plan only to move them to a site you trust. Payload for the \u0027MailingListMembersDeploymentStep\u0027 deployment step.",
+                                    "additionalProperties": true
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "Type": {
+                                    "const": "MailingListsDeploymentStep"
+                                  }
+                                },
+                                "required": [
+                                  "Type"
+                                ]
+                              },
+                              "then": {
+                                "properties": {
+                                  "Step": {
+                                    "type": "object",
+                                    "description": "Mailing lists step. Exports every mailing list with its settings, without its members. Payload for the \u0027MailingListsDeploymentStep\u0027 deployment step.",
                                     "additionalProperties": true
                                   }
                                 }
@@ -38284,8 +38433,9 @@
                       "CrestApps.Accounts.Search",
                       "CrestApps.DataConnectors",
                       "CrestApps.DataConnectors.Secrets",
+                      "CrestApps.MailingLists.Mailchimp.Webhook",
+                      "CrestApps.MailingLists.Verify",
                       "CrestApps.Omnichannel.Messaging.Email.Secrets",
-                      "CrestApps.Omnichannel.Messaging.Email.Unsubscribe",
                       "CrestApps.OrchardCore.Accounts",
                       "CrestApps.OrchardCore.Accounts.B2B",
                       "CrestApps.OrchardCore.Accounts.EmailDomains",
@@ -38326,6 +38476,7 @@
                       "CrestApps.OrchardCore.AI.DataSources.Elasticsearch",
                       "CrestApps.OrchardCore.AI.DataSources.MongoDB",
                       "CrestApps.OrchardCore.AI.DataSources.PostgreSQL",
+                      "CrestApps.OrchardCore.AI.DataSources.WebCrawlers",
                       "CrestApps.OrchardCore.AI.Documents",
                       "CrestApps.OrchardCore.AI.Documents.Azure",
                       "CrestApps.OrchardCore.AI.Documents.AzureAI",
@@ -38386,12 +38537,15 @@
                       "CrestApps.OrchardCore.Checkout",
                       "CrestApps.OrchardCore.Checkout.Api",
                       "CrestApps.OrchardCore.Checkout.GuestOwnership.v1",
+                      "CrestApps.OrchardCore.Checkout.MailingLists",
                       "CrestApps.OrchardCore.Checkout.TestProvider",
                       "CrestApps.OrchardCore.Classifieds",
                       "CrestApps.OrchardCore.Commerce",
                       "CrestApps.OrchardCore.Commerce.Foundation",
                       "CrestApps.OrchardCore.Commerce.StoreProfile",
                       "CrestApps.OrchardCore.Commerce.Webhooks",
+                      "CrestApps.OrchardCore.Companies",
+                      "CrestApps.OrchardCore.Consent",
                       "CrestApps.OrchardCore.ContactCenter",
                       "CrestApps.OrchardCore.ContactCenter.AgentEntitlements",
                       "CrestApps.OrchardCore.ContactCenter.Agents",
@@ -38429,6 +38583,7 @@
                       "CrestApps.OrchardCore.DataConnectors.Files",
                       "CrestApps.OrchardCore.DataConnectors.Http",
                       "CrestApps.OrchardCore.DataConnectors.SqlServer",
+                      "CrestApps.OrchardCore.DialPad",
                       "CrestApps.OrchardCore.Dispatch",
                       "CrestApps.OrchardCore.Dispatch.Api",
                       "CrestApps.OrchardCore.Dispatch.Mobile",
@@ -38441,6 +38596,7 @@
                       "CrestApps.OrchardCore.ElevenLabs",
                       "CrestApps.OrchardCore.ExchangeRates",
                       "CrestApps.OrchardCore.Fulfillment",
+                      "CrestApps.OrchardCore.Fulfillment.Printify",
                       "CrestApps.OrchardCore.Fundraising",
                       "CrestApps.OrchardCore.Geo",
                       "CrestApps.OrchardCore.Geo.AzureMaps",
@@ -38482,6 +38638,10 @@
                       "CrestApps.OrchardCore.Learning.SelfEnrollment",
                       "CrestApps.OrchardCore.Learning.Surveys",
                       "CrestApps.OrchardCore.Learning.Xapi",
+                      "CrestApps.OrchardCore.MailingLists",
+                      "CrestApps.OrchardCore.MailingLists.Mailchimp",
+                      "CrestApps.OrchardCore.MailingLists.Mailchimp.Webhook",
+                      "CrestApps.OrchardCore.MailingLists.SignupWidget",
                       "CrestApps.OrchardCore.Marketing",
                       "CrestApps.OrchardCore.Marketplace",
                       "CrestApps.OrchardCore.Marketplace.StripeConnect",
@@ -38531,6 +38691,7 @@
                       "CrestApps.OrchardCore.PhoneNumbers.Verifications.Veriphone",
                       "CrestApps.OrchardCore.Plaid",
                       "CrestApps.OrchardCore.Plaid.AccessToken",
+                      "CrestApps.OrchardCore.Plaid.Transfer",
                       "CrestApps.OrchardCore.PointOfSale",
                       "CrestApps.OrchardCore.PointOfSale.WebRegister",
                       "CrestApps.OrchardCore.Products",
@@ -38660,12 +38821,10 @@
                       "OrchardCore.AuditTrail",
                       "OrchardCore.Autoroute",
                       "OrchardCore.AutoSetup",
-                      "OrchardCore.Azure",
                       "OrchardCore.AzureAI",
                       "OrchardCore.BackgroundTasks",
                       "orchardcore.background_task.duration",
                       "orchardcore.background_task.name",
-                      "OrchardCore.ClamAV",
                       "OrchardCore.ContentFields",
                       "OrchardCore.ContentFields.Indexing.SQL",
                       "OrchardCore.ContentFields.Indexing.SQL.UserPicker",
@@ -38680,12 +38839,10 @@
                       "OrchardCore.Contents.FileContentDefinition",
                       "OrchardCore.Contents.QuickNavigation",
                       "OrchardCore.Contents.VersionPruning",
-                      "OrchardCore.ContentTransfer",
                       "OrchardCore.ContentTypes",
                       "OrchardCore.Cors",
                       "OrchardCore.CustomSettings",
                       "OrchardCore.DataLocalization",
-                      "OrchardCore.DataOrchestrator",
                       "OrchardCore.DataPipelines",
                       "OrchardCore.DataPipelines.Core",
                       "OrchardCore.DataPipelines.Ftp",
@@ -38701,7 +38858,6 @@
                       "OrchardCore.Email",
                       "OrchardCore.Email.Azure",
                       "OrchardCore.Email.Smtp",
-                      "OrchardCore.Email.Smtp.Secrets",
                       "OrchardCore.Facebook",
                       "OrchardCore.Facebook.ConversionsApi",
                       "OrchardCore.Facebook.Login",
@@ -38741,12 +38897,10 @@
                       "OrchardCore.Media.Azure.ImageSharpImageCache",
                       "OrchardCore.Media.Azure.Storage",
                       "OrchardCore.Media.Cache",
-                      "OrchardCore.Media.ImageSharpV3",
                       "OrchardCore.Media.Indexing",
                       "OrchardCore.Media.Indexing.OpenXML",
                       "OrchardCore.Media.Indexing.Pdf",
                       "OrchardCore.Media.Indexing.Text",
-                      "OrchardCore.Media.Scanner.ClamAV",
                       "OrchardCore.Media.Security",
                       "OrchardCore.Media.SignalR",
                       "OrchardCore.Media.Slugify",
@@ -38785,7 +38939,6 @@
                       "OrchardCore.Recipes",
                       "OrchardCore.Recipes.Core",
                       "OrchardCore.Redis",
-                      "OrchardCore.Redis.Azure",
                       "OrchardCore.Redis.Bus",
                       "OrchardCore.Redis.Cache",
                       "OrchardCore.Redis.DataProtection",
@@ -38890,8 +39043,9 @@
                       "CrestApps.Accounts.Search",
                       "CrestApps.DataConnectors",
                       "CrestApps.DataConnectors.Secrets",
+                      "CrestApps.MailingLists.Mailchimp.Webhook",
+                      "CrestApps.MailingLists.Verify",
                       "CrestApps.Omnichannel.Messaging.Email.Secrets",
-                      "CrestApps.Omnichannel.Messaging.Email.Unsubscribe",
                       "CrestApps.OrchardCore.Accounts",
                       "CrestApps.OrchardCore.Accounts.B2B",
                       "CrestApps.OrchardCore.Accounts.EmailDomains",
@@ -38932,6 +39086,7 @@
                       "CrestApps.OrchardCore.AI.DataSources.Elasticsearch",
                       "CrestApps.OrchardCore.AI.DataSources.MongoDB",
                       "CrestApps.OrchardCore.AI.DataSources.PostgreSQL",
+                      "CrestApps.OrchardCore.AI.DataSources.WebCrawlers",
                       "CrestApps.OrchardCore.AI.Documents",
                       "CrestApps.OrchardCore.AI.Documents.Azure",
                       "CrestApps.OrchardCore.AI.Documents.AzureAI",
@@ -38992,12 +39147,15 @@
                       "CrestApps.OrchardCore.Checkout",
                       "CrestApps.OrchardCore.Checkout.Api",
                       "CrestApps.OrchardCore.Checkout.GuestOwnership.v1",
+                      "CrestApps.OrchardCore.Checkout.MailingLists",
                       "CrestApps.OrchardCore.Checkout.TestProvider",
                       "CrestApps.OrchardCore.Classifieds",
                       "CrestApps.OrchardCore.Commerce",
                       "CrestApps.OrchardCore.Commerce.Foundation",
                       "CrestApps.OrchardCore.Commerce.StoreProfile",
                       "CrestApps.OrchardCore.Commerce.Webhooks",
+                      "CrestApps.OrchardCore.Companies",
+                      "CrestApps.OrchardCore.Consent",
                       "CrestApps.OrchardCore.ContactCenter",
                       "CrestApps.OrchardCore.ContactCenter.AgentEntitlements",
                       "CrestApps.OrchardCore.ContactCenter.Agents",
@@ -39035,6 +39193,7 @@
                       "CrestApps.OrchardCore.DataConnectors.Files",
                       "CrestApps.OrchardCore.DataConnectors.Http",
                       "CrestApps.OrchardCore.DataConnectors.SqlServer",
+                      "CrestApps.OrchardCore.DialPad",
                       "CrestApps.OrchardCore.Dispatch",
                       "CrestApps.OrchardCore.Dispatch.Api",
                       "CrestApps.OrchardCore.Dispatch.Mobile",
@@ -39047,6 +39206,7 @@
                       "CrestApps.OrchardCore.ElevenLabs",
                       "CrestApps.OrchardCore.ExchangeRates",
                       "CrestApps.OrchardCore.Fulfillment",
+                      "CrestApps.OrchardCore.Fulfillment.Printify",
                       "CrestApps.OrchardCore.Fundraising",
                       "CrestApps.OrchardCore.Geo",
                       "CrestApps.OrchardCore.Geo.AzureMaps",
@@ -39088,6 +39248,10 @@
                       "CrestApps.OrchardCore.Learning.SelfEnrollment",
                       "CrestApps.OrchardCore.Learning.Surveys",
                       "CrestApps.OrchardCore.Learning.Xapi",
+                      "CrestApps.OrchardCore.MailingLists",
+                      "CrestApps.OrchardCore.MailingLists.Mailchimp",
+                      "CrestApps.OrchardCore.MailingLists.Mailchimp.Webhook",
+                      "CrestApps.OrchardCore.MailingLists.SignupWidget",
                       "CrestApps.OrchardCore.Marketing",
                       "CrestApps.OrchardCore.Marketplace",
                       "CrestApps.OrchardCore.Marketplace.StripeConnect",
@@ -39137,6 +39301,7 @@
                       "CrestApps.OrchardCore.PhoneNumbers.Verifications.Veriphone",
                       "CrestApps.OrchardCore.Plaid",
                       "CrestApps.OrchardCore.Plaid.AccessToken",
+                      "CrestApps.OrchardCore.Plaid.Transfer",
                       "CrestApps.OrchardCore.PointOfSale",
                       "CrestApps.OrchardCore.PointOfSale.WebRegister",
                       "CrestApps.OrchardCore.Products",
@@ -39266,12 +39431,10 @@
                       "OrchardCore.AuditTrail",
                       "OrchardCore.Autoroute",
                       "OrchardCore.AutoSetup",
-                      "OrchardCore.Azure",
                       "OrchardCore.AzureAI",
                       "OrchardCore.BackgroundTasks",
                       "orchardcore.background_task.duration",
                       "orchardcore.background_task.name",
-                      "OrchardCore.ClamAV",
                       "OrchardCore.ContentFields",
                       "OrchardCore.ContentFields.Indexing.SQL",
                       "OrchardCore.ContentFields.Indexing.SQL.UserPicker",
@@ -39286,12 +39449,10 @@
                       "OrchardCore.Contents.FileContentDefinition",
                       "OrchardCore.Contents.QuickNavigation",
                       "OrchardCore.Contents.VersionPruning",
-                      "OrchardCore.ContentTransfer",
                       "OrchardCore.ContentTypes",
                       "OrchardCore.Cors",
                       "OrchardCore.CustomSettings",
                       "OrchardCore.DataLocalization",
-                      "OrchardCore.DataOrchestrator",
                       "OrchardCore.DataPipelines",
                       "OrchardCore.DataPipelines.Core",
                       "OrchardCore.DataPipelines.Ftp",
@@ -39307,7 +39468,6 @@
                       "OrchardCore.Email",
                       "OrchardCore.Email.Azure",
                       "OrchardCore.Email.Smtp",
-                      "OrchardCore.Email.Smtp.Secrets",
                       "OrchardCore.Facebook",
                       "OrchardCore.Facebook.ConversionsApi",
                       "OrchardCore.Facebook.Login",
@@ -39347,12 +39507,10 @@
                       "OrchardCore.Media.Azure.ImageSharpImageCache",
                       "OrchardCore.Media.Azure.Storage",
                       "OrchardCore.Media.Cache",
-                      "OrchardCore.Media.ImageSharpV3",
                       "OrchardCore.Media.Indexing",
                       "OrchardCore.Media.Indexing.OpenXML",
                       "OrchardCore.Media.Indexing.Pdf",
                       "OrchardCore.Media.Indexing.Text",
-                      "OrchardCore.Media.Scanner.ClamAV",
                       "OrchardCore.Media.Security",
                       "OrchardCore.Media.SignalR",
                       "OrchardCore.Media.Slugify",
@@ -39391,7 +39549,6 @@
                       "OrchardCore.Recipes",
                       "OrchardCore.Recipes.Core",
                       "OrchardCore.Redis",
-                      "OrchardCore.Redis.Azure",
                       "OrchardCore.Redis.Bus",
                       "OrchardCore.Redis.Cache",
                       "OrchardCore.Redis.DataProtection",
@@ -39914,9 +40071,17 @@
                         ],
                         "description": "The rate as a percent, such as 6.2."
                       },
+                      "PayerValue": {
+                        "type": "string",
+                        "enum": [
+                          "Rate",
+                          "Multiplier"
+                        ],
+                        "description": "The kind of value each payer has for this tax, keyed by TaxCode: Rate (its own percent replaces Rate on a flat rate rule, such as an unemployment insurance rate) or Multiplier (its own multiplier replaces ShareMultiplier on a share of another tax, such as a reduced EI employer rate). Omit it when the rule\u0027s own amounts always apply."
+                      },
                       "RateFromRegistration": {
                         "type": "boolean",
-                        "description": "Use the payer\u0027s own rate instead of Rate: the rate its registration with the jurisdiction has on the pay date, such as an unemployment insurance rate. Rate applies when the registration has none."
+                        "description": "Obsolete: true reads as PayerValue Rate."
                       },
                       "FixedAmount": {
                         "type": [
@@ -45664,6 +45829,308 @@
             "if": {
               "properties": {
                 "name": {
+                  "const": "MailingListMembers"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "const": "MailingListMembers",
+                  "description": "Recipe step discriminator. Must be \u0027MailingListMembers\u0027."
+                },
+                "Members": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ItemId": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "description": "Optional unique identifier of the member. When it matches a stored member, that member is updated. Otherwise a new member is created under this identifier, so references to it from other entries and steps keep resolving."
+                      },
+                      "ListId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The id of the mailing list."
+                      },
+                      "Contact": {
+                        "type": "object",
+                        "properties": {
+                          "Name": {
+                            "type": [
+                              "null",
+                              "string"
+                            ],
+                            "description": "The person\u0027s name."
+                          },
+                          "Email": {
+                            "type": "string",
+                            "format": "email",
+                            "description": "The e-mail address."
+                          }
+                        },
+                        "required": [
+                          "Email"
+                        ],
+                        "additionalProperties": true,
+                        "description": "The person\u0027s contact details."
+                      },
+                      "Status": {
+                        "type": "string",
+                        "enum": [
+                          "Pending",
+                          "Subscribed",
+                          "Unsubscribed",
+                          "Cleaned"
+                        ],
+                        "description": "The member\u0027s state."
+                      },
+                      "Source": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "description": "How the member joined, such as Widget, Admin, Import or Provider."
+                      },
+                      "SourceName": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "maxLength": 64,
+                        "description": "The name of where the member first signed up, such as footer or blog."
+                      },
+                      "EmailVerifiedUtc": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "format": "date-time",
+                        "description": "When the person proved they own the address, in UTC."
+                      },
+                      "SubscribedUtc": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "format": "date-time",
+                        "description": "When the member was last subscribed, in UTC."
+                      },
+                      "UnsubscribedUtc": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "format": "date-time",
+                        "description": "When the member was last unsubscribed or cleaned, in UTC."
+                      },
+                      "StatusChangedUtc": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "When the member\u0027s state last changed, in UTC."
+                      },
+                      "Consent": {
+                        "type": [
+                          "null",
+                          "object"
+                        ],
+                        "properties": {
+                          "Text": {
+                            "type": [
+                              "null",
+                              "string"
+                            ],
+                            "description": "The consent text the person agreed to."
+                          },
+                          "Form": {
+                            "type": [
+                              "null",
+                              "string"
+                            ],
+                            "description": "Where the person agreed."
+                          },
+                          "AgreedUtc": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "When the person agreed, in UTC."
+                          },
+                          "ClientAddress": {
+                            "type": [
+                              "null",
+                              "string"
+                            ],
+                            "description": "The address the request came from."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "The evidence of the person\u0027s consent."
+                      },
+                      "ProviderMemberId": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "description": "The member\u0027s id at the list\u0027s provider."
+                      },
+                      "Properties": {
+                        "type": [
+                          "null",
+                          "object"
+                        ],
+                        "additionalProperties": true,
+                        "description": "Extension data other features attach to the member, keyed by the name of the settings object (for example channel-specific routing settings). When present, it replaces the stored extension data as a whole."
+                      }
+                    },
+                    "required": [
+                      "ListId",
+                      "Contact"
+                    ],
+                    "additionalProperties": true
+                  },
+                  "description": "The members to create or update."
+                }
+              },
+              "required": [
+                "name",
+                "Members"
+              ],
+              "additionalProperties": true
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "name": {
+                  "const": "MailingLists"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "const": "MailingLists",
+                  "description": "Recipe step discriminator. Must be \u0027MailingLists\u0027."
+                },
+                "MailingLists": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ItemId": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "description": "Optional unique identifier of the mailing list. When it matches a stored mailing list, that mailing list is updated. Otherwise a new mailing list is created under this identifier, so references to it from other entries and steps keep resolving."
+                      },
+                      "Name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                        "description": "The technical name, unique in the tenant: letters, digits, dashes and underscores, starting with a letter."
+                      },
+                      "DisplayText": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The name people see on the sign-up form and the e-mail preferences page."
+                      },
+                      "Description": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "description": "What the list sends and how often."
+                      },
+                      "ProviderName": {
+                        "type": "string",
+                        "default": "Local",
+                        "description": "The provider that keeps the list, such as \u0027Local\u0027 (the site) or \u0027Mailchimp\u0027."
+                      },
+                      "Confirmation": {
+                        "type": "string",
+                        "enum": [
+                          "None",
+                          "Email",
+                          "Provider"
+                        ],
+                        "default": "Email",
+                        "description": "How a sign-up is confirmed: single opt-in, double opt-in by the site\u0027s e-mail, or by the provider\u0027s own e-mail."
+                      },
+                      "SkipConfirmationForVerifiedUsers": {
+                        "type": "boolean",
+                        "default": true,
+                        "description": "Whether a signed-in user with a confirmed account e-mail is subscribed without a confirmation e-mail."
+                      },
+                      "ConfirmationLinkLifetime": {
+                        "type": "string",
+                        "default": "7.00:00:00",
+                        "description": "How long a confirmation link works, as a time span between one hour and 30 days."
+                      },
+                      "ConsentText": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "description": "The consent text shown on the sign-up form and kept on each member as evidence."
+                      },
+                      "SendWelcomeEmail": {
+                        "type": "boolean",
+                        "default": true,
+                        "description": "Whether a welcome e-mail is sent when a person is subscribed."
+                      },
+                      "IsEnabled": {
+                        "type": "boolean",
+                        "default": true,
+                        "description": "Whether the list is offered to people: in sign-up widgets, to workflows and other modules, and on the e-mail preferences page."
+                      },
+                      "ShowOnPreferencesPage": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Whether the e-mail preferences page offers the list to every address, so a person can join it there."
+                      },
+                      "Properties": {
+                        "type": [
+                          "null",
+                          "object"
+                        ],
+                        "additionalProperties": true,
+                        "description": "Extension data other features attach to the mailing list, keyed by the name of the settings object (for example channel-specific routing settings). When present, it replaces the stored extension data as a whole."
+                      }
+                    },
+                    "required": [
+                      "Name",
+                      "DisplayText"
+                    ],
+                    "additionalProperties": true
+                  },
+                  "description": "The mailing lists to create or update by id."
+                }
+              },
+              "required": [
+                "name",
+                "MailingLists"
+              ],
+              "additionalProperties": true
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "name": {
                   "const": "MarketingCampaigns"
                 }
               },
@@ -45684,7 +46151,7 @@
                   "type": "array",
                   "items": {
                     "type": "object",
-                    "description": "An email campaign to a segment.",
+                    "description": "An email campaign to a segment, or to a mailing list.",
                     "properties": {
                       "ItemId": {
                         "type": [
@@ -45697,9 +46164,34 @@
                         "type": "string",
                         "description": "The name of the campaign. Only staff see it."
                       },
+                      "AudienceKind": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "default": "Segment",
+                        "description": "Who the campaign goes to: \u0022Segment\u0022, a segment\u0027s customers (also when empty), or \u0022MailingList\u0022, a mailing list\u0027s subscribed members, which needs the Mailing Lists feature."
+                      },
                       "SegmentId": {
-                        "type": "string",
-                        "description": "The ItemId of the segment the campaign goes to. Import the segments first."
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "description": "The ItemId of the segment the campaign goes to, when its audience is a segment. Import the segments first."
+                      },
+                      "MailingListId": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "description": "The ItemId of the mailing list the campaign goes to, when its audience is a mailing list. Import the mailing lists first."
+                      },
+                      "SenderAddress": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "description": "The business\u0027s e-mail address the campaign is sent from: one of the e-mail addresses of the Email Messaging Channel. A campaign whose address the site doesn\u0027t have is imported as a draft, and its editor asks for one before it is sent."
                       },
                       "Subject": {
                         "type": "string",
@@ -45713,7 +46205,6 @@
                     "additionalProperties": true,
                     "required": [
                       "Name",
-                      "SegmentId",
                       "Subject",
                       "Body"
                     ]
@@ -46920,7 +47411,15 @@
                         "items": {
                           "type": "string"
                         },
-                        "description": "The addresses the message goes to."
+                        "description": "The addresses the message goes to, unless it goes to an audience."
+                      },
+                      "AudienceProvider": {
+                        "type": "string",
+                        "description": "The audience the message goes to instead of recipients, such as MailingList."
+                      },
+                      "AudienceId": {
+                        "type": "string",
+                        "description": "The id of the audience, such as the mailing list\u0027s."
                       },
                       "OwnerAgentId": {
                         "type": [
@@ -46935,8 +47434,7 @@
                       "Name",
                       "Channel",
                       "ServiceAddress",
-                      "Body",
-                      "Recipients"
+                      "Body"
                     ]
                   },
                   "description": "The records to create, or to update when their ItemId matches a stored record."
@@ -48963,11 +49461,11 @@
                                       "null",
                                       "string"
                                     ],
-                                    "description": "The first day of the rate, yyyy-MM-dd."
+                                    "description": "The first day of the value, yyyy-MM-dd."
                                   },
                                   "Rate": {
                                     "type": "number",
-                                    "description": "The rate, as a percent such as 2.7."
+                                    "description": "The value: a percent such as 2.7 for a tax that takes a rate, or a multiplier such as 1.2 for one that takes a multiplier."
                                   }
                                 },
                                 "required": [
@@ -48975,7 +49473,7 @@
                                   "Rate"
                                 ]
                               },
-                              "description": "The rates the agency assigned, each from a day on."
+                              "description": "Obsolete: rates are kept by tax code in TaxValues. A registration\u0027s rates move to the taxes whose rules take each payer\u0027s rate from that registration."
                             }
                           },
                           "required": [
@@ -48983,6 +49481,49 @@
                           ]
                         },
                         "description": "The employer\u0027s tax registrations."
+                      },
+                      "TaxValues": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "TaxCode": {
+                              "type": [
+                                "null",
+                                "string"
+                              ],
+                              "description": "The code of the income tax rule the value is for, such as US-TX-SUI, CA-QC-HSF or CA-EI-ER."
+                            },
+                            "Rates": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "EffectiveFrom": {
+                                    "type": [
+                                      "null",
+                                      "string"
+                                    ],
+                                    "description": "The first day of the value, yyyy-MM-dd."
+                                  },
+                                  "Rate": {
+                                    "type": "number",
+                                    "description": "The value: a percent such as 2.7 for a tax that takes a rate, or a multiplier such as 1.2 for one that takes a multiplier."
+                                  }
+                                },
+                                "required": [
+                                  "EffectiveFrom",
+                                  "Rate"
+                                ]
+                              },
+                              "description": "The values the agency assigned, each from a day on."
+                            }
+                          },
+                          "required": [
+                            "TaxCode"
+                          ]
+                        },
+                        "description": "The values the agencies assigned the employer for taxes whose rule takes each payer\u0027s own value, by tax code: an unemployment insurance rate or a reduced EI multiplier."
                       },
                       "WorkJurisdictions": {
                         "type": "array",
@@ -63044,9 +63585,11 @@
                           "type": "string",
                           "examples": [
                             "AccessA2AHost",
+                            "AccessAIAgent",
                             "AccessAITool",
                             "AccessAdminDashboard",
                             "AccessAdminPanel",
+                            "AccessAnyAIAgent",
                             "AccessAnyAITool",
                             "AccessCalendars",
                             "AccessContactCenterSharedVoicemail",
@@ -63256,6 +63799,9 @@
                             "ManageLiquidTemplates",
                             "ManageLocalization",
                             "ManageLuceneIndexes",
+                            "ManageMailingListMembers",
+                            "ManageMailingListSettings",
+                            "ManageMailingLists",
                             "ManageMarketing",
                             "ManageMarketplace",
                             "ManageMarkets",
@@ -63470,6 +64016,7 @@
                             "ViewKnowledgeBaseFeedback",
                             "ViewLearnerRecords",
                             "ViewLearningReports",
+                            "ViewMailingListMembers",
                             "ViewMediaContent",
                             "ViewMediaOptions",
                             "ViewMiniProfilerOnBackEnd",
@@ -63486,6 +64033,7 @@
                             "ViewOwnStaffProfile",
                             "ViewOwnSurveyResponses",
                             "ViewOwnTransactions",
+                            "ViewOwnUserAuditTrailEvents",
                             "ViewPayOfManagedStaff",
                             "ViewPayProfiles",
                             "ViewPayRuns",
@@ -63506,6 +64054,7 @@
                             "ViewTeamTickets",
                             "ViewTicketReports",
                             "ViewTimeEntries",
+                            "ViewUserAuditTrailEvents",
                             "ViewWorkOrders",
                             "ViewWorkers",
                             "ViewWorkforceAdherence",
@@ -64581,6 +65130,15 @@
                       "description": "The primary color for the chat widget UI.",
                       "default": "#41b670"
                     },
+                    "DisplayMode": {
+                      "type": "string",
+                      "enum": [
+                        "Floating",
+                        "Offcanvas"
+                      ],
+                      "default": "Floating",
+                      "description": "How the widget is shown: a floating window next to its button, or a full-height side panel (offcanvas) docked to the edge of the screen."
+                    },
                     "SendPageContext": {
                       "type": "boolean",
                       "description": "Whether the widget tells the AI which page the user is on with each message: the page title and address, the selected text, the content item being edited and the site.",
@@ -64660,7 +65218,7 @@
                     },
                     "RemoteAddressHashSalt": {
                       "type": "string",
-                      "description": "The application-specific salt used when hashing remote addresses."
+                      "description": "Ignored. Remote addresses are hashed with a random key kept in the database; the property is accepted so older recipes still apply."
                     }
                   },
                   "additionalProperties": false
@@ -66994,6 +67552,28 @@
                   },
                   "additionalProperties": true
                 },
+                "MailchimpSettings": {
+                  "type": "object",
+                  "description": "The Mailchimp connection of mailing lists. The API key is never here: create it with the Secrets step as a text secret and name it in SecretName.",
+                  "properties": {
+                    "SecretName": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "The name of the Orchard text secret that holds the Mailchimp API key, such as Mailchimp.ApiKey. Empty turns Mailchimp off."
+                    },
+                    "ServerPrefix": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "pattern": "^[a-zA-Z]{2,5}[0-9]{1,3}$",
+                      "description": "The Mailchimp data center, such as us21. Empty takes it from the API key\u0027s suffix."
+                    }
+                  },
+                  "additionalProperties": true
+                },
                 "MarketplaceSettings": {
                   "type": "object",
                   "description": "How the marketplace takes its commission and when it releases what vendors earn.",
@@ -67881,6 +68461,34 @@
                   },
                   "additionalProperties": true
                 },
+                "PlaidTransferSettings": {
+                  "type": "object",
+                  "description": "The Plaid Transfer settings.",
+                  "properties": {
+                    "SameDayAch": {
+                      "type": "boolean",
+                      "description": "Whether transfers go by Same Day ACH instead of standard ACH."
+                    },
+                    "SendToAccountsEnteredByNumber": {
+                      "type": "boolean",
+                      "description": "Whether bank accounts not linked through Plaid are paid by their numbers (Plaid account migration, which Plaid enables on request)."
+                    },
+                    "LedgerId": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "The Plaid Ledger the money leaves from; empty for the default ledger."
+                    },
+                    "MaxDaysEarly": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10,
+                      "description": "How many days before its arrival date a batch may be released at the earliest."
+                    }
+                  },
+                  "additionalProperties": true
+                },
                 "ProductFeedSettings": {
                   "type": "object",
                   "description": "Settings \u203A Commerce \u203A Product Feeds.",
@@ -68753,6 +69361,10 @@
                     "LimitPickersToStaff": {
                       "type": "boolean",
                       "description": "Whether people pickers that ask for staff offer only working staff members."
+                    },
+                    "ShowPlaceOfWork": {
+                      "type": "boolean",
+                      "description": "Whether the staff editor shows the Place of Work card (work location, home base, time zone). Dispatch shows it anyway."
                     }
                   },
                   "additionalProperties": true
@@ -71287,7 +71899,7 @@
                               "Salary",
                               "PerUnit"
                             ],
-                            "description": "How the person is paid."
+                            "description": "How the person is paid: Hourly or Salary. PerUnit is still read and is paid as Hourly."
                           },
                           "currency": {
                             "type": [
@@ -91788,6 +92400,9 @@
                                 "LiquidTask",
                                 "LogTask",
                                 "LowStockEvent",
+                                "MailingListMemberSubscribedEvent",
+                                "MailingListMemberUnsubscribedEvent",
+                                "MailingListMemberVerifiedEvent",
                                 "MarkCourseItemCompleteTask",
                                 "MarkStaleChecksTask",
                                 "MetaConversionsApiEventTask",
@@ -91887,6 +92502,7 @@
                                 "StripeRequestFailedEvent",
                                 "StripeSubscriptionCreatedEvent",
                                 "SubmitPayRunTask",
+                                "SubscribeToMailingListTask",
                                 "SubscribedTenantFailedSetupEvent",
                                 "SubscribedTenantSetupSucceededEvent",
                                 "SubscriptionCanceledEvent",
@@ -91938,6 +92554,7 @@
                                 "TriageTicketTask",
                                 "UnassignUserRoleTask",
                                 "UnpublishContentTask",
+                                "UnsubscribeFromMailingListTask",
                                 "UpdateCalendarEventTask",
                                 "UpdateContactMemoryTask",
                                 "UpdateContactTask",
@@ -92163,6 +92780,9 @@
                                       "LearningStatementStoredEvent",
                                       "LicensePoolRunningLowEvent",
                                       "LowStockEvent",
+                                      "MailingListMemberSubscribedEvent",
+                                      "MailingListMemberUnsubscribedEvent",
+                                      "MailingListMemberVerifiedEvent",
                                       "OrderCanceledEvent",
                                       "OrderPaidEvent",
                                       "OrderRefundedEvent",
@@ -110106,6 +110726,138 @@
                               "if": {
                                 "properties": {
                                   "Name": {
+                                    "const": "MailingListMemberSubscribedEvent"
+                                  }
+                                },
+                                "required": [
+                                  "Name"
+                                ]
+                              },
+                              "then": {
+                                "properties": {
+                                  "Properties": {
+                                    "type": "object",
+                                    "properties": {
+                                      "ActivityMetadata": {
+                                        "type": "object",
+                                        "properties": {
+                                          "Title": {
+                                            "type": [
+                                              "null",
+                                              "string"
+                                            ],
+                                            "description": "A custom title displayed for this activity in the workflow editor."
+                                          }
+                                        },
+                                        "additionalProperties": false,
+                                        "description": "Editor metadata shared by every workflow activity."
+                                      },
+                                      "OutputBindings": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                          "type": "string"
+                                        },
+                                        "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                                      }
+                                    },
+                                    "additionalProperties": true,
+                                    "description": "Properties for the \u0027MailingListMemberSubscribedEvent\u0027 workflow event. Category: Mailing Lists. Starts when a member of a mailing list becomes subscribed. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "Name": {
+                                    "const": "MailingListMemberUnsubscribedEvent"
+                                  }
+                                },
+                                "required": [
+                                  "Name"
+                                ]
+                              },
+                              "then": {
+                                "properties": {
+                                  "Properties": {
+                                    "type": "object",
+                                    "properties": {
+                                      "ActivityMetadata": {
+                                        "type": "object",
+                                        "properties": {
+                                          "Title": {
+                                            "type": [
+                                              "null",
+                                              "string"
+                                            ],
+                                            "description": "A custom title displayed for this activity in the workflow editor."
+                                          }
+                                        },
+                                        "additionalProperties": false,
+                                        "description": "Editor metadata shared by every workflow activity."
+                                      },
+                                      "OutputBindings": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                          "type": "string"
+                                        },
+                                        "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                                      }
+                                    },
+                                    "additionalProperties": true,
+                                    "description": "Properties for the \u0027MailingListMemberUnsubscribedEvent\u0027 workflow event. Category: Mailing Lists. Starts when a member of a mailing list is unsubscribed or cleaned. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "Name": {
+                                    "const": "MailingListMemberVerifiedEvent"
+                                  }
+                                },
+                                "required": [
+                                  "Name"
+                                ]
+                              },
+                              "then": {
+                                "properties": {
+                                  "Properties": {
+                                    "type": "object",
+                                    "properties": {
+                                      "ActivityMetadata": {
+                                        "type": "object",
+                                        "properties": {
+                                          "Title": {
+                                            "type": [
+                                              "null",
+                                              "string"
+                                            ],
+                                            "description": "A custom title displayed for this activity in the workflow editor."
+                                          }
+                                        },
+                                        "additionalProperties": false,
+                                        "description": "Editor metadata shared by every workflow activity."
+                                      },
+                                      "OutputBindings": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                          "type": "string"
+                                        },
+                                        "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                                      }
+                                    },
+                                    "additionalProperties": true,
+                                    "description": "Properties for the \u0027MailingListMemberVerifiedEvent\u0027 workflow event. Category: Mailing Lists. Starts when a member of a mailing list proves they own the address. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "Name": {
                                     "const": "MarkCourseItemCompleteTask"
                                   }
                                 },
@@ -115904,6 +116656,10 @@
                                       "UserName": {
                                         "type": "string",
                                         "description": "The optional Liquid expression that resolves the user name or user id of the agent a new conversation belongs to. Without one, the text is a system send."
+                                      },
+                                      "Campaign": {
+                                        "type": "string",
+                                        "description": "The optional Liquid expression that resolves the identifier of the campaign the text is sent for. Empty uses the campaign of the activity that started the workflow, when its event carries one."
                                       }
                                     },
                                     "required": [
@@ -119111,6 +119867,126 @@
                                     },
                                     "additionalProperties": true,
                                     "description": "Properties for the \u0027SubmitPayRunTask\u0027 workflow task. Category: Payroll. Submits a calculated pay run under the Pay run approval policy. Writes ApprovalRequestId to the output. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Failed."
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "Name": {
+                                    "const": "SubscribeToMailingListTask"
+                                  }
+                                },
+                                "required": [
+                                  "Name"
+                                ]
+                              },
+                              "then": {
+                                "properties": {
+                                  "Properties": {
+                                    "type": "object",
+                                    "properties": {
+                                      "ActivityMetadata": {
+                                        "type": "object",
+                                        "properties": {
+                                          "Title": {
+                                            "type": [
+                                              "null",
+                                              "string"
+                                            ],
+                                            "description": "A custom title displayed for this activity in the workflow editor."
+                                          }
+                                        },
+                                        "additionalProperties": false,
+                                        "description": "Editor metadata shared by every workflow activity."
+                                      },
+                                      "OutputBindings": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                          "type": "string"
+                                        },
+                                        "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                                      },
+                                      "ActivityRetryPolicy": {
+                                        "type": "object",
+                                        "properties": {
+                                          "MaxRetries": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 10,
+                                            "description": "How many times the task is retried when it faults, from 0 to 10."
+                                          },
+                                          "DelaySeconds": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                                          },
+                                          "Backoff": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string",
+                                                "enum": [
+                                                  "Fixed",
+                                                  "Exponential"
+                                                ]
+                                              },
+                                              {
+                                                "type": "integer",
+                                                "enum": [
+                                                  0,
+                                                  1
+                                                ]
+                                              }
+                                            ],
+                                            "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                                          },
+                                          "OnFailure": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string",
+                                                "enum": [
+                                                  "FaultWorkflow",
+                                                  "FollowFailedOutcome"
+                                                ]
+                                              },
+                                              {
+                                                "type": "integer",
+                                                "enum": [
+                                                  0,
+                                                  1
+                                                ]
+                                              }
+                                            ],
+                                            "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                                          }
+                                        },
+                                        "additionalProperties": true,
+                                        "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                                      },
+                                      "List": {
+                                        "type": "string",
+                                        "description": "The mailing list\u0027s id or technical name. A plain string that supports Liquid."
+                                      },
+                                      "Email": {
+                                        "type": "string",
+                                        "description": "The e-mail address. A plain string that supports Liquid."
+                                      },
+                                      "PersonName": {
+                                        "type": "string",
+                                        "description": "The person\u0027s name, optional. A plain string that supports Liquid."
+                                      },
+                                      "SourceName": {
+                                        "type": "string",
+                                        "description": "The name of where the person signed up, such as contact-form, optional. A new member keeps it. A plain string that supports Liquid."
+                                      }
+                                    },
+                                    "required": [
+                                      "List",
+                                      "Email"
+                                    ],
+                                    "additionalProperties": true,
+                                    "description": "Properties for the \u0027SubscribeToMailingListTask\u0027 workflow task. Category: Mailing Lists. Signs an address up to a mailing list, as the list says. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Failed."
                                   }
                                 }
                               }
@@ -122647,6 +123523,117 @@
                                     },
                                     "additionalProperties": true,
                                     "description": "Properties for the \u0027UnpublishContentTask\u0027 workflow task. Category: Content. Unpublishes a content item resolved from the provided expression or the current workflow content item context. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Unpublished, Noop."
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "Name": {
+                                    "const": "UnsubscribeFromMailingListTask"
+                                  }
+                                },
+                                "required": [
+                                  "Name"
+                                ]
+                              },
+                              "then": {
+                                "properties": {
+                                  "Properties": {
+                                    "type": "object",
+                                    "properties": {
+                                      "ActivityMetadata": {
+                                        "type": "object",
+                                        "properties": {
+                                          "Title": {
+                                            "type": [
+                                              "null",
+                                              "string"
+                                            ],
+                                            "description": "A custom title displayed for this activity in the workflow editor."
+                                          }
+                                        },
+                                        "additionalProperties": false,
+                                        "description": "Editor metadata shared by every workflow activity."
+                                      },
+                                      "OutputBindings": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                          "type": "string"
+                                        },
+                                        "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                                      },
+                                      "ActivityRetryPolicy": {
+                                        "type": "object",
+                                        "properties": {
+                                          "MaxRetries": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 10,
+                                            "description": "How many times the task is retried when it faults, from 0 to 10."
+                                          },
+                                          "DelaySeconds": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                                          },
+                                          "Backoff": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string",
+                                                "enum": [
+                                                  "Fixed",
+                                                  "Exponential"
+                                                ]
+                                              },
+                                              {
+                                                "type": "integer",
+                                                "enum": [
+                                                  0,
+                                                  1
+                                                ]
+                                              }
+                                            ],
+                                            "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                                          },
+                                          "OnFailure": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string",
+                                                "enum": [
+                                                  "FaultWorkflow",
+                                                  "FollowFailedOutcome"
+                                                ]
+                                              },
+                                              {
+                                                "type": "integer",
+                                                "enum": [
+                                                  0,
+                                                  1
+                                                ]
+                                              }
+                                            ],
+                                            "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                                          }
+                                        },
+                                        "additionalProperties": true,
+                                        "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                                      },
+                                      "List": {
+                                        "type": "string",
+                                        "description": "The mailing list\u0027s id or technical name; empty for every list. A plain string that supports Liquid."
+                                      },
+                                      "Email": {
+                                        "type": "string",
+                                        "description": "The e-mail address. A plain string that supports Liquid."
+                                      }
+                                    },
+                                    "required": [
+                                      "Email"
+                                    ],
+                                    "additionalProperties": true,
+                                    "description": "Properties for the \u0027UnsubscribeFromMailingListTask\u0027 workflow task. Category: Mailing Lists. Unsubscribes an address from a mailing list, or from every list. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Failed."
                                   }
                                 }
                               }

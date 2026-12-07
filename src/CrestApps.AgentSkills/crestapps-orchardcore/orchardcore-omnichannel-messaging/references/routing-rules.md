@@ -35,7 +35,16 @@ touched.
 Conditions narrow a rule; an empty list takes every value: `Channels`
 (case-insensitive channel names such as `SMS` or `Email`), `ServiceAddresses`
 (**Business numbers and addresses**), `QueueIds` (the conversation's queue, or
-for a new one its entry point's queue) and `CampaignIds`.
+for a new one its entry point's queue) and `CampaignIds`. The campaign is the
+conversation's `CampaignId`: the AI hand-off's campaign, or the one a send
+recorded (`MessagingDirectSendRequest.CampaignId`, such as the **Send Text
+Message** task's **Campaign**, which defaults to the campaign of the
+disposition event that started the workflow). A conversation with none takes
+the campaign of the contact's latest campaign activity on any channel (the
+one worked last, or else the one created last), which is then kept on the
+conversation, so a dialer follow-up text and its reply route by campaign.
+Each list field has **Select All** and **Deselect All**; empty it again to
+take every campaign and none.
 
 ## Who Gets It (`CandidateSource`)
 

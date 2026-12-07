@@ -1,6 +1,6 @@
 ---
 name: orchardcore-ai-chat
-description: Skill for setting up and extending AI Chat in Orchard Core with the CrestApps AI Chat module. Covers the AI Chat and AI Chat Admin Widget features, chat profiles on the admin menu, chat session and history pages, Invoke Profile, the frontend AIChat widget with AIProfilePart, chat modes with ChatModeProfileSettings, session uploads and citations, AG-UI tool cards and tool approvals, admin widget page context with IAIChatPageContextProvider and SendPageContext, the AG-UI endpoint, PromptSecurityOptions rate-limit tiers, AIVisitorIdentityOptions cookies, AIChatHub methods, and upgrading from deployment purposes and ChatMode.Realtime. Use this skill when requests mention Orchard Core AI Chat, chat profiles, chat widgets, the admin chat widget, anonymous chat visitors, chat rate limits, or prompt security. Strong matches include AIChatHub, AG-UI, RequireApproval, IAIChatPageContextProvider, AIChatProfileSettings, IsOnAdminMenu, AIProfilePart, QueryAIProfile, and AIChatApp.
+description: Skill for Orchard Core AI Chat (CrestApps AI Chat module). Covers the AI Chat and AI Chat Admin Widget features, chat profiles on the admin menu, chat session and history pages, Invoke Profile, the frontend AIChat widget with AIProfilePart, chat modes with ChatModeProfileSettings, session uploads and citations, AG-UI tool cards and tool approvals, the admin widget's Display style (Floating or Offcanvas) and page context with IAIChatPageContextProvider and SendPageContext, the AG-UI endpoint, PromptSecurityOptions rate-limit tiers, AIVisitorIdentityOptions cookies and keyed remote-address hashing, AIChatHub methods, and upgrading from deployment purposes and ChatMode.Realtime. Use it for Orchard Core AI Chat, chat profiles and widgets, the admin chat widget, anonymous visitors, chat rate limits, or prompt security. Strong matches include AIChatHub, AG-UI, RequireApproval, IAIChatPageContextProvider, AIChatProfileSettings, AIChatAdminWidgetSettings, IsOnAdminMenu, AIProfilePart, QueryAIProfile, and AIChatApp.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -31,7 +31,7 @@ You are an Orchard Core expert. Generate code, configuration, and recipes for ad
 | Feature | ID | Notes |
 |---|---|---|
 | AI Chat | `CrestApps.OrchardCore.AI.Chat` | Admin chat UI, frontend widget, chat modes, prompt security and visitor identity settings |
-| AI Chat Admin Widget | `CrestApps.OrchardCore.AI.Chat.AdminWidget` | Floating chat on every admin page. Depends on AI Chat and `CrestApps.OrchardCore.AI.Agent` |
+| AI Chat Admin Widget | `CrestApps.OrchardCore.AI.Chat.AdminWidget` | Floating or side-panel chat on every admin page. Depends on AI Chat and `CrestApps.OrchardCore.AI.Agent` |
 | AI Chat Session Analytics | `CrestApps.OrchardCore.AI.Chat.Analytics` | See `orchardcore-ai-chat-analytics` |
 | AI Chat Services | `CrestApps.OrchardCore.AI.Chat.Core` | Dependency only; hub, session manager and handlers |
 | AI Chat WebAPI | `CrestApps.OrchardCore.AI.Chat.Api` | REST chat API and the AG-UI endpoint `POST /api/ai/v1/agui`, shipped by the AI module |
@@ -240,11 +240,16 @@ profile.AlterSettings<ChatModeProfileSettings>(settings =>
 | `ai/chat/chat-session/delete/{sessionId}` | Delete one session | `DeleteChatSession` |
 | `ai/chat/history/{profileId}/delete-all` | Delete all sessions of a profile | `DeleteAllChatSessions` |
 
+The chat session and **Invoke profile** pages use TheAdmin's `ta-content-fluid` class, so they fill the whole content area whatever the admin scheme's content width (see `orchardcore-admin-schemes`).
+
 The history page renders through Orchard Core's `AdminList` shape (`AIChatSessions`, rows are `AIChatSessionEntry_SummaryAdmin`, grid columns `Name`, `Status`, `LastActivity`, `Actions`). Add columns with an `IAdminListColumnsProvider` for `AIChatSessions`; see `orchardcore-admin-lists`.
 
 ### Admin Widget
 
-Enable `CrestApps.OrchardCore.AI.Chat.AdminWidget`, then pick the profile, the history size (1 to 50, default 10), the primary color (default `#41b670`) and **Tell the AI which page the user is on** (`SendPageContext`, on by default) on the **Admin widget** card of **Settings > Artificial Intelligence** (permission `ManageAIProfiles`). It renders for signed-in users allowed to query that profile and keeps its position, size and session in browser local storage.
+Enable `CrestApps.OrchardCore.AI.Chat.AdminWidget`, then pick the profile, the **Display style**, the history size (1 to 50, default 10), the primary color (default `#41b670`) and **Tell the AI which page the user is on** (`SendPageContext`, on by default) on the **Admin widget** card of **Settings > Artificial Intelligence** (permission `ManageAIProfiles`). It renders for signed-in users allowed to query that profile and keeps its open state, position, size and session in browser local storage.
+
+- **Display style** (`AIChatAdminWidgetSettings.DisplayMode`, enum `AIChatAdminWidgetDisplayMode`, stored by name): **Floating window** (`Floating`, the default) or **Side panel (offcanvas)** (`Offcanvas`), a full-height panel docked to the end edge of the screen. The panel can be widened from its inner edge, remembers its width, and makes room for itself on admin pages so the bottom action bar stays visible. Orchard Core has no placement setting; the panel always docks to the end edge.
+- The widget comes back open or closed, floating or docked, and at its size from the first paint, instead of starting closed and opening once the chat has loaded; the side panel no longer slides in on every page. The widget script (`AIChatWidgetApp`) loads in the head for this. The frontend `AIChat` widget still loads it at the foot.
 
 ```json
 {
@@ -255,6 +260,7 @@ Enable `CrestApps.OrchardCore.AI.Chat.AdminWidget`, then pick the profile, the h
         "ProfileId": "<chat-profile-id>",
         "MaxSessions": 10,
         "PrimaryColor": "#41b670",
+        "DisplayMode": "Offcanvas",
         "SendPageContext": true
       }
     }
@@ -267,7 +273,7 @@ Enable `CrestApps.OrchardCore.AI.Chat.AdminWidget`, then pick the profile, the h
 The chat page, the admin widget, the frontend widget and the profile test page run the chat as an [AG-UI](https://docs.ag-ui.com) agent over the AI chat hub (`RunAgent`, from CrestApps.Core; see `crestapps-core-ag-ui`). Nothing needs to be enabled.
 
 - **Tool cards.** Each tool call shows as a card in the message with the tool's title (`.WithTitle(...)`), input and result, also after the chat reloads. The UI texts are localized by `AIChatUIConfiguration`.
-- **Tool approvals.** A tool registered with `.RequireApproval()` waits for the user: the run ends with an interrupt, the card shows **Allow** and **Deny**, and the answer starts a new run. The tool's own permission checks still run. Chats that cannot ask (SMS, voice) run such tools as before. The **Orchard Core AI Agent** tools that delete, disable, import, set up tenants or send email/SMS ask first.
+- **Tool approvals.** A tool registered with `.RequireApproval()` waits for the user: the run ends with an interrupt, the card shows **Allow** and **Deny**, and the answer starts a new run. The tool's own permission checks still run. Where nobody can answer (an SMS or voice conversation, a workflow, an MCP client), a tool that asks does not run. Most **Orchard Core AI Agent** tools ask first because of their kind: they delete something (Destructive), send something outside the site or call a paid service (External), or change access, sign-in, secrets or what the site runs (Security).
 - **Page context.** The admin widget sends the page title and address, the selected text and what the page is about (at most 10 entries of 1,000 characters, read by the model as data). Built-in providers: `ContentItemPageContextProvider` (content item being edited or viewed, or the type being created; needs `OrchardCore.Contents`) and `SitePageContextProvider` (site name and tenant). `SendPageContext = false` turns all of it off.
 - **Page tools.** With WebMCP and a profile that has **Allow page tools**, the assistant reads the page (`page_read_content`), fills forms without submitting them and opens other site pages; a `page_navigate` run continues on the next page (up to five pages in a row). See `orchardcore-ai-webmcp`.
 
@@ -361,7 +367,9 @@ Both are cards of **Settings > Artificial Intelligence** (**Prompt security**, w
 - A profile can override every throttle value on its **Prompt security** card (first tab of the profile editor), or opt out of tiers with **Do not use tiered ... limits for this profile**. Injection detection, output filtering and prompt length stay site-wide.
 - A throttled session start is sent to the client as `ReceiveSessionStartRejected` with a generic, localizable message.
 - Turn on `AllowCrossSiteEmbedding` only when the chat runs in a frame on another site. It writes the cookie `SameSite=None; Secure` (HTTPS requests only) and `UsePartitionedCookie` adds `Partitioned`.
-- `RemoteAddressMode` values are `Disabled`, `Hashed` (recommended), `PlainText` and `Encrypted`. Configure forwarded headers behind a reverse proxy.
+- `RemoteAddressMode` (**Remote address storage mode**) values are `Disabled`, `Hashed` (recommended), `PlainText` and `Encrypted`. Configure ASP.NET Core's forwarded headers with the proxy's known addresses behind a reverse proxy; the raw `X-Forwarded-For` header is never read.
+- `Hashed` and `Encrypted` use a keyed hash: an HMAC with a random key that each tenant makes once and keeps in its database, protected by Data Protection, and loads just after the request that starts the tenant. The **Remote address hash salt** setting is gone, and `AIVisitorIdentityOptions.RemoteAddressHashSalt` is ignored (the `Settings` step still accepts it). Persist the Data Protection key ring and share it between instances: when it is lost (a database restored on another machine, servers that don't share keys) the tenant makes a new key and the chat keeps working, but older address hashes and address rate limits stop matching. Visitors still find their sessions, which follow their cookie.
+- A module that keeps request addresses of its own calls `services.AddTenantRemoteAddressProtector()` (namespace `CrestApps.OrchardCore.Core`) and uses CrestApps.Core's `IRemoteAddressProtector` and `IKeyedHasher` (see `crestapps-core-foundations`).
 
 ### Session Documents and Citations
 
@@ -391,7 +399,7 @@ The hub is mapped with `SignalRHubRoutes.GetHubPath<AIChatHub>()`, and `Configur
 
 ### Resources
 
-The chat UI comes from the `@crestapps/ai-chat-ui` package. Scripts `AIChatApp`, `AIChatWidgetApp`, `realtime-audio` and `chat-image-carousel`, and styles `AIChatApp`, `AIChatWidget` and `chat-image-carousel`, are registered by the modules. Assistant messages show the persona's name and avatar when a persona is linked.
+The chat UI comes from the `@crestapps/ai-chat-ui` package. Scripts `AIChatApp`, `AIChatWidgetApp`, `realtime-audio` and `chat-image-carousel`, and styles `AIChatApp`, `AIChatWidget` and `chat-image-carousel`, are registered by the modules. `AIChatWidgetApp` does not depend on `AIChatApp`, so it can load in the head; a page that shows a widget registers `AIChatApp` itself. Assistant messages show the persona's name and avatar when a persona is linked.
 
 ### Upgrading from 2.x
 
@@ -402,5 +410,7 @@ The chat UI comes from the `@crestapps/ai-chat-ui` package. Scripts `AIChatApp`,
 - The chat history list uses the `AdminList` shape. A theme override of the whole row only applies to the List layout.
 - The **Apply templates** card is gone from the profile editor; use the **New AI Profile** picker, or link to `Create?templateId=`.
 - The CSS source maps `ai-chat.css.map` and `chat-widget.css.map` are no longer shipped.
+- `AIChatWidgetApp` no longer depends on `AIChatApp`. A custom view that renders a chat widget with only `AIChatWidgetApp` now also registers `<script asp-name="AIChatApp" at="Foot"></script>`.
+- Visitor addresses are hashed with a random tenant key instead of a salt. The **Remote address hash salt** setting is gone, the hashes of new chat sessions and the address rate limits change once on upgrade, and encrypted addresses stay readable. Code that used `AIVisitorRemoteAddressMode` uses `CrestApps.Core.Security.RemoteAddressStorageMode` (same names and values).
 
 See [ai-chat-examples.md](references/ai-chat-examples.md) for more recipes.
