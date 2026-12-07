@@ -1,6 +1,6 @@
 ---
 name: orchardcore-taxation
-description: Skill for the CrestApps Orchard Core Taxation module and its features Tax Tables, Sales Tax (CrestApps.OrchardCore.Taxation), Income Tax, United States Income Tax, Canada Income Tax and TaxJar. Covers tax as a determination, TaxationPart and its editor settings, categories, types including UseTax, jurisdictions, tables and sales tax rules, tax registrations, import duty, reverse charge, nexus, ITaxService, ITaxDeterminationProvider, snapshots and refunds, rounding, ITaxBreakdownCalculator, IPartyTaxProfileService, income tax rules with residency, exclusive groups and verification, IIncomeTaxProvider, election forms, Form W-4, US state withholding certificates and city taxes, the CRA and Revenu Quebec formulas, recipe steps, TaxJar and the VAT OSS report. Use it when requests mention sales tax, VAT, GST, tax rules, income tax withholding, state or local payroll taxes or TaxJar. Strong matches include TaxRule, IncomeTaxRule, TaxCalculationSettings, UnitedStatesStateCertificate and AddIncomeTaxRuleSource.
+description: Skill for the CrestApps Orchard Core Taxation module and its features Tax Tables, Sales Tax (CrestApps.OrchardCore.Taxation), Income Tax, United States Income Tax, Canada Income Tax and TaxJar. Covers tax as a determination, TaxationPart and its editor settings, categories, types including UseTax, jurisdictions, tables and sales tax rules, tax registrations, import duty, reverse charge, nexus, ITaxService, ITaxDeterminationProvider, snapshots and refunds, rounding, ITaxBreakdownCalculator, IPartyTaxProfileService, income tax rules with residency, exclusive groups, payer rates and verification, IIncomeTaxProvider, election forms, Form W-4, US state withholding certificates and city taxes, the CRA and Revenu Quebec formulas, recipe steps, TaxJar and the VAT OSS report. Use it when requests mention sales tax, VAT, GST, tax rules, income tax withholding, state or local payroll taxes or TaxJar. Strong matches include TaxRule, IncomeTaxRule, PayerValue, UnitedStatesStateCertificate and AddIncomeTaxRuleSource.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -83,7 +83,7 @@ Neither Sales Tax nor Income Tax references Commerce, so a payroll-only site or 
 1. **Categories**: `Name`, `Code` (matched by rules), optional `ParentCode` (a rule for a parent applies to children).
 2. **Types**: reporting labels such as `SalesTax`, `VAT`, `GST`, `ImportDuty` and `UseTax` (`TaxTypeNames.UseTax`, the tax owed on purchases or stock taken without paying sales tax; seeded on new sites and added to existing ones by a migration); never change the amount.
 3. **Jurisdictions**: hierarchical (`Level`: `Country`, `State`, `Province`, `Region`, `County`, `City`, `Special`, `Other`), matched to an address by non-empty `Country`, `Region`, `County`, `City`, `PostalCode`, with effective dates.
-4. **Tables** (optional): versioned bracket rows (`Minimum`, `Maximum`, `Rate`, `FixedAmount`) with an effective window; validated for overlaps. A rule needing a table with none in effect is skipped.
+4. **Tables** (optional, page **Tax Tables**): versioned bracket rows (`Minimum`, `Maximum`, `Rate` as a fraction such as 0.1 for 10%, `FixedAmount`) with an effective window; validated for overlaps. A rule needing a table with none in effect is skipped.
 5. **Sales tax rules**: pick a calculation method (the rule's fixed `Source`), then jurisdiction, category (or any), tax type, display name (`TaxName`), customer type, priority, effective dates, thresholds and flags (**Enabled**, **Included in price**, **Compound**, **Reverse charge**, **Applies to shipping**). A fixed amount may have more than two decimals (a prepaid tax of 0.135 per gallon), and the list shows it in full.
 6. **Classify content**: attach `TaxationPart` and set the defaults.
 7. **Settings > Commerce > Tax Origin** (`TaxOriginSettings`): the store's address for origin-sourced taxes; when empty, checkout taxes and the VAT OSS report fall back to the Store Profile address (see `orchardcore-commerce`).
@@ -228,8 +228,8 @@ Income Tax works out withholding at every level (federal, state or province, loc
 
 | Rule source | Method | Use |
 | --- | --- | --- |
-| `FlatRate` | `Percentage` | A rate with optional `WageBase`, `WageThreshold`, `YearlyExemption`, `YearlyMaximum`, or the payer's own rate (`RateFromRegistration`) |
-| `ShareOfTax` | `Percentage` | A multiple of another tax of the same pay (`ShareOfTaxCode`, `ShareMultiplier`) |
+| `FlatRate` | `Percentage` | A rate with optional `WageBase`, `WageThreshold`, `YearlyExemption`, `YearlyMaximum`, or each payer's own rate (`PayerValue` `Rate`) |
+| `ShareOfTax` | `Percentage` | A multiple of another tax of the same pay (`ShareOfTaxCode`, `ShareMultiplier`, or each payer's own multiplier with `PayerValue` `Multiplier`) |
 | `TaxTable` | `TaxTable`, `Progressive`, `Threshold` | Brackets from a tax table, optionally annualized with elections |
 | `FixedAmount` | `FixedAmount` | The same amount each pay |
 | `UnitedStatesFormW4` | same | IRS Publication 15-T percentage method (United States Income Tax) |
@@ -253,7 +253,7 @@ Income Tax works out withholding at every level (federal, state or province, loc
           "Source": "FlatRate",
           "Method": "Percentage",
           "Rate": 2.7,
-          "RateFromRegistration": true,
+          "PayerValue": "Rate",
           "WageBase": 9000
         }
       ]
@@ -262,9 +262,11 @@ Income Tax works out withholding at every level (federal, state or province, loc
 }
 ```
 
+**Each payer's own value.** Some taxes are charged at a value the agency sets per payer: a state unemployment insurance rate, Quebec's health services fund rate, a reduced Employment Insurance employer multiplier. `IncomeTaxRule.PayerValue` (`IncomeTaxPayerValueKinds`: `Rate` or `Multiplier`) says the rule takes one, and the request's `PayerValues` (`IncomeTaxPayerValue`: `TaxCode`, `Value`) carry the payer's values in effect on the pay date, matched by the rule's `TaxCode` (`IncomeTaxRulesProvider.PayerValueFor`), so a value survives each year's new rule version. `Rate` replaces the rule's `Rate` on a flat rate rule; with neither, the rule isn't worked out and the result warns "the payer has no rate for {TaxCode}". `Multiplier` replaces `ShareMultiplier` on a share of another tax. Validation refuses `Rate` on a rule not worked out at a rate and `Multiplier` on anything but a share. The editor shows **Each payer has its own rate** (flat rate) and **Each payer has its own multiplier** (share of another tax), and the list badges such rules **Payer's rate** or **Payer's multiplier**. Payroll keeps the values on the employer's **Assigned Rates** card (`orchardcore-payroll`). The older `RateFromRegistration: true` still reads as `PayerValue` `Rate` and is never written.
+
 Run `IncomeTaxUnitedStatesFederal2026` (US-FIT, Social Security, Medicare, Additional Medicare, FUTA, backup withholding) or `IncomeTaxCanada2026` (every province and territory, CPP, CPP2, EI, QPP, QPP2, QPIP) from **Tools > Recipes**; check the amounts against the agency's current publications, then **Verify** each rule (`VerifyIncomeTaxRules`; the mark is informational and any edit clears it).
 
-United States state and local taxes are data, not code: United States Income Tax adds the **State income tax (withholding certificate)** rule (`UnitedStatesStateCertificate`, a state's annualized method with `Brackets` and optional deductions and exemptions) and the state certificate election (`US-*`), and every rule has `Residency` (`Any`, `Resident`, `Nonresident`), `ExclusiveGroup` with `GroupPriority`, and `ElectionsFrom`, so a city's resident and nonresident rates are two flat rate rules (with `ExemptionAllowance`). A registration's `Categories` pick which of several accounts in one jurisdiction a `RateFromRegistration` rule reads. `IIncomeTaxProvider.GetElectionJurisdictionsAsync(date)` says which jurisdictions' elections a provider reads, so Payroll asks people only for those.
+United States state and local taxes are data, not code: United States Income Tax adds the **State income tax (withholding certificate)** rule (`UnitedStatesStateCertificate`, a state's annualized method with `Brackets` and optional deductions and exemptions) and the state certificate election (`US-*`), and every rule has `Residency` (`Any`, `Resident`, `Nonresident`), `ExclusiveGroup` with `GroupPriority`, and `ElectionsFrom`, so a city's resident and nonresident rates are two flat rate rules (with `ExemptionAllowance`). A registration's `Categories` say which tax each of several accounts in one jurisdiction covers (Payroll prints the withholding account on the W-2); the payer's own rates are `PayerValues` by tax code, not registration data. `IIncomeTaxProvider.GetElectionJurisdictionsAsync(date)` says which jurisdictions' elections a provider reads, so Payroll asks people only for those.
 
 Rule fields, the request, the state and city rules with a Michigan example, country packs and a custom withholding method are in [references/income-tax.md](references/income-tax.md).
 
@@ -372,7 +374,8 @@ With Orders and Reports on, **Tax on Orders** and **VAT One-Stop Shop (OSS)** (`
 | Can't delete a tax table | An `ITaxTableUsage` reports it in use, such as an income tax rule's `TaxTableId` or `Tables` |
 | Invoice tax differs from the checkout by a cent | Different rounding levels; both should read **Settings > Commerce > Tax Calculation** |
 | Income tax rule not applied | Payer not registered in the jurisdiction that collects it, outside its dates, wrong `IncomeKinds`, the person isn't in its jurisdiction, its `Residency` excludes the person, a rule of its `ExclusiveGroup` with a lower `GroupPriority` applied, or `ByPlaceOfWork` with no work jurisdiction known |
-| `RateFromRegistration` rule warns | The payer's registration has no rate on the pay date and the rule has no `Rate` |
+| A `PayerValue` `Rate` rule warns "the payer has no rate for ..." | The request's `PayerValues` has no value for the rule's `TaxCode` on the pay date (in Payroll, nothing under the employer's **Assigned Rates**) and the rule has no `Rate` |
+| Saving a rule fails with "Only a share of another tax takes each payer's own multiplier" | `PayerValue` `Multiplier` is only for `ShareOfTax` rules; `Rate` is only for rules worked out at a rate |
 | A pack's rules show only shared fields | That pack's feature is off; its source isn't offered |
 
 ## Upgrading within the 3.0 line
@@ -385,3 +388,4 @@ With Orders and Reports on, **Tax on Orders** and **VAT One-Stop Shop (OSS)** (`
 - `TaxRule.TaxName` is optional and falls back to `Name`.
 - `TaxationOptions.DecimalPlaces` is now nullable and empty by default (currency precision); a site that relied on the old fixed 2 for JPY or KWD must set it explicitly.
 - The no-op checkout tax service is a fallback (`TryAddScoped`), so enabling Taxation always taxes checkouts.
+- `IncomeTaxRule.RateFromRegistration` is obsolete: `true` reads as `PayerValue` `Rate`, and the property is never written. `IncomeTaxRegistration.Rate` is gone; a provider reads the payer's values from `IncomeTaxRequest.PayerValues` by tax code. Payroll moves rates its employers' registrations carried to the employer's `TaxValues` (`orchardcore-payroll`).

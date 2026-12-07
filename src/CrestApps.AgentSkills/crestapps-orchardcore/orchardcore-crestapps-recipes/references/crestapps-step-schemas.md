@@ -74,6 +74,10 @@ Provider settings steps take secrets in clear text, protect them on import, neve
 | `CrestApps.OrchardCore.DncRegistry` (and `.UsaFtc`, `.CanadaDncl`) | Settings `DncRegistrySettings`, `UsaFtcDncRegistrySettings`, `CanadaDnclRegistrySettings` |
 | `CrestApps.OrchardCore.Products` | `Currencies` |
 | `CrestApps.OrchardCore.Customers` | `Customers` |
+| `CrestApps.OrchardCore.MailingLists` | `MailingLists`, `MailingListMembers`; deployment steps `MailingListsDeploymentStep`, `MailingListMembersDeploymentStep` (see `orchardcore-mailing-lists`) |
+| `OrchardCore.Workflows` + `CrestApps.OrchardCore.MailingLists` | Workflow schemas for `MailingListMemberSubscribedEvent`, `MailingListMemberVerifiedEvent`, `MailingListMemberUnsubscribedEvent`, `SubscribeToMailingListTask`, `UnsubscribeFromMailingListTask` |
+| `CrestApps.OrchardCore.MailingLists.Mailchimp` | Settings `MailchimpSettings` |
+| `CrestApps.OrchardCore.Consent` (E-mail Preferences) | `ConsentAddressOptOuts`; deployment step `ConsentAddressOptOutsDeploymentStep` (see `orchardcore-email-preferences`) |
 | `CrestApps.OrchardCore.Inventory` | `Stock` |
 | `CrestApps.OrchardCore.Stripe` | `StripeSettings` |
 
@@ -119,6 +123,7 @@ Behaviour to keep in mind when writing these steps:
 | Surveys (`orchardcore-surveys`) | `Surveys`, `SurveyTemplates`, `SurveyQuestionBanks`, `SurveyInvitations`, `SurveyResponses` (quiz attempts of Learning are survey responses), `SurveyOverrides` |
 | Tax filing (`orchardcore-tax-filing`) | `TaxForms`, `TaxReturns`, `EFileSubmissions` |
 | Messaging (`orchardcore-omnichannel-messaging`) | `MessagingRoutingRules`, `EmailSuppressions` (beside `MessagingBroadcasts`) |
+| Mailing Lists and E-mail Preferences (`orchardcore-mailing-lists`, `orchardcore-email-preferences`) | `MailingLists`, `MailingListMembers`, `ConsentAddressOptOuts` |
 
 ## Exporting reference schemas
 

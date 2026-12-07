@@ -22,6 +22,90 @@ A file picker that takes dropped, pasted or browsed files. Files add up across p
 
 The script raises `filedrop:change` on the input with `detail.files`; call `CrestAppsFileDrop.initializeAll(root)` for pickers added later.
 
+## E-mail HTML editor (`EmailHtmlEditor` shape)
+
+The one editor of an HTML e-mail body with Liquid, such as a newsletter or a campaign. The body is in Orchard Core's Monaco editor in its Liquid language (HTML completion always, Liquid filters and tags while `OrchardCore.Liquid` is on), and the preview is the e-mail as the owning module renders it, in an `<iframe sandbox="">` filled through `srcdoc`, so nothing in the e-mail runs script or reaches the admin page. A toolbar switches **Code**, **Side by Side** (default at 992 px and wider) and **Preview**, and **Desktop** or **Mobile** widths. The body posts from a plain textarea under `InputName`, which is all that shows without script; Monaco is read-only inside a disabled fieldset. The shape requires the `email-html-editor` script and style, `monaco`, and `liquid-intellisense` when it is registered. Marketing campaigns are the reference (`orchardcore-marketing`). Don't write another textarea with a preview, another code editor or another preview frame for an e-mail body.
+
+```cshtml
+@await DisplayAsync(await New.EmailHtmlEditor(
+    InputName: Html.NameFor(m => m.Body).ToString(),
+    InputId: Html.IdFor(m => m.Body).ToString(),
+    Value: Model.Body,
+    PreviewUrl: Url.Action("Preview", "NewsletterAdmin", new { area = "MyCompany.OrchardCore.Newsletters" }),
+    PostFields: $"{Html.NameFor(m => m.Subject)}"))
+```
+
+| Property | Purpose |
+|---|---|
+| `InputName` | Required. The name the body posts under |
+| `InputId` | Textarea id for `<label for>`; defaults to the name with dots replaced by underscores |
+| `Value` | The body |
+| `PreviewUrl` | The owning module's preview endpoint; without it only the code editor shows |
+| `PostFields` | Names of other form fields the preview needs (the subject, an audience), separated by spaces; a change to one refreshes the preview |
+| `Rows`, `Disabled` | Textarea rows (14 by default) and a disabled textarea |
+
+Keep the validation `<span>` and hints in your view under the shape; the shape draws no card, so it is safe inside a card placed by a display driver. Depend on `ResourcesConstants.Feature.Area` (and `OrchardCoreFeatureIds.Liquid` for Liquid bodies).
+
+**The preview endpoint.** 400 ms after the last change the script posts `body`, the `PostFields` values and the form's antiforgery token to `PreviewUrl`, and shows only the latest answer. Only the owning module knows the e-mail's Liquid values, so it renders:
+
+- an `[HttpPost]` admin action that authorizes the same permission as the editor;
+- validates the Liquid with `ILiquidTemplateManager.Validate(text, out var errors)` and answers `400` with `{ "errors": ["…"] }` (never a 500, also for a render-time exception);
+- renders through the same method the real e-mails use, for a made-up recipient (never a real customer, member or user) and with a placeholder unsubscribe link rather than a signed one;
+- answers `{ "subject": "…", "html": "…" }` with `Json(...)`.
+
+```csharp
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using OrchardCore.Admin;
+using OrchardCore.Liquid;
+
+namespace MyCompany.OrchardCore.Newsletters.Controllers;
+
+[Admin]
+public sealed class NewsletterAdminController : Controller
+{
+    private readonly IAuthorizationService _authorizationService;
+    private readonly ILiquidTemplateManager _liquidTemplateManager;
+    private readonly NewsletterRenderer _renderer;
+
+    public NewsletterAdminController(IAuthorizationService authorizationService, ILiquidTemplateManager liquidTemplateManager, NewsletterRenderer renderer)
+    {
+        _authorizationService = authorizationService;
+        _liquidTemplateManager = liquidTemplateManager;
+        _renderer = renderer;
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Preview(string subject, string body)
+    {
+        if (!await _authorizationService.AuthorizeAsync(User, NewsletterPermissions.ManageNewsletters))
+        {
+            return Forbid();
+        }
+
+        if (!_liquidTemplateManager.Validate(subject ?? string.Empty, out var errors) ||
+            !_liquidTemplateManager.Validate(body ?? string.Empty, out errors))
+        {
+            return BadRequest(new { errors });
+        }
+
+        try
+        {
+            // The same renderer the real e-mails use, for a made-up recipient and a placeholder unsubscribe link.
+            var (renderedSubject, html) = await _renderer.RenderAsync(subject, body, NewsletterRecipient.Sample, unsubscribeUrl: "#unsubscribe");
+
+            return Json(new { subject = renderedSubject, html });
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException or FormatException)
+        {
+            return BadRequest(new { errors = new[] { exception.Message } });
+        }
+    }
+}
+```
+
+`NewsletterRenderer`, `NewsletterRecipient` and `NewsletterPermissions` are your module's own types.
+
 ## Party picker (`PartyPicker` view component)
 
 Picks people or organizations of one or more party kinds (users, contacts, customers, accounts, staff, any kind with a registered `IPartySource`; see `orchardcore-teams` for parties). Values are party references `Kind:Id`.

@@ -44,6 +44,7 @@
                     "CalendarsDeploymentStep",
                     "CheckLayoutsDeploymentStep",
                     "CheckRegisterDeploymentStep",
+                    "ConsentAddressOptOutsDeploymentStep",
                     "ContentDefinitionDeploymentStep",
                     "ContentDeploymentStep",
                     "ContentItemDeploymentStep",
@@ -89,6 +90,8 @@
                     "LuceneIndexDeploymentStep",
                     "LuceneIndexRebuildDeploymentStep",
                     "LuceneIndexResetDeploymentStep",
+                    "MailingListMembersDeploymentStep",
+                    "MailingListsDeploymentStep",
                     "MarketingDeploymentStep",
                     "MarketsDeploymentStep",
                     "MediaDeploymentStep",
@@ -723,6 +726,27 @@
                       "Step": {
                         "type": "object",
                         "description": "Check register step. Exports every check of the register; the importing site keeps them as history. Payload for the \u0027CheckRegisterDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "ConsentAddressOptOutsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Address opt-outs step. Exports every opt-out for one purpose (such as marketing) recorded against an address, as a \u0027ConsentAddressOptOuts\u0027 recipe step. The opt-outs hold e-mail addresses and phone numbers, which are personal data. Payload for the \u0027ConsentAddressOptOutsDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }
@@ -2059,6 +2083,48 @@
                             "description": "The names of the Lucene indexes to reset."
                           }
                         },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "MailingListMembersDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Mailing list members step. Exports the members of every mailing list with the evidence of their consent. Members are personal data: add the step to a plan only to move them to a site you trust. Payload for the \u0027MailingListMembersDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "MailingListsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Mailing lists step. Exports every mailing list with its settings, without its members. Payload for the \u0027MailingListsDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }

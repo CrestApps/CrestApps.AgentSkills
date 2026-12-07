@@ -77,9 +77,9 @@ Each page is an `OutreachBatch` (`RunId`, `Sequence`, `Cursor`, `NextCursor`, `P
 | Record | `AudienceSource` | `Sender` | `Renderer` | Consent | Record fields |
 |---|---|---|---|---|---|
 | Messaging broadcast | `MessagingBroadcastRecipients` (the broadcast's list, by position, first place of a number only) | `Messaging` (a 1:1 thread per recipient; observes quiet hours when the channel's capabilities say so) | `Text` | Broadcast's channel, `Contact` | `SentCount`, `FailedCount`, `SkippedCount`, `OutreachRunId` |
-| Marketing campaign | `MarketingSegment` (segment customers by document id; customers not accepting marketing are skipped) | `Email` | `MarketingCampaign` (Liquid with the unsubscribe link) | `Email`, `Customer` | `Sent`, `Skipped`, `Failed`, `Cursor`, `OutreachRunId` |
+| Marketing campaign | `MarketingSegment` (segment customers by document id; customers not accepting marketing are skipped), or `MailingList` (`MailingListsConstants.OutreachAudienceSource`) when the campaign's audience is a mailing list | `Messaging` on the `Email` channel (bulk mail through the Email Messaging Channel, with its sending limits, suppression list and one-click unsubscribe headers) | `MarketingCampaign` (Liquid with the e-mail preferences unsubscribe link) | `Email` with `ConsentPurpose = Marketing`; contact kind `Customer` for a segment, none for a list (checked by address) | `Sent`, `Queued`, `Skipped`, `Failed`, `Cursor`, `OutreachRunId` |
 
-Marketing now depends on `OrchardCore.Email` (and Outreach), so a campaign cannot be queued on a site without e-mail. Broadcasts and campaigns keep their admin screens; their recipe steps reset `OutreachRunId` and counters on import. See `orchardcore-omnichannel-messaging` and `orchardcore-marketing`.
+Marketing depends on Outreach, the Email Messaging Channel, E-mail Preferences (`CrestApps.OrchardCore.Consent`), Liquid and Resources, so a campaign cannot be queued on a site without the e-mail channel. An address that chose "stop all marketing" on the e-mail preferences page is skipped even when its customer record still accepts marketing. Broadcasts and campaigns keep their admin screens; their recipe steps reset `OutreachRunId` and counters on import. See `orchardcore-omnichannel-messaging` and `orchardcore-marketing`.
 
 ## Extension Points
 

@@ -103,9 +103,17 @@
             ],
             "description": "The rate as a percent, such as 6.2."
           },
+          "PayerValue": {
+            "type": "string",
+            "enum": [
+              "Rate",
+              "Multiplier"
+            ],
+            "description": "The kind of value each payer has for this tax, keyed by TaxCode: Rate (its own percent replaces Rate on a flat rate rule, such as an unemployment insurance rate) or Multiplier (its own multiplier replaces ShareMultiplier on a share of another tax, such as a reduced EI employer rate). Omit it when the rule\u0027s own amounts always apply."
+          },
           "RateFromRegistration": {
             "type": "boolean",
-            "description": "Use the payer\u0027s own rate instead of Rate: the rate its registration with the jurisdiction has on the pay date, such as an unemployment insurance rate. Rate applies when the registration has none."
+            "description": "Obsolete: true reads as PayerValue Rate."
           },
           "FixedAmount": {
             "type": [

@@ -1,0 +1,168 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "const": "MailingListMembers",
+      "description": "Recipe step discriminator. Must be \u0027MailingListMembers\u0027."
+    },
+    "Members": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ItemId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Optional unique identifier of the member. When it matches a stored member, that member is updated. Otherwise a new member is created under this identifier, so references to it from other entries and steps keep resolving."
+          },
+          "ListId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The id of the mailing list."
+          },
+          "Contact": {
+            "type": "object",
+            "properties": {
+              "Name": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The person\u0027s name."
+              },
+              "Email": {
+                "type": "string",
+                "format": "email",
+                "description": "The e-mail address."
+              }
+            },
+            "required": [
+              "Email"
+            ],
+            "additionalProperties": true,
+            "description": "The person\u0027s contact details."
+          },
+          "Status": {
+            "type": "string",
+            "enum": [
+              "Pending",
+              "Subscribed",
+              "Unsubscribed",
+              "Cleaned"
+            ],
+            "description": "The member\u0027s state."
+          },
+          "Source": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "How the member joined, such as Widget, Admin, Import or Provider."
+          },
+          "SourceName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "maxLength": 64,
+            "description": "The name of where the member first signed up, such as footer or blog."
+          },
+          "EmailVerifiedUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "When the person proved they own the address, in UTC."
+          },
+          "SubscribedUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "When the member was last subscribed, in UTC."
+          },
+          "UnsubscribedUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "When the member was last unsubscribed or cleaned, in UTC."
+          },
+          "StatusChangedUtc": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the member\u0027s state last changed, in UTC."
+          },
+          "Consent": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "properties": {
+              "Text": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The consent text the person agreed to."
+              },
+              "Form": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "Where the person agreed."
+              },
+              "AgreedUtc": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the person agreed, in UTC."
+              },
+              "ClientAddress": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The address the request came from."
+              }
+            },
+            "additionalProperties": true,
+            "description": "The evidence of the person\u0027s consent."
+          },
+          "ProviderMemberId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The member\u0027s id at the list\u0027s provider."
+          },
+          "Properties": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": true,
+            "description": "Extension data other features attach to the member, keyed by the name of the settings object (for example channel-specific routing settings). When present, it replaces the stored extension data as a whole."
+          }
+        },
+        "required": [
+          "ListId",
+          "Contact"
+        ],
+        "additionalProperties": true
+      },
+      "description": "The members to create or update."
+    }
+  },
+  "required": [
+    "name",
+    "Members"
+  ],
+  "additionalProperties": true
+}

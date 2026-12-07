@@ -1,6 +1,6 @@
 ---
 name: crestapps-core-foundations
-description: Skill for the CrestApps.Core foundation packages (CrestApps.Core.Abstractions, CrestApps.Core, CrestApps.Core.Infrastructure, CrestApps.Core.Support). Covers the CrestAppsCoreBuilder and feature builder layering, AddCoreServices, catalogs (IReadCatalog, ICatalog, INamedCatalog, ISourceCatalog, INamedSourceCatalog), catalog managers and the AddCatalogManagers pipeline, ICatalogEntryHandler and CatalogEntryHandlerBase lifecycle handlers with validation through ValidatingContext, QueryContext paging, multi-source binding sources (INamedCatalogSource, MultiSourceNamedCatalog), IStoreCommitter commit boundaries and filters, CookieAuthenticationAntiforgeryEndpointFilter with AntiforgeryEndpointFilterOptions, IUserAccessor for hub-safe caller resolution, IODataValidator, and shared utilities such as UniqueId, JSOptions, RedactedSecret and DataProtectionHelper. Use it when building custom catalogs, stores, handlers, or infrastructure on CrestApps.Core.
+description: Skill for the CrestApps.Core foundation packages (CrestApps.Core.Abstractions, CrestApps.Core, CrestApps.Core.Infrastructure, CrestApps.Core.Support). Covers the CrestAppsCoreBuilder and feature builder layering, AddCoreServices, catalogs (IReadCatalog, ICatalog, INamedCatalog, ISourceCatalog, INamedSourceCatalog), catalog managers and AddCatalogManagers, ICatalogEntryHandler and CatalogEntryHandlerBase with ValidatingContext validation, QueryContext paging, multi-source binding sources (INamedCatalogSource, MultiSourceNamedCatalog), IStoreCommitter commit boundaries, CookieAuthenticationAntiforgeryEndpointFilter with AntiforgeryEndpointFilterOptions, IUserAccessor for hub-safe caller resolution, IODataValidator, keyed hashing and remote addresses with IKeyedHasher, IKeyedHashKeyStore, IRemoteAddressProtector and RemoteAddressStorageMode, and utilities such as UniqueId, JSOptions, RedactedSecret and DataProtectionHelper. Use it for custom catalogs, stores, handlers, or infrastructure on CrestApps.Core.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -15,8 +15,8 @@ You are a CrestApps.Core expert. Build on the framework contracts rather than on
 
 | Layer | Package | Contents |
 |---|---|---|
-| Abstractions | `CrestApps.Core.Abstractions` | `ExtensibleEntity`, `CatalogItem`, `SourceCatalogEntry`, `INameAwareModel`, `ISourceAwareModel`, `IDisplayTextAwareModel`, catalog and manager interfaces, handler contexts, `QueryContext`, `PageResult<T>`, `IStoreCommitter`, `IUserAccessor`, `UniqueId`, the feature builder classes |
-| Core | `CrestApps.Core` | `AddCrestAppsCore(...)`, `AddCoreServices()`, `AddCatalogManagers()`, catalog managers, `CatalogEntryHandlerBase<T>`, multi-source catalogs, store-committer filters, `ODataFilterValidator`, `UserAccessor`, `JSOptions`, `DataProtectionHelper` |
+| Abstractions | `CrestApps.Core.Abstractions` | `ExtensibleEntity`, `CatalogItem`, `SourceCatalogEntry`, `INameAwareModel`, `ISourceAwareModel`, `IDisplayTextAwareModel`, catalog and manager interfaces, handler contexts, `QueryContext`, `PageResult<T>`, `IStoreCommitter`, `IUserAccessor`, `UniqueId`, `IKeyedHasher`, `IKeyedHashKeyStore`, `IRemoteAddressProtector`, `RemoteAddressStorageMode`, `StoredRemoteAddress`, the feature builder classes |
+| Core | `CrestApps.Core` | `AddCrestAppsCore(...)`, `AddCoreServices()`, `AddCatalogManagers()`, `AddCoreKeyedHasher()`, `AddCoreRemoteAddressProtector()`, `KeyedHasher`, `RemoteAddressProtector`, catalog managers, `CatalogEntryHandlerBase<T>`, multi-source catalogs, store-committer filters, `ODataFilterValidator`, `UserAccessor`, `JSOptions`, `DataProtectionHelper` |
 | Infrastructure | `CrestApps.Core.Infrastructure.Abstractions`, `CrestApps.Core.Infrastructure` | indexing contracts (`ISearchIndexManager`, `IIndexProfileHandler`), `DataSourceConstants`, `DocumentIndexConstants`, `RedactedSecret`, `DictionaryExtensions` |
 | Utilities | `CrestApps.Core.Support` | string, enum, date and JSON helpers |
 
@@ -208,6 +208,39 @@ The chat document upload and remove endpoints use it (see `crestapps-core-chat-i
 
 Resolve the caller through `IUserAccessor.User`, not `IHttpContextAccessor`. SignalR hub methods run outside the request pipeline, so `HttpContext` is often null there. The default `UserAccessor` returns the principal a hub assigned for the current invocation and falls back to the HTTP request principal. A null `User` means a trusted server-side invocation (for example a background task), not an anonymous caller.
 
+## Keyed Hashing and Remote Addresses
+
+A feature that records the network address a request came from keeps it through one shared helper in `CrestApps.Core.Security`, so every feature offers the same choices and hashes the same way. The AI chat's visitor identity uses it (`crestapps-core-prompt-security`).
+
+```csharp
+using CrestApps.Core;
+
+builder.Services.AddCoreRemoteAddressProtector(); // IKeyedHasher and IRemoteAddressProtector
+// builder.Services.AddCoreKeyedHasher();         // IKeyedHasher only
+```
+
+`AddCoreServices()` does not register them; `AddCoreAIChatInteractions()` calls `AddCoreRemoteAddressProtector()` for you.
+
+| Service | Implementation | Lifetime | Purpose |
+|---|---|---|---|
+| `IKeyedHasher` | `KeyedHasher` | Singleton | `Hash(purpose, value)` returns an HMAC-SHA256 of the purpose, a line break and the value, in upper-case hex, so a value can be matched later without being kept. `EnsureKeyAsync()` loads the key |
+| `IRemoteAddressProtector` | `RemoteAddressProtector` | Singleton | `Store`, `Matches`, `Reveal` and `Convert` an address as a `RemoteAddressStorageMode` says |
+| `IKeyedHashKeyStore` | `YesSqlKeyedHashKeyStore`, `EntityCoreKeyedHashKeyStore`, or an internal in-memory fallback | Singleton (YesSql, in-memory), scoped (EntityCore) | Keeps the hasher's protected key |
+
+`RemoteAddressStorageMode` is `Disabled` (keeps nothing), `Hashed` (a keyed hash that can confirm an address but not show it), `PlainText` or `Encrypted` (Data Protection). An IPv4 address mapped to IPv6 is kept as IPv4.
+
+```csharp
+var stored = remoteAddressProtector.Store("MyFeature.SignUpAddress", address, RemoteAddressStorageMode.Hashed);
+
+// Later, without ever having kept the address itself:
+var sameVisitor = remoteAddressProtector.Matches("MyFeature.SignUpAddress", stored, otherAddress);
+```
+
+- `StoredRemoteAddress` holds the `Mode` with the `Value`. `Convert` keeps a record another way after the setting changes; a hash stays a hash, because it can't give the address back. The purpose separates features: a hash or cipher made for one purpose never matches or decrypts for another.
+- The key is 256 random bits, made once and kept by the `IKeyedHashKeyStore`, protected by Data Protection with the purpose `CrestApps.Core.KeyedHashKey` (`KeyedHasher.KeyProtectionPurpose`). It never goes into options or site settings, which are exported. Persist the Data Protection key ring and share it between instances; when the ring that protected the key is lost, the key is replaced, an error is logged, and older hashes stop matching once.
+- A hosted service loads the key at startup. A host that runs no hosted services calls `IKeyedHasher.EnsureKeyAsync()` when it starts; otherwise its first hash waits for the store. When the key can't be loaded, `Hash` throws and the store is tried again only after 30 seconds.
+- `AddCoreYesSqlDataStore` and `AddCoreEntityCoreDataStore` register a key store that adds no table. A host with its own persistence implements `IKeyedHashKeyStore` and registers it with `services.Replace(...)`: `AddProtectedKeyAsync` adds the key in one atomic step and returns the key the store keeps, or throws when another instance's key was saved first; `ReplaceProtectedKeyAsync` replaces an unreadable key only while the store still keeps it. `KeyedHasher` resolves the store in a scope of its own, so it may be scoped. Without a key store the key lives in memory, a warning is logged, and hashes stop matching after a restart.
+
 ## OData Filters
 
 Validate user-supplied filters with `IODataValidator.IsValidFilter(filter)` before handing them to an `IODataFilterTranslator`. The validator checks syntax only; the search backend performs full validation. Replace it with `services.AddScoped<IODataValidator, MyValidator>()` for stricter rules such as a field allow-list.
@@ -223,6 +256,7 @@ Validate user-supplied filters with `IODataValidator.IsValidFilter(filter)` befo
 
 ## Upgrading Within 2.0 Previews
 
+- Remote addresses are kept through `IRemoteAddressProtector` and hashed with `IKeyedHasher` (a random key in the data store) instead of a salt. `RemoteAddressStorageMode` replaces the obsolete `AIVisitorRemoteAddressMode` (same names and values).
 - The packages target `net10.0` and `net11.0`. On `net11.0` the `Microsoft.Extensions.*` abstractions they reference resolve to 11.0.0; on `net10.0` they stay on 10.0.x.
 
 ## Upgrading from 1.x

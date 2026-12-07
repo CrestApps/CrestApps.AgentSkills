@@ -171,6 +171,15 @@
           "description": "The primary color for the chat widget UI.",
           "default": "#41b670"
         },
+        "DisplayMode": {
+          "type": "string",
+          "enum": [
+            "Floating",
+            "Offcanvas"
+          ],
+          "default": "Floating",
+          "description": "How the widget is shown: a floating window next to its button, or a full-height side panel (offcanvas) docked to the edge of the screen."
+        },
         "SendPageContext": {
           "type": "boolean",
           "description": "Whether the widget tells the AI which page the user is on with each message: the page title and address, the selected text, the content item being edited and the site.",
@@ -250,7 +259,7 @@
         },
         "RemoteAddressHashSalt": {
           "type": "string",
-          "description": "The application-specific salt used when hashing remote addresses."
+          "description": "Ignored. Remote addresses are hashed with a random key kept in the database; the property is accepted so older recipes still apply."
         }
       },
       "additionalProperties": false
@@ -2584,6 +2593,28 @@
       },
       "additionalProperties": true
     },
+    "MailchimpSettings": {
+      "type": "object",
+      "description": "The Mailchimp connection of mailing lists. The API key is never here: create it with the Secrets step as a text secret and name it in SecretName.",
+      "properties": {
+        "SecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the Orchard text secret that holds the Mailchimp API key, such as Mailchimp.ApiKey. Empty turns Mailchimp off."
+        },
+        "ServerPrefix": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "pattern": "^[a-zA-Z]{2,5}[0-9]{1,3}$",
+          "description": "The Mailchimp data center, such as us21. Empty takes it from the API key\u0027s suffix."
+        }
+      },
+      "additionalProperties": true
+    },
     "MarketplaceSettings": {
       "type": "object",
       "description": "How the marketplace takes its commission and when it releases what vendors earn.",
@@ -3471,6 +3502,34 @@
       },
       "additionalProperties": true
     },
+    "PlaidTransferSettings": {
+      "type": "object",
+      "description": "The Plaid Transfer settings.",
+      "properties": {
+        "SameDayAch": {
+          "type": "boolean",
+          "description": "Whether transfers go by Same Day ACH instead of standard ACH."
+        },
+        "SendToAccountsEnteredByNumber": {
+          "type": "boolean",
+          "description": "Whether bank accounts not linked through Plaid are paid by their numbers (Plaid account migration, which Plaid enables on request)."
+        },
+        "LedgerId": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The Plaid Ledger the money leaves from; empty for the default ledger."
+        },
+        "MaxDaysEarly": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "How many days before its arrival date a batch may be released at the earliest."
+        }
+      },
+      "additionalProperties": true
+    },
     "ProductFeedSettings": {
       "type": "object",
       "description": "Settings \u203A Commerce \u203A Product Feeds.",
@@ -4343,6 +4402,10 @@
         "LimitPickersToStaff": {
           "type": "boolean",
           "description": "Whether people pickers that ask for staff offer only working staff members."
+        },
+        "ShowPlaceOfWork": {
+          "type": "boolean",
+          "description": "Whether the staff editor shows the Place of Work card (work location, home base, time zone). Dispatch shows it anyway."
         }
       },
       "additionalProperties": true

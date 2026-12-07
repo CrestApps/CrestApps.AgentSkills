@@ -1,6 +1,6 @@
 ---
 name: crestapps-core-chat-interactions
-description: Skill for Chat Interactions and the shared chat hubs and chat UI in CrestApps.Core 2.0. Covers AddChatInteractions with AddEntityCoreStores or AddYesSqlStores, ConfigureVisitorIdentity, ConfigureChatRateLimiting and ConfigureChatHubOptions, subclassing ChatInteractionHubBase and AIChatHubCore with AuthorizeAsync, AuthorizeProfileAsync, owner-only AuthorizeSessionAsync, EvaluateMessageRateLimitAsync and the other hooks, the ChatInteraction model and IChatInteractionSettingsHandler, send-time tool access checks, speech limits, document endpoints with antiforgery, ownership and MaxDocumentsPerSession, the IChatInteractionHubClient contract, the @crestapps/ai-chat-ui scripts with chat-markers, allowedImageHosts, the answer sanitizer and CoreAIChatSurface, assistant name and avatar, and upgrading from 1.x. Use it to stand up a chat playground for a provider, build a chat page or widget, extend interaction settings, or troubleshoot chat hubs and chat UI.
+description: Skill for Chat Interactions and the shared chat hubs and chat UI in CrestApps.Core 2.0. Covers AddChatInteractions with AddEntityCoreStores or AddYesSqlStores, ConfigureVisitorIdentity with RemoteAddressStorageMode, ConfigureChatRateLimiting and ConfigureChatHubOptions, subclassing ChatInteractionHubBase and AIChatHubCore with AuthorizeAsync, AuthorizeProfileAsync, owner-only AuthorizeSessionAsync, EvaluateMessageRateLimitAsync and the other hooks, the ChatInteraction model and IChatInteractionSettingsHandler, send-time tool access checks, speech limits, document endpoints with antiforgery, ownership and MaxDocumentsPerSession, the IChatInteractionHubClient contract, the @crestapps/ai-chat-ui scripts with chat-markers, allowedImageHosts, the answer sanitizer and CoreAIChatSurface, assistant name and avatar, and upgrading from 1.x. Use it to stand up a chat playground for a provider, build a chat page or widget, extend interaction settings, or troubleshoot chat hubs and chat UI.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -28,6 +28,7 @@ using CrestApps.Core.AI.Chat;
 using CrestApps.Core.AI.OpenAI;
 using CrestApps.Core.AI.Security;
 using CrestApps.Core.Data.EntityCore;
+using CrestApps.Core.Security;
 using CrestApps.Core.SignalR;
 using MyApp.Hubs;
 
@@ -41,7 +42,7 @@ builder.Services.AddCrestAppsCore(crestApps => crestApps
             .ConfigureChatHubOptions<ChatInteractionHub>()
             .ConfigureVisitorIdentity(options =>
             {
-                options.RemoteAddressMode = AIVisitorRemoteAddressMode.Hashed;
+                options.RemoteAddressMode = RemoteAddressStorageMode.Hashed;
             })
             .ConfigureChatRateLimiting(options =>
             {
@@ -65,7 +66,7 @@ app.MapHub<AIChatHub>("/hubs/ai-chat");
 
 Use `.AddYesSqlStores()` instead of `.AddEntityCoreStores()` for YesSql; YesSql hosts create the index tables with `CreateChatInteractionIndexSchemaAsync` and `CreateChatInteractionPromptIndexSchemaAsync` (see `crestapps-core-yessql-stores`).
 
-`AddCoreAIChatInteractions()` (called by `AddChatInteractions`) registers visitor identity, chat notifications, the session-processing pipeline (`AddCoreAIChatSessionProcessing`: data extraction, post-session processing, the `AIChatSessionCloseBackgroundService` that closes inactive sessions every 5 minutes), `CitationReferenceCollector`, `CompositeAIReferenceLinkResolver`, `ChatInteractionCompletionContextBuilderHandler`, the built-in settings handlers (data source, prompt template, persona), and `OptionsRealtimeIceServerProvider`.
+`AddCoreAIChatInteractions()` (called by `AddChatInteractions`) registers visitor identity with `AddCoreRemoteAddressProtector()` (the keyed hasher and remote address protector; see `crestapps-core-foundations`), chat notifications, the session-processing pipeline (`AddCoreAIChatSessionProcessing`: data extraction, post-session processing, the `AIChatSessionCloseBackgroundService` that closes inactive sessions every 5 minutes), `CitationReferenceCollector`, `CompositeAIReferenceLinkResolver`, `ChatInteractionCompletionContextBuilderHandler`, the built-in settings handlers (data source, prompt template, persona), and `OptionsRealtimeIceServerProvider`.
 
 `ConfigureChatHubOptions<THub>()` uses `AddHubOptions<THub>` (a plain `services.Configure<HubOptions<THub>>` is silently ignored by SignalR) and sets a 10-minute client timeout, 15-second keep-alive, 10 MB maximum message size, 8 parallel invocations per client, and a stream buffer of 64.
 
@@ -174,6 +175,7 @@ A commit detaches what was read before it (a YesSql session clears its identity 
 - **Tool access at send time.** An interaction stores its own tool names, which are client-controllable, so every listable tool is re-checked with `IAIToolAccessEvaluator.IsAuthorizedAsync(user, toolName)` and unauthorized tools are dropped with one warning. System and hidden tools are not checked; a `null` caller (trusted server code) skips the check. AI Profile sessions do not apply this gate; the profile is their authorization boundary.
 - **Input delimiters.** The user's message is wrapped in input-boundary delimiters, controlled by `PromptSecurityOptions.EnableChatInteractionInputDelimiters` (default `true`).
 - **Anonymous visitors.** `AIVisitorIdentityOptions.AllowCrossSiteEmbedding` (off by default) writes the visitor cookie `SameSite=None; Secure; Partitioned` so a chat embedded in another site's frame keeps its visitor. Rate limiting for anonymous traffic uses tiers on `PromptSecurityOptions` (see `crestapps-core-prompt-security`).
+- **Visitor addresses.** `AIVisitorIdentityOptions.RemoteAddressMode` is a `RemoteAddressStorageMode` (`Disabled`, `Hashed` by default, `PlainText`, `Encrypted`; namespace `CrestApps.Core.Security`). Hashes are made with `IKeyedHasher`, whose random key the YesSql or EntityCore store keeps; `RemoteAddressHashSalt` is obsolete and ignored.
 
 ## Documents
 
@@ -223,7 +225,7 @@ The browser scripts are published as `@crestapps/ai-chat-ui` (npm or jsDelivr). 
 
 - `chat-markers.js` (global `CoreAIChatMarkers`) holds the shared `[doc:n]`, `[fig:n]` and `[chart:{...}]` rules and must load before `ai-chat.js`. It also splits combined citations such as `[doc:1, doc:2]` and merges references that print the same source.
 - `chat-image-carousel.js` is optional. With it, two or more adjacent pictures (and a single picture on its own line) become one swipeable stack with an S / M / L size control. A custom UI calls `CoreAIChatImageCarousel.stackAdjacentImages(html)` on sanitized HTML.
-- `realtime-audio.js` (global `CoreAIRealtime`) is the shared voice client; `chat-interaction.js` and `ai-chat-widget.js` are the other entry points.
+- `realtime-audio.js` (global `CoreAIRealtime`) is the shared voice client; `chat-interaction.js` and `ai-chat-widget.js` are the other entry points. The widget's floating and offcanvas display modes, resizing and state restored before the first paint are in `crestapps-core-chat`.
 - Assistant name and avatar: `data-coreai-chat-assistant-label` and `data-coreai-chat-assistant-avatar-url` (Chat Interactions take `assistantLabel` and `assistantAvatarUrl` in `data-chat-interaction-config`). Resolve them from the linked persona with `await services.ResolveChatAssistantDisplayAsync(profile)` (namespace `CrestApps.Core.AI.Profiles`; a host without personas gets the default look).
 - Pin package versions in production (`@crestapps/ai-chat-ui@<version>`), and pin SignalR with an `integrity` hash.
 - AG-UI options in the chat config: `protocol` (`'agui'` by default, `'legacy'` for the text-only stream) and `sendPageContext` (default `true`). See `crestapps-core-ag-ui`.
@@ -256,6 +258,7 @@ window.coreAIChatManager().initialize({
 - Both hubs commit before every model call (see [Store Work During a Turn](#store-work-during-a-turn)). `AIChatHubCore` gains `CommitChangesAsync`; custom handlers that saved a `ChatInteraction` during a turn set `AICompletionContextKeys.SaveInteractionAfterTurn` instead, or they add a second interaction.
 - One AG-UI resume of a session runs at a time; a failed resume puts the paused message back on the stored message.
 - A Utility profile's reply on an AG-UI run shows in full (it used to show only the last chunk).
+- `ConfigureVisitorIdentity` takes `RemoteAddressStorageMode` (`using CrestApps.Core.Security;`) instead of the obsolete `AIVisitorRemoteAddressMode`; visitor address hashes and `ip-hash:` rate-limit keys change once on upgrade (see `crestapps-core-prompt-security`).
 
 ## Upgrading from 1.x
 

@@ -1,0 +1,110 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "const": "MailingLists",
+      "description": "Recipe step discriminator. Must be \u0027MailingLists\u0027."
+    },
+    "MailingLists": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ItemId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Optional unique identifier of the mailing list. When it matches a stored mailing list, that mailing list is updated. Otherwise a new mailing list is created under this identifier, so references to it from other entries and steps keep resolving."
+          },
+          "Name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+            "description": "The technical name, unique in the tenant: letters, digits, dashes and underscores, starting with a letter."
+          },
+          "DisplayText": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The name people see on the sign-up form and the e-mail preferences page."
+          },
+          "Description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the list sends and how often."
+          },
+          "ProviderName": {
+            "type": "string",
+            "default": "Local",
+            "description": "The provider that keeps the list, such as \u0027Local\u0027 (the site) or \u0027Mailchimp\u0027."
+          },
+          "Confirmation": {
+            "type": "string",
+            "enum": [
+              "None",
+              "Email",
+              "Provider"
+            ],
+            "default": "Email",
+            "description": "How a sign-up is confirmed: single opt-in, double opt-in by the site\u0027s e-mail, or by the provider\u0027s own e-mail."
+          },
+          "SkipConfirmationForVerifiedUsers": {
+            "type": "boolean",
+            "default": true,
+            "description": "Whether a signed-in user with a confirmed account e-mail is subscribed without a confirmation e-mail."
+          },
+          "ConfirmationLinkLifetime": {
+            "type": "string",
+            "default": "7.00:00:00",
+            "description": "How long a confirmation link works, as a time span between one hour and 30 days."
+          },
+          "ConsentText": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The consent text shown on the sign-up form and kept on each member as evidence."
+          },
+          "SendWelcomeEmail": {
+            "type": "boolean",
+            "default": true,
+            "description": "Whether a welcome e-mail is sent when a person is subscribed."
+          },
+          "IsEnabled": {
+            "type": "boolean",
+            "default": true,
+            "description": "Whether the list is offered to people: in sign-up widgets, to workflows and other modules, and on the e-mail preferences page."
+          },
+          "ShowOnPreferencesPage": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether the e-mail preferences page offers the list to every address, so a person can join it there."
+          },
+          "Properties": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": true,
+            "description": "Extension data other features attach to the mailing list, keyed by the name of the settings object (for example channel-specific routing settings). When present, it replaces the stored extension data as a whole."
+          }
+        },
+        "required": [
+          "Name",
+          "DisplayText"
+        ],
+        "additionalProperties": true
+      },
+      "description": "The mailing lists to create or update by id."
+    }
+  },
+  "required": [
+    "name",
+    "MailingLists"
+  ],
+  "additionalProperties": true
+}

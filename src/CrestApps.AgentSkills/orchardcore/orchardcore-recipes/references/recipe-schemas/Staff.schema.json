@@ -178,7 +178,7 @@
                   "Salary",
                   "PerUnit"
                 ],
-                "description": "How the person is paid."
+                "description": "How the person is paid: Hourly or Salary. PerUnit is still read and is paid as Hourly."
               },
               "currency": {
                 "type": [

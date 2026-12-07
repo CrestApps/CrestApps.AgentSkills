@@ -11,7 +11,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "description": "An email campaign to a segment.",
+        "description": "An email campaign to a segment, or to a mailing list.",
         "properties": {
           "ItemId": {
             "type": [
@@ -24,9 +24,34 @@
             "type": "string",
             "description": "The name of the campaign. Only staff see it."
           },
+          "AudienceKind": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "default": "Segment",
+            "description": "Who the campaign goes to: \u0022Segment\u0022, a segment\u0027s customers (also when empty), or \u0022MailingList\u0022, a mailing list\u0027s subscribed members, which needs the Mailing Lists feature."
+          },
           "SegmentId": {
-            "type": "string",
-            "description": "The ItemId of the segment the campaign goes to. Import the segments first."
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The ItemId of the segment the campaign goes to, when its audience is a segment. Import the segments first."
+          },
+          "MailingListId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The ItemId of the mailing list the campaign goes to, when its audience is a mailing list. Import the mailing lists first."
+          },
+          "SenderAddress": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The business\u0027s e-mail address the campaign is sent from: one of the e-mail addresses of the Email Messaging Channel. A campaign whose address the site doesn\u0027t have is imported as a draft, and its editor asks for one before it is sent."
           },
           "Subject": {
             "type": "string",
@@ -40,7 +65,6 @@
         "additionalProperties": true,
         "required": [
           "Name",
-          "SegmentId",
           "Subject",
           "Body"
         ]

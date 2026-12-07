@@ -53,7 +53,25 @@ internal sealed class StaffUniformDisplayDriver : DisplayDriver<StaffMember>
 // Startup: services.AddDisplayDriver<StaffMember, StaffUniformDisplayDriver>();
 ```
 
-Built-in cards (card title and position): `StaffMemberPerson_Edit` (**Person**, 10), `StaffMemberEmployment_Edit` (**Employment**, 20), `StaffMemberPlace_Edit` (**Place**, 30), `StaffTeams_Edit` (Teams, **Teams**, 30), `StaffMemberSkills_Edit` (Skills, **Skills**, 40), `WorkforceStaffFields_Edit` (Workforce, **Workforce shifts**, 45), `StaffMemberCapabilities_Edit` (**Capabilities**, 50), `StaffMemberPay_Edit` (Compensation, **Pay**, 60), `StaffMemberBadge_Edit` (Badges, **Badge**, 80), `PhoneStaff_Edit` (Telephony, **Phone**, 9) and `AgentStaff_Edit` (Contact Center, **Contact Center**, 8). Give your card its own title and position.
+Built-in cards (card title and position): `StaffMemberPerson_Edit` (**Person**, 10), `StaffMemberEmployment_Edit` (**Employment**, 20), `StaffMemberPlace_Edit` (**Place of Work**, 30, only when shown, see below), `StaffTeams_Edit` (Teams, **Teams**, 30), `StaffMemberSkills_Edit` (Skills, **Skills**, 40), `WorkforceStaffFields_Edit` (Workforce, **Workforce Shifts**, 45), `StaffMemberCapabilities_Edit` (**Capabilities**, 50), `StaffMemberPay_Edit` (Compensation, **Pay**, 60), `StaffMemberBadge_Edit` (Badges, **Badge**, 80), `PhoneStaff_Edit` (Telephony, **Phone**, 9) and `AgentStaff_Edit` (Contact Center, **Contact Center**, 8). Give your card its own title and position.
+
+### Show optional fields your module needs
+
+**Place of Work** and the scheduling fields (seniority date, contracted hours a week) stay hidden until a module that reads them asks, the site turns the place on (**Settings > Staff > Show where each person works**), or the person already has a value. Ask in your startup:
+
+```csharp
+[RequireFeatures(StaffConstants.Features.Staff)]
+public sealed class DeliveryStaffEditorStartup : StartupBase
+{
+    public override void ConfigureServices(IServiceCollection services)
+    {
+        // Drivers start the day from their home base.
+        services.Configure<StaffEditorOptions>(options => options.ShowPlaceOfWork = true);
+    }
+}
+```
+
+`StaffEditorOptions` (`CrestApps.OrchardCore.Staff.Models`) also has `ShowSchedulingFields` and `ShowRatesByKindOfWork`. A field that wasn't shown is never cleared on save.
 
 ## Add a Section to the Staff Profile
 
@@ -187,7 +205,7 @@ Create the table in a migration with `SchemaBuilder.CreateMapIndexTableAsync<Sta
 |---|---|
 | `Capabilities` | `name`, `displayName`, `description`, `position`, `enabled` (custom capabilities, or label and order changes to built-in ones). |
 | `Staff` | `itemId`, `userName`, `displayName`, `email`, `phone`, `employeeNumber`, `externalId`, `jobTitle`, `employmentType`, `status`, `hireDate`, `seniorityDate`, `terminationDate`, `timeZoneId`, `workLocation`, `homeBase` (`address`, `latitude`, `longitude`), `contractedHoursPerWeek`, `capabilities`, `teams` (`teamName` or `teamId`, `role`, `effectiveFrom`, `effectiveTo`), `managerId` or `managerEmployeeNumber`, `pay`. |
-| `pay` | `payBasis` (`Hourly`, `Salary`, `PerUnit`), `currency`, `rates` (`effectiveFrom`, `hourlyRate`, optional `activityCodeId`), `salaries` (`effectiveFrom`, `annualAmount`), `hourlyCost`, `commissionRate` (0 to 100). Negative amounts are refused. |
+| `pay` | `payBasis` (`Hourly` or `Salary`; `PerUnit` is still read and paid as hourly), `rates` (`effectiveFrom`, `hourlyRate`, optional `activityCodeId`), `salaries` (`effectiveFrom`, `annualAmount`), `hourlyCost`, `commissionRate` (0 to 100). Negative amounts are refused. `currency` is still accepted and kept, but nothing reads it: payroll pays in the employer's currency. |
 
 - Enums are names; dates are `yyyy-MM-dd`.
 - A field left out keeps the stored value. `capabilities` and `teams`, when given, replace the lists; the first team becomes the main team.
