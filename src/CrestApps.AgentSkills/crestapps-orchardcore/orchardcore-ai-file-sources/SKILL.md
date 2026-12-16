@@ -56,8 +56,8 @@ Add `CrestApps.OrchardCore.AI.Documents.Pdf` and `CrestApps.OrchardCore.AI.Docum
 ### Setup
 
 1. Create a knowledge base index with an embedding deployment (**Search > Indexes**).
-2. Under **Artificial Intelligence > Data Sources**, add a data source of type **File** and choose the destination index. A File data source has no connection settings and no field mapping.
-3. Under **Artificial Intelligence > File Sources**, choose **Add file source** and pick a connector (**File system**, **FTP / FTPS**, or **SFTP**).
+2. Under **Artificial intelligence > Data sources**, add a data source of type **File** and choose the destination index. A File data source has no connection settings and no field mapping.
+3. Under **Artificial intelligence > File sources**, choose **Add file source** and pick a connector (**File system**, **FTP / FTPS**, or **SFTP**).
 4. Fill the shared fields and the connector section, then save.
 5. Use **Read now** in the row's **Actions** menu to run immediately, or wait for the hourly task.
 6. Attach the File data source to an AI profile's **Knowledge** tab.
@@ -126,7 +126,7 @@ The section binds to `FileSourceOptions` through `IShellConfiguration`. `Allowed
 
 ### Admin list and permissions
 
-**Artificial Intelligence > File Sources** is an `AdminList` named `AIFileSources` with the grid columns `Name`, `Connector`, `LastRun`, `Modified`, and `Actions`; rows are the `FileSource` shape in `SummaryAdmin` and `SummaryAdminGrid` (see `orchardcore-admin-lists`). Every screen, including **Read now**, requires `ManageFileSources` (**Manage file sources**, Administrator by default). Citations of an ingested figure or chart link to a figure download endpoint guarded by `OrchardKnowledgeFigureAuthorizationHandler`.
+**Artificial intelligence > File sources** is an `AdminList` named `AIFileSources` with the grid columns `Name`, `Connector`, `LastRun`, `Modified`, and `Actions`; rows are the `FileSource` shape in `SummaryAdmin` and `SummaryAdminGrid` (see `orchardcore-admin-lists`). Every screen, including **Read now**, requires `ManageFileSources` (**Manage file sources**, Administrator by default). Citations of an ingested figure or chart link to a figure download endpoint guarded by `OrchardKnowledgeFigureAuthorizationHandler`.
 
 ### Recipes and deployment
 
@@ -158,7 +158,7 @@ source, so import data sources first.
 }
 ```
 
-The **File sources** deployment step (**Artificial Intelligence** category) exports every file source without
+The **File sources** deployment step (**Artificial intelligence** category) exports every file source without
 passwords, private keys, passphrases or tokens, which are protected with the keys of the site that stored
 them. An update that leaves a secret out keeps the stored one; after importing a new FTP or SFTP source,
 open it and enter its password or key. With **AI Chat WebAPI**, file sources are also managed through
@@ -204,7 +204,7 @@ The display driver returns `null` unless `fileSource.Source` is your connector n
 
 | Symptom | Check |
 |---|---|
-| No **File** data source to target | Create one under **Data Sources** first; the file source editor says so when none exists. |
+| No **File** data source to target | Create one under **Data sources** first; the file source editor says so when none exists. |
 | *That folder is outside the folder this tenant may read* | Use a path inside `App_Data/Sites/{TenantName}/file-sources`, without `..` or links that leave it. |
 | Source never runs | It is disabled, its interval has not elapsed, or background tasks are off for the tenant. |
 | Figures not described | No `imageInput` deployment fills the `vision` slot, or **Figures** is `Off`. |

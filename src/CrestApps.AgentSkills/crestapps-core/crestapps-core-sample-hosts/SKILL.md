@@ -62,15 +62,15 @@ Both `nlog.config` files print each line's event id and trace id (`${activity:pr
 | Page | What it shows |
 |---|---|
 | Deployment editor, **Pricing** card | One `AIDeploymentPrice` per billed unit, saved with `deployment.SetPricing(...)` |
-| **Usage Analytics** and **Audio Usage Analytics** | `AIUsageReport` and `AIAudioUsageReport` with an estimated cost column from `GetPricingByDeploymentAsync()` |
-| **Voice Library** | Voice search and cloning through `IVoiceLibraryResolver` (see `crestapps-core-speech-voices`) |
+| **Usage analytics** and **Audio usage analytics** | `AIUsageReport` and `AIAudioUsageReport` with an estimated cost column from `GetPricingByDeploymentAsync()` |
+| **Voice library** | Voice search and cloning through `IVoiceLibraryResolver` (see `crestapps-core-speech-voices`) |
 | Profile editor, speech fields | `AIProfileSpeechSettings` (speaking rate and emotion, fallback TTS deployment, pronunciation dictionary, boosted keywords, recognition languages, interruption sensitivity, backchanneling) |
 | Profile editor, data extraction | `DataExtractionEntry.FieldType` and `AllowedValues` |
 | Profile editor, **Knowledge** tab | **Remember earlier parts of long conversations** and **Let the assistant look up past conversations** next to user memory |
 | Profile editor | **Allow page tools** and **Allow consequential page tools** (`WebMcpProfileSettings`) |
-| Profile editor, **Capabilities** tab | **Tool approval** in the **AI Tools** section (**Ask for approval (recommended)** or **Allow all tools without asking**, `AIToolApprovalSettings.SetRunAllWithoutAsking`); for an agent, `AgentMetadata.AllowToolInvocation` is set when at least one tool, tool instance, MCP connection or A2A connection is picked; the **AI Agents** list leaves out the agent being edited; tool pickers show a tool as selected when a stored name is one of its aliases |
+| Profile editor, **Capabilities** tab | **Tool approval** in the **AI tools** section (**Ask for approval (recommended)** or **Allow all tools without asking**, `AIToolApprovalSettings.SetRunAllWithoutAsking`); for an agent, `AgentMetadata.AllowToolInvocation` is set when at least one tool, tool instance, MCP connection or A2A connection is picked; the **AI agents** list leaves out the agent being edited; tool pickers show a tool as selected when a stored name is one of its aliases |
 | **Settings** | a **WebMCP** card choosing the exposed tools, the chat-interaction session-memory default, and **Enable OpenTelemetry** and **Include prompts and responses in telemetry**, saved with their `Override...` flags |
-| **WebMCP Playground** | a fake store exposing tools through `document.modelContext`; over AG-UI, `store.place_order` (consequential) waits for **Allow**/**Deny**, and `wwwroot/js/agui-playground.js` shares an **Order details** card with the agent through `crestAppsAGUI.registerStateProvider` |
+| **WebMCP playground** | a fake store exposing tools through `document.modelContext`; over AG-UI, `store.place_order` (consequential) waits for **Allow**/**Deny**, and `wwwroot/js/agui-playground.js` shares an **Order details** card with the agent through `crestAppsAGUI.registerStateProvider` |
 | File source and MCP resource editors | a **Host key fingerprint** field for SFTP (`SftpConnectionMetadata.HostKeyFingerprint`) |
 
 Both `AIChatHub` samples override `AuthorizeSessionAsync` so the `Admin` policy can open any conversation from the admin Sessions page. The sample `AIMemoryEntryHandler` is gone because memory indexing is now registered by `AddAIMemory()`.

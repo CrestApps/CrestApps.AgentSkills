@@ -185,11 +185,11 @@ The **Account E-mail Domains** feature adds `AccountEmailDomainsPart.Domains` (l
 ## Billing and Party Members
 
 - **Billing profile.** `AccountBillingProfileSource` is the first `IPartyBillingProfileSource` of the `Account` party kind: the account's name and its billing location's address, from the published account (or the latest version when it was never published). Accounts B2B adds the tax number, billing e-mail and terms after it. Add your own with `services.AddPartyBillingProfileSource<T>()` in a feature that depends on Accounts.
-- **Party members.** With Account Members on, `AccountPartyMemberSource` tells `IPartyMembershipService` that an account's members act for it; only its `Admin` members get billing access (`PartyAccess.Billing`), so they see and pay what the account owes on **My Transactions** while a plain member sees only what they own.
+- **Party members.** With Account Members on, `AccountPartyMemberSource` tells `IPartyMembershipService` that an account's members act for it; only its `Admin` members get billing access (`PartyAccess.Billing`), so they see and pay what the account owes on **My transactions** while a plain member sees only what they own.
 
 ## Admin Menu and Permissions
 
-- A top-level **Accounts** item (position `after.5`, id `accounts`) opens Orchard Core's content list for every account type, with `ListContent`. It is hidden when there is no account type, or when a module sets `AccountsAdminMenuOptions.ShowAccountsMenu = false`. The CRM does this and lists accounts under **Interaction Center > Accounts**.
+- A top-level **Accounts** item (position `after.5`, id `accounts`) opens Orchard Core's content list for every account type, with `ListContent`. It is hidden when there is no account type, or when a module sets `AccountsAdminMenuOptions.ShowAccountsMenu = false`. The CRM does this and lists accounts under **Interaction center > Accounts**.
 - Accounts use Orchard Core's content permissions; the `Account` type is securable, so roles can be given rights to accounts alone.
 
 | Permission | Display name | Feature | Default role |
@@ -229,7 +229,7 @@ services.Configure<AccountsAdminMenuOptions>(options => options.ShowAccountsMenu
 
 - **Accounts deployment step** (`AccountsDeploymentStep`, category **Content**, `IncludeRecords` true by default) exports every latest account with all its parts, plus the items in the accounts' lists when `IncludeRecords` is on, as one `Accounts` step.
 - With CrestApps Recipes on, `AccountsRecipeStepSchema` and `AccountsDeploymentStepSchema` validate both (see `orchardcore-crestapps-recipes`).
-- Accounts are ordinary content items, so the `Content` step and **All Content** deployment also move them.
+- Accounts are ordinary content items, so the `Content` step and **All content** deployment also move them.
 
 A full step with members, locations and records, and a deployment plan, are in [references/accounts-examples.md](references/accounts-examples.md).
 

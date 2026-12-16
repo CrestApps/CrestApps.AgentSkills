@@ -39,7 +39,7 @@ The base address is the site's **Base URL**; the request host is never used, bec
 ## Learner and Admin Pages
 
 - **My credentials** (`/learning/credentials`, Access learning): download JSON-LD and JWT (`/learning/credentials/mine/{id}/{format}`), share link, **Show my name** / **Hide my name**.
-- **Learning > Credential Awards**: search by recipient user name, filter by credential, status and issue dates; award page with the check; **Award a credential** and **Revoke**, each with a reason.
+- **Learning > Credential awards**: search by recipient user name, filter by credential, status and issue dates; award page with the check; **Award a credential** and **Revoke**, each with a reason.
 
 ## Personal Data
 

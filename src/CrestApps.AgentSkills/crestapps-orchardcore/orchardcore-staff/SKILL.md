@@ -86,9 +86,9 @@ Helpers: `MembershipsOn(date)`, `HasCapability(name)`, `IsEmployedOn(date)` (act
 
 | Menu | Route (under `Admin/`) | Permission |
 |---|---|---|
-| **Staff > My Profile** | `Me` action of `StaffController` | `ViewOwnStaffProfile` |
-| **Staff > All Staff** (list, profile `staff/profile/{id}`, editor) | `Index` action of `StaffController` | `ViewStaff`, `ManageOwnStaff`, or a permission registered with `AddStaffScopePermissions` |
-| **Staff > Organization Chart** (Organization Chart feature) | `OrgChart` action of `StaffController` | `ViewStaff` |
+| **Staff > My profile** | `Me` action of `StaffController` | `ViewOwnStaffProfile` |
+| **Staff > All staff** (list, profile `staff/profile/{id}`, editor) | `Index` action of `StaffController` | `ViewStaff`, `ManageOwnStaff`, or a permission registered with `AddStaffScopePermissions` |
+| **Staff > Organization chart** (Organization Chart feature) | `OrgChart` action of `StaffController` | `ViewStaff` |
 | **Staff > Capabilities** | `Index` action of `StaffCapabilitiesController` | `ManageStaff` |
 | **Settings > Staff** (**Offer only staff where people are assigned work**) | site settings group of `StaffSettingsDisplayDriver` | `ManageStaff` |
 
@@ -143,7 +143,7 @@ Capabilities put people in pools: who the dispatch board offers, who takes calls
 | `DisplayDriver<StaffMember>` (`AddDisplayDriver<StaffMember, TDriver>()`) | Add a card to the staff editor, or a section to the profile for the `StaffProfileSections.DisplayType` (`DetailAdmin`) display type placed with `StaffProfileSections.Location(section, position)`. |
 | `services.AddPageSection(StaffProfileSections.PageName, name, title, icon, position)` | Register a new profile section (title as a `LocalizationSource`). Built in: `Overview` (0), `Skills` (30), `Work` (40), `Pay` (60), `History` (1000). |
 | `IStaffLifecycleObserver` (`AddStaffLifecycleObserver<T>()`) | React after a save (`StaffChangedContext`: `IsNew`, `Activated`, `Terminated`, `ManagerChanged`, `UserChanged`, `TeamsChanged`, `PreviousStatus`) or a delete. |
-| `IStaffHomeLinkProvider` (`AddStaffHomeLinkProvider<T>()`) | Add a `StaffHomeLink(Title, Url, Description, Icon, Position)` to **My Profile**. Register it in the startup of the feature that owns the page. |
+| `IStaffHomeLinkProvider` (`AddStaffHomeLinkProvider<T>()`) | Add a `StaffHomeLink(Title, Url, Description, Icon, Position)` to **My profile**. Register it in the startup of the feature that owns the page. |
 | `AddStaffScopePermissions(manageEveryone, manageOwn)` | Let holders of your module's permissions manage staff (Workforce passes `ManageAllWorkforce` and `ManageWorkers`). |
 | `ICatalogEntryHandler<StaffMember>` | Hook the manager's lifecycle, such as writing your settings before a save. |
 | `StaffPicker` view component | Pick working staff: `name`, `selectedValues`, `capability` (comma-separated), `valueType` (`staffId` or `userId`), `multiple`, `excludeId`, `buttonText`, `smallButton`, `required`. |

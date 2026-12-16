@@ -1,6 +1,6 @@
 ---
 name: orchardcore-time-zones
-description: Skill for friendly named IANA time-zone maps with the CrestApps Time Zones module in Orchard Core, and for showing dates in the local time zone. Covers the Tools > Time Zones admin list, the ManageTimeZoneMaps permission, ids validated against the tz database, the mapped ITimeZoneSelectListProvider that limits the site Default Time Zone and user time zone menus, the TimeZoneMaps recipe step, deployment export, seeded starter maps, and the CrestApps rule that every date and time is shown in the user's or site's zone, never UTC (ILocalClock, the DateTime shape, DateTime.SpecifyKind, ToUtcLenientAsync). Use this skill when requests mention Orchard Core time zones, friendly time-zone labels, time-zone maps, a missing time zone in a selector, TimeZoneMaps recipes, time-zone deployment, or dates showing in UTC. Strong matches include CrestApps.OrchardCore.TimeZones, TimeZoneMap, ITimeZoneSelectListProvider, MappedTimeZoneSelectListProvider, TimeZoneMapStep, ILocalClock and ToUtcLenientAsync.
+description: Skill for friendly named IANA time-zone maps with the CrestApps Time Zones module in Orchard Core, and for showing dates in the local time zone. Covers the Tools > Time zones admin list, the ManageTimeZoneMaps permission, ids validated against the tz database, the mapped ITimeZoneSelectListProvider that limits the site Default Time Zone and user time zone menus, the TimeZoneMaps recipe step, deployment export, seeded starter maps, and the CrestApps rule that every date and time is shown in the user's or site's zone, never UTC (ILocalClock, the DateTime shape, DateTime.SpecifyKind, ToUtcLenientAsync). Use this skill when requests mention Orchard Core time zones, friendly time-zone labels, time-zone maps, a missing time zone in a selector, TimeZoneMaps recipes, time-zone deployment, or dates showing in UTC. Strong matches include CrestApps.OrchardCore.TimeZones, TimeZoneMap, ITimeZoneSelectListProvider, MappedTimeZoneSelectListProvider, TimeZoneMapStep, ILocalClock and ToUtcLenientAsync.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -20,7 +20,7 @@ You are an Orchard Core expert. Generate accurate code, recipes, deployment guid
 - Use the module for friendly labels and curated choices, not for converting dates. Convert with Orchard Core's `ILocalClock` (see [Show Dates in the Local Time Zone](#show-dates-in-the-local-time-zone)).
 - Store the map’s `TimeZoneId` as the persisted value and use `Name` only as the editor-facing label.
 - Resolve `ITimeZoneSelectListProvider` instead of manually generating a full time-zone selector.
-- Expect the module to replace the default `ITimeZoneSelectListProvider` with `MappedTimeZoneSelectListProvider`. Once enabled, every menu built from it (including the site **Default time zone** and the user profile **Default time zone** of the **User Time Zone** feature, and the Omnichannel contact and activity screens) offers only mapped zones.
+- Expect the module to replace the default `ITimeZoneSelectListProvider` with `MappedTimeZoneSelectListProvider`. Once enabled, every menu built from it (including the site **Default time zone** and the user profile **Default time zone** of the **User time zone** feature, and the Omnichannel contact and activity screens) offers only mapped zones.
 - Keep `TimeZoneMap.Name` unique and treat it as immutable after creation. Each `TimeZoneId` can be mapped only once.
 - `TimeZoneMapHandler` validates `TimeZoneId` against the NodaTime tz database (`DateTimeZoneProviders.Tzdb`) and stores the canonical id; unknown ids are rejected.
 - Use the `TimeZoneMaps` recipe step only inside the recipe root `steps` array.
@@ -73,7 +73,7 @@ The initial migration executes an embedded `default-timezones` recipe, creating 
 
 ## Admin Management
 
-After enabling the feature, manage maps under **Tools > Time Zones**. The screen requires `TimeZonesConstants.Permissions.ManageTimeZoneMaps` (*Manage time zone maps*, declared with `LocalizationSource`), granted to **Administrator** by default. The list follows Orchard Core's `AdminList` standard (List or Grid layout per site and user; see the framework `orchardcore-admin-lists` skill) and shows each map's `TimeZoneId`, author display name and latest created or modified time as badges. Rows are the `TimeZoneMap_SummaryAdmin` shape.
+After enabling the feature, manage maps under **Tools > Time zones**. The screen requires `TimeZonesConstants.Permissions.ManageTimeZoneMaps` (*Manage time zone maps*, declared with `LocalizationSource`), granted to **Administrator** by default. The list follows Orchard Core's `AdminList` standard (List or Grid layout per site and user; see the framework `orchardcore-admin-lists` skill) and shows each map's `TimeZoneId`, author display name and latest created or modified time as badges. Rows are the `TimeZoneMap_SummaryAdmin` shape.
 
 Create one record per approved choice:
 
@@ -116,7 +116,7 @@ public sealed class ScheduleTimeZoneOptions
 
 ## Show Dates in the Local Time Zone
 
-CrestApps.OrchardCore 3.0 (#1303) made every module show dates and times in the local time zone instead of UTC: views and admin lists, reports and their CSV, Excel and PDF exports, emails, SMS, notifications, notices, timeline and audit text, and AI prompts that mention the current time. The local zone is what Orchard Core's `ILocalClock` returns: the user's own zone when **User Time Zone** (`OrchardCore.Users.TimeZone`) is on, else the site's **Default time zone** (both offered from the mapped list when this module is on). The TimeZones module itself did not change; follow the same rules in your own code.
+CrestApps.OrchardCore 3.0 (#1303) made every module show dates and times in the local time zone instead of UTC: views and admin lists, reports and their CSV, Excel and PDF exports, emails, SMS, notifications, notices, timeline and audit text, and AI prompts that mention the current time. The local zone is what Orchard Core's `ILocalClock` returns: the user's own zone when **User time zone** (`OrchardCore.Users.TimeZone`) is on, else the site's **Default time zone** (both offered from the mapped list when this module is on). The TimeZones module itself did not change; follow the same rules in your own code.
 
 | Rule | Do |
 |---|---|
@@ -189,7 +189,7 @@ The `TimeZoneMaps` recipe step creates or updates maps. It matches an existing m
 
 ## Export Maps with Deployment
 
-Enable `OrchardCore.Deployment` to register the deployment source and `TimeZoneMapDeploymentStep`. In a deployment plan, add **Time Zone Maps** (category **Infrastructure**; both labels are `LocalizationSource` values) and select all maps or a subset. The exported payload uses the same `TimeZoneMaps` recipe shape and can be imported into a destination tenant.
+Enable `OrchardCore.Deployment` to register the deployment source and `TimeZoneMapDeploymentStep`. In a deployment plan, add **Time zone maps** (category **Infrastructure**; both labels are `LocalizationSource` values) and select all maps or a subset. The exported payload uses the same `TimeZoneMaps` recipe shape and can be imported into a destination tenant.
 
 Use deployment when moving curated time-zone governance between tenants. It exports maps, not user profile choices or arbitrary schedule data.
 
@@ -224,7 +224,7 @@ Do not create a View Model as `sealed` if it is used for model binding. Domain a
 
 ## Upgrading from 2.x
 
-- The **Tools > Time Zones** list renders through Orchard Core's `AdminList` shape. A theme override of the whole list view must be redone; the List layout row is `TimeZoneMap_SummaryAdmin`, and the Grid layout is customized with `SummaryAdminGrid` placement.
+- The **Tools > Time zones** list renders through Orchard Core's `AdminList` shape. A theme override of the whole list view must be redone; the List layout row is `TimeZoneMap_SummaryAdmin`, and the Grid layout is customized with `SummaryAdminGrid` placement.
 - The `ManageTimeZoneMaps` description and the deployment step's title and category are `LocalizationSource` values, translated from PO files with the declaring type as context.
 - The create and edit pages put **Save** and **Cancel** in Orchard Core's sticky bottom action bar (`<div class="action-bar-bottom">`) instead of an `ocat-wrapper` row; a theme override of `Views/Admin/Create.cshtml` or `Edit.cshtml` must move its buttons there, ordered as Orchard Core 4.0 orders actions: **Cancel** first, the `btn-primary` **Save** last.
 

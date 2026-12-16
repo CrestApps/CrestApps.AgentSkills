@@ -76,7 +76,7 @@ Configure them at **Settings → Integrations → X (Twitter)**. `TwitterSetting
 With the `OrchardCore.Secrets` feature enabled, both secret editors offer
 **Use a secret** (suggested names `Twitter.ConsumerSecret` and
 `Twitter.AccessTokenSecret`), and saved values can be moved without retyping
-them from **Tools → Security → Migrate Secrets**. The generic `Settings` step
+them from **Tools → Security → Migrate secrets**. The generic `Settings` step
 can set the two `*SecretName` properties in `TwitterSettings` after a
 `Secrets` step created the secrets; the `TwitterSettings` step has no
 secret-name properties. See [orchardcore-secrets](../orchardcore-secrets/SKILL.md).
@@ -129,7 +129,7 @@ Orchard Core protects them before use. In 4.0 they log a
 
 ## Sign In With X
 
-Configure **Settings → Security → Authentication → Sign In with X (Twitter)**.
+Configure **Settings → Security → Authentication → Sign in with X (Twitter)**.
 The sign-in settings model exposes `CallbackPath` and `SaveTokens`; the
 consumer key and secret come from the API settings above. Set `CallbackPath`
 explicitly (for example `/signin-x`) and register the same full tenant URL as

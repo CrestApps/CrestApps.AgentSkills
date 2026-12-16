@@ -215,7 +215,7 @@ Customers API (`api/commerce/v1`): `me` and `me/addresses` (`ManageOwnCustomerPr
 | --- | --- |
 | `ManageCustomers` | Add, edit, export, erase; Customers settings; give or take credit and points; Rewards and Referrals settings. Implies `ViewCustomers` |
 | `ViewCustomers` | List and open customers |
-| `ManageOwnCustomerProfile` | **My Account** (`my-account`, a `[CustomerAdminPage]`) and storefront `account/details`, `account/addresses`; Authenticated by default |
+| `ManageOwnCustomerProfile` | **My account** (`my-account`, a `[CustomerAdminPage]`) and storefront `account/details`, `account/addresses`; Authenticated by default |
 
 **Commerce > Customers** lists customers on Orchard Core's `AdminList` with *Active*, *With an account*, *Guests*, *Businesses*, *Disabled* filters. Modules add sections to a customer's admin page with a `DisplayDriver<Customer>` for display type `DetailAdmin`, placed in `Content`.
 

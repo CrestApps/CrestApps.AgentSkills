@@ -259,7 +259,7 @@ The `Term` shape holds `TermItem` shapes (`Level`, `TermContentItem`, `Items`, `
 
 ### Admin Contents List Filters
 
-With `OrchardCore.Taxonomies.ContentsAdminList` enabled, choose which taxonomies appear as filters in the admin content list in **Settings → Taxonomy Filters**, or with a recipe:
+With `OrchardCore.Taxonomies.ContentsAdminList` enabled, choose which taxonomies appear as filters in the admin content list in **Settings → Taxonomy filters**, or with a recipe:
 
 ```json
 {
@@ -278,7 +278,7 @@ With `OrchardCore.Taxonomies.ContentsAdminList` enabled, choose which taxonomies
 
 ### Editing Terms in the Admin
 
-Taxonomies are content items edited from **Content → Content Items** (filter by the `Taxonomy` type). In the taxonomy editor each term row (`Content.TermAdmin`) puts its **Edit**, **Add** and **Delete** buttons in its `Actions` zone and renders them through `AdminListActions`, so they follow **Settings → Admin → Appearance → Actions layout** (Buttons or one ellipsis Menu) like admin list rows. An override of `Content.TermAdmin.cshtml` should add extra buttons to that zone and render `@await DisplayAsync(await Factory.CreateAdminListActionsAsync((IShape)Model))` (see `orchardcore-admin-lists`). The editor finds terms by `ContentItemId`, so give every term in a recipe a unique one (for example `"[js: uuid()]"`).
+Taxonomies are content items edited from **Content → Content items** (filter by the `Taxonomy` type). In the taxonomy editor each term row (`Content.TermAdmin`) puts its **Edit**, **Add** and **Delete** buttons in its `Actions` zone and renders them through `AdminListActions`, so they follow **Settings → Admin → Appearance → Actions layout** (Buttons or one ellipsis Menu) like admin list rows. An override of `Content.TermAdmin.cshtml` should add extra buttons to that zone and render `@await DisplayAsync(await Factory.CreateAdminListActionsAsync((IShape)Model))` (see `orchardcore-admin-lists`). The editor finds terms by `ContentItemId`, so give every term in a recipe a unique one (for example `"[js: uuid()]"`).
 
 - A term is not a content item of its own: it is stored in the content of its taxonomy. The term editor (`OrchardCore.Taxonomies` `AdminController` `Create`/`Edit`) shows **Cancel** and a **Save term** button rendered by the `TermEditorActions` shape, instead of the **Publish**/**Delete** actions of a content item; override `TermEditorActions.cshtml` to change them.
 - Saving a term of a draftable taxonomy saves a draft of the taxonomy; visitors see it only after **Publish** in the taxonomy editor. When the taxonomy has unpublished changes, the term editor shows a warning.

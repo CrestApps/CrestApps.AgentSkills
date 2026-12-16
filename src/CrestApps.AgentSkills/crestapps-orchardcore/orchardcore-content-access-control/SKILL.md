@@ -174,7 +174,7 @@ Register it with `services.AddDataMigration<MembersArticleMigrations>();`. Witho
 ### In the admin
 
 1. Enable **Content Access Control** under **Tools > Features**.
-2. Under **Design > Content Definition > Content Types**, edit the type, add the **Role Picker** part, open its settings and tick **Restrict content?**.
+2. Under **Design > Content definition > Content types**, edit the type, add the **Role Picker** part, open its settings and tick **Restrict content?**.
 3. Edit an item and pick the roles allowed to view it.
 
 ## Check access in custom code

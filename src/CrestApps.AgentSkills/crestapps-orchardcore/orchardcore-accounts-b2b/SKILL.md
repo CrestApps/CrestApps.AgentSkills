@@ -103,8 +103,8 @@ Admin **Prices by SKU** takes `SKU,price` lines (comma, semicolon or tab), at mo
 |---|---|---|
 | **Business account** page (account menu item `account-business`) | `account/business`, `POST account/business/approvals/{orderId}` | An account buyer; approvals for its admins |
 | Commerce API (`api/commerce/v1`, needs `CrestApps.OrchardCore.Checkout.Api`) | `GET account/business`, `GET account/business/approvals`, `POST account/business/approvals/{orderId}`, `PUT checkout/{id}/business`, `POST` and `DELETE checkout/{id}/account` | Bearer token, buyer |
-| **Commerce > B2B Accounts** | Content list of account types with the part, `q=b2b:true` | `ManageB2BAccounts` (the list itself needs `ListContent`) |
-| **Commerce > Price Lists** | Admin `b2b/price-lists` (`Index`, `Create`, `Edit`, `Delete`) | `ManageB2BAccounts` |
+| **Commerce > B2B accounts** | Content list of account types with the part, `q=b2b:true` | `ManageB2BAccounts` (the list itself needs `ListContent`) |
+| **Commerce > Price lists** | Admin `b2b/price-lists` (`Index`, `Create`, `Edit`, `Delete`) | `ManageB2BAccounts` |
 | Account editor **Business** tab, page **Business buying** tab | `AccountPageTabs.Business` | `ManageB2BAccounts`; choosing buyers needs `ManageAccountMembers` |
 
 The `b2b:` content list term filters any content list to accounts that buy as a business (`b2b:true`) or not (`b2b:false`). `ApiOrder` carries `accountId`, `purchaseOrderNumber`, `quote` and `approval`.
@@ -132,7 +132,7 @@ Accounts (with `B2BAccountPart`) move with the `Accounts` or `Content` steps. Pr
 }
 ```
 
-The **Price Lists** deployment step (`PriceListsDeploymentStep`, category **Commerce**, no options) exports every list in this shape. A B2B account with terms and a price list, and a deployment plan, are in [references/b2b-recipes-and-extensions.md](references/b2b-recipes-and-extensions.md).
+The **Price lists** deployment step (`PriceListsDeploymentStep`, category **Commerce**, no options) exports every list in this shape. A B2B account with terms and a price list, and a deployment plan, are in [references/b2b-recipes-and-extensions.md](references/b2b-recipes-and-extensions.md).
 
 ## Report Builder
 

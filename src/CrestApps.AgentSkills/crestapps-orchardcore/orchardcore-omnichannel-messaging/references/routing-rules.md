@@ -7,7 +7,7 @@ conversations to an agent automatically. They are part of the Omnichannel
 Messaging Workspace feature (no separate feature; it enables Teams, which picks
 the agent) and work on every messaging channel, email included.
 
-- Admin: **Messaging > Routing Rules** (`MessagingRoutingRulesAdminMenu`),
+- Admin: **Messaging > Routing rules** (`MessagingRoutingRulesAdminMenu`),
   permission `ManageMessagingRoutingRules` (`MessagingPermissions.ManageRoutingRules`,
   description "Manage messaging routing rules"), granted to Administrator and
   Supervisor. Buttons: **Add routing rule**, then **Save**.
@@ -68,7 +68,7 @@ queue-less one becomes the agent's own.
 
 ## Recipe and Deployment
 
-The **Messaging Routing Rules** deployment step exports every rule; the
+The **Messaging routing rules** deployment step exports every rule; the
 `MessagingRoutingRules` recipe step imports them, matched by `ItemId`.
 
 ```json

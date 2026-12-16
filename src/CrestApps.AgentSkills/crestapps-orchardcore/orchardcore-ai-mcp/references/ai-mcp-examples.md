@@ -125,7 +125,7 @@ Add your AI provider connection and deployment with the steps described in `orch
 }
 ```
 
-Enabling the features exposes nothing yet. Opt in the tools on the **Exposed tools** card of **Settings > Artificial Intelligence**, or in configuration:
+Enabling the features exposes nothing yet. Opt in the tools on the **Exposed tools** card of **Settings > Artificial intelligence**, or in configuration:
 
 ```json
 {

@@ -233,7 +233,7 @@ The changelog section "Shared time, business hours, teams and parties" moved the
 
 ### Business Hours
 
-Business hours are no longer a library-only block: they are the **Business Hours** module (`CrestApps.OrchardCore.BusinessHours`, schedules under **Content > Business Hours**, permission `ManageBusinessHoursSchedules`). See `orchardcore-business-hours` for the schedule model, `IOpenHoursService`, `IHoursScheduleSource`, the `BusinessHoursSchedules` recipe step, the picker and the workflow task.
+Business hours are no longer a library-only block: they are the **Business Hours** module (`CrestApps.OrchardCore.BusinessHours`, schedules under **Content > Business hours**, permission `ManageBusinessHoursSchedules`). See `orchardcore-business-hours` for the schedule model, `IOpenHoursService`, `IHoursScheduleSource`, the `BusinessHoursSchedules` recipe step, the picker and the workflow task.
 
 - Teams keeps no hours of its own. A team's time zone (`TimeZoneId`) is separate from any schedule; modules that need hours store a schedule id (ticket desks `HoursScheduleId`, service-level policies, Contact Center queues `BusinessHoursCalendarId`).
 - Contact Center calendars became Business Hours schedules with the same ids; Contact Center Business Hours (`CrestApps.OrchardCore.ContactCenter.BusinessHours`) now depends on the Business Hours feature and only gates queues, entry points, the dialer and Omnichannel sends (`IBusinessHoursService`, `OpenHoursBusinessHoursGate`).

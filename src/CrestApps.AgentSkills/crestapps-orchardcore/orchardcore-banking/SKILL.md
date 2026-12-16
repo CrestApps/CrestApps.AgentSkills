@@ -131,12 +131,12 @@ Plaid is Banking's first link provider, and a tenant's one Plaid setup that othe
 
 | Location | Feature | Permission |
 |---|---|---|
-| **Banking > Bank Accounts** | Bank Accounts | `ManageBankAccounts` |
-| **Banking > My Bank Accounts** | Bank Accounts | `ManageOwnBankAccounts` |
+| **Banking > Bank accounts** | Bank Accounts | `ManageBankAccounts` |
+| **Banking > My bank accounts** | Bank Accounts | `ManageOwnBankAccounts` |
 | **Banking > Checks** (register, **Write a check**, **Print queued checks**, **Next numbers**) | Checks | `ViewCheckRegister` (actions `ManageChecks`) |
-| **Banking > Check Layouts** | Checks | `ManageCheckLayouts` |
+| **Banking > Check layouts** | Checks | `ManageCheckLayouts` |
 | **Banking > Disbursements** | Disbursements | `ViewDisbursements` (actions `ManageDisbursements`) |
-| **Banking > Disbursement Batches** (release, download, mark paid, cancel, **Import a return file**, **Reopen after checking**) | Disbursements | `ManageDisbursements` |
+| **Banking > Disbursement batches** (release, download, mark paid, cancel, **Import a return file**, **Reopen after checking**) | Disbursements | `ManageDisbursements` |
 | **Settings > Plaid** | Plaid | `ManagePlaidSettings` |
 
 The Plaid secret itself is added under **Tools > Security > Secrets**.
@@ -161,9 +161,9 @@ Administrators get all of them by default.
 
 | Step | Entries | Deployment step | Notes |
 |---|---|---|---|
-| `BankAccounts` | `Accounts` | **Bank Accounts** (`IncludeSensitiveData` writes numbers; needs `RevealBankAccountNumbers`, each number recorded as a reveal) | Matched by `ItemId`. Numbers are read in clear text and protected with the importing site's keys. A status is kept only with numbers. `Properties` carry `BankAccountCheckSettings`. |
-| `CheckLayouts` | `Layouts` | **Check Layouts** | Matched by id then name; files are not exported. |
-| `CheckRegister` | `Checks` | **Check Register** (opt-in, needs `ViewCheckRegister`) | Imported checks are history (`IsHistorical`) with their `Numbering`, `VoidedOn` and `IsSpoiled`; an existing bank account and number is skipped; a `Queued` check is refused. |
+| `BankAccounts` | `Accounts` | **Bank accounts** (`IncludeSensitiveData` writes numbers; needs `RevealBankAccountNumbers`, each number recorded as a reveal) | Matched by `ItemId`. Numbers are read in clear text and protected with the importing site's keys. A status is kept only with numbers. `Properties` carry `BankAccountCheckSettings`. |
+| `CheckLayouts` | `Layouts` | **Check layouts** | Matched by id then name; files are not exported. |
+| `CheckRegister` | `Checks` | **Check register** (opt-in, needs `ViewCheckRegister`) | Imported checks are history (`IsHistorical`) with their `Numbering`, `VoidedOn` and `IsSpoiled`; an existing bank account and number is skipped; a `Queued` check is refused. |
 | `Disbursements` | `Disbursements` | **Disbursements** (opt-in, needs `ViewDisbursements`) | History only; an existing idempotency key is skipped. No account number is written. |
 
 ```json
@@ -242,7 +242,7 @@ There is no background task: schedule **Mark Stale Checks** and **Settle Disburs
 |---|---|
 | Disbursement refused for a bank file | The payee account is not `Verified`, has no numbers, or has another currency; the source account is not a business account (empty `Owner`) or is closed. |
 | "The key was already used" | The idempotency key's disbursement failed, was cancelled, returned or reversed: use a new key for a new attempt. |
-| Batch stuck in `Releasing` | The provider threw. Check with the bank, then **Reopen after checking** on **Banking > Disbursement Batches**. |
+| Batch stuck in `Releasing` | The provider threw. Check with the bank, then **Reopen after checking** on **Banking > Disbursement batches**. |
 | Disbursement refused for a business account | It is not a checking or savings account, or it has no routing and account numbers yet. |
 | A layout refuses to print | **Print the check line** is on and no MICR font is uploaded, the account has no routing or account number, or a number doesn't fit the check line. |
 | Can't write a check on an account | The account is a credit card, line of credit, cash or other kind (checks need checking or savings), closed or failed, or owned by another party. |

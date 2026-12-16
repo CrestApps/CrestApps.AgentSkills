@@ -17,7 +17,7 @@ You are an Orchard Core expert. Generate audit trail configurations, custom even
 
 - Enable `OrchardCore.AuditTrail` for audit event recording. Content events are recorded automatically when the Contents feature is enabled; enable `OrchardCore.Users.AuditTrail` to record user events.
 - The Audit Trail provides an immutable, auditable log of system events (content changes, user events, etc.).
-- Events are logged only for event types that are registered in `AuditTrailOptions` and enabled in **Settings** → **Audit Trail**.
+- Events are logged only for event types that are registered in `AuditTrailOptions` and enabled in **Settings** → **Audit trail**.
 - The audit trail list supports filtering by date range, category, event, user, and correlation ID, and sorting.
 - Content events show version history, diffs, and allow restoring previous versions or deleted items. Restored content items are created as drafts that must be manually published.
 - Attach `AuditTrailPart` to content types to let editors add comments to audit trail entries on save.
@@ -83,7 +83,7 @@ Override a single shape with a template such as `AuditTrailEventCategory.Summary
 
 ### Adding a Custom Admin List Filter
 
-Implement `IAuditTrailAdminListFilterProvider` for the logic, and a `DisplayDriver<AuditTrailIndexOptions>` returning `AuditTrailAdminFilters_Thumbnail__<Name>` (view `Views/Items/AuditTrailAdminFilters-<Name>.Thumbnail.cshtml`) to document it in the **Available Filters** dialog. The pattern is the same as `orchardcore-contents-admin-list-filters`.
+Implement `IAuditTrailAdminListFilterProvider` for the logic, and a `DisplayDriver<AuditTrailIndexOptions>` returning `AuditTrailAdminFilters_Thumbnail__<Name>` (view `Views/Items/AuditTrailAdminFilters-<Name>.Thumbnail.cshtml`) to document it in the **Available filters** dialog. The pattern is the same as `orchardcore-contents-admin-list-filters`.
 
 ```csharp
 using OrchardCore.AuditTrail.Indexes;
@@ -189,7 +189,7 @@ public sealed class AuditTrailMigrations : DataMigration
 
 ### Audit Trail Settings
 
-Configure at **Settings** → **Audit Trail**:
+Configure at **Settings** → **Audit trail**:
 
 | Setting | Description |
 |---------|-------------|
@@ -360,7 +360,7 @@ The Audit Trail module tracks diffs between content versions:
 
 To track specific content type events:
 
-1. Navigate to **Settings** → **Audit Trail** → **Content** tab.
+1. Navigate to **Settings** → **Audit trail** → **Content** tab.
 2. Select the content types to track.
 3. Save the settings.
 

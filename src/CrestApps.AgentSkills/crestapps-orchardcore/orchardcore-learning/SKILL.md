@@ -18,7 +18,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension c
 - Install `CrestApps.OrchardCore.Learning` and the companion module packages you need (or the `CrestApps.OrchardCore.Cms.Core.Targets` bundle, which includes all thirteen Learning modules) in the web/startup project.
 - From your own module, reference the contracts (`CrestApps.OrchardCore.Learning.Abstractions`, `...Learning.Core`, and the `*.Abstractions`/`*.Core` project of each companion), never the module projects.
 - Write enrollments through `IEnrollmentService` and progress through `ILearnerProgressService`: they take a distributed lock per enrollment, commit the whole session inside it and raise observers after the commit. Finish your own writes before calling them.
-- Every Learning admin page lives under the top-level **Learning** menu; package settings are under **Settings > Learning Packages**. Features, recipes and deployments are under **Tools**.
+- Every Learning admin page lives under the top-level **Learning** menu; package settings are under **Settings > Learning packages**. Features, recipes and deployments are under **Tools**.
 - Learner records (enrollments, submissions, statements, credential awards, runtime states) move only through opt-in deployment steps that need **Export learner records**; people are written by user name.
 - All recipe JSON must be wrapped in `{ "steps": [...] }`.
 - All C# classes must use the `sealed` modifier, except View Models.
@@ -221,12 +221,12 @@ public sealed class PartnerEnrollmentService
 |---|---|---|
 | **Learning > Courses** | The content list filtered to `Course` | `ManageOwnCourses` |
 | **Learning > Enrollments** | `/Admin/learning/enrollments` (enroll, approve, reject, status, extend, complete an item, approve completion, clear review) | `ViewEnrollments`, else `ManageOwnCourses` for own courses |
-| **Learning > Required Learning** | `/Admin/learning/required` | `ManageRequiredLearning` |
-| **Learning > Team Learning** | `/Admin/learning/team` | `ViewTeamLearning` |
-| **Learning > Authoring Assistant** | `/Admin/learning/ai/authoring` | `UseLearningAuthoringAssistant` |
+| **Learning > Required learning** | `/Admin/learning/required` | `ManageRequiredLearning` |
+| **Learning > Team learning** | `/Admin/learning/team` | `ViewTeamLearning` |
+| **Learning > Authoring assistant** | `/Admin/learning/ai/authoring` | `UseLearningAuthoringAssistant` |
 | Content > New > Learning Path | The path editor; **People** at `/Admin/learning/paths/{id}/people` | Edit the path |
 
-Companion skills add **Grading**, **Gradebook**, **Grade Scales**, **Education Credits**, **External Learning**, **Credential Definitions**, **Credential Awards**, **External Tools** and **Learning Statements** under **Learning**. Course surveys, choices and quizzes are edited in the Surveys designer, linked from the item's editor.
+Companion skills add **Grading**, **Gradebook**, **Grade scales**, **Education credits**, **External learning**, **Credential definitions**, **Credential awards**, **External tools** and **Learning statements** under **Learning**. Course surveys, choices and quizzes are edited in the Surveys designer, linked from the item's editor.
 
 | Learner page | URL |
 |---|---|
@@ -281,7 +281,7 @@ The `LearningEnrollments` step imports enrollments with progress. Users are matc
 }
 ```
 
-- The **Learning Enrollments (Learner Records)** deployment step (category **Learning**) has `CourseId` (empty for every course), `FromUtc`, `ToUtc` and `IncludeProgress`; it needs **Export learner records** and is written to the Audit Trail.
+- The **Learning enrollments (learner records)** deployment step (category **Learning**) has `CourseId` (empty for every course), `FromUtc`, `ToUtc` and `IncludeProgress`; it needs **Export learner records** and is written to the Audit Trail.
 - `LearningRequirements` (required learning rules) is in [programs](references/learning-programs.md); coursework submissions (`LearningSubmissions`) are in [activities](references/learning-activities.md).
 - Courses, lessons, categories, cohorts on a course (`LearningCohortsPart`) and learning paths move with the `Content` and `ContentDefinition` steps. With CrestApps Recipes on, every Learning step publishes a JSON schema.
 

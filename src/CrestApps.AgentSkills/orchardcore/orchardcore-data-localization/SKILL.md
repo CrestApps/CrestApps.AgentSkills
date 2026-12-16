@@ -42,7 +42,7 @@ metadata:
 
 ## Admin UI
 
-**Settings → Localization → Dynamic Translations** opens the translation
+**Settings → Localization → Dynamic translations** opens the translation
 editor: pick a culture, search, filter by category, and edit each string;
 auto-save (on by default) saves after 2 seconds of inactivity. The
 **Statistics** page shows overall, per-culture, and per-category progress
@@ -151,7 +151,7 @@ The same step also accepts the legacy `DynamicDataTranslations` step name.
 
 - **Translations** exports the `Translations` format above, with all or
   selected cultures (`IncludeAll`, `Cultures`) and optional `Categories`.
-- **Dynamic Data Translations** exports every translation as a
+- **Dynamic data translations** exports every translation as a
   `DynamicDataTranslations` step.
 
 ## Using IDataLocalizer in Razor Views

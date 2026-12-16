@@ -264,13 +264,13 @@ See `references/debugging.md` for more debugging techniques.
 
 | Task | URL Path |
 |------|----------|
-| Admin Dashboard | `/Admin` |
+| Admin dashboard | `/Admin` |
 | Features | `/Admin/Features` |
-| Content Items | `/Admin/Contents/ContentItems` |
-| Content Types | `/Admin/ContentTypes/List` |
-| Media Library | `/Admin/Media` |
-| General Settings | `/Admin/Settings/general` |
-| Admin Settings | `/Admin/Settings/admin` |
+| Content items | `/Admin/Contents/ContentItems` |
+| Content types | `/Admin/ContentTypes/List` |
+| Media library | `/Admin/Media` |
+| General settings | `/Admin/Settings/general` |
+| Admin settings | `/Admin/Settings/admin` |
 | Users | `/Admin/Users/Index` |
 | Themes | `/Admin/Themes` |
 

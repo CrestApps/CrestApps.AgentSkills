@@ -185,12 +185,12 @@ With `OrchardCore.Workflows`: **Subscription Started** (`SubscriptionStartedEven
 **Subscriptions - Sites** (default tenant only) sells whole Orchard Core sites. Attach `TenantOnboardingPart` (`RecipeName`, `FeatureProfile`) to the plan. The buyer names the site and its administrator on the **Site details** step; name, domain and prefix clashes are refused before payment. Completion records a `TenantProvisioningJob`; `TenantProvisioningBackgroundTask` (every minute) builds it under a lock with back-off, then marks it abandoned after repeated failures. The administrator password is data-protected, unprotected just before setup, and dropped at a terminal outcome.
 
 - **Settings > Subscriptions**, **Tenant onboarding** tab (`SubscriptionOnboardingSettings`, `ManageSubscriptionSettings`): `DatabaseProvider` (empty means `Sqlite`, one file per site), protected connection string (purpose `SubscriptionOnboardingConnectionString`, never sent back), `Schema`. Each site gets a table prefix from its name.
-- **Subscriptions > Site Provisioning** lists jobs; retry a waiting or failed one; **Mark as created** closes an abandoned job after creating the site by hand. Customers watch **My Sites**.
+- **Subscriptions > Site provisioning** lists jobs; retry a waiting or failed one; **Mark as created** closes an abandoned job after creating the site by hand. Customers watch **My sites**.
 - The `Tenant` entitlement disables (never deletes) the tenant when the subscription lapses and re-enables it when it resumes.
 
 ## Screens, reports, permissions
 
-- **Agreements** (admin, `ManageSubscriptions`): filter by status, cancel now or at period end, pause, resume; every action is in the agreement's history. **My Plans** and the storefront `account/subscriptions` let the owner cancel (`ManageOwnSubscriptions`), defaulting to the end of the paid period.
+- **Agreements** (admin, `ManageSubscriptions`): filter by status, cancel now or at period end, pause, resume; every action is in the agreement's history. **My plans** and the storefront `account/subscriptions` let the owner cancel (`ManageOwnSubscriptions`), defaulting to the end of the paid period.
 - Payments and refunds live in Transactions; a plan bought by card is on the payment ledger, not a transaction.
 - With Reports: **Reports > Commerce** revenue, dashboard, expiring, new trend, tax collected and product performance, read from the payment ledger and agreements, per currency (`ManageSubscriptions`). With Admin Dashboard, ready-made widgets (Subscriptions Overview, Subscription Revenue, Expiring Subscriptions, New Subscriptions Trend, Subscription Products); the **Subscription Summary** widget (`SubscriptionSummaryPart`) has **Keep for (minutes)** (30 by default, 0 recounts every visit).
 - With **Data Pipelines Core** on (Report Builder), the **Subscriptions** data source (`Subscriptions`) has `Subscriptions` and `SubscriptionLines` (`ManageSubscriptions`), and Installment Plans adds `InstallmentPlans` and `Installments` (`ManageInstallmentPlans`). Join subscriptions to customers on the user. The `SubscriptionsReportBuilderReports` recipe adds editable **New subscriptions** and **Expiring subscriptions** reports to the **Store** group. See `orchardcore-report-builder`.
@@ -206,7 +206,7 @@ With `OrchardCore.Workflows`: **Subscription Started** (`SubscriptionStartedEven
 - The default payment method moved to the Checkout settings.
 - Reports read the payment ledger and agreements and report per currency; abandoned checkouts no longer count as revenue.
 - The `/ServicePlans` page is gone; list plans with Product Listing.
-- Installment plan settings moved to **Settings > Installment Plans**.
+- Installment plan settings moved to **Settings > Installment plans**.
 - Reconnect Stripe so the webhook delivers subscription lifecycle events.
 
 ## Troubleshooting

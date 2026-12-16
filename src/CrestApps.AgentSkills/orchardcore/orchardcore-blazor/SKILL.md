@@ -431,7 +431,7 @@ Orchard Core multi-tenancy assigns each tenant a unique URL prefix. The Blazor a
 
 ### Importing Content Type and Data via Recipe
 
-Import content definitions and content items for your Blazor app through the admin UI at `Tools > Deployments > JSON Import`:
+Import content definitions and content items for your Blazor app through the admin UI at `Tools > Deployments > JSON import`:
 
 ```json
 {

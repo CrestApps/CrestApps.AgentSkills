@@ -55,7 +55,7 @@ The feature defines the **Knowledge Article** type (`KnowledgeArticle`, `Knowled
 | `Summary` | One or two sentences for lists, searches and suggestions |
 | `HelpfulCount`, `NotHelpfulCount` | Readers' answers to "Was this helpful?", used to sort the help center |
 
-Categories are terms (`KnowledgeCategory` term type) of the **Knowledge Base Categories** taxonomy the feature creates, managed as the taxonomy content item under **Content > Content Items** and nestable. `KnowledgeArticleIndex` holds the published article's title, summary, category term, published date and helpful count.
+Categories are terms (`KnowledgeCategory` term type) of the **Knowledge Base Categories** taxonomy the feature creates, managed as the taxonomy content item under **Content > Content items** and nestable. `KnowledgeArticleIndex` holds the published article's title, summary, category term, published date and helpful count.
 
 ### Who Can Read an Article
 
@@ -69,7 +69,7 @@ Administrators read every article. Content Access Control refuses every read per
 
 ## Admin Locations and Permission
 
-The module adds no admin menu. Articles and the categories taxonomy are under **Content > Content Items**; the feedback report is under **Reports**; widgets under **Design > Widgets**.
+The module adds no admin menu. Articles and the categories taxonomy are under **Content > Content items**; the feedback report is under **Reports**; widgets under **Design > Widgets**.
 
 | Permission | Display name | Default roles |
 |---|---|---|
@@ -132,8 +132,8 @@ The **Knowledge Base** recipe runs `feature`, `KnowledgeBaseZones`, a `Layers` s
 ## Feedback, Report and Data Set
 
 - Each answer is a `KnowledgeArticleFeedback` document in the `KnowledgeBase` collection (`ContentItemId`, `ContentItemVersionId`, `Title`, `CategoryId`, `Helpful`, `Comment`, `CreatedUtc`, `UserId`, `UserName`), indexed by `KnowledgeArticleFeedbackIndex` (exclusive to its document type, one record per document).
-- With Reports on, **Knowledge Base Feedback** (`knowledge-base-feedback`, category **General**, last 30 days by default) shows a summary, by article (least helpful first), by category and the newest 200 comments. Needs `ViewKnowledgeBaseFeedback`.
-- With Data Pipelines Core on, the **Knowledge Base** data source (`KnowledgeBase`) has the `KnowledgeArticleFeedback` data set. Needs `ViewKnowledgeBaseFeedback`.
+- With Reports on, **Knowledge base feedback** (`knowledge-base-feedback`, category **General**, last 30 days by default) shows a summary, by article (least helpful first), by category and the newest 200 comments. Needs `ViewKnowledgeBaseFeedback`.
+- With Data Pipelines Core on, the **Knowledge base** data source (`KnowledgeBase`) has the `KnowledgeArticleFeedback` data set. Needs `ViewKnowledgeBaseFeedback`.
 - `KnowledgeArticleFeedbackPersonalDataContributor` exports a signed-in reader's answers and, on erasure, clears `UserId`/`UserName` and scrubs the comment; counts don't change.
 
 ## AI Answers From Articles

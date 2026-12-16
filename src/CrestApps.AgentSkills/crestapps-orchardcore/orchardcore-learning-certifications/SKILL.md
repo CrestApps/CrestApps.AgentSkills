@@ -50,7 +50,7 @@ With Learning Assessments on, `AssessmentPassed` requirements and `QuizPassed` c
 
 ## Certification Paths
 
-One `CertificationPath` per Skills certification, edited in the **Earned through learning** card of the certification editor (**Content > Certification Types**). It is saved with its certification.
+One `CertificationPath` per Skills certification, edited in the **Earned through learning** card of the certification editor (**Content > Certification types**). It is saved with its certification.
 
 | Property | Meaning |
 |---|---|
@@ -74,10 +74,10 @@ Requirement kinds: `CourseCompleted` (optional minimum grade), `AssessmentPassed
 
 ## Education Credits and External Learning
 
-- `EducationCreditType` (`Name`, `Unit`, `Description`, `AllowExternalLearning`), managed in **Learning > Education Credits**.
+- `EducationCreditType` (`Name`, `Unit`, `Description`, `AllowExternalLearning`), managed in **Learning > Education credits**.
 - `EducationCreditsPart` (attachable; put on `Course` by the migration) lists `Awards` of `{ CreditTypeId, Amount, ValidityMonths }`. A completed course awards once per enrollment; a learning path with the part awards once per path progress.
 - Credits post to a quantity ledger (`IQuantityLedger`, collection `LearningCreditLedger`): account is the user, bucket the credit type.
-- External learning (`ExternalLearningSubmission`) is recorded by the learner on **My education credits** (`/learning/credits`) with optional evidence (protected area `ExternalLearningEvidence`) and reviewed under **Learning > External Learning**.
+- External learning (`ExternalLearningSubmission`) is recorded by the learner on **My education credits** (`/learning/credits`) with optional evidence (protected area `ExternalLearningEvidence`) and reviewed under **Learning > External learning**.
 - `IEducationCreditService` reads balances and awards credits; `services.AddEducationCreditObserver<T>()` hears awards, submissions and reviews. The **Record external learning** data pipeline step (`LearningRecordExternalLearning`) records rows as accepted.
 
 ## Competencies
@@ -135,11 +135,11 @@ A `CredentialDefinition` content item (type part with an `Image` media field, pl
 
 | Menu or page | Address | Permission |
 |---|---|---|
-| **Learning > Education Credits** | `/Admin/learning/credit-types` | `ManageEducationCredits` |
-| **Learning > External Learning** | `/Admin/learning/external-learning` | `ReviewExternalLearning` |
-| **Learning > Credential Definitions** | Content list filtered to `CredentialDefinition` | `ManageCredentialDefinitions` |
-| **Learning > Credential Awards** | `/Admin/learning/credential-awards` (award by hand at `/new`, revoke) | `ViewCredentialAwards`; awarding needs `AwardCredentials` |
-| Content > Certification Types | The certification editor's **Earned through learning** card | Skills permissions |
+| **Learning > Education credits** | `/Admin/learning/credit-types` | `ManageEducationCredits` |
+| **Learning > External learning** | `/Admin/learning/external-learning` | `ReviewExternalLearning` |
+| **Learning > Credential definitions** | Content list filtered to `CredentialDefinition` | `ManageCredentialDefinitions` |
+| **Learning > Credential awards** | `/Admin/learning/credential-awards` (award by hand at `/new`, revoke) | `ViewCredentialAwards`; awarding needs `AwardCredentials` |
+| Content > Certification types | The certification editor's **Earned through learning** card | Skills permissions |
 | People on a path | `/Admin/learning/certification-paths/{id}/people` | View enrollments; Manage enrollments to start or check again |
 
 Learner pages (entries of the storefront account menu when My Account is on): **My certifications** `/learning/certifications`, **My competencies** `/learning/competencies`, **My education credits** `/learning/credits`, **My credentials** `/learning/credentials` (account or user menu entry only with Learner Pages on). The course completion panel lists *Your certificate*, *Counts toward* and *Your credential* links.
@@ -190,9 +190,9 @@ Learner pages (entries of the storefront account menu when My Account is on): **
 }
 ```
 
-- `LearningCreditTypes` matches by `itemId` or name. Deployment step **Education Credit Types**.
-- `LearningCertificationPaths` matches a path to its certification by `certificationName` (wins) or `certificationId`, else by `itemId`. Write `join` and `referenceDate` as numbers: the step deserializes without a string enum converter, so a name such as `"All"` fails the row. Progress is not exported. Deployment step **Learning Certification Paths**.
-- `LearningCredentialAwards` carries `Awards` with `RecipientUserName`, `AwardedByUserName`, `RevokedByUserName`; it skips codes already on the site, rejects slots outside or held in the status lists, and keeps the signed credential as issued (it verifies only against the issuing site's keys). The **Credential Awards (Learner Records)** deployment step is opt-in and needs **Export learner records**.
+- `LearningCreditTypes` matches by `itemId` or name. Deployment step **Education credit types**.
+- `LearningCertificationPaths` matches a path to its certification by `certificationName` (wins) or `certificationId`, else by `itemId`. Write `join` and `referenceDate` as numbers: the step deserializes without a string enum converter, so a name such as `"All"` fails the row. Progress is not exported. Deployment step **Learning certification paths**.
+- `LearningCredentialAwards` carries `Awards` with `RecipientUserName`, `AwardedByUserName`, `RevokedByUserName`; it skips codes already on the site, rejects slots outside or held in the status lists, and keeps the signed credential as issued (it verifies only against the issuing site's keys). The **Credential awards (learner records)** deployment step is opt-in and needs **Export learner records**.
 - Definitions move with `ContentDefinition` and `Content`.
 
 ## Workflows, Notifications, Reports and Data

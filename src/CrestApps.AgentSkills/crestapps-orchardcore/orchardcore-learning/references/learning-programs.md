@@ -92,11 +92,11 @@ The **Required learning upkeep** task (`15 * * * *`) runs each enabled rule not 
 }
 ```
 
-Rules match by `itemId` or name (case ignored); enums are written as names. The **Required Learning** deployment step (category **Learning**) exports rules without people's states.
+Rules match by `itemId` or name (case ignored); enums are written as names. The **Required learning** deployment step (category **Learning**) exports rules without people's states.
 
 ## Team Learning
 
-**Learning > Team Learning** (`/Admin/learning/team`, `ViewTeamLearning`) lists the people who report to the signed-in user on their staff records (`IStaffHierarchy.GetReportsAsync`) with the state and due date of their required learning, never answers or attempts.
+**Learning > Team learning** (`/Admin/learning/team`, `ViewTeamLearning`) lists the people who report to the signed-in user on their staff records (`IStaffHierarchy.GetReportsAsync`) with the state and due date of their required learning, never answers or attempts.
 
 ## Pages and Permissions
 

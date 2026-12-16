@@ -21,7 +21,7 @@ The account frame is `CommerceAccountPage` (`Title`, `Content`, `Actions`); over
 
 ## Background tasks
 
-Each runs per tenant while its feature is on; manage them under **Tools > Background Tasks**.
+Each runs per tenant while its feature is on; manage them under **Tools > Background tasks**.
 
 | Task | Feature | Schedule |
 | --- | --- | --- |

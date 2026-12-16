@@ -123,7 +123,7 @@ An agent called by another agent never delegates further, so delegation is one l
 
 ### Ready-made agent templates
 
-The module ships **Agent** profile templates (category **Site management**) on the **New AI Profile** picker,
+The module ships **Agent** profile templates (category **Site management**) on the **New AI profile** picker,
 greyed out until their features are enabled. Each sets `ProfileType: Agent`, `AgentAvailability: OnDemand` and
 `AllowToolInvocation: true` and lists its tools in `ToolNames`:
 

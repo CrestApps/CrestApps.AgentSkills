@@ -47,7 +47,7 @@ Pipeline behavior:
 | Media Library uploads (`api/media` upload endpoint, used by the admin Media Gallery and media fields) | Calls `IMediaFileStore.CreateFileFromStreamAsync(fileCreationService, ...)` for each file after the extension and folder permission checks. A rejection is returned as the file's `Error`. |
 | `media` recipe step | Stores each file through the same overload, so files imported by recipes and deployment packages are checked. |
 | XML-RPC `metaWeblog.newMediaObject` (`OrchardCore.RemotePublishing`) | Stores the file through the same overload. |
-| Deployment package import (**Tools → Deployments → Package Import**) | Runs `CreateAsync()` on the uploaded `.zip` or `.json` before copying it to a temporary archive. A rejection shows an error notification. `CreatedAsync()` is not called because the package is never stored permanently. |
+| Deployment package import (**Tools → Deployments → Package import**) | Runs `CreateAsync()` on the uploaded `.zip` or `.json` before copying it to a temporary archive. A rejection shows an error notification. `CreatedAsync()` is not called because the package is never stored permanently. |
 | Remote deployment import endpoint (`OrchardCore.Deployment.Remote`) | Same as the package import; a rejection returns `400 Bad Request` with the error message. |
 | TUS resumable uploads (`OrchardCore.Media.Tus`) | On completion the file is moved with the plain `IMediaFileStore.CreateFileFromStreamAsync(path, stream)`, so it does not run this pipeline in the current source. Check the Orchard Core version you target before relying on TUS uploads being scanned. |
 

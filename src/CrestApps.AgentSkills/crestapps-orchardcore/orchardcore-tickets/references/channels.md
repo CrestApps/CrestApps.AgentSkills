@@ -66,7 +66,7 @@ Files travel as base64 under the Attachments policy (the Attachments feature mus
 
 A separate module; depends on Tickets and Contact Center Work Distribution (`CrestApps.OrchardCore.ContactCenter.Queues`).
 
-- A desk's editor gets **Contact Center queue** (`TicketDeskQueueDisplayDriver`), stored as `TicketDeskQueueSettings { QueueId }` in the desk's `Properties`.
+- A desk's editor gets **Contact center queue** (`TicketDeskQueueDisplayDriver`), stored as `TicketDeskQueueSettings { QueueId }` in the desk's `Properties`.
 - `TicketQueueRouter` (an `ITicketObserver`): a new ticket on that desk with no assignee and not waiting for approval becomes an `ActivityKind.Task` activity (source `Api`, number and subject as instructions, `TicketActivityLink { TicketId }`) enqueued with the ticket's priority through `IActivityQueueService.EnqueueAsync`. The ticket links to it (`OmnichannelActivity:{id}`, record kind `TicketsContactCenterConstants.ActivityRecordKind`).
 - `TicketOfferAcceptedHandler` (an `IContactCenterEventHandler`, `HandlerId` `Tickets/ContactCenterOfferAccepted/v1`, naturally idempotent) gives the ticket to the agent who accepts the offer (`QueueItemAssigned`), unless someone already has it.
 - Assigning by hand, solving, closing, merging or deleting before an agent takes it withdraws the queued work (`IQueuedWorkWithdrawalService`); work an agent already took stays theirs.

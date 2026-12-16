@@ -14,7 +14,7 @@ The A2A Client feature lets Orchard Core AI experiences call agents hosted on ot
 ## Guidelines
 
 - Feature ID `CrestApps.OrchardCore.AI.A2A`, from the `CrestApps.OrchardCore.AI.A2A` package (install it in the web/startup project). It depends on `CrestApps.OrchardCore.AI` and `CrestApps.OrchardCore.Resources`.
-- Connections are managed under **Artificial Intelligence > Agent to Agent Hosts** (permission `ManageA2AConnections`, granted to Administrator by default).
+- Connections are managed under **Artificial intelligence > Agent to Agent hosts** (permission `ManageA2AConnections`, granted to Administrator by default).
 - A connection points at the base URL of an A2A host. The agent card is resolved from `/.well-known/agent-card.json` and cached for 15 minutes.
 - Agent endpoints are read from the card's A2A 1.0 `supportedInterfaces`. Older cards that only publish a top-level `url` are still handled.
 - Each remote agent skill becomes a tool the model can call. Keep remote descriptions accurate, because they drive tool selection.
@@ -39,7 +39,7 @@ The A2A Client feature lets Orchard Core AI experiences call agents hosted on ot
 
 ## Add a connection
 
-1. Open **Artificial Intelligence > Agent to Agent Hosts** and click **Add connection**.
+1. Open **Artificial intelligence > Agent to Agent hosts** and click **Add connection**.
 2. Enter a **Title**, the host **Endpoint** (for example `https://agents.example.com`), and an **Authentication** method.
 3. Save. The list (`AdminList` name `A2AConnections`, see `orchardcore-admin-lists`) shows each connection with its endpoint.
 

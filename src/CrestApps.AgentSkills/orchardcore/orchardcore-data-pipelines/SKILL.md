@@ -9,7 +9,7 @@ metadata:
 
 # Orchard Core Data Pipelines
 
-The Data Pipelines module ships with Orchard Core 4.0. Administrators design pipelines under **Tools > Data Pipelines** that read data, transform it and deliver it, without code: for example, read the orders of the last 30 days, join their customers, compute totals, write an Excel workbook and upload it to an SFTP server every night, or import a CSV file of the media library as content items.
+The Data Pipelines module ships with Orchard Core 4.0. Administrators design pipelines under **Tools > Data pipelines** that read data, transform it and deliver it, without code: for example, read the orders of the last 30 days, join their customers, compute totals, write an Excel workbook and upload it to an SFTP server every night, or import a CSV file of the media library as content items.
 
 Related skills:
 
@@ -66,7 +66,7 @@ Steps and data sources light up when the feature that owns them is enabled:
 
 ## Designing pipelines
 
-**Tools > Data Pipelines** has two pages: **Pipelines** (search by name; shows the published version, unpublished changes, disabled state and last run status; **Edit** opens the designer; **Actions** runs now, opens run history, starts over or deletes; **Add Pipeline** creates one from a name and description) and **Run History**.
+**Tools > Data pipelines** has two pages: **Pipelines** (search by name; shows the published version, unpublished changes, disabled state and last run status; **Edit** opens the designer; **Actions** runs now, opens run history, starts over or deletes; **Add pipeline** creates one from a name and description) and **Run history**.
 
 The designer has:
 
@@ -213,7 +213,7 @@ Use a workflow: a **Timer Event** (cron) followed by **Run Data Pipeline Task**.
 
 ### Run history
 
-**Tools > Data Pipelines > Run History** lists runs, most recent first: status (queued, running, succeeded, failed, cancelled), version, queued time, duration, trigger and user; search by pipeline name and filter by status. **Run history** in a pipeline's **Actions** menu lists that pipeline's runs. A run page shows queued/started/ended times and the error, each step with status, rows and files read and written and warnings, the deliveries, and the log (last 200 messages). `RunDataPipelines` can cancel a queued run (at once) or a running one (at its next batch). Runs are deleted `RunRetentionDays` (30) after they end.
+**Tools > Data pipelines > Run history** lists runs, most recent first: status (queued, running, succeeded, failed, cancelled), version, queued time, duration, trigger and user; search by pipeline name and filter by status. **Run history** in a pipeline's **Actions** menu lists that pipeline's runs. A run page shows queued/started/ended times and the error, each step with status, rows and files read and written and warnings, the deliveries, and the log (last 200 messages). `RunDataPipelines` can cancel a queued run (at once) or a running one (at its next batch). Runs are deleted `RunRetentionDays` (30) after they end.
 
 ## Workflows
 
@@ -243,7 +243,7 @@ The run, the last result of both activities, has `RunId`, `PipelineId`, `Pipelin
 | `ManageDataPipelines` | Create, design, preview, publish, delete. Security critical (published pipelines run as their publisher). Implies the two below. |
 | `RunDataPipelines` | Run published pipelines and cancel runs. Implies `ViewDataPipelines`. |
 | `ViewDataPipelines` | List pipelines, view them and their versions in a read-only designer, view runs. |
-| `ManageSharedLinks` | Manage **Tools > Shared Links** (Data Pipelines Core). |
+| `ManageSharedLinks` | Manage **Tools > Shared links** (Data Pipelines Core). |
 
 The pipeline permissions are on `OrchardCore.DataPipelines.DataPipelinePermissions`, `ManageSharedLinks` on `OrchardCore.DataPipelines.SharedLinks.SharedLinkPermissions`. The Administrator role has them by default.
 
@@ -260,7 +260,7 @@ Passwords, private keys, passphrases, tokens and API keys of steps are encrypted
 - a link works until it expires, reaches its maximum uses (counted with one atomic database update per use), or is revoked;
 - a wrong token is answered as if the link didn't exist.
 
-**Tools > Shared Links** lists the links of every module (search by name or by what shared them) with kind, recipients, expiry and use count; links can be revoked or deleted with their resource. A link is deleted with its resource a day after it stops working. For **Share a download link**, a copy of each file is kept in the tenant's `App_Data` folder (outside the media library), and the run warns about recipients who couldn't be emailed (for example, without an email address).
+**Tools > Shared links** lists the links of every module (search by name or by what shared them) with kind, recipients, expiry and use count; links can be revoked or deleted with their resource. A link is deleted with its resource a day after it stops working. For **Share a download link**, a copy of each file is kept in the tenant's `App_Data` folder (outside the media library), and the run warns about recipients who couldn't be emailed (for example, without an email address).
 
 ### SFTP host keys
 
@@ -289,7 +289,7 @@ Media library files are served to anyone with the URL unless Secure Media restri
 
 ## Recipes and deployment
 
-The **Data Pipelines** deployment step (**Data** category) exports pipelines with their published definition, or their draft when never published: **Include all the data pipelines** (default, includes pipelines created later) or the checked pipelines. Secrets (settings whose names start with `Protected`), runs, run history and shared links are not exported.
+The **Data pipelines** deployment step (**Data** category) exports pipelines with their published definition, or their draft when never published: **Include all the data pipelines** (default, includes pipelines created later) or the checked pipelines. Secrets (settings whose names start with `Protected`), runs, run history and shared links are not exported.
 
 The `DataPipelines` recipe step imports pipelines. Step settings are in `Properties` under the settings type name, as an export shows them:
 

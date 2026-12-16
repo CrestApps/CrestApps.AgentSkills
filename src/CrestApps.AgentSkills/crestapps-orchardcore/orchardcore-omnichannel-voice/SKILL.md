@@ -131,7 +131,7 @@ and the handoff rules. A silent inbound caller is never treated as voicemail.
   only on English calls; otherwise the caller hears only the model.
 - **Session loss**: a dropped realtime session is reopened with the transcript
   up to two times, then handed off if allowed, otherwise an apology ends the
-  call. The activity takes the **Try Again** disposition and terminal reason
+  call. The activity takes the **Try again** disposition and terminal reason
   `ai_session_lost`. An unexpected error before the session has sent anything
   else (a refused set-up, such as a voice the provider lacks) counts as lost.
 - **Language**: a live session transcribes the caller in the AI persona's
@@ -141,8 +141,8 @@ and the handoff rules. A silent inbound caller is never treated as voicemail.
 - **Conclusion**: the `voice-conclusion-analysis` prompt writes the summary and
   picks a disposition only from the subject's wired dispositions, based on what
   the customer said. A call nobody spoke on gets the *No answer* outcome; an
-  undecided call gets the **Try Again** disposition, then *Disconnected*.
-  `DispositionedBy` is `AIAgent`. A **New Activity** action still runs when the
+  undecided call gets the **Try again** disposition, then *Disconnected*.
+  `DispositionedBy` is `AIAgent`. A **New activity** action still runs when the
   caller matched no contact, and the follow-up takes the call summary as its
   instructions.
 - **Tools know the call**: on a live session the call's identity is put in

@@ -35,7 +35,7 @@ With `OrchardCore.AdminDashboard` enabled, the trail reads _Dashboard › Record
     };
 }
 
-<breadcrumb name="WidgetsEdit" title="@T["Edit Widget"]">
+<breadcrumb name="WidgetsEdit" title="@T["Edit widget"]">
     <breadcrumb-item id="Contents" action="List" controller="Admin" area="OrchardCore.Contents"
                      route-values="@routeValues">@T["Widgets"]</breadcrumb-item>
 </breadcrumb>
@@ -47,7 +47,7 @@ Place a trail above a page that keeps its own heading:
 
 ```razor
 <zone Name="Breadcrumbs">
-    <breadcrumb name="ReportsDetail" title="@T["Monthly Report"]" heading="" page-title="false">
+    <breadcrumb name="ReportsDetail" title="@T["Monthly report"]" heading="" page-title="false">
         <breadcrumb-item id="Reports" action="Index" controller="Reports" area="My.Module">@T["Reports"]</breadcrumb-item>
     </breadcrumb>
 </zone>

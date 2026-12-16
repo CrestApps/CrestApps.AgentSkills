@@ -61,16 +61,16 @@ Payroll adds a top-level **Payroll** group (`PayrollAdminMenu`, `PaySetupAdminMe
 
 | Location | Shown with |
 |---|---|
-| **Payroll > Pay Runs** | `ViewPayRuns` (any employer) |
+| **Payroll > Pay runs** | `ViewPayRuns` (any employer) |
 | **Payroll > Garnishments** | `ManageGarnishments` (Garnishments feature) |
-| **Payroll > Liabilities and Filings > Liabilities / Filings / Year End** | `ManagePayrollFilings` |
+| **Payroll > Liabilities and filings > Liabilities / Filings / Year end** | `ManagePayrollFilings` |
 | **Payroll > Management > Company** (without Multiple Employers) or **Payroll > Management > Employers** (with it) | `ManagePayrollSettings` |
-| **Payroll > Management > Pay Schedules / Pay Codes** | `ManagePaySetup` |
+| **Payroll > Management > Pay schedules / Pay codes** | `ManagePaySetup` |
 | **Settings > Payroll** (group `payroll`) | `ManagePayrollSettings` |
-| **Commerce > Taxation > Income Tax Rules** | `ManageIncomeTaxRules` (Taxation) |
-| **Commerce > Taxation > Tax Forms** | `ManageTaxForms` (Taxation's Tax Forms, where Payroll's forms are edited) |
+| **Commerce > Taxation > Income tax rules** | `ManageIncomeTaxRules` (Taxation) |
+| **Commerce > Taxation > Tax forms** | `ManageTaxForms` (Taxation's Tax Forms, where Payroll's forms are edited) |
 
-There is no employees list: a person's pay profiles are the **Payroll** card in the **Pay** section of their staff profile (**Staff > All Staff**). My Pay is linked from **Staff > My Profile** and at `~/Admin/my-pay`.
+There is no employees list: a person's pay profiles are the **Payroll** card in the **Pay** section of their staff profile (**Staff > All staff**). My Pay is linked from **Staff > My profile** and at `~/Admin/my-pay`.
 
 ## Permissions
 
@@ -140,13 +140,13 @@ The Payroll feature is the company's own payroll. `IPayrollCompanyService.GetCom
 | `VoidStatementAsync(statement, user, reason)` | Stops payments, adds a reversing statement, releases inputs |
 | `ReissuePaymentAsync(statement, index, user, reason)` | Stops a payment and pays it again |
 
-A run saved without a title is named by `PayRunTitleHandler` (`PayRunTitles.Build`) from its type, period or pay date, schedule and people, such as "Pay for Nov 16 – Nov 29, 2026 (Weekly)" or "Final pay for Jane Doe, paid Dec 5, 2026"; a run from before titles shows as `Pay run {number}`. `PayRunPeopleHandler` refuses a run that names someone with no pay profile with its employer. **Payroll > Pay Runs** lists runs by title with the number as a badge.
+A run saved without a title is named by `PayRunTitleHandler` (`PayRunTitles.Build`) from its type, period or pay date, schedule and people, such as "Pay for Nov 16 – Nov 29, 2026 (Weekly)" or "Final pay for Jane Doe, paid Dec 5, 2026"; a run from before titles shows as `Pay run {number}`. `PayRunPeopleHandler` refuses a run that names someone with no pay profile with its employer. **Payroll > Pay runs** lists runs by title with the number as a badge.
 
 With Banking's **Direct Deposit** on, net pay goes out as an ACH `Disbursement` from the employer's funding account (idempotency key `payroll:{statementId}:{index}`); with **Checks** on, as a paycheck whose voucher prints the statement in sections (earnings, taxes and deductions, net pay and its split). A deposit row without Direct Deposit is paid by check. The calculation steps, pay inputs, accumulators, retro pay, tips and gross-up are in [references/pay-engine.md](references/pay-engine.md).
 
 ## Income tax
 
-The taxes step maps each statement to Taxation's `IncomeTaxRequest` (registrations with their rates on the pay date and categories; home jurisdictions from `IPayrollHomeJurisdictionResolver`: the country, `{Country}-{Region}` and `{Country}-{Region}-{CITY}` such as `US-MI-DETROIT`, plus every Taxation jurisdiction the home address matches; work jurisdictions from the work site team, else the employer's `WorkJurisdictions`; elections, periods per year, regular and supplemental wages per income tax category from the pay codes' tax treatment, year-to-date totals) and maps `IncomeTaxLine`s back to tax lines. **Settings > Payroll** names the provider (`PayrollSettings.TaxProvider`); empty uses the only provider, or the only one besides the built-in income tax rules (`TaxTables`). With several engines and none named, nothing is withheld until one is chosen. Contractors have nothing withheld except backup withholding (`IncomeTaxCategories.ContractorWithholding`). Rules live under **Commerce > Taxation > Income Tax Rules**; Payroll never owns a rule. Run the `IncomeTaxUnitedStatesFederal2026` or `IncomeTaxCanada2026` recipe for the federal rules. A state that withholds by its guide's annualized method uses United States Income Tax's **State income tax (withholding certificate)** rule, with each person's state certificate as the state's election; a city tax is a flat rate rule with residency and an exclusive group (see `orchardcore-taxation`).
+The taxes step maps each statement to Taxation's `IncomeTaxRequest` (registrations with their rates on the pay date and categories; home jurisdictions from `IPayrollHomeJurisdictionResolver`: the country, `{Country}-{Region}` and `{Country}-{Region}-{CITY}` such as `US-MI-DETROIT`, plus every Taxation jurisdiction the home address matches; work jurisdictions from the work site team, else the employer's `WorkJurisdictions`; elections, periods per year, regular and supplemental wages per income tax category from the pay codes' tax treatment, year-to-date totals) and maps `IncomeTaxLine`s back to tax lines. **Settings > Payroll** names the provider (`PayrollSettings.TaxProvider`); empty uses the only provider, or the only one besides the built-in income tax rules (`TaxTables`). With several engines and none named, nothing is withheld until one is chosen. Contractors have nothing withheld except backup withholding (`IncomeTaxCategories.ContractorWithholding`). Rules live under **Commerce > Taxation > Income tax rules**; Payroll never owns a rule. Run the `IncomeTaxUnitedStatesFederal2026` or `IncomeTaxCanada2026` recipe for the federal rules. A state that withholds by its guide's annualized method uses United States Income Tax's **State income tax (withholding certificate)** rule, with each person's state certificate as the state's election; a city tax is a flat rate rule with residency and an exclusive group (see `orchardcore-taxation`).
 
 ## Settings
 
@@ -185,7 +185,7 @@ The taxes step maps each statement to Taxation's `IncomeTaxRequest` (registratio
 | `PayrollFilings` | `Filings` | id |
 | `PayrollPayHistory` | `Statements` | imports final statements into a historical run |
 
-Each has a deployment step (**Pay Schedules**, **Pay Codes**, **Employers**, **Pay Profiles**, **Garnishment Orders**, **Tax Deposits and Filings**, **Pay History**). The sensitive ones fail closed without a user and write tax ids, case numbers or people's wage statements only when asked and permitted. Payroll's tax forms travel with Taxation's `TaxForms` step. Full samples, the shipped recipes (`PayrollSample`, `PayrollSampleRoles`, `PayrollScheduledRun`, `PayrollPayInputsExport`, `PayrollJournalExport`, `PayrollW2Efw2`, `PayrollT4Xml`, `PayrollUnitedStatesTaxForms`, `PayrollCanadaTaxForms`), `IPayHistoryImporter` and the data pipeline steps are in [references/payroll-recipes.md](references/payroll-recipes.md).
+Each has a deployment step (**Pay schedules**, **Pay codes**, **Employers**, **Pay profiles**, **Garnishment orders**, **Tax deposits and filings**, **Pay history**). The sensitive ones fail closed without a user and write tax ids, case numbers or people's wage statements only when asked and permitted. Payroll's tax forms travel with Taxation's `TaxForms` step. Full samples, the shipped recipes (`PayrollSample`, `PayrollSampleRoles`, `PayrollScheduledRun`, `PayrollPayInputsExport`, `PayrollJournalExport`, `PayrollW2Efw2`, `PayrollT4Xml`, `PayrollUnitedStatesTaxForms`, `PayrollCanadaTaxForms`), `IPayHistoryImporter` and the data pipeline steps are in [references/payroll-recipes.md](references/payroll-recipes.md).
 
 ### Index tables
 
@@ -263,7 +263,7 @@ Built-in sources: Workforce's locked timesheets, Workforce Time Off payouts (`Ti
 - **Webhooks**: `payroll.payrun.approved`, `payroll.payrun.processed`, `payroll.statement.issued`, `payroll.statement.voided` (no amounts).
 - **Data source** `Payroll` (Data Pipelines Core): Pay inputs (`PayInputs`), Employees (`PayrollEmployees`), Pay runs, Pay statements, Earnings, Deductions, Taxes, Employer contributions, Payments of net pay, Year-to-date balances, Journal entries, Tax liabilities, Garnishments, and with the filings features W-2 wage records and T4 slips. Readers see only the employers in their `ViewPayrollReports` or `ExportPayrollData` scope.
 - **Reports** (with Reports on): Payroll Register, Payroll Summary, Cash Requirement, Deductions and Contributions, Labor Distribution, Year-to-date Earnings; dashboard widgets Payroll Cash Requirement and Payroll Summary.
-- **Calendars**: the `Payroll.PayDates` source. **Audit Trail**: category **Payroll**. **Personal data**: profiles and final statements are exported, never anonymized.
+- **Calendars**: the `Payroll.PayDates` source. **Audit trail**: category **Payroll**. **Personal data**: profiles and final statements are exported, never anonymized.
 
 Filings, Payroll's tax forms, year end, garnishments, My Pay and the AI tools are in [references/filings-garnishments-and-self-service.md](references/filings-garnishments-and-self-service.md).
 

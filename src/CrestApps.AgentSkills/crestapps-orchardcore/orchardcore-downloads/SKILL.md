@@ -38,7 +38,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension g
 | Order seams | `DownloadOrderEventHandler` (`OrderLineGrantHandlerBase<DigitalFilesPart>`), `IOrderEmailSectionProvider`, `OrderDownloadsDisplayDriver` |
 | Permission | `ManageDigitalDownloads` ("Manage digital files and downloads"; Administrator, Store manager), also guards the settings group |
 | Recipe step | `DigitalFiles` (needs `OrchardCore.Recipes.Core`) |
-| Report | **Downloads** under **Reports > Commerce** and the **Digital Downloads** dashboard widget (with `CrestApps.OrchardCore.Reports`) |
+| Report | **Downloads** under **Reports > Commerce** and the **Digital downloads** dashboard widget (with `CrestApps.OrchardCore.Reports`) |
 | Report Builder | **Downloads** data source (`Downloads`) with `DownloadEntitlements` (`ManageDigitalDownloads`; file store ids and links never exposed); recipe `DownloadsReportBuilderReports` adds an editable copy to the **Store** group |
 | Sample recipe | Digital downloads sample: a Digital Product type, two ebooks with PDFs, an Ebooks listing, coupons WELCOME10 and EBOOKS5 |
 

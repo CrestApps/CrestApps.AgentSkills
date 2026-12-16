@@ -503,7 +503,7 @@ Use the `OrchardCore.OpenApi` module (Orchard Core 4.0) to browse the endpoints 
 
 ### Importing Content via Recipe
 
-Create content items by importing a recipe through the admin UI at `Tools > Deployments > JSON Import`:
+Create content items by importing a recipe through the admin UI at `Tools > Deployments > JSON import`:
 
 ```json
 {

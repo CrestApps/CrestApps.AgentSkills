@@ -287,7 +287,7 @@ public sealed class AdminMenu : AdminNavigationProvider
     {
         builder
             .Add(S["Settings"], settings => settings
-                .Add(S["Social Media"], S["Social Media"].PrefixPosition(), entry => entry
+                .Add(S["Social media"], S["Social media"].PrefixPosition(), entry => entry
                     .Id("socialMediaSettings")
                     .Action("Index", "Admin", s_routeValues)
                     .Permission(SocialMediaPermissions.ManageSocialMediaSettings)
@@ -565,7 +565,7 @@ The `Settings` step sets built-in properties; any other key is stored as a secti
 }
 ```
 
-Use the **Site Settings** deployment step to export the built-in settings, and `AddSiteSettingsPropertyDeploymentStep<TSettings, TLocalizer>()` to export one section into the same `Settings` step.
+Use the **Site settings** deployment step to export the built-in settings, and `AddSiteSettingsPropertyDeploymentStep<TSettings, TLocalizer>()` to export one section into the same `Settings` step.
 
 ### Upgrading from 3.x
 

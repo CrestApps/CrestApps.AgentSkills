@@ -192,7 +192,7 @@ profile.AlterSettings<AIToolApprovalSettings>(settings => settings.SetRunAllWith
 - The floor is never lowered: a tool with an explicit `.RequireApproval()` (`AIToolDefinitionEntry.RequiresApprovalExplicit`) or a consequential WebMCP page tool always asks.
 - Inside an agent the stricter side wins: `ToolApprovalPolicy.ForAgent(callerPolicy, agentPolicy)` keeps only the kinds both allow, and a caller with no profile (an MCP client) allows nothing.
 - `AIProfileCompletionContextBuilderHandler` resolves the settings into a `ToolApprovalPolicy` under `AICompletionContextKeys.ToolApprovalPolicy` (`GetToolApprovalPolicy()`, `SetToolApprovalPolicy()`), passed to the materializer as `ToolMaterializationOptions.ApprovalPolicy`. Access checks are unchanged, and `ExposeAllTools` and post-session tasks ignore it.
-- The sample profile editors show it as **Tool approval** in the **AI Tools** section of the **Capabilities** tab, with **Ask for approval (recommended)** and **Allow all tools without asking**.
+- The sample profile editors show it as **Tool approval** in the **AI tools** section of the **Capabilities** tab, with **Ask for approval (recommended)** and **Allow all tools without asking**.
 
 ## Renaming a Tool
 

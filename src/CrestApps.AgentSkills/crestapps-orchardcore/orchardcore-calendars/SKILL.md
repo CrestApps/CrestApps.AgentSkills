@@ -31,7 +31,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes, API calls and 
 | Feature | ID | Depends on | Adds |
 |---|---|---|---|
 | Calendars | `CrestApps.OrchardCore.Calendars` | `OrchardCore.Users`, `OrchardCore.Roles`, `CrestApps.OrchardCore.Resources` | Calendars, events, the `General` and `Personal` types, the calendar view, editors, permissions, recipe and deployment |
-| Team Calendars | `CrestApps.OrchardCore.Calendars.Teams` | Calendars | The `Team` type and **Team Availability** |
+| Team Calendars | `CrestApps.OrchardCore.Calendars.Teams` | Calendars | The `Team` type and **Team availability** |
 | Resource Calendars | `CrestApps.OrchardCore.Calendars.Resources` | Calendars | The `Room` and `Equipment` types (location, seats, amenities); rooms and equipment invited to events |
 | Office Calendars | `CrestApps.OrchardCore.Calendars.Office` | Calendars | The `Office` type: in office, desk bookings up to the desk count, visitors, office closed |
 | Calendar Reminders | `CrestApps.OrchardCore.Calendars.Reminders` | Calendars | On-screen reminders until dismissed; once-per-occurrence "starting soon" and "completed" moments |
@@ -77,9 +77,9 @@ You are an Orchard Core expert. Generate accurate setup, recipes, API calls and 
 | Menu | Route | Permission |
 |---|---|---|
 | **Calendars > Calendar** | `calendar` (`?date=&view=&calendars=`, or `?schedule=everyone` / comma-separated user ids for whose schedule) | `AccessCalendars` (`ListCalendarEvents` for others' schedules) |
-| **Calendars > Manage Calendars** | `calendars`, `calendars/create/{type}`, `calendars/edit/{id}` | `AccessCalendars` (creating needs `CreateCalendars`; editing needs Manage on the calendar) |
+| **Calendars > Manage calendars** | `calendars`, `calendars/create/{type}`, `calendars/edit/{id}` | `AccessCalendars` (creating needs `CreateCalendars`; editing needs Manage on the calendar) |
 | **Calendars > Categories** | `calendar-categories` | `AccessCalendars` (shared categories need `ManageAllCalendars`) |
-| **Calendars > Team Availability** | `calendar/availability` (Team Calendars) | `AccessCalendars` |
+| **Calendars > Team availability** | `calendar/availability` (Team Calendars) | `AccessCalendars` |
 | Event editor | `calendar/events/choose`, `create`, `edit/{id}` (+ `cancel`, `delete`, `confirm`, `respond`); `modal=true` returns a partial and `{ "succeeded", "message" }` | per-calendar **Write** |
 | Feed and files | `calendars/{id}/feed` (Manage), `calendars/{id}/export` (Read), `calendars/{id}/import` (Write) (Calendar Feeds) | per-calendar level |
 

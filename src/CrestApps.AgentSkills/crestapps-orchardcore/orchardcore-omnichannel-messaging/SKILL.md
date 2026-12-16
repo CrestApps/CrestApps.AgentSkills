@@ -51,8 +51,8 @@ through its contracts instead of changing the workspace.
 
 All are in the **Contact Center** category. Admin menus: **Messaging >
 Inbox**, **Messaging > Broadcasts**, **Messaging > Templates**, **Messaging >
-Routing Rules**, and (email) **Interaction Center > Management > Email
-Suppressions** plus the **Inbound email** tab of **Settings > Communication >
+Routing rules**, and (email) **Interaction center > Management > Email
+suppressions** plus the **Inbound email** tab of **Settings > Communication >
 Email**.
 
 ```json
@@ -80,12 +80,12 @@ queues.
 1. Configure an SMS provider (Twilio, Azure from `orchardcore-sms-azure`, or
    Telnyx from `orchardcore-telephony-telnyx`) and the tenant default at
    **Settings > Communication > SMS**.
-2. Add each number at **Interaction Center > Management > Omnichannel
-   Addresses** with **Text messages (SMS)** ticked. The SMS settings pick the
+2. Add each number at **Interaction center > Management > Omnichannel
+   addresses** with **Text messages (SMS)** ticked. The SMS settings pick the
    **Provider** that owns the number (empty uses the default) and the **Agents
    who text from this number**.
-3. Add a **Text messages** entry point under **Interaction Center > Management
-   > Inbound Entry Points**: route to an agent or a queue, choose **Shared
+3. Add a **Text messages** entry point under **Interaction center > Management
+   > Inbound entry points**: route to an agent or a queue, choose **Shared
    pool** or **Routed** distribution, and set the auto-reply (at most once a
    day per conversation) and closed auto-reply.
 4. Grant the permissions below.
@@ -167,8 +167,8 @@ replies with `SmsKeywordReplySettings`:
 
 1. Enable **Email Messaging Channel** (and **Email Omnichannel Automation**
    for AI email).
-2. Add the address at **Interaction Center > Management > Omnichannel
-   Addresses** (type **Email address**, tick **Email**). On its **Email** card
+2. Add the address at **Interaction center > Management > Omnichannel
+   addresses** (type **Email address**, tick **Email**). On its **Email** card
    pick **Send through**: **Orchard Core email service** (site email settings,
    no threading or unsubscribe headers) or **The address's own SMTP server**
    (full headers; use it for bulk mail). Set **Receive mail by**: a provider
@@ -177,8 +177,8 @@ replies with `SmsKeywordReplySettings`:
    key, then point the provider at
    `api/omnichannel/email/inbound/{sendgrid|mailgun|postmark|ses|mime|json}?key=...`
    and its bounce and complaint events at `api/omnichannel/email/events/{provider}`.
-4. Add an **Email** entry point under **Interaction Center > Management >
-   Inbound Entry Points** routing the addresses to a queue, an agent or an AI
+4. Add an **Email** entry point under **Interaction center > Management >
+   Inbound entry points** routing the addresses to a queue, an agent or an AI
    agent.
 
 Inbound email (webhook or IMAP) goes through one receiver: `Message-ID`
@@ -187,7 +187,7 @@ folded, attachments stored, bounces matched to the email they name, automatic
 mail and the business's own addresses never auto-answered. Outbound email is
 threaded, embeds attachments (up to 10, 20 MB), and passes a sending governor
 (limits, warm-up, per-domain pacing, suppression list, health pauses). Full
-setup, deliverability, the **Email Suppressions** page, the `EmailSuppressions`
+setup, deliverability, the **Email suppressions** page, the `EmailSuppressions`
 step, AI email automation, extension points and troubleshooting are in
 [references/email-channel.md](references/email-channel.md).
 
@@ -219,14 +219,14 @@ step, AI email automation, extension points and troubleshooting are in
 
 ## Routing Rules
 
-Ordered, admin-defined rules at **Messaging > Routing Rules**
+Ordered, admin-defined rules at **Messaging > Routing rules**
 (`ManageMessagingRoutingRules`) give conversations nobody owns (replies to
 workflow or broadcast texts, shared-pool threads, waiting messages) to an
 agent: signed in to a queue, entitled to a queue, team members, users in roles
 or named users, picked by round robin, fewest open conversations or least busy
 through Teams. They run on every channel, on a new conversation, a reply, an
 agentless automated send (opt-in) and a sweep every minute. Rules travel with
-the **Messaging Routing Rules** deployment step and the `MessagingRoutingRules`
+the **Messaging routing rules** deployment step and the `MessagingRoutingRules`
 recipe step. See [references/routing-rules.md](references/routing-rules.md).
 
 ## Hand-off From AI
@@ -248,14 +248,14 @@ implements `IOmnichannelHandoffService` for messaging channels.
 | `SendGroupMessages` | Broadcasts and multi-recipient messages |
 | `SendMessagesDuringQuietHours` | Plain quiet-hours notice |
 | `ManageMessaging` | **Messaging > Templates** |
-| `ManageMessagingRoutingRules` | **Messaging > Routing Rules** (Administrator and Supervisor) |
+| `ManageMessagingRoutingRules` | **Messaging > Routing rules** (Administrator and Supervisor) |
 
 View-all implies queue, which implies own. **Agent** gets
 `UseMessagingWorkspace` and `ViewQueueMessagingConversations`; **Supervisor**
 gets `UseMessagingWorkspace`, `ViewAllMessagingConversations`,
 `SendGroupMessages`, `SendMessagesDuringQuietHours`, `ManageMessaging` and
 `ManageMessagingRoutingRules`. There is no per-channel permission. Email
-addresses, the **Email Suppressions** page and the inbound email settings
+addresses, the **Email suppressions** page and the inbound email settings
 need `ManageChannelEndpoints` (**Manage omnichannel addresses**).
 
 Authorize a conversation in code against `ViewAllMessagingConversations`; the
@@ -277,7 +277,7 @@ if (!await _authorizationService.AuthorizeConversationAsync(User, conversation, 
 ## Templates, Broadcasts and Workflows
 
 - **Templates** (`ManageMessaging`) are reply templates with a **Name** and
-  **Body**, exported by the **Messaging Templates** deployment step. With
+  **Body**, exported by the **Messaging templates** deployment step. With
   **Fill in placeholders** (`FillsPlaceholders`, on for new templates) the body's
   Liquid placeholders, such as `{{ Contact.DisplayName }}`, are filled in by
   `IMessageTemplateRenderer.RenderAsync(template, models)` in restricted Liquid
@@ -306,7 +306,7 @@ if (!await _authorizationService.AuthorizeConversationAsync(User, conversation, 
   someone without a conversation leaves nothing behind. A message the channel
   holds back (an email address at its limit) counts in `QueuedCount` and the
   broadcast shows **Sending** until the outbox sends it or gives up.
-- Broadcasts travel as drafts through the **Messaging Broadcasts** deployment
+- Broadcasts travel as drafts through the **Messaging broadcasts** deployment
   step and the `MessagingBroadcasts` recipe step: delivery state is never
   exported, an import never queues a message, and a queued or sent broadcast on
   the target is left alone. Recipients are personal data.

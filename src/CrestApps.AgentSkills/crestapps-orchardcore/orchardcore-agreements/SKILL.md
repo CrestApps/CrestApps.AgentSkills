@@ -128,12 +128,12 @@ Import the account (a `Content` step) and any desks or policies the terms name b
 
 ## Reports
 
-With the Reports feature on (`AgreementReportsStartup`), two reports under **Reports > Billing & Usage** need `ViewAgreements`, with an **Agreement** filter:
+With the Reports feature on (`AgreementReportsStartup`), two reports under **Reports > Billing and usage** need `ViewAgreements`, with an **Agreement** filter:
 
-- **Agreement Usage**: covered, used, left and over per agreement, share used (colored from 80% and at 100%), the day the hours ran out or are expected to (`AgreementBurnDown.ProjectRunOut`), and where the hours went by usage provider.
-- **Agreement Burn-down**: hours left at the end of each day against an even pace, for the chosen agreement or the six that used the most.
+- **Agreement usage**: covered, used, left and over per agreement, share used (colored from 80% and at 100%), the day the hours ran out or are expected to (`AgreementBurnDown.ProjectRunOut`), and where the hours went by usage provider.
+- **Agreement burn-down**: hours left at the end of each day against an even pace, for the chosen agreement or the six that used the most.
 
-Tickets adds **Account Health** (under **Executive**) with each account's agreement hours used. See `orchardcore-tickets`.
+Tickets adds **Account health** (under **Executive**) with each account's agreement hours used. See `orchardcore-tickets`.
 
 ## Extending Agreements
 

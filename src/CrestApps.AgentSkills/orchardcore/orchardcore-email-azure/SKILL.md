@@ -82,7 +82,7 @@ With the `OrchardCore.Secrets` feature enabled, the connection string editor
 (`<secret-input>`) offers **Use a secret**: pick or create a `TextSecret`
 (suggested name `AzureEmail.ConnectionString`), and the protected value is
 cleared on save. A saved connection string can be moved without retyping it
-from **Tools → Security → Migrate Secrets**. A recipe can create the secret
+from **Tools → Security → Migrate secrets**. A recipe can create the secret
 with the `Secrets` step (value from the `OrchardCore__Secrets__AzureEmail.ConnectionString`
 environment variable) and set `"ConnectionStringSecretName": "AzureEmail.ConnectionString"`
 in `AzureEmailSettings`. See [orchardcore-secrets](../orchardcore-secrets/SKILL.md). When
@@ -164,7 +164,7 @@ and `ConnectionString`), register the provider with
 or an `IConfigureOptions<EmailProviderOptions>`, and reference the
 `OrchardCore.Email.Azure` package from that module.
 
-Use **Tools → Testing → Email Test** to test an enabled provider. Confirm the
+Use **Tools → Testing → Email test** to test an enabled provider. Confirm the
 sender identity, service restrictions, and quota in Azure before production
 use.
 

@@ -57,7 +57,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension g
 ## Agents and Workers
 
 - `AgentWorkerService` lists agents with their staff member (`(AgentProfile, StaffMember)` pairs), finds the agent of a staff member, and makes workers (`EnsureWorkerAsync`, `CreateMissingAsync`) through Staff's `IStaffAccountService.EnsureAsync`: a new staff member gets the `Agent` capability (`AgentWorkerService.AgentCapability`) and the job title "Agent", and someone who is already staff only gains the capability. The Contact Center module itself (with Staff on) also makes every new agent a staff member and adds an **Agent** card to the staff editor (`orchardcore-contact-center`). A catalog handler on `AgentProfile` creates the worker when an agent is **created** (not on updates, so frequent presence saves never look it up).
-- Agents created before the feature was on get workers from **Workforce > Contact Center Agents** (`Admin/workforce/agents`, **Create workers**), which can put them in a team. Needs `ManageWorkers`.
+- Agents created before the feature was on get workers from **Workforce > Contact center agents** (`Admin/workforce/agents`, **Create workers**), which can put them in a team. Needs `ManageWorkers`.
 
 ## Sign-in Punches
 
@@ -91,19 +91,19 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension g
 
 ## Contact Center Time Tracker
 
-- The `ContactCenterTimeStages` site setting maps each `AgentPresenceStatus` and each break reason (which wins) to a Time Tracker stage by name; a state with no stage isn't tracked. Turning the feature on seeds Available, On a call, Wrap-up, Meeting and Training (in `Paid` and `Worked`) and Break and Away (no category). Set them on **Time Tracker > Contact Center Stages** (`Admin/time/contact-center-stages`).
+- The `ContactCenterTimeStages` site setting maps each `AgentPresenceStatus` and each break reason (which wins) to a Time Tracker stage by name; a state with no stage isn't tracked. Turning the feature on seeds Available, On a call, Wrap-up, Meeting and Training (in `Paid` and `Worked`) and Break and Away (no category). Set them on **Time tracker > Contact center stages** (`Admin/time/contact-center-stages`).
 - `AgentStateTimeTrackerHandler` rebuilds the last ten minutes of an agent's states on every `AgentStateChanged` with `ITimeTrackerService.SyncAsync` (`ReplacesRangeOnly`, `ManagedBy` `Workforce.ContactCenter`, overriding `Workforce.TimeClock`), so clocked work is cut around states while the agent is signed in. Works for any agent with a user, worker or not.
 
 ## Admin UI
 
 | Menu | Routes (under `Admin/`) | Permission |
 |---|---|---|
-| **Workforce > Contact Center Agents** | `workforce/agents` | `ManageWorkers` |
-| **Workforce > Adherence > Real-Time**, **Exceptions** | `workforce/adherence`, `workforce/adherence/exceptions`, `workforce/adherence/worker/{workerId}` | `ViewWorkforceAdherence` |
-| **Workforce > Adherence > Rule Sets** | `workforce/adherence/rule-sets` | `ManageWorkforceAdherence` |
+| **Workforce > Contact center agents** | `workforce/agents` | `ManageWorkers` |
+| **Workforce > Adherence > Real-time**, **Exceptions** | `workforce/adherence`, `workforce/adherence/exceptions`, `workforce/adherence/worker/{workerId}` | `ViewWorkforceAdherence` |
+| **Workforce > Adherence > Rule sets** | `workforce/adherence/rule-sets` | `ManageWorkforceAdherence` |
 | **Workforce > Forecasting > Intraday** | `workforce/intraday` | `ManageWorkforceForecasts` |
-| **Workforce > Forecasting > Forecasts**, **Planning Groups**, **Capacity Plans**, **Forecast Events** | `workforce/forecasts`, `workforce/forecasting/planning-groups`, `workforce/capacity-plans`, `workforce/forecasting/events` | `ManageWorkforceForecasts` |
-| **Time Tracker > Contact Center Stages** | `time/contact-center-stages` | `ManageTimeTrackerSettings` |
+| **Workforce > Forecasting > Forecasts**, **Planning groups**, **Capacity plans**, **Forecast events** | `workforce/forecasts`, `workforce/forecasting/planning-groups`, `workforce/capacity-plans`, `workforce/forecasting/events` | `ManageWorkforceForecasts` |
+| **Time tracker > Contact center stages** | `time/contact-center-stages` | `ManageTimeTrackerSettings` |
 | Contact Center interval statistics (rebuild) | `contact-center/interval-statistics` | Contact Center |
 
 ## Permissions
@@ -151,7 +151,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension g
 ```
 
 - Records are matched by id or name so reruns update them; a missing queue, team or planning group name is reported and that record skipped.
-- Deployment steps (category **Workforce**): **Adherence rule sets** (`WorkforceAdherence`), **Forecasting setup** (`WorkforceForecasting`), and the **Contact Center time stages** site settings step.
+- Deployment steps (category **Workforce**): **Adherence rule sets** (`WorkforceAdherence`), **Forecasting setup** (`WorkforceForecasting`), and the **Contact center time stages** site settings step.
 - The **Workforce for Contact Center sample** recipe (`WorkforceContactCenterSample`) sets up a Customer Care team, a Support queue, a planning group, a holiday and a promotion, a capacity plan with two hiring classes and adherence rules. Full JSON is in [references/workforce-contact-center-recipes.md](references/workforce-contact-center-recipes.md).
 
 ## Workflows, AI Tools and Reports

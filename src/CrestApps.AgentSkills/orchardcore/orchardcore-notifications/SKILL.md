@@ -1,6 +1,6 @@
 ---
 name: orchardcore-notifications
-description: Skill for Orchard Core notifications. Covers the Notifications, Email and SMS Notifications features, the bell and Notification Center, sending messages with INotificationService and NotificationSendResult, notification types with AddNotificationType, per-type preferences and DisabledMethods, URLs and reference ids, INotificationManager and NotificationFilter, display drivers per type and the Header, SummaryAdmin, SummaryAdminGrid and DetailAdmin display types, visibility handlers, method providers, events, NotificationOptions, the navbar cache, admin list filters, NotificationIndex, workflow tasks, ManageNotifications, and INotifier UI messages. Use it for Orchard Core notifications, the notification center, unread notifications, or a custom notification type. Strong matches include OrchardCore.Notifications, INotificationService, INotificationMethodProvider, AddNotificationType, INotificationManager, NotificationFilter, and INotificationVisibilityHandler.
+description: Skill for Orchard Core notifications. Covers the Notifications, Email and SMS Notifications features, the bell and Notification center, sending messages with INotificationService and NotificationSendResult, notification types with AddNotificationType, per-type preferences and DisabledMethods, URLs and reference ids, INotificationManager and NotificationFilter, display drivers per type and the Header, SummaryAdmin, SummaryAdminGrid and DetailAdmin display types, visibility handlers, method providers, events, NotificationOptions, the navbar cache, admin list filters, NotificationIndex, workflow tasks, ManageNotifications, and INotifier UI messages. Use it for Orchard Core notifications, the notification center, unread notifications, or a custom notification type. Strong matches include OrchardCore.Notifications, INotificationService, INotificationMethodProvider, AddNotificationType, INotificationManager, NotificationFilter, and INotificationVisibilityHandler.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -48,8 +48,8 @@ The email method (`Method` = `Email`) needs a configured email provider and send
 
 ## Where Users See Notifications
 
-- **Bell**: `NotificationNavbarDisplayDriver` adds `UserNotificationNavbar` to the `Navbar` (`Content:9`, `Detail` and `DetailAdmin`) for users with `ManageNotifications`. It lists up to `TotalUnreadNotifications` unread notifications, each built with the `Header` display type, a badge with the unread count, and a **Notification Center** link. Below 576px the menu spans the screen under the bell (`.notification-navbar[data-bs-popper]` is `position: fixed`); restyle it after `UserNotificationNavbarStyles`.
-- **Notification Center**: admin route `ListNotifications` at `/Admin/notifications`, reached from the bell (there is no admin menu item). It lists only the current user's notifications (the always-run `owner` default term). Each notification has a page at `/Admin/notifications/{notificationId}` (`DisplayNotification`).
+- **Bell**: `NotificationNavbarDisplayDriver` adds `UserNotificationNavbar` to the `Navbar` (`Content:9`, `Detail` and `DetailAdmin`) for users with `ManageNotifications`. It lists up to `TotalUnreadNotifications` unread notifications, each built with the `Header` display type, a badge with the unread count, and a **Notification center** link. Below 576px the menu spans the screen under the bell (`.notification-navbar[data-bs-popper]` is `position: fixed`); restyle it after `UserNotificationNavbarStyles`.
+- **Notification center**: admin route `ListNotifications` at `/Admin/notifications`, reached from the bell (there is no admin menu item). It lists only the current user's notifications (the always-run `owner` default term). Each notification has a page at `/Admin/notifications/{notificationId}` (`DisplayNotification`).
 - **Profile**: the user editor shows **Notification methods** (`UserNotificationPreferencesPart_Edit`, `Content:11`) when at least one method feature is enabled: order the methods, opt out of some, and, when types are registered, a **Notification types** grid with a checkbox per type and method.
 - Opening a notification goes through `GET /Notifications/Open/{notificationId}`, which marks it read and redirects to its `Url` (or to its notification center page when it has none). `POST /Notifications/MarkAsRead` marks one read from the bell.
 
@@ -337,7 +337,7 @@ public sealed class WebhookNotificationMethodProvider : INotificationMethodProvi
     // Stored in user preferences and type DisabledMethods: keep it stable.
     public string Method => "Webhook";
 
-    public LocalizedString Name => S["Webhook Notifications"];
+    public LocalizedString Name => S["Webhook notifications"];
 
     public Task<Result> SendAsync(object notify, INotificationMessage message, CancellationToken cancellationToken = default)
     {

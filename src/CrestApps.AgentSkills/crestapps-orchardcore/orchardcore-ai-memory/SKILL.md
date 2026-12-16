@@ -57,7 +57,7 @@ Use `OrchardCore.AzureAI` and `CrestApps.OrchardCore.AI.Memory.AzureAI` for Azur
 
 1. Create an embedding deployment that declares `textEmbedding` (see `orchardcore-ai-model-capabilities`).
 2. Go to **Search > Indexes** and add **AI memory (Elasticsearch)** or **AI memory (Azure AI Search)**, then pick the embedding deployment.
-3. On the **Memory** card of **Settings > Artificial Intelligence**, select the **Index profile** and the **Default top N** (1 to 20, default 5).
+3. On the **Memory** card of **Settings > Artificial intelligence**, select the **Index profile** and the **Default top N** (1 to 20, default 5).
 4. Turn on **Enable user memory** on the profiles that should remember (off by default).
 5. Optionally turn off **Enable preemptive memory retrieval** in the **General** section to keep the tools but skip the upfront memory search.
 

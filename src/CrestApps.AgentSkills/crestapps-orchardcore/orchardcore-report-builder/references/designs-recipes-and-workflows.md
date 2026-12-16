@@ -278,7 +278,7 @@ Clicking an agent in the table filters the trend chart, which reads another quer
 
 ## Deployment step
 
-**Designed Reports and Views** (`ReportDesignsDeploymentStep`, category **Reporting**) writes a `ReportDesigns` step. `IncludeAll` (default `true`) exports every report, view and report group, including ones created later; otherwise `ReportIds` and `ViewIds` pick them, and the views any of their queries read and the groups they sit in (with their parents, parents first) are added. Import an exported file under **Tools > Deployments > JSON Import** or **Package Import**; importing it again replaces the same reports. Each item carries `OwnerUserName`; share links are never exported. In a `DeploymentPlans` recipe:
+**Designed reports and views** (`ReportDesignsDeploymentStep`, category **Reporting**) writes a `ReportDesigns` step. `IncludeAll` (default `true`) exports every report, view and report group, including ones created later; otherwise `ReportIds` and `ViewIds` pick them, and the views any of their queries read and the groups they sit in (with their parents, parents first) are added. Import an exported file under **Tools > Deployments > JSON import** or **Package import**; importing it again replaces the same reports. Each item carries `OwnerUserName`; share links are never exported. In a `DeploymentPlans` recipe:
 
 ```json
 {
