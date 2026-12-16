@@ -109,7 +109,7 @@ public sealed class VaultSecureCaptureTokenSink : ISecureCaptureTokenSink
 
 ## Voice Media
 
-The **Voice Media** library (base feature, `ManageContactCenterVoiceMedia`) stores hold music and prompts. The master copy lives in `IRecordingMediaStore`; each provider copy (`ProviderReferences`) is a cache rebuilt on demand through `IVoiceMediaProvisioningService.ResolveAsync`, with availability cached for ten minutes (`VoiceMediaAvailabilityCache.Window`). **Re-sync media** always asks the provider. Deleting a clip deletes its master and every provider copy.
+The **Voice media** library (base feature, `ManageContactCenterVoiceMedia`) stores hold music and prompts. The master copy lives in `IRecordingMediaStore`; each provider copy (`ProviderReferences`) is a cache rebuilt on demand through `IVoiceMediaProvisioningService.ResolveAsync`, with availability cached for ten minutes (`VoiceMediaAvailabilityCache.Window`). **Re-sync media** always asks the provider. Deleting a clip deletes its master and every provider copy.
 
 ## Provider Adapters
 

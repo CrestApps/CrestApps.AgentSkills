@@ -65,7 +65,7 @@ curl -X POST https://example.com/ask \
 
 AI steps use the deployment picked in the settings (`DeploymentName`) or the default utility deployment, and record usage under the `NLWeb` purpose. Their prompts are overridable prompt templates: `nlweb-decontextualize`, `nlweb-rank`, `nlweb-summarize`, `nlweb-generate`.
 
-The `ask` AI tool takes the same `query`, `context` and `prefer` arguments as `POST /ask`, returns the NLWeb JSON response, and answers as the calling user. Select it on the **Exposed tools** card of **Settings > Artificial Intelligence** (`orchardcore-ai-mcp-server`), on the **WebMCP** card (`orchardcore-ai-webmcp`), or in an AI profile.
+The `ask` AI tool takes the same `query`, `context` and `prefer` arguments as `POST /ask`, returns the NLWeb JSON response, and answers as the calling user. Select it on the **Exposed tools** card of **Settings > Artificial intelligence** (`orchardcore-ai-mcp-server`), on the **WebMCP** card (`orchardcore-ai-webmcp`), or in an AI profile.
 
 ## Settings and deployment
 

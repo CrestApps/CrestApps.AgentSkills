@@ -86,7 +86,7 @@ Shipping (new in CrestApps.OrchardCore 3.0) prices shipping and records shipment
 }
 ```
 
-The `ShippingZones` step creates or updates zones by `ItemId` or `Name` (names are unique); methods without a `MethodId` get one; provider settings go in `Properties` keyed by type name. The **Shipping Zones** deployment step exports every zone. `TableRateSettings.Basis` is `Weight` (0), `Subtotal` or `Quantity`.
+The `ShippingZones` step creates or updates zones by `ItemId` or `Name` (names are unique); methods without a `MethodId` get one; provider settings go in `Properties` keyed by type name. The **Shipping zones** deployment step exports every zone. `TableRateSettings.Basis` is `Weight` (0), `Subtotal` or `Quantity`.
 
 ## Model
 
@@ -215,7 +215,7 @@ Saving a deployment plan with the **Shipping zones** step returned a 500 before 
 | Permission | Allows | Default roles |
 | --- | --- | --- |
 | `ManageShipping` | Zones, methods and **Settings > Commerce > Shipping** | Administrator, Store manager |
-| `FulfillOrders` | Shipments on an order's page, labels, and (with Fulfillment Partners) sending orders to partners and **Commerce > Fulfillment Requests** | Administrator, Store manager, Warehouse |
+| `FulfillOrders` | Shipments on an order's page, labels, and (with Fulfillment Partners) sending orders to partners and **Commerce > Fulfillment requests** | Administrator, Store manager, Warehouse |
 
 `ShippingPermissions` moved from the module to `CrestApps.OrchardCore.Shipping.Core` (same namespace `CrestApps.OrchardCore.Shipping`), so other modules can check `FulfillOrders` without referencing the Shipping module.
 

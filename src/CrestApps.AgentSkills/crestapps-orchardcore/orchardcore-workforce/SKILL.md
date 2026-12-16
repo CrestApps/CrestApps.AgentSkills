@@ -11,7 +11,7 @@ metadata:
 
 ## People, Shifts, Time Off and Pay on the Shared Calendar
 
-You are an Orchard Core expert. Generate accurate setup, recipes and extension code for the CrestApps Workforce module. Workforce schedules the people who work (**workers**, which are staff members of the Staff building block, see `orchardcore-staff`) and gives every shared team a **Workforce calendar** where published shifts and approved time off live. Its features add shift planning, time off, labor rules, a time clock, an HTTP API and the **My Work** self-service pages.
+You are an Orchard Core expert. Generate accurate setup, recipes and extension code for the CrestApps Workforce module. Workforce schedules the people who work (**workers**, which are staff members of the Staff building block, see `orchardcore-staff`) and gives every shared team a **Workforce calendar** where published shifts and approved time off live. Its features add shift planning, time off, labor rules, a time clock, an HTTP API and the **My work** self-service pages.
 
 ### Guidelines
 
@@ -74,7 +74,7 @@ Forecasting, intraday and adherence live in the Workforce for Contact Center mod
 
 A worker is a `StaffMember` (Staff, `Staff` collection; see `orchardcore-staff`): the person, employment, manager, dated `TeamMemberships`, time zone, home base and contracted hours belong to Staff. Workforce keeps its scheduling values on the staff member in `WorkforceStaffSettings` (`MinHoursPerWeek`, `MaxHoursPerWeek`, `MaxHoursPerDay`, `Availability` windows of `Day`, `Start`, `End`, `Preference` `Available`/`Preferred`/`Unavailable`), read and written with the C# extension properties `staff.MinHoursPerWeek`, `staff.MaxHoursPerWeek`, `staff.MaxHoursPerDay` and `staff.Availability` (`GetWorkforceSettings()` for the whole object). Workforce's own catalog handler refuses fewest hours above most hours. Other Workforce records stay in the `Workforce` collection; the time-off ledger has its own (`WorkforceTimeOffLedger`, a shared quantity ledger).
 
-- **Editing workers.** Workers are listed and edited under **Staff > All Staff**. Workforce adds a **Scheduling** card (`WorkforceStaffFields_Edit` at `Content:5`, `WorkforceStaffDisplayDriver`) to the staff editor and a **Work** section (shift rules, time clock, timesheets, time off) to the staff profile. The user editor's **Staff** card (from Staff) replaces the old Workforce card.
+- **Editing workers.** Workers are listed and edited under **Staff > All staff**. Workforce adds a **Scheduling** card (`WorkforceStaffFields_Edit` at `Content:5`, `WorkforceStaffDisplayDriver`) to the staff editor and a **Work** section (shift rules, time clock, timesheets, time off) to the staff profile. The user editor's **Staff** card (from Staff) replaces the old Workforce card.
 - **Managers.** Workforce registers `AddStaffScopePermissions(ManageAllWorkforce, ManageWorkers)`, so Workforce managers see and edit the staff of their teams in Staff.
 - **Leaving.** `WorkforceStaffLifecycleObserver` removes a terminated person's published shifts from the day after their last day, so planners see the gaps.
 - **Team assignment.** `WorkforceShiftAvailabilitySource` (an `ITeamMemberAvailabilitySource` of Teams) reports members who work to a schedule but are off shift or on a break right now.
@@ -102,24 +102,24 @@ Full details of time off, the time clock and the portal are in [references/workf
 
 | Menu | Routes (all under `Admin/`) | Permission |
 |---|---|---|
-| **Staff > All Staff** (workers are staff members; Scheduling card) | Staff module | `ViewWorkers`/`ManageWorkers` through `AddStaffScopePermissions`, or Staff's own permissions |
+| **Staff > All staff** (workers are staff members; Scheduling card) | Staff module | `ViewWorkers`/`ManageWorkers` through `AddStaffScopePermissions`, or Staff's own permissions |
 | A worker's time clock page and PIN | `workforce/workers/{workerId}/time-clock`, `workforce/workers/{workerId}/time-clock/pin` | `ApproveTimesheets`; rates need `ManageStaffPay` or `ExportPayrollData` |
-| **Workforce > Activity Codes** | `workforce/activity-codes` | `ManageActivityCodes` |
+| **Workforce > Activity codes** | `workforce/activity-codes` | `ManageActivityCodes` |
 | Get started checklist | `workforce/get-started` | `ManageWorkforceTeams` |
 | **Content > Teams** (Workforce card) | `teams/edit/{id}` | `ManageTeams` |
-| **Calendars > Shift Schedules**, **Rotations**, **Coverage** | `workforce/schedules`, `workforce/schedules/plan/{id}`, `workforce/rotations`, `workforce/coverage` | `ManageWorkforceSchedules` |
-| **Calendars > Open Shifts** | `workforce/open-shifts` | `ManageWorkforceOpenShifts` |
-| **Calendars > Shift Trades** | `workforce/shift-trades` | `ApproveWorkforceShiftTrades` |
-| **Calendars > Shift Templates** | `workforce/shift-templates` | `ManageShiftTemplates` |
-| **Workforce > Time Management > Time-Off Requests** | `workforce/time-off` | `ApproveTimeOff` |
-| **Workforce > Time Management > Time-Off Types**, **Policies**, **Allotments**, **Blackout Dates** | `workforce/time-off-types`, `workforce/time-off-policies`, `workforce/time-off-allotments`, `workforce/blackout-dates` | `ManageTimeOffPolicies` |
-| **Workforce > Time Management > Timesheets**, **Attendance** | `workforce/timesheets`, `workforce/attendance` | `ApproveTimesheets` |
-| **Workforce > Time Management > Past Payroll Exports** (files the old export wrote, to download) | `workforce/payroll-export` | `ExportPayrollData` (Payroll) |
-| **Workforce > Time Management > Time Clock Policies**, **Time Clock Kiosks** | `workforce/time-clock-policies`, `workforce/time-clock-kiosks` | `ManageTimeClockPolicies` |
+| **Calendars > Shift schedules**, **Rotations**, **Coverage** | `workforce/schedules`, `workforce/schedules/plan/{id}`, `workforce/rotations`, `workforce/coverage` | `ManageWorkforceSchedules` |
+| **Calendars > Open shifts** | `workforce/open-shifts` | `ManageWorkforceOpenShifts` |
+| **Calendars > Shift trades** | `workforce/shift-trades` | `ApproveWorkforceShiftTrades` |
+| **Calendars > Shift templates** | `workforce/shift-templates` | `ManageShiftTemplates` |
+| **Workforce > Time management > Time-off requests** | `workforce/time-off` | `ApproveTimeOff` |
+| **Workforce > Time management > Time-off types**, **Policies**, **Allotments**, **Blackout dates** | `workforce/time-off-types`, `workforce/time-off-policies`, `workforce/time-off-allotments`, `workforce/blackout-dates` | `ManageTimeOffPolicies` |
+| **Workforce > Time management > Timesheets**, **Attendance** | `workforce/timesheets`, `workforce/attendance` | `ApproveTimesheets` |
+| **Workforce > Time management > Past payroll exports** (files the old export wrote, to download) | `workforce/payroll-export` | `ExportPayrollData` (Payroll) |
+| **Workforce > Time management > Time clock policies**, **Time clock kiosks** | `workforce/time-clock-policies`, `workforce/time-clock-kiosks` | `ManageTimeClockPolicies` |
 | Pay schedules and pay codes (Payroll's Pay Setup pages, see `orchardcore-payroll`) | Payroll module | `ManagePaySetup` |
-| **Workforce > Time Management > Predictability Pay** | `workforce/predictability-pay` | `ApprovePredictabilityPay` |
-| **Workforce > Labor Rules**, **Rule Overrides** | `workforce/labor-rules`, `workforce/rule-overrides` | `ManageLaborRules` |
-| **My Work** | `my-work`, `my-work/schedule`, `my-work/time-off`, `my-work/timesheet`, `my-work/approvals`, ... | `UseWorkforcePortal` |
+| **Workforce > Time management > Predictability pay** | `workforce/predictability-pay` | `ApprovePredictabilityPay` |
+| **Workforce > Labor rules**, **Rule overrides** | `workforce/labor-rules`, `workforce/rule-overrides` | `ManageLaborRules` |
+| **My work** | `my-work`, `my-work/schedule`, `my-work/time-off`, `my-work/timesheet`, `my-work/approvals`, ... | `UseWorkforcePortal` |
 
 A team's Workforce calendar shows **Shift schedules** in its actions on Manage Calendars.
 
@@ -305,7 +305,7 @@ More examples (notification channel, publish handler, segment placement, solver,
 | Publish refused | A `Block` labor rule, or a `RequireOverride` one without a reason and `OverrideLaborRules`. |
 | Auto-schedule adds nothing | No coverage requirements or templates for the team, or workers are unavailable, lack the skills or hit their hour limits. |
 | Worker can't open My Work | Needs a staff member linked to the user (not terminated), the Portal feature, and `UseWorkforcePortal`. |
-| No Workers menu | Workers are staff members: use **Staff > All Staff**. |
+| No Workers menu | Workers are staff members: use **Staff > All staff**. |
 | Hours or availability from a `Workers` recipe entry are lost | They are `WorkforceStaffSettings`, not `StaffMember` fields; set them on the Scheduling card. |
 | Accruals don't run after an upgrade | The time-off ledger copy hasn't finished; watch the log for *The time-off ledger copy is complete*. |
 | Punch refused | No time clock policy on the team (or a parent), the source isn't allowed, too early before the shift, or the timesheet is locked. |

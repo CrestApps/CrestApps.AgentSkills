@@ -16,7 +16,7 @@ With `OrchardCore.Workflows` enabled, CrestApps AI Services adds two completion 
 - **AI Completion using Profile** needs `CrestApps.OrchardCore.AI` and `OrchardCore.Workflows`.
 - **AI Completion using Direct Config** additionally needs `CrestApps.OrchardCore.AI.Chat.Interactions`, because it reuses the chat interaction configuration model and completion pipeline.
 - The chat session events need an enabled chat feature (which brings `CrestApps.OrchardCore.AI.Chat.Core`) plus `OrchardCore.Workflows`. Do not enable `CrestApps.OrchardCore.AI.Chat.Core` directly; enable a public chat feature such as `CrestApps.OrchardCore.AI.Chat`.
-- Both tasks render their prompt with Liquid, save a non-empty reply as an `AIResponseMessage` in `Workflow.Output[ResultPropertyName]` (default `ChatResponse`), and end on **Done**, **Drew Blank**, or **Failed**.
+- Both tasks render their prompt with Liquid, save a non-empty reply as an `AIResponseMessage` in `Workflow.Output[ResultPropertyName]` (default `ChatResponse`), and end on **Done**, **Drew blank**, or **Failed**.
 - Prefix result names with `AI-` to avoid collisions, and read the text with `.Content`.
 - Prefer the profile task in production so deployment, instructions, and capabilities are governed in one place.
 - Install CrestApps packages in the web/startup project.
@@ -45,7 +45,7 @@ Drop `CrestApps.OrchardCore.AI.Chat.Interactions` if you only use the profile ta
 ## AI Completion using Profile
 
 1. Create an AI profile with a chat deployment and the capabilities the workflow needs.
-2. Add **AI Completion using Profile**, select the profile, write a Liquid **Prompt template**, and set a **Result Property Name** such as `AI-order-summary`.
+2. Add **AI Completion using Profile**, select the profile, write a Liquid **Prompt template**, and set a **Result property name** such as `AI-order-summary`.
 3. Wire all three outcomes.
 
 The template is rendered with the selected profile available as `Profile`. The task builds the completion context from the profile, resolves the chat deployment through the `chat` slot (`IAIDeploymentManager.ResolveSlotAsync(AIDeploymentSlotNames.Chat, ...)`), and sends the prompt as a user message.
@@ -63,7 +63,7 @@ Customer note: {{ Workflow.Input.CustomerNote }}
 | Outcome | When |
 |---|---|
 | **Failed** | Unknown profile, empty rendered prompt, no resolvable chat deployment, or an exception |
-| **Drew Blank** | The model returned no text |
+| **Drew blank** | The model returned no text |
 | **Done** | A reply was stored |
 
 ## AI Completion using Direct Config
@@ -75,7 +75,7 @@ The task owns its configuration. It stores it as an embedded `ChatInteraction` (
 | **Content** | Result property name, prompt template, orchestrator, chat and utility deployments, system instructions, max tokens, temperature, top P, penalties | AI Services |
 | **Content** | Prompt template selection | `CrestApps.OrchardCore.AI.Prompting` |
 | **Content** | Persona | `CrestApps.OrchardCore.AI.Personas` |
-| **Knowledge** | Data source, restrict to retrieved data, strictness, retrieved documents, OData filter. A blank strictness or retrieved documents uses the **Default strictness** / **Default top documents** of the **Data Sources** settings card (built-in default 5 documents) | `CrestApps.OrchardCore.AI.DataSources` |
+| **Knowledge** | Data source, restrict to retrieved data, strictness, retrieved documents, OData filter. A blank strictness or retrieved documents uses the **Default strictness** / **Default top documents** of the **Data sources** settings card (built-in default 5 documents) | `CrestApps.OrchardCore.AI.DataSources` |
 | **Knowledge** | Document retrieval mode and uploaded knowledge files | `CrestApps.OrchardCore.AI.Documents` module |
 | **Capabilities** | Tools | AI Services |
 | **Capabilities** | Tool instances | `CrestApps.OrchardCore.AI.ToolInstances` |
@@ -87,14 +87,14 @@ The deployment pickers list deployments by model capability (see `orchardcore-ai
 | Outcome | When |
 |---|---|
 | **Failed** | Empty rendered prompt, no chat deployment with a valid connection, or an exception |
-| **Drew Blank** | The model returned no text |
+| **Drew blank** | The model returned no text |
 | **Done** | A reply was stored |
 
 A workflow that runs in the background (timer, deferred task) has no caller, so tool access checks are skipped. One triggered inside a user's request runs as that user, and a direct-config task can then drop tools that user may not access. Select only the tools the workflow genuinely needs.
 
 ## Usage metering
 
-Both tasks run inside an `AIUsageScope` with the **Workflow** category, so their tokens appear under that category in **AI Usage Analytics** (`orchardcore-ai-usage-analytics`).
+Both tasks run inside an `AIUsageScope` with the **Workflow** category, so their tokens appear under that category in **AI usage analytics** (`orchardcore-ai-usage-analytics`).
 
 ## Chat session events
 
@@ -124,7 +124,7 @@ All events use the chat session ID as the workflow correlation ID and accept an 
 
 ## AI Conversations activities
 
-With `OrchardCore.Workflows` and AI Services enabled, the **AI Conversations** category adds activities for
+With `OrchardCore.Workflows` and AI Services enabled, the **AI conversations** category adds activities for
 website chats, text threads and AI phone calls. Their input is `AIConversationWorkflowInput` (`Channel`,
 `Direction`, `SessionId`, `ProfileId`, `ActivityId`, `ContactId`, `ContactName`, `Contact`, `CustomerAddress`,
 `BusinessAddress`, `Variables`, `Simulation`).
@@ -168,7 +168,7 @@ AI Activity**. Behaviour, services and recipes are in `orchardcore-ai-conversati
 |---|---|
 | Direct-config task missing from the activity picker | Enable `CrestApps.OrchardCore.AI.Chat.Interactions`. |
 | Task ends on **Failed** at once | The prompt rendered empty, the profile was deleted, or no chat deployment has a connection. Check the log. |
-| Task ends on **Drew Blank** | The model replied with no text; check the deployment and the prompt. |
+| Task ends on **Drew blank** | The model replied with no text; check the deployment and the prompt. |
 | Conversation variable, flow, evaluation, simulation or contact memory activities missing | Enable a chat feature (AI Chat or AI Chat Interactions) so AI Chat Services is on. |
 | Chat events never fire | No chat feature is enabled, data extraction or post-processing is not configured, or the profile filter does not match. |
 | Output is empty in a later activity | The result property name differs, or the read omits `.Content`. |

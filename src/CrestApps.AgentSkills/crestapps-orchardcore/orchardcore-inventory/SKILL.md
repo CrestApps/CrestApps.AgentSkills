@@ -157,7 +157,7 @@ The `StockLocations` step imports the site's own locations (`Locations`, each wi
 ## Back-in-stock alerts and purchase orders
 
 - **StockAlerts:** `StockAlertForm` shows on a sold-out product's page; `POST stock/alerts` records a `StockAlert` (limited per email and per IP); `BackInStockAlertHandler` emails waiting requests when `BackInStock`, through the store's `stock-alert` email template (`StockItem` record). Alerts take part in personal data export and erasure.
-- **PurchaseOrders:** **Commerce > Purchase Orders** (`purchase-orders`) manages `PurchaseOrder` records (`Number` such as `PO-261019-K3QZ7`, from the `Inventory.PurchaseOrder` series of the shared `INumberSequence`, `Supplier`, `LocationId`, `Currency`, `Lines` with `Ordered`, `Received`, `UnitCost`, `Status`: `Draft`, `Ordered`, `PartiallyReceived`, `Received`, `Canceled`). `PurchaseOrderReceiver.ReceiveAsync` receives through `IInventoryService.ReceiveAsync`. Suppliers are not emailed.
+- **PurchaseOrders:** **Commerce > Purchase orders** (`purchase-orders`) manages `PurchaseOrder` records (`Number` such as `PO-261019-K3QZ7`, from the `Inventory.PurchaseOrder` series of the shared `INumberSequence`, `Supplier`, `LocationId`, `Currency`, `Lines` with `Ordered`, `Received`, `UnitCost`, `Status`: `Draft`, `Ordered`, `PartiallyReceived`, `Received`, `Canceled`). `PurchaseOrderReceiver.ReceiveAsync` receives through `IInventoryService.ReceiveAsync`. Suppliers are not emailed.
 
 ## Inventory API
 
@@ -167,7 +167,7 @@ The `StockLocations` step imports the site's own locations (`Locations`, each wi
 
 - **Commerce > Inventory** (`InventoryAdminController`, an `AdminList`) lists items fewest available first, with *Low stock*, *Out of stock* and *Backordered* filters, and each item's movement history and forms.
 - **Settings > Commerce > Inventory** (group `inventory`) is opened by `ManageInventory` without **Manage settings**.
-- With Reports: **Stock on hand** and **Stock movements** (`ViewInventory`), and the **Low Stock** and **Stock Movements** dashboard widgets with Admin Dashboard (see `orchardcore-reports`).
+- With Reports: **Stock on hand** and **Stock movements** (`ViewInventory`), and the **Low stock** and **Stock movements** dashboard widgets with Admin Dashboard (see `orchardcore-reports`).
 - With **Data Pipelines Core** on (Report Builder), the **Inventory** data source (`Inventory`, permission `ViewInventory`): `StockItems`, `StockLevels`, `StockMovements`, `StockReservations` and `Locations`, plus `PurchaseOrders` and `PurchaseOrderLines` (Purchase Orders) and `StockAlerts` (Back-in-Stock Alerts, never exposing who asked). The `InventoryReportBuilderReports` recipe adds editable copies of the stock reports. See `orchardcore-report-builder`.
 
 | Permission | Allows | Default roles |

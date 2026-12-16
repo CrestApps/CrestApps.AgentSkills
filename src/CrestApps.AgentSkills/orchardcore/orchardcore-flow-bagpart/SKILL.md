@@ -156,7 +156,7 @@ await _contentDefinitionManager.AlterTypeDefinitionAsync("AgencyPage", type => t
 
 #### Via Admin UI
 
-1. Navigate to **Content Definition** → **Content Types**.
+1. Navigate to **Content definition** → **Content types**.
 2. Edit the content type containing the FlowPart or BagPart.
 3. Click **Edit** on the FlowPart or BagPart.
 4. Set the **Editor** field to `Blocks`.

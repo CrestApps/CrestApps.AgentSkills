@@ -59,8 +59,8 @@ You are an Orchard Core expert. Generate accurate setup, recipes, API calls and 
 | `CrestApps.OrchardCore.Assets.Fleet` | Required equipment (asset types) booked on Equipment calendars (`FleetDispatchEquipmentService`). |
 | `OrchardCore.Sms`, `OrchardCore.Email` | Customer notices by text when the contact has a phone, else email. |
 | `CrestApps.OrchardCore.AI` | The seven field service AI tools. |
-| `OrchardCore.DataPipelines.Core` | The **Field Service** report data source. |
-| `CrestApps.OrchardCore.Reports` | The **Reports > Field Service > KPIs** menu item (`FieldServiceReportsAdminMenu`). |
+| `OrchardCore.DataPipelines.Core` | The **Field service** report data source. |
+| `CrestApps.OrchardCore.Reports` | The **Reports > Field service > KPIs** menu item (`FieldServiceReportsAdminMenu`). |
 | `CrestApps.OrchardCore.Staff.Compensation` | The **Labor cost** column of the Visits data set (each crew member's `StaffPayRates.CostOn(day)` times the time on site). |
 | `CrestApps.OrchardCore.Scheduling` | Booking capacity (`DispatchCapacitySlotFilter`). |
 | `CrestApps.OrchardCore.Inventory` with Technician Mobile | Stock locations for parts used, the technician's van first (`IFieldStockSource`). |
@@ -108,7 +108,7 @@ Give technicians the capability in a recipe through the Workforce `Workers` sect
 
 ## Board, Optimizer, Notices and Risk
 
-- **Dispatch Board** (`dispatch/board`): a row per technician with shift bands, time off and visits, the unscheduled list, and a Leaflet map. Drag to assign (quarter-hour steps), **Find technician**, and **Optimize the day**.
+- **Dispatch board** (`dispatch/board`): a row per technician with shift bands, time off and visits, the unscheduled list, and a Leaflet map. Drag to assign (quarter-hour steps), **Find technician**, and **Optimize the day**.
 - **Optimizer**: `IDispatchOptimizationService.ProposeAsync(day, workerIds, includeUnscheduled)` builds a `DispatchProblem` and runs the **last registered** `IDispatchOptimizer` (`DefaultDispatchOptimizer` by default: cheapest insertion plus move, swap and reverse within `OptimizerSeconds`). Nothing changes until `ApplyAsync(moves, actor)`, which assigns each move through `AssignAsync`.
 - **Notices**: with `NoticesEnabled`, `VisitNoticeService` sends Scheduled, Reminder (from `ReminderHour`), EnRoute, Completed and Canceled texts with `{Company}`, `{Number}`, `{Date}`, `{Window}`, `{Technician}`, `{Eta}` and `{TrackingUrl}`. The tracking page `track/{token}` needs no sign-in, is signed with data protection, lasts a week and stops when the visit is over.
 - **At risk**: the **Dispatch: visits at risk** task (every five minutes) flags today's visits running over, not started, arriving late or with the technician on time off (`AtRiskMinutes`).
@@ -140,9 +140,9 @@ Give technicians the capability in a recipe through the Workforce `Workers` sect
 
 | Menu | Route | Permission |
 |---|---|---|
-| **Field Service > Dispatch Board** | `dispatch/board` (data from `dispatch/board/data`, moves to `dispatch/board/move`) | `ViewDispatch` |
-| **Field Service > Visits** | `dispatch/visits`, `dispatch/visits/{id}` | `ViewDispatch` |
-| **Reports > Field Service > KPIs** (with `CrestApps.OrchardCore.Reports` on) | `dispatch/kpis` | `ViewDispatch` |
+| **Field service > Dispatch board** | `dispatch/board` (data from `dispatch/board/data`, moves to `dispatch/board/move`) | `ViewDispatch` |
+| **Field service > Visits** | `dispatch/visits`, `dispatch/visits/{id}` | `ViewDispatch` |
+| **Reports > Field service > KPIs** (with `CrestApps.OrchardCore.Reports` on) | `dispatch/kpis` | `ViewDispatch` |
 | **Settings > Dispatch** | site settings group `dispatch` | `ManageDispatchSettings` |
 | Get started (not in the menu, linked from the board; checks for staff with the Technician capability and linked users) | `dispatch/get-started` | `ManageDispatchSettings` |
 | My Work **Field** page (Technician Mobile) | `~/Admin/my-work/field` | Use the My Work portal, and a staff member linked to the user |
@@ -173,7 +173,7 @@ Category **Dispatch**. Each receives `VisitId`, `Number`, `WorkOrderId`, `WorkOr
 
 ## AI Tools
 
-With `CrestApps.OrchardCore.AI` on, these are selectable on an AI profile under **Field Service**; all but the last run as the signed-in user with the admin page's permission.
+With `CrestApps.OrchardCore.AI` on, these are selectable on an AI profile under **Field service**; all but the last run as the signed-in user with the admin page's permission.
 
 | Tool name | Title | Permission |
 |---|---|---|
@@ -217,7 +217,7 @@ With Scheduling on, `DispatchCapacitySlotFilter` (an `IAppointmentSlotFilter`) n
 
 ## Reports and KPIs
 
-**Reports > Field Service > KPIs** (`FieldServiceKpiService`, last 30 days by default, at most a year, at most 5,000 visits and 5,000 work orders) shows first-time fix, on-time arrival, jobs per technician a day, return visits, travel against time on site, response and resolution compliance, time to repair, revenue per work order, repeat work and parts used by stock location.
+**Reports > Field service > KPIs** (`FieldServiceKpiService`, last 30 days by default, at most a year, at most 5,000 visits and 5,000 work orders) shows first-time fix, on-time arrival, jobs per technician a day, return visits, travel against time on site, response and resolution compliance, time to repair, revenue per work order, repeat work and parts used by stock location.
 
 With `OrchardCore.DataPipelines.Core`, the `FieldService` report data source offers `FieldServiceWorkOrders` (`ViewWorkOrders`) and `FieldServiceVisits` (`ViewDispatch`, with the lead **Technician** name and a **Labor cost** column from staff pay rates), and with Assets `FieldServiceAssets`, `FieldServiceMeterReadings` and `FieldServiceServiceHistory`. Add data sets with `IFieldServiceReportDataSet`. See `orchardcore-report-builder`.
 
@@ -291,7 +291,7 @@ public sealed class LogVisitNoticeSender : IVisitNoticeSender
 |---|---|
 | Board shows no technicians | Give staff members a capability listed in **Settings > Dispatch** (**Technician** by default), make them active, and clear the board's capability filter. |
 | Every technician is ruled out | Publish a schedule for the team; check skills, certifications, territory (`StrictTerritory`) and time off. |
-| Field page refuses the user | The user must be linked to a staff member (`UserId`) and hold **Use the My Work portal**. |
+| Field page refuses the user | The user must be linked to a staff member (`UserId`) and hold **Use the My work portal**. |
 | Assign refused with "This job needs 2 people." | The type's `CrewSize`; pass enough `WorkerIds`. |
 | Assign refused "No ... is free then." | Fleet has no free active schedulable asset of the required type. |
 | Two dispatchers, one wins | Expected: the lock per worker re-checks; the loser is told who is in the way. |

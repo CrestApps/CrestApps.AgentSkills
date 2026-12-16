@@ -88,7 +88,7 @@ public sealed class DepotDistanceService
 
 ## Provider Modules
 
-Each provider adds its section to **Settings > Maps and Geocoding** and is then chosen there by name. A provider throws `GeoProviderException` when it has no key or address, its key is refused, or it finds no route; `IGeoService` then falls back, and the geocoding queue retries. Each HTTP client uses the standard resilience handler.
+Each provider adds its section to **Settings > Maps and geocoding** and is then chosen there by name. A provider throws `GeoProviderException` when it has no key or address, its key is refused, or it finds no route; `IGeoService` then falls back, and the geocoding queue retries. Each HTTP client uses the standard resilience handler.
 
 | Provider name | Settings | Geocoding | Travel times | Routes |
 |---|---|---|---|---|
@@ -100,7 +100,7 @@ Choosing a geocoding provider wakes requests that waited for one (`IGeocodeQueue
 
 ## Settings
 
-**Settings > Maps and Geocoding** (site settings group `geo`, `GeoSettings`, permission `ManageGeoSettings`): `GeocodingProvider`, `TravelTimeProvider`, `RouteProvider`, `AverageSpeedKmh` (40), `RoadFactor` (1.3), `MatrixCacheMinutes` (60), `TileUrl`, `TileAttribution`, `DefaultLatitude`, `DefaultLongitude`, `DefaultZoom`. The page also shows how many addresses are waiting, geocoded and not found, and the latest problem.
+**Settings > Maps and geocoding** (site settings group `geo`, `GeoSettings`, permission `ManageGeoSettings`): `GeocodingProvider`, `TravelTimeProvider`, `RouteProvider`, `AverageSpeedKmh` (40), `RoadFactor` (1.3), `MatrixCacheMinutes` (60), `TileUrl`, `TileAttribution`, `DefaultLatitude`, `DefaultLongitude`, `DefaultZoom`. The page also shows how many addresses are waiting, geocoded and not found, and the latest problem.
 
 ```json
 {
@@ -161,8 +161,8 @@ window.crestappsMap.editShapes(map, textarea);               // Geoman drawing k
 
 | Menu | Route | Permission |
 |---|---|---|
-| **Field Service > Territories** | `geo/territories`, `geo/territories/edit/{id?}` | `ManageGeoTerritories` |
-| **Settings > Maps and Geocoding** | site settings group `geo` | `ManageGeoSettings` |
+| **Field service > Territories** | `geo/territories`, `geo/territories/edit/{id?}` | `ManageGeoTerritories` |
+| **Settings > Maps and geocoding** | site settings group `geo` | `ManageGeoSettings` |
 
 | Permission | Display name | Default role |
 |---|---|---|

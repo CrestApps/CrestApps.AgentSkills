@@ -123,9 +123,9 @@ Grading, regrades, accommodations, score history, workflow events, webhooks, not
 |---|---|---|
 | **Learning > Grading** | `/Admin/learning/grading` | `GradeAssessments`, else `ManageOwnCourses` |
 | **Learning > Gradebook** | `/Admin/learning/gradebook` | `ViewLearnerRecords`, else `ManageOwnCourses` |
-| **Learning > Grade Scales** | `/Admin/learning/grade-scales` | `ManageGradeScales` |
+| **Learning > Grade scales** | `/Admin/learning/grade-scales` | `ManageGradeScales` |
 
-Question banks and the Surveys grading page are **Surveys > Question Banks** and **Surveys > Grading**; accommodations open from the quiz editor (`orchardcore-surveys`).
+Question banks and the Surveys grading page are **Surveys > Question banks** and **Surveys > Grading**; accommodations open from the quiz editor (`orchardcore-surveys`).
 
 ## Permissions
 
@@ -161,7 +161,7 @@ All three go to Administrator by default. `ManageQuestionBanks` and `ViewQuestio
 }
 ```
 
-- `LearningGradeScales` updates by `ItemId`; a scale without a name or bands is skipped. Deployment step **Learning Grade Scales** (category Learning). Both publish CrestApps Recipes schemas.
+- `LearningGradeScales` updates by `ItemId`; a scale without a name or bands is skipped. Deployment step **Learning grade scales** (category Learning). Both publish CrestApps Recipes schemas.
 - Attempts, overrides and access codes have no Learning step: they move with the Surveys steps.
 
 ## Moodle Import

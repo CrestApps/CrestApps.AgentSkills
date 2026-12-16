@@ -237,7 +237,7 @@ When `OrchardCore:DatabaseProvider` is configured, the provider is fixed and is 
 
 ### Feature Profiles for Tenants
 
-Enable `OrchardCore.Tenants.FeatureProfiles` on the Default tenant, then manage profiles under **Multi-Tenancy → Feature Profiles** (`ManageTenantFeatureProfiles`). Rules are applied in order; `Exclude` and `Include` accept `*` and `?` wildcards. Select a profile when creating or editing a tenant, through the API (`FeatureProfiles`), or in Auto Setup.
+Enable `OrchardCore.Tenants.FeatureProfiles` on the Default tenant, then manage profiles under **Multi-Tenancy → Feature profiles** (`ManageTenantFeatureProfiles`). Rules are applied in order; `Exclude` and `Include` accept `*` and `?` wildcards. Select a profile when creating or editing a tenant, through the API (`FeatureProfiles`), or in Auto Setup.
 
 ```json
 {
@@ -271,7 +271,7 @@ Enable `OrchardCore.Tenants.FeatureProfiles` on the Default tenant, then manage 
 }
 ```
 
-The **All Feature Profiles** deployment step exports the profiles.
+The **All feature profiles** deployment step exports the profiles.
 
 ### Accessing Tenant Information in Code
 

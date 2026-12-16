@@ -94,7 +94,7 @@ An entry whose `ItemId` matches a stored scheme replaces it; any other is added.
 }
 ```
 
-The **Admin Schemes** deployment step (category Theming, needs `OrchardCore.Deployment`) exports every scheme and the default one in the same format.
+The **Admin schemes** deployment step (category Theming, needs `OrchardCore.Deployment`) exports every scheme and the default one in the same format.
 
 ## Stylesheet and Design Tokens
 

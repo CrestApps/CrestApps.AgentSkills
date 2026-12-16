@@ -25,8 +25,8 @@ You are an Orchard Core expert. Generate configuration and code for CrestApps we
 ### Setup
 
 1. Create a knowledge base index under **Search > Indexes** with an embedding deployment.
-2. Under **Artificial Intelligence > Data Sources**, choose **Add data source**, pick **Web**, and select the destination index.
-3. Under **Artificial Intelligence > Web Crawlers**, choose **Add web crawler**, pick **Sitemap**, and fill the fields below.
+2. Under **Artificial intelligence > Data sources**, choose **Add data source**, pick **Web**, and select the destination index.
+3. Under **Artificial intelligence > Web crawlers**, choose **Add web crawler**, pick **Sitemap**, and fill the fields below.
 4. Use **Synchronize now** in the row's **Actions** menu, or wait for the hourly task.
 5. Attach the Web data source to an AI profile or chat interaction on its **Knowledge** tab.
 
@@ -53,7 +53,7 @@ A recipe can create the Web data source (`"Source": "Web"` in the `AIDataSource`
 }
 ```
 
-The **Web crawlers** deployment step (**Artificial Intelligence** category) exports every crawler with its strategy settings in `Properties`. Secrets are never exported, and a recipe that leaves one out keeps the stored one. With **AI Chat WebAPI**, crawlers are also managed through `/api/ai/v1/web-crawlers` (see `orchardcore-ai-conversations`).
+The **Web crawlers** deployment step (**Artificial intelligence** category) exports every crawler with its strategy settings in `Properties`. Secrets are never exported, and a recipe that leaves one out keeps the stored one. With **AI Chat WebAPI**, crawlers are also managed through `/api/ai/v1/web-crawlers` (see `orchardcore-ai-conversations`).
 
 ### Shared crawler fields
 
@@ -114,7 +114,7 @@ public sealed class Startup : StartupBase
 
 ### Admin list and permissions
 
-**Artificial Intelligence > Web Crawlers** is an `AdminList` named `AIWebCrawlers` with the grid columns `Name`, `Strategy`, `Modified`, and `Actions`; rows are the `WebCrawler` shape in `SummaryAdmin` and `SummaryAdminGrid` (see `orchardcore-admin-lists`). The whole area, including **Synchronize now**, requires `ManageWebCrawlers` (**Manage web crawlers**, Administrator by default).
+**Artificial intelligence > Web crawlers** is an `AdminList` named `AIWebCrawlers` with the grid columns `Name`, `Strategy`, `Modified`, and `Actions`; rows are the `WebCrawler` shape in `SummaryAdmin` and `SummaryAdminGrid` (see `orchardcore-admin-lists`). The whole area, including **Synchronize now**, requires `ManageWebCrawlers` (**Manage web crawlers**, Administrator by default).
 
 ### Add a crawl strategy
 
@@ -157,7 +157,7 @@ The display driver returns `null` unless `crawler.Source` is the strategy key an
 
 | Symptom | Check |
 |---|---|
-| No **Web** source type in **Add Data Source** | Enable `CrestApps.OrchardCore.AI.WebCrawlers`. |
+| No **Web** source type in **Add data source** | Enable `CrestApps.OrchardCore.AI.WebCrawlers`. |
 | *Provide a base URL or an explicit sitemap URL* | Set one of them, as an absolute URL. |
 | Few or no pages | The sitemap is not discoverable, include patterns are too narrow, or **Max pages** is low. |
 | Site blocks the crawler | Lower concurrency, set a recognizable User-Agent, and confirm crawling is allowed. |

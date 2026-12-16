@@ -18,33 +18,33 @@ Every admin view that edits something (a content part or field, a settings group
 
 ## UI Text Casing
 
-Write every string with the casing of the place where it is displayed (Orchard Core UI text standard):
+Every label, button, title and message follows the Orchard Core UI text standard (`src/docs/contributing/writing-ui-text.md`, OrchardCMS/OrchardCore#20392). Apply it to every `S["..."]`, `T["..."]`, `H["..."]`, `LocalizationSource.Create(...)`, Razor or Liquid string you add, and to the labels you quote in docs.
 
-| Use Title Case for | Use sentence case for |
-|---|---|
-| Admin menu items | Buttons and submit actions (**Save**, **Add widget**) |
-| Breadcrumb items | Links and dropdown actions (**Edit nodes**) |
-| Page titles and headings, including modal and dialog titles | Field, checkbox and radio labels (**Display name**) |
-| Names acting as titles: workflow activities and events, deployment steps | Select options, tab names and card titles (**Sender**) |
-| | Table column headers (**Content item ID**) |
-| | Tooltips, placeholders, hints, descriptions, messages, validation errors |
-| | Permission descriptions (**Manage admin settings**) |
-
-- Title Case: every word capitalized except *a, an, the, and, but, or, nor, as, at, by, for, from, in, of, on, to, with, vs* unless first or last; both halves of a hyphenated word (`Two-Factor Authentication`). Sentence case: only the first word, proper nouns, product names and acronyms.
-- Keep acronyms and product names as they are in both casings: **API key**, **Link URL**, **Client ID**, **JavaScript**, **OpenID Connect**, **GitHub**.
-- Hints, descriptions and messages are whole sentences and end with a period; labels, buttons, menu items, card and page titles don't. Placeholders keep their position: `Edit Content Type - {0}`.
-- A menu item, its breadcrumb and its page title use the same words.
+- **Write everything in sentence case**: only the first word, proper nouns, product names and acronyms start with a capital letter. That covers admin menu items, breadcrumb items, page titles and headings (including modal and dialog titles), deployment steps, buttons and submit actions, links and dropdown actions, field, checkbox and radio labels, select options, tab names and card titles, table column headers, tooltips, placeholders, hints, descriptions, messages, notifications, validation errors and permission descriptions.
+- **The only exception is the name of a workflow activity or event**, which stays in Title Case (**Create Content Task**, **Content Created Event**): every word capitalized except *a, an, the, and, but, or, nor, as, at, by, for, from, in, of, on, to, with, vs* unless first or last, and both halves of a hyphenated word. A placeholder keeps its position: `Set {0} Property`.
+- **Acronyms and product names keep their casing**: `URL`, `API`, `HTML`, `JSON`, `SQL`, `HTTP`, `ID`, `SMS`, `OpenID Connect`, `JavaScript`, `GitHub`, `Elasticsearch`, `Liquid`, `Orchard Core`. Write **API key**, **Link URL**, **Client ID**, never *Api key*, *Link Url* or *Client Id*.
+- **Write "and", never an ampersand** (`&`, `&amp;`): **Save and configure**, not *Save & Configure*. A product or proper name that contains one (`Q&A`) is the only exception.
+- **Quote the names of other parts of the screen in single quotes.** When a text names a menu, tab, button, page, card, field, option, outcome or feature, write its exact on-screen text in single quotes, so a word such as *New* isn't read as ordinary text: `Display 'New' menu`, `Enable it on the 'Workflow' tab.` Quote only names; a generic noun stays lowercase and unquoted (`the admin menu`, `The display name can't be empty.`), and capitalizing it mid-sentence is wrong. Don't add quotes around text that is already a link, bold or code.
+- Whole sentences (hints, descriptions, messages) end with a period; labels, buttons, menu items and titles don't. Leave placeholders (`{0}`), HTML and format strings in place.
+- A menu item, its breadcrumb and the title of the page it opens use the same words.
+- After changing a string, regenerate the `.pot` translation templates and update the docs, tests and Playwright selectors that quote it.
 
 | Place | Don't | Do |
 |---|---|---|
-| Page heading | `Change password` | `Change Password` |
-| Button | `Add Widget` | `Add widget` |
+| Admin menu item | `Remote Clients` | `Remote clients` |
+| Breadcrumb | `Create a New Scope` | `Create a new scope` |
+| Page title and heading | `Change Password` | `Change password` |
+| Button | `Add Widget`, `Save & Configure` | `Add widget`, `Save and configure` |
 | Link | `Edit Nodes` | `Edit nodes` |
 | Field label | `Display All Content Types` | `Display all content types` |
-| Card title | `Retry Policy` | `Retry policy` |
 | Select option | `Checkbox List` | `Checkbox list` |
 | Column header | `Content Item Id` | `Content item ID` |
 | Permission | `Manage Media Profiles` | `Manage media profiles` |
+| Workflow activity | `Create content task` | `Create Content Task` |
+| Field label naming a menu | `Display New menu` | `Display 'New' menu` |
+| Hint naming a tab | `Enable it on the Workflow tab.` | `Enable it on the 'Workflow' tab.` |
+| Validation error | `The Display Name can't be empty.` | `The display name can't be empty.` |
+| Acronym in a hint | `The url of the link.` | `The URL of the link.` |
 
 ## Which Views This Covers
 
@@ -423,7 +423,7 @@ A module's own edit page owns the title, form, summary, and actions, and renders
 @model RecordEditViewModel
 
 <zone Name="Title">
-    <breadcrumb name="RecordsEdit" title="@T["Edit Record - {0}", Model.Name]">
+    <breadcrumb name="RecordsEdit" title="@T["Edit record - {0}", Model.Name]">
         <breadcrumb-item id="Records" action="Index" controller="Record" area="My.Module">@T["Records"]</breadcrumb-item>
     </breadcrumb>
 </zone>
@@ -478,7 +478,7 @@ Since Orchard Core 4.0 the submit buttons of admin edit pages (**Publish**, **Sa
 
 - Wrap the page's buttons in `<div class="action-bar-bottom">`, typically the last child of the `<form>`. Do not wrap them in `ocat-wrapper`/`ocat-end-offset` or the old top `position-sticky action-bar` card.
 - Order the buttons from the least to the most important, the same on every page: **Cancel** (or **Back**) first, a `btn-secondary` link with the `cancel` class; then the secondary actions; and the main action (**Save**, **Create**, **Publish**, or its `btn-group` with a **Save and continue** dropdown) last. Keep this order in the markup, not with CSS, so keyboard focus follows the visual order.
-- Use the same styles everywhere: `btn-secondary` for **Cancel** and alternative actions (**Save & configure**, **Create & setup**), `btn-danger` for destructive actions, `btn-primary` for the main action. Only the content item **Publish** button uses `btn-success`, to stand apart from **Save draft**.
+- Use the same styles everywhere: `btn-secondary` for **Cancel** and alternative actions (**Save and configure**, **Create and setup**), `btn-danger` for destructive actions, `btn-primary` for the main action. Only the content item **Publish** button uses `btn-success`, to stand apart from **Save draft**.
 - Mark every action other than the main ones (for example **Delete**, **Preview**, **Publish later**, links to sub-pages) with `action-bar-secondary`. A secondary action can be one button or a whole control group (for example a `btn-group` or an input plus a button).
 - When **Settings → Admin → Appearance → Actions layout** (`AdminSettings.ActionsLayout`) resolves to `Menu`, secondary actions move into one ellipsis menu at the end of the bar, listing destructive actions (`btn-danger`, `btn-outline-danger`) last below a divider; on small screens they always do.
 - Shape-based editors (parts, fields, settings) never render their own bar: the host page owns it. Site settings get it from the `SiteSettings.SaveButton` shape (optional **Cancel** to `returnUrl`, then **Save**). Content action shapes placed in the content editor's `Actions` zone render inside `Content.Edit`'s `action-bar-bottom`, after its **Cancel** link, so give secondary buttons `action-bar-secondary` and a position that follows the order below.

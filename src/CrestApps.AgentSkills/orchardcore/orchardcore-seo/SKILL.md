@@ -233,7 +233,7 @@ The `GoogleSchema` field accepts raw JSON-LD (an object or an array). It is rend
 
 ## Robots.txt
 
-`OrchardCore.Seo` serves a dynamic `/robots.txt` through endpoint routing (so the `OrchardCore.RateLimits` limiter applies). Edit it at **Settings > Search > Search Engine Optimization > Robots** or with the `settings` step:
+`OrchardCore.Seo` serves a dynamic `/robots.txt` through endpoint routing (so the `OrchardCore.RateLimits` limiter applies). Edit it at **Settings > Search > Search engine optimization > Robots** or with the `settings` step:
 
 ```json
 {
@@ -276,7 +276,7 @@ services.AddTransient<IRobotsProvider, AiCrawlersRobotsProvider>();
 
 ## Sitemaps
 
-Sitemaps are created under **Tools > Search Engine Optimization > Sitemaps** or with the `Sitemaps` recipe step, which uses `data` with `$type` discriminators. See `orchardcore-sitemaps` for complete recipes, sitemap indexes, and Skip/Take splitting.
+Sitemaps are created under **Tools > Search engine optimization > Sitemaps** or with the `Sitemaps` recipe step, which uses `data` with `$type` discriminators. See `orchardcore-sitemaps` for complete recipes, sitemap indexes, and Skip/Take splitting.
 
 ## SEO-Friendly URL Patterns with AutoroutePart
 

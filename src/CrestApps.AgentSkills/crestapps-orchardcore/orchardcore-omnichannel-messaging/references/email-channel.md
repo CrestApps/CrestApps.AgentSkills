@@ -40,7 +40,7 @@ Install the CrestApps packages in the web/startup project. The channel name is
 
 ## Set Up an Address
 
-1. Go to **Interaction Center > Management > Omnichannel Addresses** (permission
+1. Go to **Interaction center > Management > Omnichannel addresses** (permission
    `ManageChannelEndpoints`), add an address of type **Email address** and tick
    **Email**. Addresses are stored and matched in lower case.
 2. On the **Email** card set **Sender name**, **Signature**, **Default subject**
@@ -61,8 +61,8 @@ Install the CrestApps packages in the web/startup project. The channel name is
    (2,000), **Emails per hour to one domain** (0, no limit), **Seconds between
    emails** (2), **Warm up this address** with **First day's emails** (50), and
    **Pause bulk sending when bounces or spam complaints run high** (on).
-5. Create an email entry point at **Interaction Center > Management > Inbound
-   Entry Points** (channel **Email**). Its **Addresses** field lists the email
+5. Create an email entry point at **Interaction center > Management > Inbound
+   entry points** (channel **Email**). Its **Addresses** field lists the email
    addresses; **Route to** picks a queue, an agent or, with automation, an AI
    agent. Distribution, hours and auto-replies work as for text entry points.
 
@@ -183,10 +183,10 @@ delivery log, stored in the `EmailDelivery` YesSql collection.
 
 ## Email Suppressions
 
-**Interaction Center > Management > Email Suppressions** (permission
+**Interaction center > Management > Email suppressions** (permission
 `ManageChannelEndpoints`) lists suppressed addresses (columns **Address**,
 **Reason**, **Since**) with search, **Add an address** (a dialog), **Remove**
-and the bulk **Remove from the list**. The **Email Suppression List**
+and the bulk **Remove from the list**. The **Email suppression list**
 deployment step exports the list; the `EmailSuppressions` recipe step adds
 addresses (an address already listed keeps its first reason). `Reason` is
 `HardBounce`, `RepeatedSoftBounces`, `Complaint` or `Manual` (default).
@@ -224,7 +224,7 @@ its sending settings and passwords in the admin:
 
 With **Email Omnichannel Automation** enabled:
 
-- **Load Activities** offers the **Email** channel. An **Automatic** load sends
+- **Load activities** offers the **Email** channel. An **Automatic** load sends
   each contact an opening email from the load's or subject flow's address, to
   their first valid email address.
 - The opening email is the AI profile's **Start the conversation
@@ -329,5 +329,5 @@ startup that requires `CrestApps.OrchardCore.Omnichannel.Messaging.Email`.
 | "The stored password was saved for other settings" | Type the password again after changing host, port, security or user name. |
 | Campaign mail trickles out | Limits, warm-up and per-domain pauses are working; raise limits gradually on a dedicated sending service. |
 | Bulk mail stopped | Sending health paused it; clean the list and tick **Resume bulk sending when I save**. |
-| An address never receives anything | It is on **Email Suppressions**, or a contact holding it is **Do not email**. |
+| An address never receives anything | It is on **Email suppressions**, or a contact holding it is **Do not email**. |
 | The AI does not answer | The email was automatic, the five-per-hour cap was reached, the entry point is closed, or the should-respond check failed (no chat deployment). |

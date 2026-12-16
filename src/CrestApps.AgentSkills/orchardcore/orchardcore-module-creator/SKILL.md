@@ -180,7 +180,7 @@ internal static class GetWeatherEndpoint
 
 - **Display drivers**: build shapes with `Initialize<TModel>()` (prefer the typed-state overloads with `static` lambdas) or `Factory()`; `Shape()` is obsolete. Initializer delegates are `ValueTask`-based. Overrides of the 3-parameter `Factory()` must move to `Factory<TBuilderState, TInitState>()`.
 - **Permissions**: declare them in a static `*Permissions` class with `LocalizationSource.Create("Description", typeof(DeclaringType))` descriptions, and expose them through an `IPermissionProvider` registered with `AddPermissionProvider<T>()`. Use the current permission classes (`MediaPermissions`, `SettingsPermissions`, `UsersPermissions`, `DeploymentPermissions`, `GraphQLPermissions`, ...); the old `*.Permissions.*` members and `CommonPermissions` were removed, and `StandardPermissions.SiteOwner` is gone (use the Administrator role).
-- **Deployment steps**: override the read-only `Category` and `Title` with untranslated sources marked `[JsonIgnore]` (`[JsonIgnore] public override LocalizationSource Title => ...;`); every instance property of type `LocalizationSource` carries `[JsonIgnore]`. Step titles are Title Case (`All Layers`), descriptions sentence case ending with a period.
+- **Deployment steps**: override the read-only `Category` and `Title` with untranslated sources marked `[JsonIgnore]` (`[JsonIgnore] public override LocalizationSource Title => ...;`); every instance property of type `LocalizationSource` carries `[JsonIgnore]`. Step titles are sentence case (`All layers`), descriptions sentence case ending with a period.
 - **Admin views**: declare the page title with `<breadcrumb name="..." title="@T["..."]">` inside the `Title` zone instead of `<h1>`; render lists with `<admin-list>` so List/Grid layouts work (see `orchardcore-breadcrumbs` and `orchardcore-admin-lists`).
 - **Admin forms**: group every form's fields in cards declared by placement, `.Location(l => l.Zone("Content", "1").Card(S["General"], "10"))`, one editor shape per card, with views holding `ocat-*` rows only. A module page editing a view model renders `@await DisplayAsync(Model.Editor)` built with `IDisplayManager<TViewModel>.BuildEditorAsync`/`UpdateEditorAsync` and a `DisplayDriver<TViewModel>` (see `orchardcore-admin-edit-views`). Test views in TheAdmin with the scheme's **Horizontal form layout** on and off.
 - **UI text**: follow the casing standard below for every `S["..."]`, `T["..."]`, `H["..."]` and `LocalizationSource.Create(...)` string.
@@ -194,23 +194,37 @@ internal static class GetWeatherEndpoint
 
 ### UI Text Casing
 
-| Use Title Case for | Use sentence case for |
-|---|---|
-| Admin menu items | Buttons and submit actions (**Save**, **Add widget**) |
-| Breadcrumb items | Links and dropdown actions (**Edit nodes**) |
-| Page titles and headings, including modal and dialog titles | Field, checkbox and radio labels (**Display name**) |
-| Names acting as titles: workflow activities and events, deployment steps | Select options, tab names and card titles (**Sender**) |
-| | Table column headers (**Content item ID**) |
-| | Tooltips, placeholders, hints, descriptions, messages, validation errors |
-| | Permission descriptions (**Manage admin settings**) |
+Every label, button, title and message follows the Orchard Core UI text standard (`src/docs/contributing/writing-ui-text.md`, OrchardCMS/OrchardCore#20392). Apply it to every `S["..."]`, `T["..."]`, `H["..."]`, `LocalizationSource.Create(...)`, Razor or Liquid string you add, and to the labels you quote in docs.
 
-- Title Case capitalizes every word except *a, an, the, and, but, or, nor, as, at, by, for, from, in, of, on, to, with, vs* (unless first or last) and both halves of a hyphenated word; sentence case capitalizes only the first word, proper nouns, product names and acronyms.
-- Keep acronyms and product names: **API key**, **Link URL**, **Client ID**, **JavaScript**, **GitHub**.
-- Sentences (hints, messages, descriptions) end with a period; labels, buttons, menu items and titles don't. A menu item, its breadcrumb and its page title use the same words.
+- **Write everything in sentence case**: only the first word, proper nouns, product names and acronyms start with a capital letter. That covers admin menu items, breadcrumb items, page titles and headings (including modal and dialog titles), deployment steps, buttons and submit actions, links and dropdown actions, field, checkbox and radio labels, select options, tab names and card titles, table column headers, tooltips, placeholders, hints, descriptions, messages, notifications, validation errors and permission descriptions.
+- **The only exception is the name of a workflow activity or event**, which stays in Title Case (**Create Content Task**, **Content Created Event**): every word capitalized except *a, an, the, and, but, or, nor, as, at, by, for, from, in, of, on, to, with, vs* unless first or last, and both halves of a hyphenated word. A placeholder keeps its position: `Set {0} Property`.
+- **Acronyms and product names keep their casing**: `URL`, `API`, `HTML`, `JSON`, `SQL`, `HTTP`, `ID`, `SMS`, `OpenID Connect`, `JavaScript`, `GitHub`, `Elasticsearch`, `Liquid`, `Orchard Core`. Write **API key**, **Link URL**, **Client ID**, never *Api key*, *Link Url* or *Client Id*.
+- **Write "and", never an ampersand** (`&`, `&amp;`): **Save and configure**, not *Save & Configure*. A product or proper name that contains one (`Q&A`) is the only exception.
+- **Quote the names of other parts of the screen in single quotes.** When a text names a menu, tab, button, page, card, field, option, outcome or feature, write its exact on-screen text in single quotes, so a word such as *New* isn't read as ordinary text: `Display 'New' menu`, `Enable it on the 'Workflow' tab.` Quote only names; a generic noun stays lowercase and unquoted (`the admin menu`, `The display name can't be empty.`), and capitalizing it mid-sentence is wrong. Don't add quotes around text that is already a link, bold or code.
+- Whole sentences (hints, descriptions, messages) end with a period; labels, buttons, menu items and titles don't. Leave placeholders (`{0}`), HTML and format strings in place.
+- A menu item, its breadcrumb and the title of the page it opens use the same words.
+- After changing a string, regenerate the `.pot` translation templates and update the docs, tests and Playwright selectors that quote it.
+
+| Place | Don't | Do |
+|---|---|---|
+| Admin menu item | `Remote Clients` | `Remote clients` |
+| Breadcrumb | `Create a New Scope` | `Create a new scope` |
+| Page title and heading | `Change Password` | `Change password` |
+| Button | `Add Widget`, `Save & Configure` | `Add widget`, `Save and configure` |
+| Link | `Edit Nodes` | `Edit nodes` |
+| Field label | `Display All Content Types` | `Display all content types` |
+| Select option | `Checkbox List` | `Checkbox list` |
+| Column header | `Content Item Id` | `Content item ID` |
+| Permission | `Manage Media Profiles` | `Manage media profiles` |
+| Workflow activity | `Create content task` | `Create Content Task` |
+| Field label naming a menu | `Display New menu` | `Display 'New' menu` |
+| Hint naming a tab | `Enable it on the Workflow tab.` | `Enable it on the 'Workflow' tab.` |
+| Validation error | `The Display Name can't be empty.` | `The display name can't be empty.` |
+| Acronym in a hint | `The url of the link.` | `The URL of the link.` |
 
 ```csharp
 builder.Add(S["Tools"], tools => tools
-    .Add(S["Remote Clients"], S["Remote Clients"].PrefixPosition(), clients => clients   // Menu item: Title Case
+    .Add(S["Remote clients"], S["Remote clients"].PrefixPosition(), clients => clients   // Menu item: sentence case
         .Action("Index", "RemoteClient", "Contoso.Sync")
         .Permission(SyncPermissions.ManageRemoteClients)
         .LocalNav()));
@@ -222,22 +236,13 @@ await _notifier.SuccessAsync(H["The remote client has been saved."]);           
 ```
 
 ```cshtml
-<breadcrumb name="RemoteClientsEdit" title="@T["Edit Remote Client"]">          @* Page title: Title Case *@
-    <breadcrumb-item id="RemoteClients" action="Index" controller="RemoteClient" area="Contoso.Sync">@T["Remote Clients"]</breadcrumb-item>
+<breadcrumb name="RemoteClientsEdit" title="@T["Edit remote client"]">          @* Page title: sentence case, same words as the menu *@
+    <breadcrumb-item id="RemoteClients" action="Index" controller="RemoteClient" area="Contoso.Sync">@T["Remote clients"]</breadcrumb-item>
 </breadcrumb>
-<label asp-for="ClientId" class="ocat-label">@T["Client ID"]</label>           @* Label: sentence case, acronym kept *@
-<button type="submit" class="btn btn-primary save">@T["Add remote client"]</button> @* Button: sentence case *@
+<label asp-for="ClientId" class="ocat-label">@T["Client ID"]</label>           @* Label: acronym kept *@
+<span class="hint">@T["Shown on the 'Sync' tab of the client."]</span>          @* Hint naming a tab: single quotes *@
+<button type="submit" class="btn btn-primary save">@T["Save and sync"]</button> @* Button: "and", never "&" *@
 ```
-
-| Place | Don't | Do |
-|---|---|---|
-| Admin menu item | `Remote clients` | `Remote Clients` |
-| Page heading | `Change password` | `Change Password` |
-| Button | `Add Widget` | `Add widget` |
-| Field label | `Display All Content Types` | `Display all content types` |
-| Column header | `Content Item Id` | `Content item ID` |
-| Permission | `Manage Media Profiles` | `Manage media profiles` |
-| Workflow activity | `Create content task` | `Create Content Task` |
 
 ### Step 6: Build and Test
 

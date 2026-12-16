@@ -204,7 +204,7 @@ Feature `CrestApps.OrchardCore.Surveys.AI`; prompt templates `surveys-score-answ
 | `get_survey_results` | Published-version results through each type's analyzer; written answers only with `includeWrittenAnswers`, returned as untrusted respondent text |
 | `create_survey_draft` | Builds a definition from a prompt or document, checks it against the schema, saves a draft |
 
-Pages: **Summarize Answers** (`admin/surveys/{id}/ai/summarize`, latest 200 answers to a written question), **Translate With AI** (`admin/surveys/{id}/ai/translate`, saves only if the draft didn't change meanwhile), and the **Suggest a score with AI** button on the grading page.
+Pages: **Summarize answers** (`admin/surveys/{id}/ai/summarize`, latest 200 answers to a written question), **Translate with AI** (`admin/surveys/{id}/ai/translate`, saves only if the draft didn't change meanwhile), and the **Suggest a score with AI** button on the grading page.
 
 ## Translations
 

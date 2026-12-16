@@ -187,8 +187,8 @@ With the picker feature enabled:
   for the selected culture, otherwise (when `RedirectToHomepage` is on) the
   home page localization, otherwise back to the current page.
 
-Settings live under **Settings → Localization → Content Culture Picker**
-(`ContentCulturePickerSettings`) and **Content Culture**
+Settings live under **Settings → Localization → Content culture picker**
+(`ContentCulturePickerSettings`) and **Content culture**
 (`ContentRequestCultureProviderSettings`):
 
 ```json

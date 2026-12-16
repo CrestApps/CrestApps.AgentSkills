@@ -64,7 +64,7 @@ In 4.0, `GoogleAuthenticationSettings.ClientSecretSecretName` can name a
 `ClientSecret`. With the `OrchardCore.Secrets` feature enabled, the admin page
 offers **Use a secret** (suggested name `Google.ClientSecret`), and a saved
 secret can be moved without retyping it from **Tools → Security → Migrate
-Secrets**. A recipe can create the secret with the `Secrets` step (value from
+secrets**. A recipe can create the secret with the `Secrets` step (value from
 the `OrchardCore__Secrets__Google.ClientSecret` environment variable) and set
 `"ClientSecretSecretName": "Google.ClientSecret"` in
 `GoogleAuthenticationSettings`. See [orchardcore-secrets](../orchardcore-secrets/SKILL.md).

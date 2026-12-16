@@ -23,13 +23,13 @@ It builds on Orchard Core's SEO module (`orchardcore-seo` keeps meta tags, Open 
 
 | Enabled module | What it adds |
 |---|---|
-| `OrchardCore.Seo` | Uses the SEO part's meta description and social image; merges the JSON-LD typed in the part's **Google Schema** field into the graph and stops Orchard Core writing it twice |
+| `OrchardCore.Seo` | Uses the SEO part's meta description and social image; merges the JSON-LD typed in the part's **Google schema** field into the graph and stops Orchard Core writing it twice |
 | `OrchardCore.Search` | A `SearchAction` on the `WebSite` node pointing at `/search?terms={search_term_string}` |
 | `CrestApps.OrchardCore.AI` | The three AI tools below |
 | Products | `Product` nodes with their `Offer` or `AggregateOffer` |
 | Reviews | `aggregateRating` from approved reviews |
 
-- Settings live under **Settings > Search > Search Engine Optimization > Advanced SEO** and need **Manage the advanced SEO settings** (`ManageAdvancedSeoSettings`, Administrator by default).
+- Settings live under **Settings > Search > Search engine optimization > Advanced SEO** and need **Manage the advanced SEO settings** (`ManageAdvancedSeoSettings`, Administrator by default).
 - A content item is described on its page only when its type has the **Schema.org** part (and the item's **Publish no structured data about this item** is off), or has a self-describing part such as `ProductPart`. Other pages still describe the site. NLWeb answers describe every item.
 - URLs are absolute, built from the site's **Base URL** setting or the request. The script is built when the theme's `Layout` shape renders, so views and Liquid templates can still describe the page. Values are HTML-escaped so they cannot close the script element.
 
@@ -91,7 +91,7 @@ It builds on Orchard Core's SEO module (`orchardcore-seo` keeps meta tags, Open 
 | `Parts` (0) | Module providers | Domain data, such as product offers |
 | `SeoMeta` (500) | Orchard Core SEO | `description`, `image` |
 | `SchemaOrgPart` (1000) | Schema.org part | The mappings and editor values |
-| `EditorJsonLd` (2000) | SEO part's **Google Schema** | Editor JSON-LD (wins over the mappings) |
+| `EditorJsonLd` (2000) | SEO part's **Google schema** | Editor JSON-LD (wins over the mappings) |
 | `Site` (3000) | Site | Publisher and `WebSite`; `publisher` and `isPartOf` when missing |
 
 A provider that refers to the site nodes (for example a course's `provider`) uses an `Order` above `StructuredDataProviderOrder.Site` and links them with `StructuredDataNodeIds.Publisher(baseUrl)` (`{baseUrl}/#publisher`) and `StructuredDataNodeIds.WebSite(baseUrl)` (`{baseUrl}/#website`) from `CrestApps.OrchardCore.Seo.Abstractions`.
@@ -123,7 +123,7 @@ Afterwards `IPageStructuredData.MainEntity` is merged in, an untyped node become
 
 ## AI tools
 
-With AI enabled, three selectable tools in the **Search Engine Optimization** category let an agent (such as the admin AI chat) set up structured data. Each also needs **Access AI tool**.
+With AI enabled, three selectable tools in the **Search engine optimization** category let an agent (such as the admin AI chat) set up structured data. Each also needs **Access AI tool**.
 
 | Tool | Arguments | Permission checked |
 |---|---|---|
@@ -227,7 +227,7 @@ public sealed class SeoStartup : StartupBase
 
 - No item node on a page: the type lacks the Schema.org part, the item opted out, or **Add structured data to pages** (`RenderOnPages`) is off.
 - JSON-LD written twice: keep `OrchardCore.Seo` enabled together with this module so `SeoAspectJsonLdHandler` clears `SeoAspect.GoogleSchema`.
-- Invalid JSON in the **Google Schema** field, the tag helper or the Liquid filter is logged and ignored.
+- Invalid JSON in the **Google schema** field, the tag helper or the Liquid filter is logged and ignored.
 
 ## Related skills
 

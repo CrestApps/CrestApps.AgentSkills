@@ -325,7 +325,7 @@ See `orchardcore-admin-lists` for the row display driver, row templates, search,
 @model AnnouncementEditViewModel
 
 <zone Name="Title">
-    <breadcrumb name="AnnouncementsEdit" title="@T["Edit Announcement - {0}", Model.Title]">
+    <breadcrumb name="AnnouncementsEdit" title="@T["Edit announcement - {0}", Model.Title]">
         <breadcrumb-item id="Announcements" action="Index" controller="Announcement" area="MyModule"
                          permission="@AnnouncementPermissions.ManageAnnouncements.Name">@T["Announcements"]</breadcrumb-item>
     </breadcrumb>
@@ -371,14 +371,14 @@ public sealed class AdminMenu : AdminNavigationProvider
                 )
             )
             .Add(S["Settings"], settings => settings
-                .Add(S["Announcement Defaults"], S["Announcement Defaults"].PrefixPosition(), defaults => defaults
+                .Add(S["Announcement defaults"], S["Announcement defaults"].PrefixPosition(), defaults => defaults
                     .Permission(AnnouncementPermissions.ManageAnnouncementSettings)
                     .Action("Index", "Admin", new { area = "OrchardCore.Settings", groupId = "announcements" })
                     .LocalNav()
                 )
             )
             .Add(S["Tools"], tools => tools
-                .Add(S["Announcement Import"], S["Announcement Import"].PrefixPosition(), import => import
+                .Add(S["Announcement import"], S["Announcement import"].PrefixPosition(), import => import
                     .Permission(AnnouncementPermissions.ManageAnnouncements)
                     .Action("Import", "Announcement", new { area = "MyModule" })
                     .LocalNav()

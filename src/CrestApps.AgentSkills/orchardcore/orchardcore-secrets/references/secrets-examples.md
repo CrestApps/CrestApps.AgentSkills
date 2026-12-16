@@ -494,7 +494,7 @@ builder.Services.AddOrchardCms();
   `WorkloadIdentityCredential`; `DefaultAzureCredential` is not a supported
   `CredentialSource`. Never enable diagnostics content logging.
 - Enabling this store doesn't move existing `Database` secrets. Use
-  **Secret Stores** to move them.
+  **Secret stores** to move them.
 
 ## Example 5: Custom Store
 

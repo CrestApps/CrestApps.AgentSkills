@@ -134,7 +134,7 @@ sanitized on import; `DefaultValue` is the **Default shortcode value**.
 }
 ```
 
-The **All Shortcode Templates** deployment step (`AllShortcodeTemplates`)
+The **All shortcode templates** deployment step (`AllShortcodeTemplates`)
 exports every template in the same format.
 
 ### Registering a Shortcode via Delegate

@@ -174,7 +174,7 @@ The `Administrator` role does not receive permission claims during login. Use `h
 }
 ```
 
-Login settings are edited in **Settings → Security → User Login**, whose tabs are **General**, **Two-Factor Authentication** (`TwoFactorLoginSettings`), **Security Page** (`UserSecuritySettings.UseSiteTheme`, the theme of the Security page and the pages it links to) and **External Login**. `UseSiteTheme` of `LoginSettings` only themes the login page; `TwoFactorLoginSettings.UseSiteTheme` was replaced by `UserSecuritySettings.UseSiteTheme`.
+Login settings are edited in **Settings → Security → User login**, whose tabs are **General**, **Two-factor authentication** (`TwoFactorLoginSettings`), **Security page** (`UserSecuritySettings.UseSiteTheme`, the theme of the Security page and the pages it links to) and **External login**. `UseSiteTheme` of `LoginSettings` only themes the login page; `TwoFactorLoginSettings.UseSiteTheme` was replaced by `UserSecuritySettings.UseSiteTheme`.
 
 `UsePersistentAuthenticationCookie` (**Use persistent authentication cookies by default**) controls whether local and external sign-ins survive browser restarts. With `AllowRememberMe` enabled it is the default value of the **Remember me** checkbox; with `AllowRememberMe` disabled it decides persistence for every sign-in.
 
@@ -212,7 +212,7 @@ Login settings are edited in **Settings → Security → User Login**, whose tab
 }
 ```
 
-With `OrchardCore.Deployment` enabled, Login, Registration, Reset Password, Change Email, External login, and External registration settings each have a deployment step. The **Change Email settings** step exports `ChangeEmailSettings`; in 3.x it exported the wrong type, so plans exported with it did not carry the Change Email settings.
+With `OrchardCore.Deployment` enabled, Login, Registration, Reset Password, Change Email, External login, and External registration settings each have a deployment step. The **Change email settings** step exports `ChangeEmailSettings`; in 3.x it exported the wrong type, so plans exported with it did not carry the Change Email settings.
 
 The **Generate username** script receives `context` with `userName`, `loginProvider`, and `externalClaims`; set `context.userName`. The **Sync properties** script receives `context` and fills `rolesToAdd`, `rolesToRemove`, claims, and properties. Orchard passes the per-login data through the scoped `externalLoginContext()` global, so write scripts against `context` and never build script text from user data.
 
@@ -341,7 +341,7 @@ See `orchardcore-rate-limits` to tune them.
 ### Roles Admin
 
 - `ViewRoles` (implied by `ManageRoles`) gives read-only access to the roles list and a role's permissions.
-- The role Create page has **Save & configure** to go straight to the permission editor; the Edit page has **Save and continue**.
+- The role Create page has **Save and configure** to go straight to the permission editor; the Edit page has **Save and continue**.
 - The Create, Edit and Clone role pages render `Model.Editor` built by drivers of `CreateRoleViewModel`, `EditRoleViewModel` and `CloneRoleViewModel`: a **General** card (`CreateRoleGeneral_Edit`, `EditRoleGeneral_Edit`, `CloneRoleGeneral_Edit`) and, on Edit and Clone, a **Permissions** card (`RolePermissions_Edit`). Overrides of the old page views must render `Model.Editor`; another module can add a card with a `DisplayDriver<EditRoleViewModel>` (see `orchardcore-admin-edit-views`).
 - The **Search permissions** box of the permissions editor stays visible (sticky) while scrolling, and shows **Your search returned no results.** when nothing matches.
 - System roles (`Administrator`, `Anonymous`, `Authenticated`) cannot be deleted, and `Administrator` cannot be edited.

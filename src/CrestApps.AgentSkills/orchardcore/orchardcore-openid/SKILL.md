@@ -24,10 +24,10 @@ The `OrchardCore.OpenId` module provides OpenID Connect and OAuth 2.0 on top of 
 
 Admin locations:
 
-- **Settings → OpenID Connect → Authorization Server** (`ManageServerSettings`)
-- **Settings → OpenID Connect → Token Validation** (`ManageValidationSettings`)
-- **Settings → OpenID Connect → Authentication Client** (`ManageClientSettings`)
-- **Access Control → OpenID Connect → Applications** and **Scopes** (`ManageApplications`, `ManageScopes`)
+- **Settings → OpenID Connect → Authorization server** (`ManageServerSettings`)
+- **Settings → OpenID Connect → Token validation** (`ManageValidationSettings`)
+- **Settings → OpenID Connect → Authentication client** (`ManageClientSettings`)
+- **Access control → OpenID Connect → Applications** and **Scopes** (`ManageApplications`, `ManageScopes`)
 
 ### Guidelines
 
@@ -443,7 +443,7 @@ The `OrchardCore.OpenId.Client` feature signs users in with an external provider
 
 `Scopes` is a space- or comma-separated string of extra scopes.
 
-In 4.0, `OpenIdClientSettings.ClientSecretSecretName` can name a `TextSecret` of the Secrets module; it takes precedence over `ClientSecret`. With `OrchardCore.Secrets` enabled, the **Authentication Client** settings offer **Use a secret** (suggested name `OpenIdClient.ClientSecret`), and a saved client secret can be moved without retyping it from **Tools → Security → Migrate Secrets**. The `OpenIdClientSettings` step has no secret-name property and leaves an existing reference unchanged; set it in the admin or with the generic `settings` step. See [orchardcore-secrets](../orchardcore-secrets/SKILL.md).
+In 4.0, `OpenIdClientSettings.ClientSecretSecretName` can name a `TextSecret` of the Secrets module; it takes precedence over `ClientSecret`. With `OrchardCore.Secrets` enabled, the **Authentication client** settings offer **Use a secret** (suggested name `OpenIdClient.ClientSecret`), and a saved client secret can be moved without retyping it from **Tools → Security → Migrate secrets**. The `OpenIdClientSettings` step has no secret-name property and leaves an existing reference unchanged; set it in the admin or with the generic `settings` step. See [orchardcore-secrets](../orchardcore-secrets/SKILL.md).
 
 For Microsoft Entra ID, Google, GitHub, Facebook, or X, prefer the dedicated modules (`orchardcore-microsoft-auth`, `orchardcore-google`, `orchardcore-github-authentication`, `orchardcore-facebook`, `orchardcore-twitter`).
 

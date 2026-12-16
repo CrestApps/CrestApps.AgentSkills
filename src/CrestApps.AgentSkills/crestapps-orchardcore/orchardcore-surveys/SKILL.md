@@ -98,11 +98,11 @@ Details on anonymity, invitations, embedding, scoring, review, time limits, grad
 | Menu | Route (under the admin prefix) | Permission |
 |---|---|---|
 | **Surveys > Surveys** | `surveys` (designer `surveys/{id}/design`, `publish`, `versions`, `access`, `logic`, `collectors`, `responses`, `preview`, `overrides`, `translations`) | `ManageOwnSurveys` |
-| **Surveys > Question Banks** | `surveys/banks` | `ViewQuestionBanks` |
+| **Surveys > Question banks** | `surveys/banks` | `ViewQuestionBanks` |
 | **Surveys > Grading** | `surveys/grading` | `GradeOwnSurveyResponses` (or a grading scope) |
 | **Surveys > Templates** | `surveys/templates` | `ManageSurveyTemplates` |
 | **Settings > Surveys** | Site settings group `surveys` | `ManageSurveySettings` |
-| **Reports > Surveys** | **Survey Results**, **Survey Responses**, **Quiz Results**, **Item Analysis**, **Completion Funnel**, **Survey Participation**, **Satisfaction Trend**, **Survey Activity** | `ViewOwnSurveyResponses` |
+| **Reports > Surveys** | **Survey results**, **Survey responses**, **Quiz results**, **Item analysis**, **Completion funnel**, **Survey participation**, **Satisfaction trend**, **Survey activity** | `ViewOwnSurveyResponses` |
 
 The survey list hides surveys other features own (course items) unless **Show** is set to **Also surveys owned by other features**. Its row menu has **Results**, **Responses**, **Versions**, **Logic overview**, **Access and settings**, **Accommodations**, **Regrade versions**, **Copy as a draft**, **Save as a template**, **Close**/**Open**, **Archive** and **Delete** (only for a survey without real responses and not owned by another feature) and, with Surveys AI, **Summarize answers with AI** and **Translate with AI**.
 
@@ -140,7 +140,7 @@ Defaults: Administrator holds all; Editor holds the *own* variants (manage, publ
 | `SurveyOverrides` | Accommodations, people by user name | Id |
 | `SurveyInvitations` | Invitations, token hashes only (import before `SurveyResponses`) | Id |
 
-Deployment steps: **Surveys**, **Survey Templates**, **Question Banks**, **Survey Responses**, **Survey Accommodations**, **Survey Invitations**. The responses, invitations and accommodations steps write records only for a user with **Export survey responses with respondent identity**.
+Deployment steps: **Surveys**, **Survey templates**, **Question banks**, **Survey responses**, **Survey accommodations**, **Survey invitations**. The responses, invitations and accommodations steps write records only for a user with **Export survey responses with respondent identity**.
 
 ```json
 {

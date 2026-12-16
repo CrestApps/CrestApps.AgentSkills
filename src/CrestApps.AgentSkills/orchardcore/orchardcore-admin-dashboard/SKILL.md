@@ -273,7 +273,7 @@ public sealed class StatsDashboardMigrations : DataMigration
 
 ### Dashboard Breadcrumb Ancestor
 
-The feature registers `OrchardCore.AdminDashboard.Services.DashboardBreadcrumbProvider` with `services.AddBreadcrumbProvider<DashboardBreadcrumbProvider>()`. On admin requests with a visible trail it inserts a localized **Dashboard** ancestor (ID `Dashboard`, URL `"~/" + AdminOptions.AdminUrlPrefix`, permission `AccessAdminDashboard`) at index `0`, unless the trail is named `Dashboard` or already has a `Dashboard` ancestor. So `Manage Content › Edit Article` becomes `Dashboard › Manage Content › Edit Article`. Users without access see the node as plain text; front-end trails and hidden admin trails (**Show breadcrumb** off) are not affected.
+The feature registers `OrchardCore.AdminDashboard.Services.DashboardBreadcrumbProvider` with `services.AddBreadcrumbProvider<DashboardBreadcrumbProvider>()`. On admin requests with a visible trail it inserts a localized **Dashboard** ancestor (ID `Dashboard`, URL `"~/" + AdminOptions.AdminUrlPrefix`, permission `AccessAdminDashboard`) at index `0`, unless the trail is named `Dashboard` or already has a `Dashboard` ancestor. So `Manage Content › Edit Article` becomes `Dashboard › Manage content › Edit Article`. Users without access see the node as plain text; front-end trails and hidden admin trails (**Show breadcrumb** off) are not affected.
 
 The dashboard page declares its own trail, which prevents a duplicate ancestor:
 

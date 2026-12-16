@@ -176,7 +176,7 @@ The `Sitemaps` step takes a `data` array, and every sitemap and source carries a
 
 ## Example 5: Built-In Robots Settings
 
-Use the built-in editor at **Settings → Search → Search Engine Optimization →
+Use the built-in editor at **Settings → Search → Search engine optimization →
 Robots** (or an `IRobotsProvider`) rather than registering custom middleware. The editor configures:
 
 - `AllowAllAgents` to emit `User-agent: *`.

@@ -55,7 +55,7 @@ In 4.0, `MicrosoftAccountSettings.AppSecretSecretName` can name a `TextSecret`
 of the Secrets module instead; it takes precedence over `AppSecret`. With the
 `OrchardCore.Secrets` feature enabled, the admin page offers **Use a secret**
 (suggested name `MicrosoftAccount.AppSecret`), and a saved secret can be moved
-without retyping it from **Tools → Security → Migrate Secrets**. The generic
+without retyping it from **Tools → Security → Migrate secrets**. The generic
 `Settings` step can set `"AppSecretSecretName": "MicrosoftAccount.AppSecret"`
 after a `Secrets` step created the secret; the dedicated step has no
 secret-name property. Microsoft Entra ID has no client secret setting. See

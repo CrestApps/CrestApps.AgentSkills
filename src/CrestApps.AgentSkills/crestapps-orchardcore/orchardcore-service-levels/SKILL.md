@@ -1,6 +1,6 @@
 ---
 name: orchardcore-service-levels
-description: Skill for the CrestApps Orchard Core Service Levels module (CrestApps.OrchardCore.ServiceLevels), the shared SLA engine for tickets, work orders and other work. Covers policies with targets per metric and priority counted on a Business Hours schedule, scopes, Content > Service Levels, the ManageServiceLevelPolicies permission, the ServiceLevelPolicies recipe and deployment step, timers that pause, resume, complete, reopen and retarget, the monitor background task, warnings and breaches, observers, policy usage, the ServiceLevelTimers data set and timer access providers. Use this skill when requests mention SLAs, first response or resolution targets, breach or warning events, business-hour clocks or SLA timers on a custom record. Strong matches include ServiceLevelPolicy, ServiceLevelTimer, ServiceLevelStart, ServiceLevelMetrics, IServiceLevelTracker, IServiceLevelScopeProvider, IServiceLevelObserver and AddServiceLevelsCore.
+description: Skill for the CrestApps Orchard Core Service Levels module (CrestApps.OrchardCore.ServiceLevels), the shared SLA engine for tickets, work orders and other work. Covers policies with targets per metric and priority counted on a Business Hours schedule, scopes, Content > Service levels, the ManageServiceLevelPolicies permission, the ServiceLevelPolicies recipe and deployment step, timers that pause, resume, complete, reopen and retarget, the monitor background task, warnings and breaches, observers, policy usage, the ServiceLevelTimers data set and timer access providers. Use this skill when requests mention SLAs, first response or resolution targets, breach or warning events, business-hour clocks or SLA timers on a custom record. Strong matches include ServiceLevelPolicy, ServiceLevelTimer, ServiceLevelStart, ServiceLevelMetrics, IServiceLevelTracker, IServiceLevelScopeProvider, IServiceLevelObserver and AddServiceLevelsCore.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -49,13 +49,13 @@ Category **Organization**. Tickets (`CrestApps.OrchardCore.Tickets`) depends on 
 |---|---|
 | `CrestApps.OrchardCore.ServiceLevels.Abstractions` | `ServiceLevelPolicy`, `ServiceLevelTarget`, `ServiceLevelTimer`, `ServiceLevelTimerState`, `ServiceLevelMetrics`, `ServiceLevelStart`, `ServiceLevelOption`, `IServiceLevelTracker`, `IServiceLevelObserver`, `IServiceLevelScopeProvider`, `IServiceLevelPolicyManager`, `IServiceLevelPolicyUsageProvider`, `IServiceLevelTimerAccessProvider`, registration helpers |
 | `CrestApps.OrchardCore.ServiceLevels.Core` | YesSql stores and indexes (collection `ServiceLevels`), `DefaultServiceLevelTracker`, `ServiceLevelClock`, `ServiceLevelMonitor`, `ServiceLevelTargetGrid`, `ServiceLevelPriorityKeys`, `ServiceLevelScheduleObserver`, `AddServiceLevelsCore()` |
-| `CrestApps.OrchardCore.ServiceLevels` (module) | **Content > Service Levels**, policy editor, monitor background task, migration, recipe and deployment step, data set |
+| `CrestApps.OrchardCore.ServiceLevels` (module) | **Content > Service levels**, policy editor, monitor background task, migration, recipe and deployment step, data set |
 
 ## Admin UI and Permission
 
 | Menu | Controller | Permission |
 |---|---|---|
-| **Content > Service Levels** | `PoliciesController` (shared admin list) | `ManageServiceLevelPolicies` |
+| **Content > Service levels** | `PoliciesController` (shared admin list) | `ManageServiceLevelPolicies` |
 
 | Permission | Display name | Default role |
 |---|---|---|
@@ -174,7 +174,7 @@ A complete scope, observer, usage provider, timer access provider and tracker ca
 |---|---|
 | Policy refused on save or import | Unknown `Scope` (feature that registers it is off), `HoursScheduleId` names no schedule or one never open, invalid `ItemId`, name over 255 characters. |
 | Targets missing after import | `Priority` must be the scope's key or a priority's exact name; an unknown name is not rekeyed. |
-| No warnings or breaches fire | The **Service levels** background task is disabled under **Tools > Background Tasks**, or no observer is registered for your scope. |
+| No warnings or breaches fire | The **Service levels** background task is disabled under **Tools > Background tasks**, or no observer is registered for your scope. |
 | Due time ignores nights and weekends | The policy has no `HoursScheduleId`, or the schedule is disabled (unknown schedules count around the clock). |
 | Can't delete a policy | It has running or paused timers, or a usage provider reports it (a ticket desk, ticket type or work order type names it). |
 | **No business hours** shown on a record | The schedule was changed to never open; the timer counts around the clock until it opens again. |

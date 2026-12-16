@@ -135,7 +135,7 @@ Set available zone names in **Settings > Zones** in the admin. Common zone names
 `Name` must match the registered condition factory name (the condition class
 name). Conditions nested inside an `All`/`Any` group also need `$type`
 (for example `"OrchardCore.Rules.Models.UrlCondition, OrchardCore.Rules"`),
-which the **All Layers** deployment step emits. Supplying `LayerRule` for an
+which the **All layers** deployment step emits. Supplying `LayerRule` for an
 existing layer replaces its whole condition list, and an unknown condition name
 fails the step without saving.
 

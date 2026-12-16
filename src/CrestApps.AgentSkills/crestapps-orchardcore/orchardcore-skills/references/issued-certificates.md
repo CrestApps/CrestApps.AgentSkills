@@ -4,7 +4,7 @@
 
 ## Certification Settings
 
-With the feature on, the certification editor (**Content > Certification Types**, built through `IDisplayManager<Certification>`) shows an **Issued certificates** card (`IssuedCertificateSettings_Edit`, `Content:5`):
+With the feature on, the certification editor (**Content > Certification types**, built through `IDisplayManager<Certification>`) shows an **Issued certificates** card (`IssuedCertificateSettings_Edit`, `Content:5`):
 
 | Field | Property | Notes |
 |---|---|---|

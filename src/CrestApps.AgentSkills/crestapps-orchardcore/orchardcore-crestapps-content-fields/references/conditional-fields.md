@@ -1,6 +1,6 @@
 # Conditional Fields
 
-Feature `CrestApps.OrchardCore.ContentFields.ConditionalFields` (`ContentFieldsConstants.Features.ConditionalFields`), category **Content**, depends on `OrchardCore.Contents` and `OrchardCore.ContentTypes`. It adds **Show this field when** to the settings of every content field of every content type (edited under **Design > Content Definition**).
+Feature `CrestApps.OrchardCore.ContentFields.ConditionalFields` (`ContentFieldsConstants.Features.ConditionalFields`), category **Content**, depends on `OrchardCore.Contents` and `OrchardCore.ContentTypes`. It adds **Show this field when** to the settings of every content field of every content type (edited under **Design > Content definition**).
 
 ## The rule
 

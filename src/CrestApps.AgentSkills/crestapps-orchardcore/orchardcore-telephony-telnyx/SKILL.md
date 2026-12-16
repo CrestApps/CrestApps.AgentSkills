@@ -80,7 +80,7 @@ The Contact Center voice adapter is not a feature: it activates when `CrestApps.
 
 ### Recipe
 
-Voice settings export through the **Telnyx Settings** step and import with `TelnyxSettings`; SMS settings use **Telnyx SMS Settings** and `TelnyxSmsSettings`. API keys, webhook public keys, and the TURN credential are never exported; supply them in clear text in a hand-written recipe and they are encrypted on import. Connection ids belong to one Telnyx account, so run **Connect Telnyx** again in an environment that uses another account.
+Voice settings export through the **Telnyx settings** step and import with `TelnyxSettings`; SMS settings use **Telnyx SMS settings** and `TelnyxSmsSettings`. API keys, webhook public keys, and the TURN credential are never exported; supply them in clear text in a hand-written recipe and they are encrypted on import. Connection ids belong to one Telnyx account, so run **Connect Telnyx** again in an environment that uses another account.
 
 ```json
 {
@@ -116,7 +116,7 @@ An unknown noise suppression engine imports as off, the region is normalized, an
 
 ### Telnyx Numbers
 
-**Settings > Communication > Telnyx Numbers** (`telnyx/numbers`, `ManageTelephonySettings`, part of the Telnyx feature) lists the account's numbers, searches and buys one, sets its caller name, and releases it. Buying and releasing numbers changes the Telnyx account and its billing, so confirm before acting. With the AI Chat WebAPI feature (`CrestApps.OrchardCore.AI.Chat.Api`), the same operations are offered at `api/ai/v1/carrier-numbers` (`GET available`, `POST orders`, `GET`, `PUT {numberId}/caller-name`, `DELETE {numberId}`) to AI API keys with the numbers scope.
+**Settings > Communication > Telnyx numbers** (`telnyx/numbers`, `ManageTelephonySettings`, part of the Telnyx feature) lists the account's numbers, searches and buys one, sets its caller name, and releases it. Buying and releasing numbers changes the Telnyx account and its billing, so confirm before acting. With the AI Chat WebAPI feature (`CrestApps.OrchardCore.AI.Chat.Api`), the same operations are offered at `api/ai/v1/carrier-numbers` (`GET available`, `POST orders`, `GET`, `PUT {numberId}/caller-name`, `DELETE {numberId}`) to AI API keys with the numbers scope.
 
 ## Webhooks
 

@@ -1,6 +1,6 @@
 ---
 name: orchardcore-fulfillment
-description: Skill for the CrestApps Orchard Core Fulfillment Partners engine (CrestApps.OrchardCore.Fulfillment), which sends paid orders to outside fulfillment companies such as print-on-demand services. Covers the feature (depends on Commerce, Orders and Shipping), Settings > Commerce > Fulfillment Partners, assigning lines to one partner with ClaimLinesAsync, reserving units in a pending shipment, sending once under the order's lock, FulfillmentRequest statuses and reasons, retries, the Needs attention notification, automatic sending with FulfillmentSettings and the background task, the order card and Commerce > Fulfillment Requests, writing a partner with IFulfillmentProvider, FulfillmentOrder, FulfillmentLineClaim and FulfillmentSubmitResult, credentials, permissions and recipes. Use it when requests mention fulfillment partners, print on demand, dropshipping or a 3PL. Strong matches include IFulfillmentProvider, FulfillmentSender, FulfillmentRequest, ManageFulfillmentPartners and FulfillOrders.
+description: Skill for the CrestApps Orchard Core Fulfillment Partners engine (CrestApps.OrchardCore.Fulfillment), which sends paid orders to outside fulfillment companies such as print-on-demand services. Covers the feature (depends on Commerce, Orders and Shipping), Settings > Commerce > Fulfillment partners, assigning lines to one partner with ClaimLinesAsync, reserving units in a pending shipment, sending once under the order's lock, FulfillmentRequest statuses and reasons, retries, the Needs attention notification, automatic sending with FulfillmentSettings and the background task, the order card and Commerce > Fulfillment requests, writing a partner with IFulfillmentProvider, FulfillmentOrder, FulfillmentLineClaim and FulfillmentSubmitResult, credentials, permissions and recipes. Use it when requests mention fulfillment partners, print on demand, dropshipping or a 3PL. Strong matches include IFulfillmentProvider, FulfillmentSender, FulfillmentRequest, ManageFulfillmentPartners and FulfillOrders.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -49,8 +49,8 @@ Projects: `CrestApps.OrchardCore.Fulfillment.Abstractions` (`IFulfillmentProvide
 
 | Menu | Route | Permission |
 | --- | --- | --- |
-| **Settings > Commerce > Fulfillment Partners** (settings group `fulfillment-partners`, `FulfillmentConstants.SettingsGroupId`) | `Admin/Settings/fulfillment-partners` | `ManageFulfillmentPartners` |
-| **Commerce > Fulfillment Requests** | `FulfillmentAdminController.Index` | `FulfillOrders` (Shipping) |
+| **Settings > Commerce > Fulfillment partners** (settings group `fulfillment-partners`, `FulfillmentConstants.SettingsGroupId`) | `Admin/Settings/fulfillment-partners` | `ManageFulfillmentPartners` |
+| **Commerce > Fulfillment requests** | `FulfillmentAdminController.Index` | `FulfillOrders` (Shipping) |
 | **Fulfillment partners** card on an order's admin page (`DetailAdmin`) | Order page | `FulfillOrders` |
 
 The settings page lists every registered partner with a **Connected** or **Not connected** badge (from `IsConnectedAsync`), each provider's own settings card, and **Send paid orders automatically**. With no partner feature on, it says to turn one on under **Tools > Features**.
@@ -131,8 +131,8 @@ Register it scoped, add a `SiteDisplayDriver<TSettings>` on `FulfillmentConstant
 
 | Permission | Allows | Default roles |
 | --- | --- | --- |
-| `ManageFulfillmentPartners` ("Manage fulfillment partners and their credentials", security critical) | **Settings > Commerce > Fulfillment Partners** and partner credentials | Administrator |
-| `FulfillOrders` (Shipping, "Ship orders and update their shipments") | The order card, sending, **Send again**, **Commerce > Fulfillment Requests**, and typing tracking numbers on the reserved shipment | Administrator, Store manager, Warehouse |
+| `ManageFulfillmentPartners` ("Manage fulfillment partners and their credentials", security critical) | **Settings > Commerce > Fulfillment partners** and partner credentials | Administrator |
+| `FulfillOrders` (Shipping, "Ship orders and update their shipments") | The order card, sending, **Send again**, **Commerce > Fulfillment requests**, and typing tracking numbers on the reserved shipment | Administrator, Store manager, Warehouse |
 
 ## Troubleshooting
 
@@ -144,7 +144,7 @@ Register it scoped, add a `SiteDisplayDriver<TSettings>` on `FulfillmentConstant
 | Request **Nothing to send** | No partner claimed the remaining lines, everything left was shipped by hand, only bundle lines remain, or the order is a pickup |
 | **Needs attention** with conflicting claims | Two partners claim the same line; fix the product's partner setup so only one claims it, then **Send again** |
 | **Needs attention** after a timeout | The partner may have the order: check its dashboard before **Send again** (which reuses the reserved shipment) |
-| Paid orders are not sent automatically | Turn on **Send paid orders automatically** and make sure background tasks run (**Tools > Background Tasks**) |
+| Paid orders are not sent automatically | Turn on **Send paid orders automatically** and make sure background tasks run (**Tools > Background tasks**) |
 | Units look reserved but nothing shipped | The pending shipment holds them while the partner makes the order; type the tracking number on it when it ships |
 | No notification for Needs attention | Enable `OrchardCore.Notifications`; the user's role needs `FulfillOrders` and the notification type must not be turned off |
 | Line title shows the variant twice | A custom provider appends `VariantTitle`; the line `Title` already includes it |

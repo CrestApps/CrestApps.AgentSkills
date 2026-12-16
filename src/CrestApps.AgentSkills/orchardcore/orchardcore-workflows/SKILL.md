@@ -49,7 +49,7 @@ User tasks (`UserTaskEvent`) are available when Workflows, Contents and Roles ar
 - **Layout.** Activities pane (left, searchable, drag or click to add), canvas (pan, zoom, connect by dragging from an outcome port, click a dangling `+` port to add the next activity already connected), workflow panel (right, tabs **Variables**, **Workflow** settings, **Issues**), activity panel (bottom, opened by double-click, the settings button or Enter; tabs **Settings**, **Outputs**, **Available data**, and **Runs** on instance pages).
 - **Validation in the panel.** An apply rejected by the activity driver shows its validation messages in the **Settings** tab; the next valid apply reloads the form so the stale messages disappear, keeping anything typed while the apply was posted.
 - **Issues.** Unreachable activities, missing start activity, broken connections, unused extra transitions, and activity settings that the activity's driver rejects (for example a required expression left empty). Errors block publishing; warnings are confirmed.
-- **Workflows list.** **Edit** opens the designer; **Clone** (formerly Duplicate), **Export** and **Delete** are in each row's **Actions** menu. The old **Properties** page is gone; settings are edited in the designer's **Workflow** tab as part of the draft. **Create Workflow** only asks for a name.
+- **Workflows list.** **Edit** opens the designer; **Clone** (formerly Duplicate), **Export** and **Delete** are in each row's **Actions** menu. The old **Properties** page is gone; settings are edited in the designer's **Workflow** tab as part of the draft. **Create workflow** only asks for a name.
 - **Instances at a time** replaces the **Single instance** checkbox: **Any number**, **One at a time** (`IsSingleton`), or **One per correlated item** (`IsSingletonPerCorrelation`, an event does not start a new instance while an instance with the same correlation id waits).
 - **Run…** runs the *published* version of a workflow that starts with **Started By Workflow** (asks for its input variables) or with an **HTTP Request** event (sends a request to its URL with the query or form values the workflow reads). Requires **Execute workflows** and an enabled workflow.
 - **Instances.** The designer's **Instances** button and the workflows list's **Instances** button (every workflow) show counts per status (Halted, Running, Faulted, Finished, Aborted), filters by status, creation date and workflow, and bulk **Retry**, **Cancel** and **Delete**. An instance page shows the instance in a read-only designer with its blocking activities, executed path, variables, journal and state.
@@ -440,7 +440,7 @@ if (!await _authorizationService.AuthorizeAsync(User, WorkflowsPermissions.Manag
 
 ## Trimming
 
-Trimming deletes old instances (and their journal). Configure it in **Settings → Workflow Trimming** or with the `settings` step; it runs daily and removes at most 5000 instances per run.
+Trimming deletes old instances (and their journal). Configure it in **Settings → Workflow trimming** or with the `settings` step; it runs daily and removes at most 5000 instances per run.
 
 ```json
 {

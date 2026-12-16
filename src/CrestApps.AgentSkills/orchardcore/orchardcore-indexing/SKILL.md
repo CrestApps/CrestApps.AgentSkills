@@ -409,7 +409,7 @@ To provide a configuration screen for a custom indexing source:
 
 ### Deployment Steps
 
-The **Indexing** deployment category provides **Index Profiles** (exports `CreateOrUpdateIndexProfile`), **Reset Indexes** (`ResetIndex`) and **Rebuild Indexes** (`RebuildIndex`). Each takes `IncludeAll` or a list of `IndexNames`.
+The **Indexing** deployment category provides **Index profiles** (exports `CreateOrUpdateIndexProfile`), **Reset indexes** (`ResetIndex`) and **Rebuild indexes** (`RebuildIndex`). Each takes `IncludeAll` or a list of `IndexNames`.
 
 ### Permissions
 

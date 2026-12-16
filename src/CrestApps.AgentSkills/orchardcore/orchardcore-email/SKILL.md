@@ -21,7 +21,7 @@ code sends mail.
 The email settings page is **Settings → Communication → Email**. It lists
 enabled providers and selects `EmailSettings.DefaultProviderName`. Enabling the
 last valid tenant provider selects it automatically; otherwise explicitly
-choose the default. The test page is **Tools → Testing → Email Test** and lets
+choose the default. The test page is **Tools → Testing → Email test** and lets
 an administrator select an enabled provider for the test message. Access is
 controlled by `OrchardCore.Email.EmailPermissions.ManageEmailSettings`.
 
@@ -67,7 +67,7 @@ encrypts the SMTP password with Data Protection; enter it there. In 4.0, with
 the `OrchardCore.Secrets` feature enabled, the SMTP password and the Azure
 connection string can instead reference a `TextSecret` (`SmtpSettings.PasswordSecretName`,
 `AzureEmailSettings.ConnectionStringSecretName`), which takes precedence, and
-saved values can be moved from **Tools → Security → Migrate Secrets**. See
+saved values can be moved from **Tools → Security → Migrate secrets**. See
 `orchardcore-email-smtp` for pickup directories and all SMTP settings, and
 [orchardcore-secrets](../orchardcore-secrets/SKILL.md).
 

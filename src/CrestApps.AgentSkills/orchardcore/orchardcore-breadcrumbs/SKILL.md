@@ -9,7 +9,7 @@ metadata:
 
 # Orchard Core Breadcrumbs
 
-Orchard Core 4.0 renders admin page titles as a **named trail with an explicit current-page title**, e.g. _Dashboard › Manage Content › Edit Article_. The `Breadcrumb` and `BreadcrumbItem` shapes live in the always-enabled `OrchardCore.Navigation` module; the tag helpers live in `OrchardCore.Navigation.Core`. No feature needs to be enabled and inline authoring needs no provider registration.
+Orchard Core 4.0 renders admin page titles as a **named trail with an explicit current-page title**, e.g. _Dashboard › Manage content › Edit Article_. The `Breadcrumb` and `BreadcrumbItem` shapes live in the always-enabled `OrchardCore.Navigation` module; the tag helpers live in `OrchardCore.Navigation.Core`. No feature needs to be enabled and inline authoring needs no provider registration.
 
 ## Mental Model
 
@@ -54,7 +54,7 @@ Rendering it in the `Title` zone keeps the **Display titles in the top bar** adm
 
 - Use stable literal strings for `name` and ancestor `id`, in PascalCase without separators (`ContentsEdit`, `Records`), so alternate file names stay readable.
 - Reuse the screen's admin list name when it has one; the content items list uses `Contents` for both. Content screens use `Contents`, `ContentsCreate`, and `ContentsEdit`.
-- The `ContentsEdit` trail of a **listable** content type includes the type as a `ContentType` item between **Manage Content** and the edit title: it links to the request's `returnUrl` when that is a local URL, otherwise to the content items list filtered to that type (link disabled when the user can't list it). Non-listable types keep the shorter trail. Target it in a provider or alternate with the `ContentType` id (for example `BreadcrumbItem-ContentsEdit-ContentType.DetailAdmin.cshtml`).
+- The `ContentsEdit` trail of a **listable** content type includes the type as a `ContentType` item between **Manage content** and the edit title: it links to the request's `returnUrl` when that is a local URL, otherwise to the content items list filtered to that type (link disabled when the user can't list it). Non-listable types keep the shorter trail. Target it in a provider or alternate with the `ContentType` id (for example `BreadcrumbItem-ContentsEdit-ContentType.DetailAdmin.cshtml`).
 - The name drives provider targeting, the `breadcrumb-{name}` CSS class, shape alternates, and Dashboard deduplication. No constants class, `data` attribute, or breadcrumb manager is needed.
 
 ## `<breadcrumb>` Attributes
@@ -193,7 +193,7 @@ Enabling `OrchardCore.AdminDashboard` registers `OrchardCore.AdminDashboard.Serv
 
 ## Container Ancestor of Contained Items
 
-`OrchardCore.Lists` registers `OrchardCore.Lists.Services.ContainerBreadcrumbProvider`. On the admin `ContentsEdit` and `ContentsCreate` trails of an item that belongs to a list (a blog post in a blog), it adds the container as a `Container` item, for example **Dashboard / Manage Content / Blog / New Blog Post**:
+`OrchardCore.Lists` registers `OrchardCore.Lists.Services.ContainerBreadcrumbProvider`. On the admin `ContentsEdit` and `ContentsCreate` trails of an item that belongs to a list (a blog post in a blog), it adds the container as a `Container` item, for example **Dashboard / Manage content / Blog / New Blog Post**:
 
 - The container comes from the `ListPart.ContainerId` query string on create and from the latest version's `ContainedPart.ListContentItemId` on edit; the published container is preferred, then its latest version.
 - The item text is the container's `DisplayText`, or, when empty, its content type display name localized with `IDataLocalizer` (`DataLocalizationContext.ContentType`), else the technical type name.
@@ -267,8 +267,8 @@ See `references/breadcrumbs-examples.md` for the full alternate tables, a title-
 
 ## Upgrading from 3.x
 
-- Before: `<zone Name="Title"><h1>@RenderTitleSegments(T["Edit Record"])</h1></zone>`.
-- After: `<zone Name="Title"><breadcrumb name="RecordsEdit" title="@T["Edit Record"]">...</breadcrumb></zone>`, with `@addTagHelper *, OrchardCore.Navigation.Core` in `_ViewImports.cshtml`. Remove the old heading and title segment call to avoid duplicates.
+- Before: `<zone Name="Title"><h1>@RenderTitleSegments(T["Edit record"])</h1></zone>`.
+- After: `<zone Name="Title"><breadcrumb name="RecordsEdit" title="@T["Edit record"]">...</breadcrumb></zone>`, with `@addTagHelper *, OrchardCore.Navigation.Core` in `_ViewImports.cshtml`. Remove the old heading and title segment call to avoid duplicates.
 - Theme overrides of admin page titles should now target `Breadcrumb.cshtml` or the `BreadcrumbItem-Title` alternates.
 
 ## Related Skills

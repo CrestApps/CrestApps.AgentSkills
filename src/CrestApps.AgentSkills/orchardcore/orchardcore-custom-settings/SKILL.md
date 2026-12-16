@@ -340,7 +340,7 @@ The `custom-settings` step copies each named entry into the site `Properties`:
 
 ### Deployment
 
-The **Custom Settings** deployment step (in the **Settings** category, requires `OrchardCore.Deployment`) exports all sections, or the selected `SettingsTypeNames`, as a `custom-settings` recipe step. Only sections the exporting user may manage are exported.
+The **Custom settings** deployment step (in the **Settings** category, requires `OrchardCore.Deployment`) exports all sections, or the selected `SettingsTypeNames`, as a `custom-settings` recipe step. Only sections the exporting user may manage are exported.
 
 ### Upgrading from 3.x
 
