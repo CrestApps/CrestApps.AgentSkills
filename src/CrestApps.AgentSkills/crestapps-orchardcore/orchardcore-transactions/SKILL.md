@@ -1,6 +1,6 @@
 ---
 name: orchardcore-transactions
-description: Skill for the CrestApps Orchard Core Transactions module (Transactions, Transaction Reminders, Payment Terms, Send Payment Receipts), the provider-agnostic ledger of money owed. Covers the Transaction model with payer and tax lines, ITransactionManager, AddTransactionSource, online settlement through the checkout, paying several transactions at once, ITransactionCommandService (record payment, customer credit, adjust, reverse, cancel, refund, charge a kept card), ISavedPaymentMethodChargeService scheduled charges with retries, ITransactionEventHandler, ITransactionPayUrlProvider, ITransactionVisibilityService, payment terms, staged reminders, message templates, payment requests as business documents, pay links, customer pages, workflows, webhooks, moving the ledger between sites, Payment issues and permissions. Use it when requests mention outstanding balances, My Transactions, recording a payment, adjustments, payment terms, pay links, charging a card on file, payment reminders or refunds.
+description: Skill for the CrestApps Orchard Core Transactions module (Transactions, Transaction Reminders, Payment Terms, Send Payment Receipts), the provider-agnostic ledger of money owed. Covers the Transaction model with payer and tax lines, ITransactionManager, AddTransactionSource, online settlement through the checkout, paying several transactions at once, ITransactionCommandService (record payment, customer credit, adjust, reverse, cancel, refund, charge a kept card), ISavedPaymentMethodChargeService scheduled charges with retries and ITransactionChargeHold, payments being processed (IPaymentsInFlight) and payments the bank returns, ITransactionEventHandler, ITransactionPayUrlProvider, payment terms, staged reminders, payment requests, pay links, customer pages, workflows, webhooks, AI tools, Payment issues and permissions. Use it when requests mention outstanding balances, My Transactions, recording a payment, payment terms, pay links, charging a card on file, payment reminders or refunds.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -17,9 +17,9 @@ Related skills: `orchardcore-invoicing` (invoices and credit notes posted to thi
 
 | Feature ID | Name | Depends on | Adds |
 | --- | --- | --- | --- |
-| `CrestApps.OrchardCore.Transactions` | Transactions | Commerce Foundation (`CrestApps.OrchardCore.Commerce.Foundation`), `CrestApps.OrchardCore.Users` | Ledger, **Commerce > Transactions**, **My Transactions**, pay links, commands, the `Transactions` recipe step; Payments, Refunds and Payment issues screens (with Checkout) |
-| `CrestApps.OrchardCore.Transactions.Notification` | Transaction Reminders | Transactions, `OrchardCore.Notifications` | Reminders, payment requests, **Settings > Commerce > Transactions**, the **Transaction Payment Reminders** (`0 * * * *`) and **Saved Card Charges** (`30 * * * *`) background tasks |
-| `CrestApps.OrchardCore.Transactions.PaymentTerms` | Payment Terms | Transactions | **Commerce > Payment Terms**, `IPaymentTermManager`, `IPaymentTermCalculator`, the `PaymentTerms` step |
+| `CrestApps.OrchardCore.Transactions` | Transactions | Commerce Foundation (`CrestApps.OrchardCore.Commerce.Foundation`), `CrestApps.OrchardCore.Users` | Ledger, **Commerce > Transactions**, **My transactions**, pay links, commands, the `Transactions` recipe step; Payments, Refunds and Payment issues screens (with Checkout) |
+| `CrestApps.OrchardCore.Transactions.Notification` | Transaction Reminders | Transactions, `OrchardCore.Notifications` | Reminders, payment requests, **Settings > Commerce > Transactions**, the **Transaction payment reminders** (`0 * * * *`) and **Saved card charges** (`30 * * * *`) background tasks |
+| `CrestApps.OrchardCore.Transactions.PaymentTerms` | Payment Terms | Transactions | **Commerce > Payment terms**, `IPaymentTermManager`, `IPaymentTermCalculator`, the `PaymentTerms` step |
 | `CrestApps.OrchardCore.Transactions.Receipts` | Send Payment Receipts | Transactions, Receipts, `OrchardCore.Notifications` | A numbered receipt after every payment and a notice after every refund |
 
 Turning Transactions on enables Commerce Foundation (the Commerce menu and icon), not the store setup guide. Scheduled saved-card charges are run by a background task of **Transaction Reminders**: turn it on wherever invoices, installment plans or bookings charge cards automatically. Printable invoices and receipts need the Receipts module; online payment of a balance needs Checkout. Constants: `TransactionsConstants.Features`, `RouteNames`, `DisplayTypes.DetailAdmin`, `ReferenceTypes.Transaction` (`"Transaction"`), `SettlementMethods` (`online`, `offline`, `adjusted`, `customer-credit`), `OfflinePaymentMethods` (`cash`, `check`, `bank-transfer`, `card-terminal`, `other`), `WebhookEvents`, `BusinessDocumentKinds.PaymentRequest`.
@@ -49,6 +49,7 @@ Packages: `CrestApps.OrchardCore.Transactions` in the web project; modules refer
 - Change transactions through `ITransactionManager` or `ITransactionCommandService`, never by writing documents: the manager raises lifecycle events and checks concurrency.
 - Offer staff actions on your own screens through `ITransactionCommandService`; it does not check permissions, so authorize first.
 - Settle online only through the checkout (`ReferenceType = "Transaction"`); settlement uses the amount the provider confirmed.
+- A debt has one open payment at a time. Before you act on what is owed, ask `IPaymentsInFlight.FindAsync(transactionId)`: while a payment is on its way, don't charge, remind, call it overdue or cancel.
 - Charge saved cards on a schedule only through `ISavedPaymentMethodChargeService`; don't write your own retry loop.
 - Register your `Source` with `AddTransactionSource` so it appears in the report filter.
 - A guest owner (`CustomerOwnerKind.Guest`) is never shown to an account; guests pay through pay links.
@@ -132,7 +133,7 @@ services.AddTransactionSource("club-registration", source =>
 
 ## Settlement
 
-- **Online.** **Pay** (on **My Transactions**, the pay link page, or your code) starts a checkout with `ReferenceType = "Transaction"` and `ReferenceId = transaction.ItemId`. `TransactionSettlementCheckoutHandler` adds a concealed `TransactionSettlement` step whose billing item is the outstanding amount with `ExcludeFromTax = true`, refuses deferred providers such as Pay Later, accepts promotion codes on the balance, and on completion applies the confirmed attempts through `ITransactionSettlementService` (idempotent, same currency only; less than owed is `PartiallyPaid`).
+- **Online.** **Pay** (on **My transactions**, the pay link page, or your code) starts a checkout with `ReferenceType = "Transaction"` and `ReferenceId = transaction.ItemId`. `TransactionSettlementCheckoutHandler` adds a concealed `TransactionSettlement` step whose billing item is the outstanding amount with `ExcludeFromTax = true`, refuses deferred providers such as Pay Later, accepts promotion codes on the balance, and on completion applies the confirmed attempts through `ITransactionSettlementService` (idempotent, same currency only; less than owed is `PartiallyPaid`).
 - **Offline.** **Record payment**, **Mark paid**, **Apply customer credit** or **Adjust or waive** in the console, or the command service.
 - **Paid through a page of its own.** When an `ITransactionPayUrlProvider` returns a URL for a transaction (an order's invoice paid through the order's checkout), pay links, reminders and the pay page go there, and the ledger's checkout refuses it, alone or with others.
 - **Shared checkout payment.** A purchase checkout's payment can be applied by shares to other transactions recording the same `CheckoutSessionId` (`ITransactionStore.GetByCheckoutSessionAsync`), such as an invoice and its shipping debit note; refunds are split back so none gives back more than it got.
@@ -145,7 +146,7 @@ var session = await _checkoutEngine.StartAsync(new StartCheckoutRequest
     ReferenceId = transaction.ItemId,
     ReturnUrl = Url.Action("Index", "Payments"),
     ReturnText = S["Back to my payments"],
-    Title = S["Payment Received"],
+    Title = S["Payment received"],
 });
 
 return RedirectToRoute(CheckoutConstants.RouteNames.Step, new { sessionId = session.SessionId, step = session.CurrentStep });
@@ -166,7 +167,7 @@ Set `StartCheckoutRequest.References` to one `CheckoutReference` per transaction
 | `ApplyCreditAsync(id, amount, note)` | Pays with the payer's customer credit (settlement method `customer-credit`) |
 | `ReconcileCreditAsync(id)` | Finishes credit changes a stopped process left `Pending` |
 | `MarkPaidAsync(id, note)` | Records the rest as an offline payment |
-| `CancelAsync(id, reason)` | Cancels a collectable transaction |
+| `CancelAsync(id, reason)` | Cancels a collectable transaction with no payment being processed |
 | `CancelUnpaidAsync(id, reason)` | Cancels only when nothing was paid, checked under the lock (Invoicing's void uses it) |
 | `AdjustAsync(id, amount, kind, reason)` / `AdjustAsync(id, TransactionAdjustmentRequest)` | `Discount`, `Waiver`, `Credit` or `WriteOff`, never above `OutstandingAmount`; the request form also names the document (`DocumentKind`, `DocumentId`, `DocumentNumber`); nothing left owing makes it `Paid` with `SettlementMethod = "adjusted"` |
 | `ReverseAsync(id, eventId, reason)` | Takes back a payment recorded by hand or an adjustment with a `Reversed` entry, so it is owed again |
@@ -175,8 +176,15 @@ Set `StartCheckoutRequest.References` to one `CheckoutReference` per transaction
 | `ChargeSavedPaymentMethodAsync(id, savedPaymentMethodId)` | Charges what is owed to a card the owner kept, without the owner present |
 | `ChargeKeptPaymentMethodAsync(id, sourceSessionId)` | The same with the card a checkout kept (also reaches a guest's card) |
 | `SetRemindersPausedAsync(id, paused)` | The **Pause reminders** button |
+| `RecordPaymentReturnAsync(id, paymentAttemptId, reasonCode, reason)` | Takes back a payment the payer's bank returned, once, and reopens the transaction. The checkout calls it; providers report through `IPaymentResolutionService` |
+| `ConfirmPaymentNotTakenAsync(id)` | **Not taken**: closes an unanswered payment once the provider's dashboard shows no money was taken (two hours after it was last asked at the earliest) |
+| `FinishChargeAsync(id, paymentAttemptId)` | Follows a charge already sent, without starting another |
 
-Charge commands first apply any succeeded attempt not yet recorded, so money a provider took is never charged twice, and finish a charge still settling instead of starting another (lock `Transactions:Charge:{id}`). Charge statuses (`SavedPaymentMethodChargeStatus`): `Succeeded`, `Pending` (do not charge again), `Declined`, `RequiresAuthentication` (the owner must pay), `Failed` (provider unreachable), `NotCharged` (refused before the provider was asked). The Test payments provider declines an off-session charge ending in `02` and asks for approval on one ending in `03`.
+Charge commands first apply any succeeded attempt not yet recorded, so money a provider took is never charged twice, and finish a charge still settling instead of starting another (lock `Transactions:Charge:{id}`). Charge statuses (`SavedPaymentMethodChargeStatus`): `Succeeded`, `Pending` (do not charge again), `Declined`, `RequiresAuthentication` (the owner must pay), `Failed` (the provider is certain nothing was charged), `NotCharged` (refused before the provider was asked). A kept method is charged only when it belongs to the transaction's payer or a party that pays for the payer (`IPaymentMethodOwnerResolver`): a buyer's own card never pays an account's debt. The Test payments provider declines an off-session charge ending in `02` and asks for approval on one ending in `03`.
+
+### Payments being processed, and payments returned
+
+A bank debit takes days, and a provider may never answer. While such a payment is open the pay link, **My transactions** and **My invoices** say it is being processed and take no other payment, reminders and late fees wait, and the transaction can't be canceled. When the bank returns a payment that had cleared, one reversing entry reopens the transaction, a payment issue is recorded, and it is not charged again on its own.
 
 Scheduled charging with retries, customer credit, workflows, webhooks and moving the ledger between sites are in [references/ledger-automation.md](references/ledger-automation.md).
 
@@ -186,9 +194,9 @@ Scheduled charging with retries, customer credit, workflows, webhooks and moving
 | --- | --- |
 | `ITransactionPaymentHandler.PaymentRecordedAsync(TransactionPaymentRecordedContext)` | Once per payment applied, however paid |
 | `IPaymentRefundHandler.RefundSucceededAsync(PaymentRefund)` | Once per refund that succeeds |
-| `ITransactionEventHandler` (`TransactionEventHandlerBase`) | `CreatedAsync`, `StatusChangedAsync(transaction, previous, current)`, `CanceledAsync(transaction, reason)`, `BecameOverdueAsync` (once, by the reminder sweep, even when reminders are off), `RefundedAsync(transaction, refund)`, `ReversedAsync(transaction, reversal, reversed)`, `AutoChargeDeclinedAsync(transaction, reason, nextAttemptUtc)`, `AutoChargeAbandonedAsync(transaction, reason)` |
+| `ITransactionEventHandler` (`TransactionEventHandlerBase`) | `CreatedAsync`, `StatusChangedAsync(transaction, previous, current)`, `CanceledAsync(transaction, reason)`, `BecameOverdueAsync` (once, by the reminder sweep, even when reminders are off), `RefundedAsync(transaction, refund)`, `ReversedAsync(transaction, reversal, reversed)`, `PaymentReturnedAsync(transaction, reversal, payment)` (the bank took a payment back; called again until it succeeds), `AutoChargeDeclinedAsync(transaction, reason, nextAttemptUtc)`, `AutoChargeAbandonedAsync(transaction, reason)`, `AutoChargeHeldAsync(transaction, reason)` |
 
-The last four have default implementations that do nothing.
+All but the first four have default implementations that do nothing.
 
 ```csharp
 using CrestApps.OrchardCore.Transactions.Models;
@@ -255,9 +263,9 @@ Both work on `DateOnly` local dates in the site's time zone; `Transaction.DueUtc
 ## Payment requests, pay links and reminders
 
 - **The printed invoice.** The payment request a customer opens is a business document of kind `PaymentRequest` built by `ITransactionInvoiceBuilder.BuildAsync(transaction)`, which returns a `BusinessDocument` (the business details, the charge, adjustments still in force, a tax line per rate from `TaxLines`, the total owed, the payer as recipient), rendered with the **Payment requests** template of Business Documents. It is the seam an invoicing module replaces; Invoicing's own invoices are separate documents (see `orchardcore-invoicing`).
-- **Numbering.** `ITransactionInvoiceService.EnsureInvoiceNumberAsync` numbers a transaction the first time its owner is told. `IFinancialDocumentNumberGenerator` (`SequentialFinancialDocumentNumberGenerator`) now draws from `INumberSeries` series `Financial.{Kind}` (`FinancialDocumentSeries`, defaults `INV-`, `R-`, `CN-`, `RF-` from 1001), seeded from the old counters; formats are edited under **Settings > Business Documents > Number Series**.
+- **Numbering.** `ITransactionInvoiceService.EnsureInvoiceNumberAsync` numbers a transaction the first time its owner is told. `IFinancialDocumentNumberGenerator` (`SequentialFinancialDocumentNumberGenerator`) now draws from `INumberSeries` series `Financial.{Kind}` (`FinancialDocumentSeries`, defaults `INV-`, `R-`, `CN-`, `RF-` from 1001), seeded from the old counters; formats are edited under **Settings > Business documents > Number series**.
 - **Pay links.** `ITransactionPayLinkService.CreatePayUrlAsync` makes a data-protected link to `transactions/pay/{token}` (route `TransactionsPay`) valid 60 days, unless an `ITransactionPayUrlProvider` names another page. Links use the site **Base URL**.
-- **Reminders** (`ITransactionReminderService`) go through `ICustomerOwnerNotifier`: users by `INotificationService`, guests by e-mail. The sweep skips paused transactions, parties kept out of reminders, transactions with a scheduled card charge, and ones being paid; it sends only between `SendFromHour` and `SendUntilHour` in the site's time zone. `Steps` (days relative to the due date, such as `[-3, 0, 7, 14, 30]`) replace the delay, interval, maximum and upcoming settings when set; a negative step is sent as the upcoming notice.
+- **Reminders** (`ITransactionReminderService`) go through `ICustomerOwnerNotifier`: users by `INotificationService`, guests by e-mail. The sweep skips paused transactions, parties kept out of reminders, transactions with a scheduled card charge, and ones with a payment being processed; it sends only between `SendFromHour` and `SendUntilHour` in the site's time zone. `Steps` (days relative to the due date, such as `[-3, 0, 7, 14, 30]`) replace the delay, interval, maximum and upcoming settings when set; a negative step is sent as the upcoming notice.
 
 `TransactionReminderSettings` (**Settings > Commerce > Transactions**, group `transactions`, `ManageTransactionSettings`):
 
@@ -284,6 +292,8 @@ Both work on `DateOnly` local dates in the site's time zone; `Transaction.DueUtc
 
 **Message templates.** Each message has its own commerce e-mail kind under **Settings > Commerce > Emails** (`TransactionEmailKinds`): `payment-request` and `payment-reminder` (Transaction Reminders), `payment-receipt` and `payment-refund` (Send Payment Receipts). Templates read `{{ Transaction }}`; requests and reminders also get `{{ PayUrl }}`, `{{ DocumentUrl }}`, `{{ DocumentNumber }}`, `{{ AmountDue }}` and `{{ DueDate }}`.
 
+**Who is told.** When an account owes a debt a buyer placed, requests and reminders go to the people who manage its billing, else the e-mail of its billing profile; the buyer gets them only when the payer has nobody. When nobody can be told, a `PayerNotTold` payment issue is recorded once. A module with its own notice calls `IUnreachablePayerReporter.ReportAsync(transaction)` when it couldn't be delivered.
+
 **Keeping a party out.** `PartyCollectionSettings` (`Party`, `RemindersPaused`, `LateFeesExempt`, one per party, `IPartyCollectionSettingsService`) is changed on the **Reminders and late fees** card of an account page (with Accounts) or a customer page (with Customers), under **Manage transactions**. The reminder sweep and Invoicing's late fees read it.
 
 ## Customer pages in the site theme
@@ -301,9 +311,9 @@ The admin versions are named `MyTransactions`, `TransactionInvoice` and `Transac
 | Location | Permission |
 | --- | --- |
 | **Commerce > Transactions** (report and console) | `ManageTransactions` |
-| **Commerce > My Transactions** | `ViewOwnTransactions` |
-| **Commerce > Payment Terms** (Payment Terms) | `ManagePaymentTerms` |
-| **Commerce > Payments**, **Commerce > Refunds**, **Commerce > Payment Issues** (with Checkout) | `ManageRefunds` |
+| **Commerce > My transactions** | `ViewOwnTransactions` |
+| **Commerce > Payment terms** (Payment Terms) | `ManagePaymentTerms` |
+| **Commerce > Payments**, **Commerce > Refunds**, **Commerce > Payment issues** (with Checkout) | `ManageRefunds` |
 | **Settings > Commerce > Transactions** (Transaction Reminders) | `ManageTransactionSettings` |
 
 | Permission | Grants |
@@ -311,14 +321,23 @@ The admin versions are named `MyTransactions`, `TransactionInvoice` and `Transac
 | `ManageTransactions` | The report and console (reminder, record payment, apply credit, mark paid, adjust or waive, take back, send request, cancel, pause reminders, cancel a scheduled charge, note); any invoice or receipt; party reminder and late-fee settings |
 | `ManageTransactionSettings` | Reminder settings; also the Offline payments settings of Pay Later |
 | `ManagePaymentTerms` | Create, change and delete payment terms |
-| `ViewOwnTransactions` | **My Transactions**, own invoices and receipts, paying them |
+| `ViewOwnTransactions` | **My transactions**, own invoices and receipts, paying them |
 | `ManageRefunds` | Payments, Refunds and Payment issues; the only place a refund starts in the admin |
 
-**Commerce > Payment Issues** lists money operations that failed and must be finished by hand, with **Mark resolved**. Record your own with `IPaymentIssueRecorder.RecordAsync(PaymentIssue)`; built-in kinds in `PaymentIssueKinds`: `RefundFailed`, `GatewaySubscriptionChangeFailed`, `DiscountRedemptionFailed`, `CreditNotReconciled`, `AutoChargeFailed`.
+**Commerce > Payment issues** lists money operations that failed and must be finished by hand, with **Mark resolved**. Record your own with `IPaymentIssueRecorder.RecordAsync(PaymentIssue)`; built-in kinds in `PaymentIssueKinds`: `RefundFailed`, `GatewaySubscriptionChangeFailed`, `DiscountRedemptionFailed`, `CreditNotReconciled`, `AutoChargeFailed`, `PaymentReturned`, `PaymentUnresolved` (outcome unknown after a day), `PaymentNotApplied` (more than was owed) and `PayerNotTold`.
 
 ## Data source
 
 With **Data Pipelines Core** enabled, Transactions registers the **Transactions** data source (`Transactions`): `Transactions` (`ManageTransactions`), and with Checkout `PaymentAttempts` and `PaymentRefunds` (`ManageRefunds`). Offline payment methods are grouped by their stable keys. See `orchardcore-report-builder`.
+
+## AI tools
+
+With the AI Agent feature on, administrators can tick these on an AI profile, or attach the **Transactions agent**. Each tool declares its permission and is checked before it runs:
+
+- `ManageTransactions`: `listTransactions`, `getTransaction`, `addTransactionNote`, `recordTransactionPayment`, `adjustTransaction`, `cancelTransaction`, `reverseTransactionEntry`, `sendTransactionNotice`, `cancelTransactionAutoCharge`, `setPartyCollectionSettings` and, with Store Credit, `applyTransactionCredit`.
+- `ManageRefunds` (with Checkout): `listPayments`, `listRefunds`, `listPaymentIssues`, `refundPayment`, `resolveRefund`, `resolvePaymentIssue`.
+
+Commands that move money need a preview first (`PreviewTransactionActionTool`). See `orchardcore-ai-tools`.
 
 ## Upgrading
 
@@ -332,7 +351,10 @@ With **Data Pipelines Core** enabled, Transactions registers the **Transactions*
 | **Pay** shows a message instead of a checkout | Checkout is disabled, the transaction is terminal, or it is paid through a page of its own (`ITransactionPayUrlProvider`) |
 | Pay Later not offered when paying a balance | By design: deferred providers cannot settle an existing balance |
 | `CheckoutRejectedException` paying several | Different payers or currencies, one owes nothing, or one pays through its own page |
-| Scheduled card charges never run | Transaction Reminders is off (it runs the **Saved Card Charges** task), or the Checkout feature is off |
+| Scheduled card charges never run | Transaction Reminders is off (it runs the **Saved card charges** task), or the Checkout feature is off |
+| Many old charges were made at once | The task makes every charge that became due while it was off, 100 an hour. Record payments collected another way, or use **Cancel the charge**, before turning it on |
+| The charge waits | An `ITransactionChargeHold` holds it, the payment method is suspended, or another payment is open; the transaction's page says which |
+| It can't be canceled | A payment is being processed |
 | A kept-card charge returns `RequiresAuthentication` | The bank wants the cardholder; send the payment request or pay link |
 | No reminders | Transaction Reminders off, **Enabled** off, outside `SendFromHour`-`SendUntilHour`, reminders paused on the transaction or the party, a card charge scheduled, notification methods missing |
 | Customer credit not offered | Customers **Store Credit** (`CrestApps.OrchardCore.Customers.StoreCredit`) off, guest payer, or no credit in the currency |

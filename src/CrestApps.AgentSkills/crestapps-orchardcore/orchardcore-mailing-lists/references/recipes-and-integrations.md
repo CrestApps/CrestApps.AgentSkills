@@ -140,10 +140,19 @@ With Content Transfer, **Mailing list members** is an import target (`MailingLis
 
 Each row is a silent import (`Source = Import`, the uploader kept as `AddedByUserId`). It never subscribes an address that is `Unsubscribed` or `Cleaned` on the list, `Pending` again after leaving, or that stopped all marketing e-mail.
 
+## Unsubscribing, Consent and E-mail Preferences
+
+- Every e-mail the module sends carries an `IUnsubscribeLinks` link with the scope `MailingList:{listId}` (`MailingListsConstants.UnsubscribeScopeKind`). `MailingListUnsubscribeScopeHandler` names the list on the e-mail preferences page and unsubscribes only that list; the page also offers **Stop all marketing e-mail**.
+- An `Email` opt-out with the `Marketing` purpose or no purpose recorded through `IConsentService.RecordAsync` unsubscribes the address from **every** list and each list's provider (`MailingListConsentSource`, which reports no opt-outs itself and ignores its own source `mailing-lists`). The page's **Stop all marketing e-mail**, an old Marketing unsubscribe link, a customer unticking **Send me news and offers** and an admin unticking **Accepts marketing** all do it. A CRM contact's **Do not email** is set on the contact directly and does not.
+- A sign-up asks consent with an empty purpose, so only an opt-out of every purpose refuses it. A person who stopped all marketing can join again; confirming records `ConsentChange { OptedOut = false, Purpose = Marketing, Source = "mailing-lists" }`, which also sets **Accepts marketing** on customers at the address. A provider's confirmation records no opt-in.
+- `MailingListEmailPreferenceSource` lists, under **Your subscriptions**, every list the address is on plus the enabled lists with `ShowOnPreferencesPage`; switching one on signs up as the list says (double opt-in sends a confirmation first).
+- With the Email Messaging Channel on, an address the suppression list takes is marked **Cleaned** on every list (`MailingListSuppressionObserver`, an `IEmailSuppressionObserver`, through `IMailingListMemberService.CleanAsync`) and each provider is sent an unsubscribe.
+- `EraseAsync(email)` deletes every membership, the member's stored e-mails, and queues `Erase` to each provider (permanent at Mailchimp). The address's opt-outs are kept.
+
 ## Privacy and Retention
 
 - `MailingListPersonalDataContributor` exports memberships found by the person's addresses or user id, with the evidence (a hashed address shows as `Hashed`), and erases them through `EraseAsync`.
-- **Download Proof of Consent** on a member's page gives one JSON file with the membership, the evidence and, with Timeline on, the member's history.
+- **Download proof of consent** on a member's page gives one JSON file with the membership, the evidence and, with Timeline on, the member's history.
 - `PendingMembersRetentionPolicy` deletes members still `Pending` after `PendingRetentionDays`.
 - Each mailing list e-mail's source is the member (`RecordRef("MailingListMember", memberId)`), so an erasure deletes the stored e-mails too.
 

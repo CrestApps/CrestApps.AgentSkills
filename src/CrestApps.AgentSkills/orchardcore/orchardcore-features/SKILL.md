@@ -1,6 +1,6 @@
 ---
 name: orchardcore-features
-description: Explains OrchardCore feature management including enabling and disabling features, the Features admin list with bulk Enable and Disable actions, programmatic control with IShellFeaturesManager and UpdateFeaturesAsync, dependencies, manifest declarations, recipe activation, the AllFeatures deployment step, and feature guards. Covers FeatureAttribute (including EnabledByDependencyOnly) versus RequireFeaturesAttribute gating, composing a startup for every tenant with RequiredStartupAttribute, and contributing features with IFeaturesProvider. Use this skill when requests mention OrchardCore Features, Feature Management from the Admin Dashboard, Programmatic Feature Control with IShellFeaturesManager, Enabling and Disabling Features, FeatureAttribute vs RequireFeaturesAttribute, EnabledByDependencyOnly, [Feature], [RequireFeatures] or [RequiredStartup] on a Startup class, FeaturesBulkAction, FeaturesPermissions, theme features, or closely related Orchard Core setup, extension, or troubleshooting work.
+description: Explains OrchardCore feature management, including the Features admin page with a switch per feature, one Apply button and a details card, documentation links, programmatic control with IShellFeaturesManager and UpdateFeaturesAsync, dependencies, manifest declarations, recipe activation, the AllFeatures deployment step, and feature guards. Covers FeatureAttribute (including EnabledByDependencyOnly) versus RequireFeaturesAttribute gating, composing a startup for every tenant with RequiredStartupAttribute, and contributing features with IFeaturesProvider. Use this skill when requests mention OrchardCore Features, Feature Management from the Admin Dashboard, Enabling and Disabling Features, FeatureAttribute vs RequireFeaturesAttribute, EnabledByDependencyOnly, [Feature], [RequireFeatures] or [RequiredStartup] on a Startup class, FeaturesBulkAction, FeaturesPermissions, theme features, or closely related Orchard Core setup, extension, or troubleshooting work.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -17,9 +17,11 @@ than inferring them from an assembly or package name.
 
 - Requires the `ManageFeatures` permission (`OrchardCore.Features.FeaturesPermissions.ManageFeatures`), granted to `Administrator` by default.
 - Enabling a feature also enables its dependencies; disabling a feature also disables the features that depend on it. Always-enabled features cannot be turned off.
-- Select several features and use **Actions** → **Enable** or **Disable** for bulk changes. The `FeaturesBulkAction` enum has `None`, `Enable`, and `Disable`. Running a bulk action with nothing selected redirects back with the warning notification "Please select one or more features." (it used to add a model error that the redirect lost).
+- Each feature has a switch, and each category a switch for all its features. Turning one shows which dependencies or dependents change with it and locks their switches. **Apply** lists the changes in a dialog (**Apply and restart**) and makes them in a single update of the tenant; **Discard changes** drops them.
+- Clicking a feature opens its details beside the list: status, ID, module, dependencies, enabled dependents, and the **Documentation** and **Website** links. The list itself no longer shows IDs, but the search matches them.
+- **Visibility** and **Status** filter the list. On-demand (`EnabledByDependencyOnly`) and always-enabled features are hidden by default.
 - The list renders one `AdminList` per category, all named `Features` (`FeaturesAdminList.Name`), so it follows the site's List/Grid layout (see `orchardcore-admin-lists`).
-- Extra `[Feature]` attributes declared in a theme's manifest alongside `[Theme]` are listed with their category and an **Enable** button.
+- Extra `[Feature]` attributes declared in a theme's manifest alongside `[Theme]` are listed with their category and a switch.
 
 ## Query and Update Features
 
@@ -176,7 +178,8 @@ using OrchardCore.Modules.Manifest;
     Name = "Reporting",
     Description = "Provides reporting dashboards.",
     Category = "Content",
-    Dependencies = ["OrchardCore.Contents", "OrchardCore.Queries"]
+    Dependencies = ["OrchardCore.Contents", "OrchardCore.Queries"],
+    DocumentationUrl = "https://example.com/docs/reporting"
 )]
 ```
 
@@ -185,6 +188,7 @@ Key manifest options on `FeatureAttribute`:
 - `Dependencies` — features that must be enabled first; enabling this feature enables them.
 - `EnabledByDependencyOnly = true` — the feature is hidden from direct enable/disable and is only turned on when a dependent feature is enabled. Use it to group shared services (see **Declare a managed feature with `FeatureAttribute`** above).
 - `IsAlwaysEnabled = true` — an always-on feature that cannot be disabled.
+- `DocumentationUrl` — the page documenting the feature, shown as **Documentation** in its details. Only absolute `http` and `https` addresses are rendered. Set it on `Module` for the features that don't declare their own.
 - `DefaultTenantOnly = true` — only the default (root) tenant can enable or disable the feature.
 
 Do not bypass dependency validation with `force` unless the tenant lifecycle
@@ -192,7 +196,7 @@ explicitly requires it.
 
 ## Export Features with a Deployment Plan
 
-Add the **All Features** deployment step (`AllFeatures`, category
+Add the **All features** deployment step (`AllFeatures`, category
 **Infrastructure**) to a deployment plan to export a `Feature` recipe step with
 the enabled features, and the disabled ones unless **Ignore disabled features**
 (`IgnoreDisabledFeatures`) is checked.
@@ -217,12 +221,16 @@ the enabled features, and the disabled ones unless **Ignore disabled features**
 }
 ```
 
+A feature ID that is not installed is skipped, in `enable` and in `disable`: the recipe still succeeds and a warning in the log names the feature and the recipe. A feature that is installed but not available on the tenant is skipped without a warning.
+
 For current search feature IDs, use `OrchardCore.Elasticsearch` or
 `OrchardCore.Lucene` for the provider and their `OrchardCore.Search.*`
 features only when the corresponding search integration is needed.
 
 ## Upgrading from 3.x
 
-- The **Toggle** bulk action was removed from the Features admin list and `FeaturesBulkAction.Toggle` no longer exists; call `FeatureService.EnableOrDisableFeaturesAsync` with `FeaturesBulkAction.Enable` or `FeaturesBulkAction.Disable`.
+- The Features page has no checkboxes or bulk actions anymore: it posts `EnableIds` and `DisableIds` with `submit.Save`. The `FeaturesEnable` and `FeaturesDisable` routes (`Admin/Features/{id}/Enable` and `/Disable`) were removed. UI tests turn the `#feature-toggle-*` switches, click `#features-save` and confirm, instead of clicking `#btn-enable-*` or `#btn-disable-*`.
+- Row templates changed: `FeatureEntry.Toggle.SummaryAdmin` renders the switch, the `Checkbox`, `DefaultTags`, `DefaultMeta` and `Buttons` row shapes and `FeaturesGroupToolbar` are no longer rendered, `FeatureDetails` renders the details, and `FeatureEntry.IsSelectable` is `CanToggle`.
+- `FeaturesBulkAction.Toggle` no longer exists; call `FeatureService.EnableOrDisableFeaturesAsync` with `FeaturesBulkAction.Enable` or `FeaturesBulkAction.Disable`.
 - `OrchardCore.Features.Permissions.ManageFeatures` was removed; use `OrchardCore.Features.FeaturesPermissions.ManageFeatures`.
 - `IFeaturesProvider` is resolved as a collection; register additional providers instead of replacing the default one.

@@ -4,7 +4,7 @@
 
 ## Certification Settings
 
-With the feature on, the certification editor (**Content > Certification Types**, built through `IDisplayManager<Certification>`) shows an **Issued certificates** card (`IssuedCertificateSettings_Edit`, `Content:5`):
+With the feature on, the certification editor (**Content > Certification types**, built through `IDisplayManager<Certification>`) shows an **Issued certificates** card (`IssuedCertificateSettings_Edit`, `Content:5`):
 
 | Field | Property | Notes |
 |---|---|---|
@@ -89,9 +89,9 @@ Observers run after the commit; a failing observer is logged and the others stil
 
 | Workflow event | Display name | Extra input |
 |---|---|---|
-| `CertificateIssuedEvent` | Certificate Issued | `IssuedOn`, `Source`, `SourceId`, `Actor` plus the certificate fields |
-| `CertificateRenewedEvent` | Certificate Renewed | same, plus `PreviousRecordId` |
-| `CertificateRevokedEvent` | Certificate Revoked | same, plus `Reason` |
+| `CertificateIssuedEvent` | Certificate issued | `IssuedOn`, `Source`, `SourceId`, `Actor` plus the certificate fields |
+| `CertificateRenewedEvent` | Certificate renewed | same, plus `PreviousRecordId` |
+| `CertificateRevokedEvent` | Certificate revoked | same, plus `Reason` |
 
 Webhook events (CrestApps Webhooks): `skills.certificate.issued`, `skills.certificate.renewed`, `skills.certificate.revoked`, without the verification code.
 

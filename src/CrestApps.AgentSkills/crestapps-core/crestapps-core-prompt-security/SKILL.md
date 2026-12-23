@@ -1,6 +1,6 @@
 ---
 name: crestapps-core-prompt-security
-description: Skill for the CrestApps.Core 2.0 prompt-security layer that hardens AI Profile chat. Covers IPromptSecurityService and weighted IPromptSecurityRule scoring, custom rules, PromptSecurityOptions guards and thresholds, the preamble and input delimiters, IOutputSecurityFilter, audit logging, multi-tier anonymous rate limits with ChatRateLimitTier, AIChatRateLimitingOptions partitions, PromptSecurityProfileSettings, GetRateLimitedMessage and EvaluateMessageRateLimitAsync, the remote address behind a proxy and IPv6 /64 keys, RemoteAddressStorageMode with keyed hashing, visitor cookies and AllowCrossSiteEmbedding with the antiforgery cookie, IUploadedFileScanner, the chat answer sanitizer, guardrails, conversation privacy, tool authorization and approvals, and the AIMoneyArguments guard for card and bank numbers in tool arguments. Use it when tuning chat abuse protection, adding detection rules, embedding a chat on another site, running behind a reverse proxy, or explaining why a prompt was blocked or throttled.
+description: Skill for the CrestApps.Core 2.0 prompt-security layer that hardens AI Profile chat. Covers IPromptSecurityService and weighted IPromptSecurityRule scoring, custom rules, PromptSecurityOptions guards and thresholds, the security preamble and input delimiters, IOutputSecurityFilter, audit logging, multi-tier anonymous rate limits with ChatRateLimitTier, AIChatRateLimitingOptions partitions, PromptSecurityProfileSettings, GetRateLimitedMessage and EvaluateMessageRateLimitAsync, the remote address behind a proxy and IPv6 /64 keys, visitor cookies and AllowCrossSiteEmbedding with the antiforgery cookie, IUploadedFileScanner, the chat answer sanitizer, conversation privacy, keyed hashing of remote addresses, and AIMoneyArguments for card and bank numbers. Use it when tuning chat abuse protection, adding detection rules, embedding a chat on another site, running behind a reverse proxy, or explaining why a prompt was blocked or throttled.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -67,16 +67,13 @@ In JSON a tier is `{ "Limit": 5, "Window": "00:00:30" }`.
 The network-address bucket is shared with anonymous throttling, so logging out does not reset a caller's per-IP allowance. Remove `NetworkAddress` from `AuthenticatedMessagePartitions` if authenticated users behind one NAT must not share a bucket.
 
 ```csharp
-using CrestApps.Core.AI.Security;
-using CrestApps.Core.Security;
-
 builder.Services.AddCrestAppsCore(crestApps => crestApps
     .AddAISuite(ai => ai
         .AddOpenAI()
         .AddChatInteractions(chat => chat
             .ConfigureVisitorIdentity(options =>
             {
-                options.RemoteAddressMode = RemoteAddressStorageMode.Hashed;
+                options.RemoteAddressMode = RemoteAddressStorageMode.Hashed; // CrestApps.Core.Security
                 options.AllowCrossSiteEmbedding = true; // only for chats framed on other sites
             })
             .ConfigureChatRateLimiting(options =>
@@ -97,6 +94,15 @@ builder.Services.AddAntiforgery(options =>
 });
 ```
 
+### How the Address Is Kept
+
+`RemoteAddressMode` is `Disabled`, `Hashed` (default), `PlainText` or `Encrypted`. The hash is an HMAC-SHA256 with a random key, made once and kept in the YesSql or EntityCore data store, protected by Data Protection. `RemoteAddressHashSalt` is obsolete and ignored.
+
+- Persist the Data Protection key ring and share it between instances. If it is lost, the key is replaced and older hashes stop matching.
+- A host with its own persistence registers an `IKeyedHashKeyStore`; without one the key lives in memory and a warning is logged.
+- A host that runs no hosted services calls `IKeyedHasher.EnsureKeyAsync()` when it starts.
+- Your own features keep addresses the same way with `IRemoteAddressProtector` (see `crestapps-core-foundations`).
+
 ### Remote Address Behind a Proxy
 
 `DefaultAIVisitorIdentityResolver` uses the connection's remote address and never reads `X-Forwarded-For`, which any client can send. Behind a reverse proxy, let ASP.NET Core's forwarded headers middleware replace the address for trusted proxies only:
@@ -112,21 +118,6 @@ app.UseForwardedHeaders();
 ```
 
 Without it, every visitor shares the proxy's address. An IPv4-mapped address is keyed as IPv4, an IPv6 client is keyed on its `/64` in every `RemoteAddressMode` (`ChatRateLimitKeyResolver` reduces a plain-text address to `ip:{prefix}::/64`; the stored address stays full), and a request with no address shares one bucket. A visitor cookie is reused only when it looks like an id (letters, digits, `-`, `_`, at most 64 characters). Replace `IChatRateLimiter` for a distributed store in multi-instance deployments. `AIChatEndpointRateLimitingOptions` lets you swap the ASP.NET Core endpoint policy for session-start routes.
-
-### Remote Address Storage
-
-`AIVisitorIdentityOptions.RemoteAddressMode` is a `RemoteAddressStorageMode` (namespace `CrestApps.Core.Security`, replacing the obsolete `AIVisitorRemoteAddressMode`, same names and values):
-
-| Value | Kept on the session |
-|---|---|
-| `Disabled` | Nothing |
-| `Hashed` (default) | A keyed hash only: abuse partitioning without the address |
-| `PlainText` | The address, for blocklists or investigations |
-| `Encrypted` | The address protected with Data Protection, plus a keyed hash for rate limiting |
-
-`DefaultAIVisitorIdentityResolver` keeps the address through the shared `IRemoteAddressProtector`, and the rate-limit key (`ip-hash:{hash}`) is made with `IKeyedHasher`, an HMAC-SHA256 with a random key that the YesSql or EntityCore data store keeps, protected by Data Protection. Persist and share the Data Protection key ring. `RemoteAddressHashSalt` is obsolete and ignored. See `crestapps-core-foundations` for the hasher, its key store and hosts with their own persistence.
-
-When the key cannot be loaded, the chat refuses to start sessions rather than run without a network-address limit; the anonymous visitor cookie middleware calls `IAIVisitorIdentityResolver.ResolveVisitorId()`, which needs no key, so other pages are unaffected.
 
 ## Per-Profile Throttles
 
@@ -222,81 +213,20 @@ See `crestapps-core-chat-interactions` for the details and the `allowedImageHost
 
 ## Tool Authorization
 
-- **AI sessions**: the AI Profile is the boundary. Tools, MCP connections and agents the profile author attached run for any caller allowed to use the profile, including anonymous ones. No per-user tool check runs at completion time.
-- **Chat Interactions**: saved tool names are caller-controllable, so each send re-checks selectable tools with `IAIToolAccessEvaluator.IsAuthorizedAsync(ClaimsPrincipal user, string toolName)` and drops unauthorized ones with one warning. System and hidden tools are not checked; a `null` user (server-side work) skips the check. The default evaluator allows everything; replace it to enforce permissions.
+- **Access**: each tool declares who may be offered and call it, and `IAIToolAccessGate` checks it on every path. A tool without a rule never runs. See `crestapps-core-tool-access`.
 - **Approvals**: a tool that requires an approval (`.RequireApproval()` or a `Destructive`, `External` or `Security` kind) runs only after the user approves the call in an AG-UI run, and never runs in a request that cannot ask; the model gets a "was not run" result there (see `crestapps-core-ag-ui`).
-
-## Card and Bank Numbers in Tool Arguments
-
-A tool that moves money often takes free text (a reference, a memo, a reason). A person may paste a card or bank account number into the chat, and the model may pass it on in that text, where it would be stored with the payment. `AIMoneyArguments` (namespace `CrestApps.Core.AI.Security`, in `CrestApps.Core.AI`) lets the tool refuse the text before it records anything:
+- **Card and bank numbers**: a tool that takes free text about money refuses text holding a card number (Luhn), an IBAN (mod-97) or bank wording followed by six or more digits:
 
 ```csharp
-using System.Text.Json;
-using CrestApps.Core.AI.Security;
-using Microsoft.Extensions.AI;
-using Microsoft.Extensions.DependencyInjection;
+var refusal = AIMoneyArguments.RefuseAccountNumbers("Nothing was recorded", reference, note);
 
-public sealed class PayVendorTool : AIFunction
+if (refusal is not null)
 {
-    public const string TheName = "payVendor";
-
-    private static readonly JsonElement _jsonSchema = JsonSerializer.Deserialize<JsonElement>("""
-    {
-      "type": "object",
-      "required": ["billId"],
-      "properties": {
-        "billId": { "type": "string" },
-        "reference": { "type": "string", "description": "A check number or a short transfer reference." },
-        "memo": { "type": "string" }
-      },
-      "additionalProperties": false
-    }
-    """);
-
-    public override string Name => TheName;
-
-    public override string Description => "Pays a vendor bill from the company account.";
-
-    public override JsonElement JsonSchema => _jsonSchema;
-
-    protected override async ValueTask<object> InvokeCoreAsync(
-        AIFunctionArguments arguments,
-        CancellationToken cancellationToken)
-    {
-        var reference = arguments.TryGetValue("reference", out var rawReference) ? rawReference?.ToString() : null;
-        var memo = arguments.TryGetValue("memo", out var rawMemo) ? rawMemo?.ToString() : null;
-
-        var refusal = AIMoneyArguments.RefuseAccountNumbers("Nothing was paid", reference, memo);
-
-        if (refusal is not null)
-        {
-            return refusal;
-        }
-
-        var payments = arguments.Services.GetRequiredService<IVendorPaymentService>();
-
-        return await payments.PayAsync(arguments, reference, memo, cancellationToken);
-    }
+    return refusal;
 }
 ```
 
-```csharp
-builder.Services
-    .AddCoreAITool<PayVendorTool>(PayVendorTool.TheName)
-        .WithTitle("Pay Vendor")
-        .AsExternal(); // moves money, so a person approves each call
-```
-
-`IVendorPaymentService` stands for the application's own service. `RefuseAccountNumbers(refused, params texts)` ignores blank texts and returns `null` when every text is clean, or a sentence that starts with `refused` and tells the model to use a check number or a short transfer reference instead. Ordinary references such as `FY25 payment for March`, `Wire ref 2025-11-20-0001` or `Paid from the account ending 4321` pass.
-
-| Check | What counts |
-|---|---|
-| `ContainsCardNumber` | 13 to 19 digits, together or in groups split by single spaces or dashes, that pass the Luhn check (`IsValidLuhn`) |
-| `ContainsIban` | An IBAN in capitals, together or in groups split by single spaces, that passes its mod-97 check (`IsValidIban`) |
-| `ContainsBankDetails` | Bank wording (routing, ABA, BSB, transit number, sort code, account number, `acct`, `a/c`, `account #`, bank account) followed right away, after at most a colon, `#`, "no", "number" or "is", by six or more digits |
-| `ContainsAccountNumber` | Any of the three; `RefuseAccountNumbers` uses it |
-
-Like the built-in rules, each pattern may take one second; a pattern that times out counts as a match, so the check fails closed.
+`RefuseAccountNumbers` ignores blank texts and returns `null` when all are clean, so `Wire ref 2025-11-20-0001` and `Paid from the account ending 4321` pass. `ContainsCardNumber`, `ContainsIban`, `ContainsBankDetails` and `ContainsAccountNumber` run one check each. A pattern that times out counts as a match.
 
 ## Choose the Right Extension Point
 
@@ -308,23 +238,21 @@ Like the built-in rules, each pattern may take one second; a pattern that times 
 | Limits and thresholds | `PromptSecurityOptions` |
 | Throttle keys | `AIChatRateLimitingOptions` |
 | Distributed throttling | Replace `IChatRateLimiter` |
-| Per-user tools in Chat Interactions | Replace `IAIToolAccessEvaluator` |
+| Who may use a tool | The tool's access rule (`crestapps-core-tool-access`) |
+| Which tools a user may pick in an editor | Replace `IAIToolAccessEvaluator` |
+| Card or bank numbers in a tool's text | `AIMoneyArguments` |
 | Per-profile refused topics | `AddGuardrails()` and `AIProfileGuardrailSettings` |
 | React to a refused topic | `IAIGuardrailHandler` |
 | Change hub output checks | Override `AIChatHubCore.ValidateOutputAsync` |
 | Redact or expire stored conversations | `AddConversationPrivacy()` |
-| Refuse card or bank numbers in a money tool's arguments | `AIMoneyArguments.RefuseAccountNumbers` |
-| Keep or hash request addresses in your own feature | `IRemoteAddressProtector` and `IKeyedHasher` (see `crestapps-core-foundations`) |
 
 ## Upgrading Within 2.0 Previews
 
+- `RemoteAddressMode` is now a `RemoteAddressStorageMode` instead of `AIVisitorRemoteAddressMode`. Hashes change once on upgrade, so older session hashes stop matching and rate limits start over. Hashes stored earlier used a published salt and can be reversed; clear `RemoteAddressHash` on old sessions and events you don't need.
+- Code that constructs `DefaultAIVisitorIdentityResolver` passes an `IKeyedHasher` and an `IRemoteAddressProtector`.
 - The hub's reply check moved into the new protected virtual `ValidateOutputAsync(services, profile, sessionId, prompt, output, handlerContext, cancellationToken)`, which runs the output filter and then the reply guardrail. Override it rather than replacing the output filter when a host needs a different reply policy. It now gets the caller's cancellation token, so a check waiting on a throttled guardrail model stops when the caller leaves, and that answer is not saved.
 - Built-in patterns allow one second per match instead of 100 to 250 milliseconds, and a timeout counts as a match instead of failing the chat turn with a `RegexMatchTimeoutException`.
 
-- `AIVisitorIdentityOptions.RemoteAddressMode` is a `RemoteAddressStorageMode`. Code that assigns, compares or switches on `AIVisitorRemoteAddressMode` no longer compiles: use `RemoteAddressStorageMode` with `using CrestApps.Core.Security;`. Values in `appsettings.json` and saved settings still bind.
-- Addresses are hashed with `IKeyedHasher` (a random key in the data store) instead of a salt. The `RemoteAddressHash` of new sessions and events and the `ip-hash:` rate-limit keys change once on upgrade, so older hashes stop matching and the rate limits start over; `Encrypted` addresses stay readable. Hashes stored before the upgrade used the published salt; clear them if you don't need them for abuse investigations.
-- Code that constructs `DefaultAIVisitorIdentityResolver` passes an `IKeyedHasher` and an `IRemoteAddressProtector`. A host that registers it without `AddCoreAIChatInteractions()` also calls `services.AddCoreRemoteAddressProtector()`, and a host that runs no hosted services calls `IKeyedHasher.EnsureKeyAsync()` when it starts.
-- `IAIVisitorIdentityResolver` gains `ResolveVisitorId()` (its default calls `Resolve()`).
 - `DefaultAIVisitorIdentityResolver` no longer trusts `X-Forwarded-For`. Configure `UseForwardedHeaders` with `KnownProxies`/`KnownNetworks` behind a proxy.
 - Blank messages, template prompts, speech methods and AG-UI resumes now count against the message limit; a host that overrides `EvaluateMessageRateLimitAsync` sees them all.
 - Hosts with `AllowCrossSiteEmbedding` must also write the antiforgery cookie `SameSite=None; Secure; Partitioned` and set `SuppressXFrameOptionsHeader`.
@@ -334,5 +262,5 @@ Like the built-in rules, each pattern may take one second; a pattern that times 
 - Anonymous throttling is multi-tier. A host that tuned only `MaxAnonymousSessionsPerWindow` must edit or clear `AnonymousSessionStartRateLimitTiers` to see an effect.
 - Authenticated message throttling now also counts the network address by default.
 - Rate-limited users see a slow-down message with the retry delay instead of the generic blocked message.
-- AI sessions no longer apply `IAIToolAccessEvaluator`; it now governs Chat Interaction sends only. It is not obsolete.
+- Tools are filtered per caller by the access gate on every path; `IAIToolAccessEvaluator` only decides editor pickers.
 - Chat Interactions wrap user input in delimiters unless `EnableChatInteractionInputDelimiters` is `false`.

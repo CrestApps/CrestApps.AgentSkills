@@ -62,7 +62,7 @@ Work learners hand in as text and/or files, graded against a rubric or out of po
 | Workflows | **Coursework Submitted** and **Coursework Graded** events (input `SubmissionId`, `UserId`, `CourseworkId`, `CourseId`, `EnrollmentId`, `Attempt`, `Status`, `Late`, `Score`, `Points`, `MaxPoints`, `SubmittedUtc`, `Actor`; graded adds `Regraded`, `PreviousScore`, `Reason`); **Return Coursework For Resubmission** task (`SubmissionId`, `Feedback`, Liquid; outcomes Done and Failed) |
 | Notifications | **Coursework graded** (`LearningCourseworkGraded`), **Coursework returned** (`LearningCourseworkReturned`) |
 | Data source | `LearningCoursework` with a **Submissions** data set (no text, files, feedback or e-mail), needs **View learning reports** |
-| Recipe and deployment | `LearningSubmissions` step with a `Submissions` array (people as `UserName`, `GraderUserName`, `ReturnedByUserName`); the **Learning Coursework Submissions (Learner Records)** deployment step is opt-in, can be limited to one coursework item and needs **Export learner records**. Files never travel. |
+| Recipe and deployment | `LearningSubmissions` step with a `Submissions` array (people as `UserName`, `GraderUserName`, `ReturnedByUserName`); the **Learning coursework submissions (learner records)** deployment step is opt-in, can be limited to one coursework item and needs **Export learner records**. Files never travel. |
 | Extension | `services.AddSubmissionObserver<T>()`; submissions reach the grading list through `IGradingQueueSource` |
 
 ## Surveys

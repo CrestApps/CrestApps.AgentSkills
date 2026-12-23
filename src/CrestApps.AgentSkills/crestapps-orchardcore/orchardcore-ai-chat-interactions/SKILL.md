@@ -16,7 +16,7 @@ You are an Orchard Core expert. Generate code, configuration, and recipes for ad
 ### Guidelines
 
 - `CrestApps.OrchardCore.AI.Chat.Interactions` gives chat without a predefined AI profile. It depends on `OrchardCore.SignalR`, `OrchardCore.Liquid`, `CrestApps.OrchardCore.Resources`, `CrestApps.OrchardCore.AI` and `CrestApps.OrchardCore.AI.Chat.Core`.
-- An interaction picks its own chat and utility deployments. Left empty, the connection default and then **Default chat deployment** on the **Default deployments** card of **Settings > Artificial Intelligence** apply. Dropdowns are grouped by connection.
+- An interaction picks its own chat and utility deployments. Left empty, the connection default and then **Default chat deployment** on the **Default deployments** card of **Settings > Artificial intelligence** apply. Dropdowns are grouped by connection.
 - The chat deployment picker lists text-capable deployments only. A speech-to-speech model goes in the **Conversation deployment** picker. See `orchardcore-ai-realtime-voice`.
 - **New chat** creates and saves the interaction immediately. Settings changes are saved over SignalR (`SaveSettings`) through the `IChatInteractionSettingsHandler` pipeline, so orchestrator-specific fields need no change to the hub or `chat-interaction.js`.
 - The settings panel covers model parameters, the orchestrator, tools, agents, MCP and A2A connections, tool instances, prompt templates and an **AI persona** (with `CrestApps.OrchardCore.AI.Personas`).
@@ -46,7 +46,7 @@ You are an Orchard Core expert. Generate code, configuration, and recipes for ad
 
 | Permission | Allows |
 |---|---|
-| `ListChatInteractions` | Open **Artificial Intelligence > Chat Interactions** |
+| `ListChatInteractions` | Open **Artificial intelligence > Chat interactions** |
 | `ListChatInteractionsForOthers` | See other users' interactions |
 | `EditChatInteractions` / `EditOwnChatInteractions` | Change interaction settings; changing the site chat mode needs `EditChatInteractions` |
 | `DeleteChatInteraction` / `DeleteOwnChatInteraction` | Delete interactions |
@@ -85,11 +85,11 @@ The list renders through Orchard Core's `AdminList` shape as `AIChatInteractions
 ```
 
 1. Create an embedding deployment that declares `textEmbedding`.
-2. In **Search > Indexes**, add an **AI Documents** index that uses it.
-3. In **Settings > Artificial Intelligence**, select that index on the **Documents** card, choose a retrieval mode, and enable **Allow document uploads in chat interactions** (and image uploads, which also need a vision deployment).
+2. In **Search > Indexes**, add an **AI documents** index that uses it.
+3. In **Settings > Artificial intelligence**, select that index on the **Documents** card, choose a retrieval mode, and enable **Allow document uploads in chat interactions** (and image uploads, which also need a vision deployment).
 4. Open an interaction, go to **Knowledge**, and upload a file.
 
-Uploads pass through Orchard Core's file creation pipeline first, so enabling `OrchardCore.Antivirus` scans them. Extraction, tabular data and the PowerPoint, Word and PDF agents belong to `orchardcore-ai-documents` and `orchardcore-ai-documents-extractors`.
+The upload and remove requests need the antiforgery token (`RequestVerificationToken` header or `__RequestVerificationToken` form field), so a theme that overrides `ChatInteractionDocuments.Edit.cshtml` must send it. Uploads pass through Orchard Core's file creation pipeline first, so enabling `OrchardCore.Antivirus` scans them. Extraction, tabular data and the PowerPoint, Word and PDF agents belong to `orchardcore-ai-documents` and `orchardcore-ai-documents-extractors`.
 
 ### Image and Chart Generation
 
@@ -126,7 +126,7 @@ Uploads pass through Orchard Core's file creation pipeline first, so enabling `O
 }
 ```
 
-Select `dall-e-3` as **Default image deployment** in **Settings > Artificial Intelligence**, or on the interaction. `generate_chart` returns a Chart.js configuration and needs no image deployment. See `orchardcore-ai-model-capabilities` for slots.
+Select `dall-e-3` as **Default image deployment** in **Settings > Artificial intelligence**, or on the interaction. `generate_chart` returns a Chart.js configuration and needs no image deployment. See `orchardcore-ai-model-capabilities` for slots.
 
 ### Chat Mode and Voice
 
@@ -135,7 +135,7 @@ Select `dall-e-3` as **Default image deployment** in **Settings > Artificial Int
 | `ChatMode` | `TextInput` (default), `AudioInput` or `Conversation` for every interaction |
 | `EnableTextToSpeechPlayback` | Adds a read-aloud button to each answer (needs a text-to-speech deployment) |
 
-Set them on the **Chat interactions** card of **Settings > Artificial Intelligence**. In Conversation mode, naming a **Conversation deployment** on an interaction (`ChatInteraction.ConversationDeploymentName`) is how that interaction asks to speak; the per-interaction **Voice** picker lists the voices of whichever model resolves. A site can no longer force realtime globally through this setting.
+Set them on the **Chat interactions** card of **Settings > Artificial intelligence**. In Conversation mode, naming a **Conversation deployment** on an interaction (`ChatInteraction.ConversationDeploymentName`) is how that interaction asks to speak; the per-interaction **Voice** picker lists the voices of whichever model resolves. A site can no longer force realtime globally through this setting.
 
 ### Chat with Preset Settings
 

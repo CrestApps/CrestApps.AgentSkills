@@ -36,11 +36,17 @@
             "description": "What people see of the document, as it was when it was submitted."
           },
           "Format": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The name of the file format."
           },
           "Transport": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The name of the filing channel."
           },
           "IsManual": {

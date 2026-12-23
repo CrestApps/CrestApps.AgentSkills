@@ -34,7 +34,9 @@
               "Active",
               "Paused",
               "Expired",
-              "Canceled"
+              "Canceled",
+              "PendingSignature",
+              "Renewed"
             ],
             "description": "Where it stands."
           },
@@ -63,7 +65,7 @@
               "null",
               "string"
             ],
-            "description": "The time zone its days and months are counted in."
+            "description": "The IANA time zone its days and months are counted in. Left out of a new agreement, it is the site\u0027s; null is none, and its days are counted in UTC."
           },
           "Hours": {
             "type": [
@@ -97,6 +99,553 @@
               }
             },
             "description": "The hours it covers."
+          },
+          "Entitlements": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "Id": {
+                  "type": "string",
+                  "description": "The entitlement id, unique within the agreement."
+                },
+                "Name": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "description": "A name people see."
+                },
+                "Kind": {
+                  "type": "string",
+                  "enum": [
+                    "Hours",
+                    "Money",
+                    "Incidents",
+                    "Unlimited"
+                  ],
+                  "description": "What it gives."
+                },
+                "Amount": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Minutes for Hours, an amount for Money, a count for Incidents; per period, or for the whole agreement."
+                },
+                "Period": {
+                  "type": "string",
+                  "enum": [
+                    "Term",
+                    "Month",
+                    "Quarter",
+                    "Year"
+                  ],
+                  "description": "The period the amount is given for."
+                },
+                "From": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "format": "date",
+                  "description": "The first day it counts, for one added while the agreement was in force; empty is the agreement\u0027s first day."
+                },
+                "Rollover": {
+                  "type": [
+                    "null",
+                    "object"
+                  ],
+                  "properties": {
+                    "Mode": {
+                      "type": "string",
+                      "enum": [
+                        "None",
+                        "Carry",
+                        "CarryCapped"
+                      ],
+                      "description": "What happens to an unused amount."
+                    },
+                    "CapPercent": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "minimum": 1,
+                      "maximum": 100,
+                      "description": "The most a period carries, in percent of its allowance."
+                    },
+                    "ExpiresAfterPeriods": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "minimum": 1,
+                      "description": "Periods after which a carried amount expires; empty never."
+                    }
+                  },
+                  "description": "What happens to an unused amount at the end of a period."
+                },
+                "Purchases": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "Id": {
+                        "type": "string"
+                      },
+                      "Amount": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "From": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "To": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "Note": {
+                        "type": [
+                          "null",
+                          "string"
+                        ]
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "description": "Amounts bought on top, each valid for a range of days."
+                },
+                "TopUp": {
+                  "type": [
+                    "null",
+                    "object"
+                  ],
+                  "properties": {
+                    "ThresholdPercent": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100
+                    },
+                    "Amount": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "ValidMonths": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "Price": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "description": "The automatic top-up."
+                },
+                "OverageRate": {
+                  "type": [
+                    "null",
+                    "number"
+                  ],
+                  "minimum": 0,
+                  "description": "The price of an hour past what an Hours entitlement gives."
+                }
+              },
+              "required": [
+                "Kind"
+              ],
+              "additionalProperties": true
+            },
+            "description": "What the agreement gives: hours, money, incidents or unlimited work."
+          },
+          "CoverageRules": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "Include": {
+                  "type": "boolean",
+                  "description": "Whether the rule covers (true) or leaves out (false) the work it matches."
+                },
+                "WorkRoleIds": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The work roles it matches."
+                },
+                "TimeStageIds": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The Time Tracker stages it matches."
+                },
+                "SubjectFilters": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "Kind": {
+                        "type": "string",
+                        "description": "The filter kind, such as RecordKind, Desk, TicketType or Category."
+                      },
+                      "Values": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "The values it matches."
+                      }
+                    }
+                  },
+                  "description": "Filters on the work\u0027s subject."
+                },
+                "TimeWindow": {
+                  "type": [
+                    "null",
+                    "object"
+                  ],
+                  "properties": {
+                    "HoursScheduleId": {
+                      "type": "string",
+                      "description": "The Business Hours schedule."
+                    },
+                    "Inside": {
+                      "type": "boolean",
+                      "description": "Inside (true) or outside (false) its open hours."
+                    }
+                  },
+                  "description": "The time window the work starts in."
+                },
+                "SiteIds": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The sites it matches."
+                },
+                "RateCardId": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "description": "The rate card covered work is priced with."
+                }
+              },
+              "additionalProperties": true
+            },
+            "description": "The rules of the work covered or left out; the most specific matching include rule wins."
+          },
+          "Additions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "Id": {
+                  "type": "string",
+                  "description": "The line id, unique within the agreement."
+                },
+                "ProductId": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "description": "The product billed."
+                },
+                "Description": {
+                  "type": "string",
+                  "description": "What the line says on the invoice."
+                },
+                "Quantity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "The fixed quantity."
+                },
+                "QuantitySource": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "description": "The quantity source read on the billing day, such as AccountContacts."
+                },
+                "UnitPrice": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "The price of one unit for one period."
+                },
+                "UnitCost": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "The cost of one unit for one period."
+                },
+                "Frequency": {
+                  "type": "string",
+                  "enum": [
+                    "Month",
+                    "Quarter",
+                    "Year"
+                  ],
+                  "description": "How often it is billed."
+                },
+                "Timing": {
+                  "type": "string",
+                  "enum": [
+                    "Advance",
+                    "Arrears"
+                  ],
+                  "description": "Billed at the start or the end of the period."
+                },
+                "ProRata": {
+                  "type": "string",
+                  "enum": [
+                    "None",
+                    "Daily"
+                  ],
+                  "description": "How a part period is billed."
+                },
+                "Start": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "format": "date",
+                  "description": "The line\u0027s first day."
+                },
+                "End": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "format": "date",
+                  "description": "The line\u0027s last day."
+                },
+                "TaxCategoryCode": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "description": "The tax category it is invoiced with; empty is the product\u0027s."
+                },
+                "TaxTreatment": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "enum": [
+                    "Taxable",
+                    "Exempt",
+                    "ZeroRated",
+                    "ReverseCharge",
+                    "OutOfScope",
+                    null
+                  ],
+                  "description": "How it is taxed whatever its category; empty is as its category says."
+                },
+                "TaxTreatmentReason": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "description": "Why it is taxed so, as the invoices say."
+                }
+              },
+              "additionalProperties": true
+            },
+            "description": "The recurring lines billed each period."
+          },
+          "VersionNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The version: 1, then one more for each renewal."
+          },
+          "ParentAgreementId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The earlier version it renewed."
+          },
+          "RenewedById": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The version that renewed this one, if any."
+          },
+          "SignedUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When it was signed, in UTC.",
+            "format": "date-time"
+          },
+          "CanceledUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When it was canceled, in UTC.",
+            "format": "date-time"
+          },
+          "Suspensions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "description": "A time it was suspended.",
+              "properties": {
+                "FromUtc": {
+                  "type": "string",
+                  "description": "When the suspension started, in UTC.",
+                  "format": "date-time"
+                },
+                "ToUtc": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "description": "When it ended, in UTC, or null while it lasts.",
+                  "format": "date-time"
+                }
+              },
+              "additionalProperties": true
+            },
+            "description": "The times it was suspended, the earliest first."
+          },
+          "ClosedPeriods": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "description": "The periods of its entitlements that are over, as an Agreements deployment step writes them. Leave it out when you write an agreement by hand."
+          },
+          "RenewalPolicy": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "properties": {
+              "AutoRenew": {
+                "type": "boolean",
+                "description": "Renews on its own at its end."
+              },
+              "ByProposal": {
+                "type": "boolean",
+                "description": "Renews when the client signs a renewal proposal; needs the Proposals feature, and never together with AutoRenew."
+              },
+              "UpliftPercent": {
+                "type": "number",
+                "description": "What the recurring lines\u0027 prices are raised by, in percent."
+              },
+              "TermMonths": {
+                "type": [
+                  "null",
+                  "integer"
+                ],
+                "minimum": 1,
+                "description": "How many months the renewal runs; empty repeats the agreement\u0027s own length."
+              }
+            },
+            "description": "How it renews."
+          },
+          "Milestones": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "Id": {
+                  "type": "string"
+                },
+                "Name": {
+                  "type": "string"
+                },
+                "Amount": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "DueDate": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "format": "date"
+                },
+                "DueOn": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "Status": {
+                  "type": "string",
+                  "enum": [
+                    "Pending",
+                    "Billable",
+                    "Billed"
+                  ]
+                }
+              },
+              "additionalProperties": true
+            },
+            "description": "The milestones of a fixed-price agreement."
+          },
+          "Kind": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The agreement kind, such as RecurringService or Retainer."
+          },
+          "TypeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The agreement type it was made from."
+          },
+          "Currency": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The three-letter code of the currency of its amounts, such as USD. Required for a new agreement with recurring lines, milestones, a money entitlement, an overage rate or a priced top-up."
+          },
+          "IsAccountDefault": {
+            "type": "boolean",
+            "description": "Whether it is the account\u0027s default agreement."
           },
           "ExpiringNoticeDays": {
             "type": "integer",

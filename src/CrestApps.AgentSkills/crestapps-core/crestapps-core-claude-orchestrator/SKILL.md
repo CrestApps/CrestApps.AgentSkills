@@ -81,7 +81,7 @@ Or resolve it directly: `var orchestrator = resolver.Resolve(ClaudeOrchestrator.
 ## How a Turn Runs
 
 1. The model is `ClaudeSessionMetadata.ClaudeModel`, else `ClaudeOptions.DefaultModel`.
-2. Tools come from `IToolRegistry.GetAllAsync(context.CompletionContext)`, the same scoped registry the default orchestrator uses, and are materialized into `ChatOptions.Tools` through `IToolMaterializer`. For a Chat Interaction the listable tools are re-checked against the current user (`IUserAccessor`) and denied ones are left out with a warning; AI sessions run the profile's tools as configured. `DisableTools` sends none.
+2. Tools come from `IToolRegistry.GetAllAsync(context.CompletionContext)`, the same scoped registry the default orchestrator uses, and are materialized into `ChatOptions.Tools` through `IToolMaterializer`. Only the tools the access gate offers the caller are sent, for AI sessions and chat interactions alike, and each call is checked again (see `crestapps-core-tool-access`). `DisableTools` on the orchestration or completion context sends none.
 3. The Anthropic chat client is wrapped with `AIUsageMetering.Meter(..., AIUsagePurposes.Conversation)` before `UseFunctionInvocation`, so every round trip is a usage record with client name `anthropic`. With `DefaultAIOptions.EnableOpenTelemetry` on, `UseOpenTelemetry` sits below the tool loop, so every round trip also gets a `gen_ai` span (see `crestapps-core-observability`).
 4. Temperature, top-p, penalties and max tokens come from the completion context (a `null` value is not sent); the iteration cap from `DefaultAIOptions.MaximumIterationsPerRequest` (default 30).
 5. A provider failure ends the stream with "An unexpected error occurred while communicating with Anthropic. Please try again." and is logged.
@@ -99,14 +99,14 @@ With `ClaudeOptions.EnablePromptCaching` on (the default), each request marks ep
 - **"Claude is not configured..."**: `ClaudeOptions.ApiKey` or `DefaultModel` is empty, usually because nothing bound the options. Set a default model even when every profile overrides it.
 - **No usage records**: register usage tracking with `AddCoreAIUsageTracking()` or `.AddUsageTracking()` (see `crestapps-core-ai-usage-metering`).
 - **"Claude is configured, but no default model or override has been selected."**: the model resolved to empty.
-- **Claude never calls tools**: before the scoped-tools fix the orchestrator sent no tools at all; update to a current 2.0 preview.
+- **Claude never calls tools**: the caller may not use them, or they declare no access rule. Also, before the scoped-tools fix the orchestrator sent no tools at all; update to a current 2.0 preview.
 
 ## Upgrading Within 2.0 Previews
 
 - The Claude orchestrator cannot pause for tool approvals, so a tool that requires an approval does not run in its requests: the model gets a "was not run" result, unless the profile's `AIToolApprovalSettings` lets that tool kind run without asking.
 - The Anthropic client sends its requests through the named `HttpClient` `ClaudeClientService.HttpClientName` (`"CrestApps.Claude"`), registered by `AddCoreAIClaudeOrchestrator()` without redirects or cookies and with decompression. Configure it with `AddHttpClient(ClaudeClientService.HttpClientName)` to choose the transport. Code that constructs `ClaudeClientService` passes an `IHttpClientFactory`, and a host that registers it without `AddCoreAIClaudeOrchestrator()` also calls `services.AddHttpClient()`.
 
-- The orchestrator now sends the scoped tools, so profile, interaction, system and MCP tools are called on Claude. `ClaudeOrchestrator` takes `IToolMaterializer` and `IUserAccessor` as new constructor parameters; code that constructs it directly passes them.
+- The orchestrator now sends the scoped tools, so profile, interaction, system and MCP tools are called on Claude. `ClaudeOrchestrator` takes `IToolMaterializer` as a new constructor parameter; code that constructs it directly passes it.
 - Prompt caching is on by default. Set `EnablePromptCaching` to `false` to restore uncached requests.
 - `ClaudeOrchestrator` takes the scoped `DefaultAIOptions` instead of `IOptions<DefaultAIOptions>`, so a site's **Enable OpenTelemetry** setting reaches it. Code that constructs it directly passes a `DefaultAIOptions`.
 

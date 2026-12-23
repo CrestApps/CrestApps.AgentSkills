@@ -3,8 +3,11 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "content",
-      "description": "Recipe step discriminator. Must be \u0027content\u0027."
+      "enum": [
+        "Content",
+        "content"
+      ],
+      "description": "Recipe step discriminator. Use \u0027Content\u0027; Orchard Core ignores its case."
     },
     "data": {
       "type": "array",
@@ -12,11 +15,17 @@
         "type": "object",
         "properties": {
           "ContentItemId": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The unique identifier for the content item."
           },
           "ContentItemVersionId": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The version identifier for the content item."
           },
           "ContentType": {
@@ -29,7 +38,10 @@
             ]
           },
           "DisplayText": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The display text for the content item."
           },
           "Latest": {
@@ -41,23 +53,38 @@
             "description": "Whether this content item is published."
           },
           "ModifiedUtc": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The UTC date/time when the content item was last modified."
           },
           "PublishedUtc": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The UTC date/time when the content item was published."
           },
           "CreatedUtc": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The UTC date/time when the content item was created."
           },
           "Owner": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The owner of the content item."
           },
           "Author": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The author of the content item."
           }
         },
@@ -76,8 +103,19 @@
     }
   },
   "required": [
-    "name",
-    "data"
+    "name"
+  ],
+  "anyOf": [
+    {
+      "required": [
+        "data"
+      ]
+    },
+    {
+      "required": [
+        "Data"
+      ]
+    }
   ],
   "additionalProperties": true
 }

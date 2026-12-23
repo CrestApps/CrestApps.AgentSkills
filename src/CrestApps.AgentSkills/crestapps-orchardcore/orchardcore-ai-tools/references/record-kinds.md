@@ -1,6 +1,6 @@
 # AI Record Kinds
 
-The record kinds CrestApps.OrchardCore modules register with `services.AddAIRecordKind<T>(...)`, for the generic record tools `listRecords`, `getRecord`, `saveRecord` and `deleteRecord`. Pass the name as `kind`. A kind is available while **Orchard Core AI Agent** and the feature in its row are on; registration is covered in [SKILL.md](../SKILL.md#generic-record-tools).
+The record kinds CrestApps.OrchardCore modules register with `services.AddAIRecordKind<T>(...)`, for the generic record tools `listRecords`, `getRecord`, `saveRecord` and `deleteRecord`. Pass the name as `kind`. A kind is available while **Orchard Core AI Agent** and the feature in its row are on; registration is covered in [SKILL.md](../SKILL.md#record-kinds-instead-of-new-tools).
 
 Kinds in *italics* are read-only: `saveRecord` and `deleteRecord` refuse them, and the result names the dedicated tool, or the admin page, that changes them.
 

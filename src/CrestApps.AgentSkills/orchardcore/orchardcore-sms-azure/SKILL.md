@@ -70,7 +70,7 @@ the feature does not select it. Saved changes refresh `AzureSmsOptions` and
 With the `OrchardCore.Secrets` feature enabled, the connection string editor
 offers **Use a secret** (suggested name `AzureSms.ConnectionString`), and a
 saved connection string can be moved without retyping it from **Tools →
-Security → Migrate Secrets**. A recipe can create the secret with the
+Security → Migrate secrets**. A recipe can create the secret with the
 `Secrets` step (value from the `OrchardCore__Secrets__AzureSms.ConnectionString`
 environment variable) and set `"ConnectionStringSecretName": "AzureSms.ConnectionString"`
 in `AzureSmsSettings`. See [orchardcore-secrets](../orchardcore-secrets/SKILL.md).
@@ -153,7 +153,7 @@ data.
 ## Integrate Workflows and Notifications
 
 The base SMS module adds the **SMS Task** workflow activity when Workflows is
-enabled, including the optional **From Phone Number** field. Enable
+enabled, including the optional **From phone number** field. Enable
 `OrchardCore.Notifications.Sms` separately when user notifications should offer
 SMS according to each user's preferences. The Azure module remains only the
 delivery provider; it does not add a workflow activity.

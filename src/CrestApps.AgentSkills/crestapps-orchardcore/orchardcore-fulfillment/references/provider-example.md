@@ -55,6 +55,8 @@ public class ContosoPrintSettingsViewModel
 
 public sealed class ContosoPrintSettingsDisplayDriver : SiteDisplayDriver<ContosoPrintSettings>
 {
+    private static readonly LocalizationSource _contosoPrintSource = LocalizationSource.Create<ContosoPrintSettingsDisplayDriver>("Contoso Print");
+
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IAuthorizationService _authorizationService;
     private readonly IDataProtectionProvider _dataProtectionProvider;
@@ -73,7 +75,7 @@ public sealed class ContosoPrintSettingsDisplayDriver : SiteDisplayDriver<Contos
         S = stringLocalizer;
     }
 
-    // Shown on Settings > Commerce > Fulfillment Partners, in its own card after Partners and Sending orders.
+    // Shown on Settings > Commerce > Fulfillment partners, in its own card after Partners and Sending orders.
     protected override string SettingsGroupId
         => FulfillmentConstants.SettingsGroupId;
 
@@ -82,7 +84,7 @@ public sealed class ContosoPrintSettingsDisplayDriver : SiteDisplayDriver<Contos
         {
             model.StoreId = settings.StoreId;
             model.HasApiKey = ProtectedSettingExtensions.HasSecret(settings.ApiKey);
-        }).Location(l => l.Zone("Content", "5").Card(S["Contoso Print"], "30"))
+        }).Location(l => l.Zone("Content", "5").Card(_contosoPrintSource, "30"))
         .RenderWhen(() => _authorizationService.AuthorizeAsync(_httpContextAccessor.HttpContext?.User, FulfillmentPermissions.ManageFulfillmentPartners))
         .OnGroup(SettingsGroupId);
 

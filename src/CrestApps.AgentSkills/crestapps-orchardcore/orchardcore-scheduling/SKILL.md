@@ -21,7 +21,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes, API calls and 
 - Always book, confirm, move, cancel and complete through `IAppointmentService`. It locks, re-checks availability, versions resources and writes the calendar event in the same session. Register people for dated sessions through `ISchedulingSessionService`.
 - Show appointment times in the local time zone (`ILocalClock`, the `DateTime` shape) and convert entered times back with `ILocalClock.ToUtcLenientAsync`; see `orchardcore-time-zones`.
 - Records live in the `Scheduling` YesSql collection. Appointment events go on `Appointments` calendars (`Source = Scheduling`, `SourceId` = appointment id, `Editable = false`).
-- Scheduling sends no email. Send confirmations from a workflow on **Appointment Confirmed** with the `ManageToken` link.
+- Scheduling sends no email. Send confirmations from a workflow on **Appointment confirmed** with the `ManageToken` link.
 - Commerce bookings sold through the cart are `orchardcore-bookings`, not Scheduling. Work orders from bookings are `orchardcore-work-orders`; technician capacity is `orchardcore-dispatch`; shifts come from `orchardcore-workforce`.
 - All recipe JSON must be wrapped in `{ "steps": [...] }`.
 - All C# classes must use the `sealed` modifier, except View Models.
@@ -56,8 +56,8 @@ You are an Orchard Core expert. Generate accurate setup, recipes, API calls and 
 
 | Feature on | What it adds |
 |---|---|
-| `OrchardCore.Workflows` | Appointment events and tasks; **Appointment Starting Soon** also needs `CrestApps.OrchardCore.Calendars.Reminders` |
-| `CrestApps.OrchardCore.AI` | Four customer-facing AI tools |
+| `OrchardCore.Workflows` | Appointment events and tasks; **Appointment starting soon** also needs `CrestApps.OrchardCore.Calendars.Reminders` |
+| `CrestApps.OrchardCore.AI.Agent` | Four customer-facing AI tools, nine for staff and the **Visitor help agent** |
 | `OrchardCore.DataPipelines.Core` | The **Scheduling** Report Builder data source |
 | `OrchardCore.Recipes.Core` / `OrchardCore.Deployment` | The `Scheduling` recipe step / deployment step |
 | `CrestApps.OrchardCore.Recipes` | `SchedulingRecipeStepSchema` and `SchedulingDeploymentStepSchema` |
@@ -72,8 +72,8 @@ You are an Orchard Core expert. Generate accurate setup, recipes, API calls and 
 | Menu | Route | Permission |
 |---|---|---|
 | **Calendars > Appointments** | `scheduling/appointments`, `scheduling/appointments/new`, `scheduling/appointments/{id}` (actions post to `{id}/do`) | `ViewAppointments` (list, detail), `ManageAppointments` (book, act) |
-| **Calendars > Appointment Types** | `scheduling/types`, `scheduling/types/edit/{id?}` | `ManageScheduling` |
-| **Calendars > Scheduling Resources** | `scheduling/resources`, `scheduling/resources/edit/{id?}` | `ManageScheduling` |
+| **Calendars > Appointment types** | `scheduling/types`, `scheduling/types/edit/{id?}` | `ManageScheduling` |
+| **Calendars > Scheduling resources** | `scheduling/resources`, `scheduling/resources/edit/{id?}` | `ManageScheduling` |
 | **Calendars > Waitlist** | `scheduling/waitlist`, `scheduling/waitlist/add` | `ManageAppointments` |
 
 ## Permissions
@@ -170,12 +170,12 @@ Applied only to self-service calls (`AppointmentRequest.SelfService = true`, `se
 | `CancelNoticeMinutes` | No cancelling within this many minutes of the start |
 | `RescheduleNoticeMinutes` | No moving within this many minutes of the start |
 
-The booking page and manage link are always self-service; AI tools are unless the user has `ManageAppointments`; admin screens, the API and workflows never are. `CustomerCanCancel` / `CustomerCanReschedule` tell a page whether to offer the actions. `MinimumNoticeMinutes`, `HorizonDays`, `MaxPerDay` and `MaxPerWeek` shape open times for everyone.
+The booking page and manage link are always self-service; admin screens, the API, the AI tools and workflows never are. `CustomerCanCancel` / `CustomerCanReschedule` tell a page whether to offer the actions. `MinimumNoticeMinutes`, `HorizonDays`, `MaxPerDay` and `MaxPerWeek` shape open times for everyone.
 
 ## Self-Service and Waitlist
 
 - A type with `AllowSelfService`, `Enabled` and a `Slug` gets `/book/{slug}` (route `SchedulingBook`): pick a day and time (site time zone), enter name, email, phone and notes. The customer lands on `/book/manage/{id}/{token}` (`SchedulingManage`) to move or cancel without signing in. Otherwise `404`.
-- Cancelling or moving frees a time: the oldest `Waiting` entry whose range covers it is marked `Notified` and **Waitlist Slot Available** is raised. A group session shares one calendar event per time (`SourceId = session:...`).
+- Cancelling or moving frees a time: the oldest `Waiting` entry whose range covers it is marked `Notified` and **Waitlist slot available** is raised. A group session shares one calendar event per time (`SourceId = session:...`).
 
 ## Dated Sessions
 
@@ -253,7 +253,7 @@ Activities are in the **Scheduling** category; each event can be limited to `App
 
 | Events | Tasks (outcomes) |
 |---|---|
-| `AppointmentRequestedEvent`, `AppointmentConfirmedEvent`, `AppointmentRescheduledEvent`, `AppointmentCancelledEvent`, `AppointmentCompletedEvent`, `AppointmentNoShowEvent`, `AppointmentHoldExpiredEvent`, `WaitlistSlotAvailableEvent`, `AppointmentStartingSoonEvent` (needs Calendar Reminders) | Find Appointment Slots (Found, None), Book Appointment (Done, Taken, Failed), Confirm Appointment (Done, Failed), Reschedule Appointment (Done, Taken, Failed), Cancel Appointment (Done, Failed), Get Appointment (Found, NotFound), Add to Waitlist (Done, Failed) |
+| `AppointmentRequestedEvent`, `AppointmentConfirmedEvent`, `AppointmentRescheduledEvent`, `AppointmentCancelledEvent`, `AppointmentCompletedEvent`, `AppointmentNoShowEvent`, `AppointmentHoldExpiredEvent`, `WaitlistSlotAvailableEvent`, `AppointmentStartingSoonEvent` (needs Calendar Reminders) | Find appointment slots (Found, None), Book appointment (Done, Taken, Failed), Confirm appointment (Done, Failed), Reschedule appointment (Done, Taken, Failed), Cancel appointment (Done, Failed), Get appointment (Found, NotFound), Add to waitlist (Done, Failed) |
 
 Input holds `Appointment`, `AppointmentId`, `AppointmentTypeId`, `AppointmentTypeName`, `ResourceIds`, `StartUtc`, `EndUtc`, `Status`, customer fields, `UserId`, `Notes`, `CalendarEventId`, `ManageToken`, `Source`, `CancelReason`, `Actor`, `PreviousStartUtc`; the waitlist event holds `WaitlistEntryId` and the freed `StartUtc`. Appointments booked by tasks have `Source = Workflow`.
 
@@ -273,9 +273,29 @@ Input holds `Appointment`, `AppointmentId`, `AppointmentTypeId`, `AppointmentTyp
 
 A taken time or duplicate booking is `409` Problem Details; a missing body or backwards range is `400`.
 
-## AI Tools
+## AI tools
 
-With `CrestApps.OrchardCore.AI` on, the **Scheduling** category has `listAppointmentTypes`, `findAppointmentSlots`, `bookAppointment` and `changeAppointment`. They work for anonymous visitors but only with enabled self-service types (unless the caller has `ManageAppointments`); `changeAppointment` needs the manage code or the email or phone on the appointment. See `orchardcore-ai-tools`.
+With `CrestApps.OrchardCore.AI.Agent` on, these tools can be ticked on an AI profile. The rule in the last column is checked before every call, and ticking a tool gives nobody its permission. Destructive, External and Security tools, and those marked "asks", wait for the person to allow the call. See `orchardcore-ai-tools`.
+
+The **Visitor help agent** (`visitor-help-agent`) lets a visitor find a time and book; give the **Anonymous** role its **Access AI agent** permission. The **Calendar agent** (`orchardcore-calendars`) carries the staff tools.
+
+| Tool | What it does | Kind | Who may call it |
+| --- | --- | --- | --- |
+| `addToAppointmentWaitlist` | Adds a customer to the waitlist of an appointment type for whole days in the site's time zone. | Write | `ManageAppointments` |
+| `bookAppointment` | Books an appointment for the customer at a time `findAppointmentSlots` returned, and says which staff, rooms and equipment it is with. | Write | Anyone |
+| `changeAppointment` | Cancels or moves a customer's appointment. | Write | Anyone |
+| `deleteAppointmentType` | Deletes an appointment type; appointments already booked keep pointing at it. | Destructive | `ManageScheduling` |
+| `findAppointmentSlots` | Finds open times for an appointment. | Read | Anyone |
+| `getAppointment` | Gets one appointment: type, time, status, resources, customer, notes, cancel reason and the calendar event it sits on. | Read | `ViewAppointments` |
+| `getAppointmentType` | Gets an appointment type in full: timing, limits, notice rules, capacity, resource groups with their assignment rules, self-service and its public booking address. | Read | `ManageScheduling` |
+| `listAppointmentTypes` | Lists the kinds of appointments that can be booked. | Read | Anyone |
+| `listAppointmentWaitlist` | Lists the waitlist, newest first, with the appointment type, the days (in the site's time zone) and the status. | Read | `ManageAppointments` |
+| `listAppointments` | Lists appointments in start time order, filtered by status, a search on the customer's name, email or phone, and a first day, with paging. | Read | `ViewAppointments` |
+| `removeFromAppointmentWaitlist` | Takes a customer off the waitlist; the entry is kept with status Removed. | Write | `ManageAppointments` |
+| `saveAppointmentType` | Creates or updates an appointment type with the editor's rules; only the fields given change. | Write | `ManageScheduling` |
+| `setAppointmentStatus` | Confirms a held or requested appointment, or marks a booked one completed or no-show. | Write, asks | `ManageAppointments` |
+
+The four customer tools offer every enabled appointment type, whether or not it allows self-service, and don't apply the per-customer limit or the cancel and reschedule notice. Give a public profile these tools only when customers may book every enabled type. `changeAppointment` needs the manage code, or the email or phone on the appointment, from everyone, staff included. Scheduling resources are the `schedulingResource` kind of the generic record tools (`ManageScheduling`).
 
 ## Report Builder Data Source
 

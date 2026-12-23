@@ -49,10 +49,10 @@ The theme project references `OrchardCore.Theme.Targets`, which marks the assemb
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="OrchardCore.Theme.Targets" Version="3.*" />
-    <PackageReference Include="OrchardCore.ContentManagement" Version="3.*" />
-    <PackageReference Include="OrchardCore.DisplayManagement" Version="3.*" />
-    <PackageReference Include="OrchardCore.ResourceManagement" Version="3.*" />
+    <PackageReference Include="OrchardCore.Theme.Targets" Version="4.0.0-*" />
+    <PackageReference Include="OrchardCore.ContentManagement" Version="4.0.0-*" />
+    <PackageReference Include="OrchardCore.DisplayManagement" Version="4.0.0-*" />
+    <PackageReference Include="OrchardCore.ResourceManagement" Version="4.0.0-*" />
   </ItemGroup>
 
 </Project>
@@ -192,17 +192,19 @@ Enable and select the theme on **Design → Themes**, or from a recipe:
 {
   "steps": [
     {
-      "name": "feature",
+      "name": "Feature",
       "enable": ["Contoso.Theme"]
     },
     {
-      "name": "themes",
+      "name": "Themes",
       "site": "Contoso.Theme",
       "admin": "TheAdmin"
     }
   ]
 }
 ```
+
+A theme or feature id that isn't installed is skipped with a warning in the log, and the recipe still succeeds: check the log when a theme isn't applied.
 
 ## Quick Reference
 

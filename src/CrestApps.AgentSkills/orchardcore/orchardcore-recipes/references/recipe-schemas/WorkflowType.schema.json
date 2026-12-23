@@ -146,6 +146,9 @@
                     "AccessExpiringEvent",
                     "AccountInvitationAcceptedEvent",
                     "AccountInvitationSentEvent",
+                    "AchFileTransmittedEvent",
+                    "AchNocReceivedEvent",
+                    "AchReturnReceivedEvent",
                     "AddCalendarAttendeeTask",
                     "AddModelValidationErrorTask",
                     "AddPayInputTask",
@@ -153,6 +156,28 @@
                     "AddTicketReplyTask",
                     "AddToWaitlistTask",
                     "AdjustTransactionTask",
+                    "AgreementActivatedEvent",
+                    "AgreementAmendedEvent",
+                    "AgreementCreatedEvent",
+                    "AgreementDeletedEvent",
+                    "AgreementExhaustedEvent",
+                    "AgreementExpiredEvent",
+                    "AgreementExpiringEvent",
+                    "AgreementMilestoneBillableEvent",
+                    "AgreementOverdueEvent",
+                    "AgreementPaymentSetupCompletedEvent",
+                    "AgreementPaymentSetupMissingEvent",
+                    "AgreementPaymentsCurrentEvent",
+                    "AgreementRenewedEvent",
+                    "AgreementStatusChangedEvent",
+                    "AgreementSuspendedEvent",
+                    "AgreementThresholdReachedEvent",
+                    "AgreementToppedUpEvent",
+                    "AgreementTypeCreatedEvent",
+                    "AgreementTypeDeletedEvent",
+                    "AgreementTypeUpdatedEvent",
+                    "AgreementUpdatedEvent",
+                    "ApplyAchReturnsTask",
                     "AppointmentCancelledEvent",
                     "AppointmentCompletedEvent",
                     "AppointmentConfirmedEvent",
@@ -177,6 +202,10 @@
                     "AwardEducationCreditsTask",
                     "BankAccountChanged",
                     "BankAccountStatusChangedEvent",
+                    "BankDebitClearedEvent",
+                    "BankDebitCreatedEvent",
+                    "BankDebitReturnedEvent",
+                    "BankDebitTransmittedEvent",
                     "BindModelStateTask",
                     "BookAppointmentTask",
                     "BookingCanceledEvent",
@@ -200,6 +229,7 @@
                     "CalendarEventUpdatedEvent",
                     "CancelAppointmentTask",
                     "CancelCalendarEventTask",
+                    "CancelFollowUpTask",
                     "CancelTransactionTask",
                     "CertificateIssuedEvent",
                     "CertificateRenewedEvent",
@@ -208,7 +238,9 @@
                     "CertificationExpiringEvent",
                     "CertificationLapsedEvent",
                     "CertificationRenewalOpenedEvent",
+                    "ChangeAgreementStatusTask",
                     "ChangeEnrollmentStatusTask",
+                    "CheckAgreementPaymentsTask",
                     "CheckBusinessHoursTask",
                     "CheckClearedEvent",
                     "CheckConversationMetricTask",
@@ -240,7 +272,9 @@
                     "CourseworkGradedEvent",
                     "CourseworkSubmittedEvent",
                     "CreateAIActivityTask",
+                    "CreateBankDebitBatchTask",
                     "CreateCalendarEventTask",
+                    "CreateChildTenantTask",
                     "CreateContentTask",
                     "CreateCreditNoteTask",
                     "CreateInvoiceTask",
@@ -282,6 +316,7 @@
                     "EstimateAcceptedEvent",
                     "EstimateDeclinedEvent",
                     "EstimateExpiredEvent",
+                    "EstimateSectionConvertedEvent",
                     "EstimateSentEvent",
                     "EvaluateConversationTask",
                     "ExecuteWorkflowTask",
@@ -294,6 +329,7 @@
                     "FindCalendarEventsTask",
                     "FindFreeTimeTask",
                     "FindTicketsTask",
+                    "FollowUpDueEvent",
                     "ForEachTask",
                     "ForLoopTask",
                     "ForkTask",
@@ -351,6 +387,7 @@
                     "OpenPayRunTask",
                     "OpenSurveyTask",
                     "OrderCanceledEvent",
+                    "OrderOversoldEvent",
                     "OrderPaidEvent",
                     "OrderRefundedEvent",
                     "PayProfileChangedEvent",
@@ -365,12 +402,15 @@
                     "PayRunSubmittedEvent",
                     "PayStatementIssuedEvent",
                     "PayStatementVoidedEvent",
+                    "PaymentAuthorizationGrantedEvent",
+                    "PaymentAuthorizationRevokedEvent",
                     "PayrollFilingAmendedEvent",
                     "PayrollFilingFiledEvent",
                     "PayrollFilingPreparedEvent",
                     "PayrollYearClosedEvent",
                     "PayrollYearReopenedEvent",
                     "ProcessPayRunTask",
+                    "ProposalConvertedEvent",
                     "PublishContentTask",
                     "RecordInvoicePaymentTask",
                     "RecordTransactionPaymentTask",
@@ -382,22 +422,26 @@
                     "RejectPayRunTask",
                     "RejectRequestTask",
                     "RemoveCalendarAttendeeTask",
+                    "RenewAgreementTask",
                     "ReportExportedEvent",
                     "ReportPublishedEvent",
                     "ReportRunEvent",
                     "RequestApprovalTask",
+                    "RequestSignatureTask",
                     "RequireLearningTask",
                     "RequiredLearningDueSoonEvent",
                     "RequiredLearningExemptionGrantedEvent",
                     "RequiredLearningOverdueEvent",
                     "RerunConversationAnalysisTask",
                     "RescheduleAppointmentTask",
+                    "ResumeChildTenantTask",
                     "RetrieveContentTask",
                     "ReturnCourseworkTask",
                     "RunDataPipelineTask",
                     "RunReportTask",
                     "ScheduleCallbackTask",
                     "ScheduleDialerRetryTask",
+                    "ScheduleFollowUpTask",
                     "ScriptTask",
                     "SeatGivenEvent",
                     "SeatsPurchasedEvent",
@@ -419,6 +463,9 @@
                     "ShipmentReturnedEvent",
                     "ShipmentShippedEvent",
                     "SignalEvent",
+                    "SignatureDeclinedEvent",
+                    "SignatureRequestedEvent",
+                    "SignedEvent",
                     "SimulateConversationTask",
                     "SkillsChangedEvent",
                     "SmsTask",
@@ -462,6 +509,7 @@
                     "SurveyResponseScoreChangedEvent",
                     "SurveyResponseScreenedOutEvent",
                     "SurveyResponseStartedEvent",
+                    "SuspendChildTenantTask",
                     "TaxDepositRecordedEvent",
                     "TicketActionRequested",
                     "TicketAgentReplied",
@@ -480,11 +528,13 @@
                     "TicketTimeElapsed",
                     "TicketUpdated",
                     "TimerEvent",
+                    "TopUpAgreementTask",
                     "TransactionCanceledEvent",
                     "TransactionCreatedEvent",
                     "TransactionEntryReversedEvent",
                     "TransactionOverdueEvent",
                     "TransactionPaymentRecordedEvent",
+                    "TransactionPaymentReturnedEvent",
                     "TransactionRefundedEvent",
                     "TransactionSettledEvent",
                     "TransferAICallTask",
@@ -606,6 +656,30 @@
                           "AccessExpiringEvent",
                           "AccountInvitationAcceptedEvent",
                           "AccountInvitationSentEvent",
+                          "AchFileTransmittedEvent",
+                          "AchNocReceivedEvent",
+                          "AchReturnReceivedEvent",
+                          "AgreementActivatedEvent",
+                          "AgreementAmendedEvent",
+                          "AgreementCreatedEvent",
+                          "AgreementDeletedEvent",
+                          "AgreementExhaustedEvent",
+                          "AgreementExpiredEvent",
+                          "AgreementExpiringEvent",
+                          "AgreementMilestoneBillableEvent",
+                          "AgreementOverdueEvent",
+                          "AgreementPaymentSetupCompletedEvent",
+                          "AgreementPaymentSetupMissingEvent",
+                          "AgreementPaymentsCurrentEvent",
+                          "AgreementRenewedEvent",
+                          "AgreementStatusChangedEvent",
+                          "AgreementSuspendedEvent",
+                          "AgreementThresholdReachedEvent",
+                          "AgreementToppedUpEvent",
+                          "AgreementTypeCreatedEvent",
+                          "AgreementTypeDeletedEvent",
+                          "AgreementTypeUpdatedEvent",
+                          "AgreementUpdatedEvent",
                           "AppointmentCancelledEvent",
                           "AppointmentCompletedEvent",
                           "AppointmentConfirmedEvent",
@@ -622,6 +696,10 @@
                           "ApprovalStageApprovedEvent",
                           "BankAccountChanged",
                           "BankAccountStatusChangedEvent",
+                          "BankDebitClearedEvent",
+                          "BankDebitCreatedEvent",
+                          "BankDebitReturnedEvent",
+                          "BankDebitTransmittedEvent",
                           "BookingCanceledEvent",
                           "BookingCompletedEvent",
                           "BookingConfirmedEvent",
@@ -693,9 +771,11 @@
                           "EstimateAcceptedEvent",
                           "EstimateDeclinedEvent",
                           "EstimateExpiredEvent",
+                          "EstimateSectionConvertedEvent",
                           "EstimateSentEvent",
                           "ExternalLearningSubmittedEvent",
                           "ExternalScoreReceivedEvent",
+                          "FollowUpDueEvent",
                           "GarnishmentOrderCompletedEvent",
                           "GarnishmentOrderCreatedEvent",
                           "GarnishmentRemittanceVoidedEvent",
@@ -722,6 +802,7 @@
                           "MailingListMemberUnsubscribedEvent",
                           "MailingListMemberVerifiedEvent",
                           "OrderCanceledEvent",
+                          "OrderOversoldEvent",
                           "OrderPaidEvent",
                           "OrderRefundedEvent",
                           "PayProfileChangedEvent",
@@ -736,11 +817,14 @@
                           "PayRunSubmittedEvent",
                           "PayStatementIssuedEvent",
                           "PayStatementVoidedEvent",
+                          "PaymentAuthorizationGrantedEvent",
+                          "PaymentAuthorizationRevokedEvent",
                           "PayrollFilingAmendedEvent",
                           "PayrollFilingFiledEvent",
                           "PayrollFilingPreparedEvent",
                           "PayrollYearClosedEvent",
                           "PayrollYearReopenedEvent",
+                          "ProposalConvertedEvent",
                           "RecurringInvoiceGeneratedEvent",
                           "RecurringRunFailedEvent",
                           "ReportExportedEvent",
@@ -757,6 +841,9 @@
                           "ShipmentReturnedEvent",
                           "ShipmentShippedEvent",
                           "SignalEvent",
+                          "SignatureDeclinedEvent",
+                          "SignatureRequestedEvent",
+                          "SignedEvent",
                           "SkillsChangedEvent",
                           "StaffManagerChanged",
                           "StaffMemberHired",
@@ -814,6 +901,7 @@
                           "TransactionEntryReversedEvent",
                           "TransactionOverdueEvent",
                           "TransactionPaymentRecordedEvent",
+                          "TransactionPaymentReturnedEvent",
                           "TransactionRefundedEvent",
                           "TransactionSettledEvent",
                           "UserConfirmedEvent",
@@ -2162,6 +2250,138 @@
                   "if": {
                     "properties": {
                       "Name": {
+                        "const": "AchFileTransmittedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AchFileTransmittedEvent\u0027 workflow event. Category: Banking. Starts when a bank file was sent to the bank, by the site or by a person who recorded it. Input: FileId, FileName, OriginatorId, OriginatorName, OwnerKind, GroupId, SourceKind, EntryCount, TotalCredits, TotalDebits, Reference and Actor. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AchNocReceivedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AchNocReceivedEvent\u0027 workflow event. Category: Banking. Starts once for each notice of change the bank sends for an account. Status is Pending when the correction waits to be applied, Applied when the bank account was corrected. DueDate is the day to apply it by. The corrected numbers are never in the input. Input: ReturnId, Kind, Status, Code, Action, TraceNumber, Name, Amount, IsDebit, OwnerKind, OwnerId, SourceKind, FileId, DueDate, Note and Actor. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AchReturnReceivedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AchReturnReceivedEvent\u0027 workflow event. Category: Banking. Starts once for each return the bank sends. Kind is Return, DishonoredReturn or ContestedReturn; Status is Applied when the payment was marked returned, NeedsReview when a person has to look, or Unmatched when no payment has the trace number. Input: ReturnId, Kind, Status, Code, Action, TraceNumber, Name, Amount, IsDebit, OwnerKind, OwnerId, SourceKind, FileId, DueDate, Note and Actor. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
                         "const": "AddCalendarAttendeeTask"
                       }
                     },
@@ -2979,6 +3199,1060 @@
                         ],
                         "additionalProperties": true,
                         "description": "Properties for the \u0027AdjustTransactionTask\u0027 workflow task. Category: Transactions. Takes an amount off what is owed on a transaction: a discount, waiver, credit or write-off. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, NotFound, Failed."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementActivatedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementActivatedEvent\u0027 workflow event. Category: Agreements. Starts when an agreement becomes active. Input: AgreementId, Number, Name, Status, Kind, AccountId, StartDate, EndDate (yyyy-MM-dd) and VersionNumber. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementAmendedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementAmendedEvent\u0027 workflow event. Category: Agreements. Starts when an agreement is amended; AmendmentId, Sequence, Reason and Changes (what changed, without prices and costs) describe the change. Input: AgreementId, Number, Name, Status, Kind, AccountId, StartDate, EndDate (yyyy-MM-dd) and VersionNumber. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementCreatedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementCreatedEvent\u0027 workflow event. Category: Agreements. Starts when an agreement is created. Input: AgreementId, Number, Name, Status, Kind, AccountId, StartDate, EndDate (yyyy-MM-dd) and VersionNumber. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementDeletedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementDeletedEvent\u0027 workflow event. Category: Agreements. Starts when an agreement is deleted. Input: AgreementId, Number, Name, Status, Kind, AccountId, StartDate, EndDate (yyyy-MM-dd) and VersionNumber. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementExhaustedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementExhaustedEvent\u0027 workflow event. Category: Agreements. Starts once a period when an entitlement has used all it gives; EntitlementId. Input: AgreementId, Number, Name, Status, Kind, AccountId, StartDate, EndDate (yyyy-MM-dd) and VersionNumber. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementExpiredEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementExpiredEvent\u0027 workflow event. Category: Agreements. Starts when an agreement is past its end. Input: AgreementId, Number, Name, Status, Kind, AccountId, StartDate, EndDate (yyyy-MM-dd) and VersionNumber. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementExpiringEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementExpiringEvent\u0027 workflow event. Category: Agreements. Starts once when an agreement is within its notice of its end. Input: AgreementId, Number, Name, Status, Kind, AccountId, StartDate, EndDate (yyyy-MM-dd) and VersionNumber. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementMilestoneBillableEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementMilestoneBillableEvent\u0027 workflow event. Category: Agreements. Starts when a fixed-price milestone becomes billable; MilestoneId, MilestoneName and Amount. Input: AgreementId, Number, Name, Status, Kind, AccountId, StartDate, EndDate (yyyy-MM-dd) and VersionNumber. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementOverdueEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementOverdueEvent\u0027 workflow event. Category: Agreements. Starts when an agreement that was paid up has an overdue invoice. Input: AgreementId, Number, Name, Status, Kind, AccountId, StartDate, EndDate, VersionNumber, CollectionMode and InvoiceId (of an overdue invoice). Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementPaymentSetupCompletedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementPaymentSetupCompletedEvent\u0027 workflow event. Category: Agreements. Starts when the account of an agreement charged automatically has a default payment method again. Input: AgreementId, Number, Name, Status, Kind, AccountId, StartDate, EndDate, VersionNumber, CollectionMode and InvoiceId (of an overdue invoice). Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementPaymentSetupMissingEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementPaymentSetupMissingEvent\u0027 workflow event. Category: Agreements. Starts when an agreement is charged automatically and its account has no default payment method. Input: AgreementId, Number, Name, Status, Kind, AccountId, StartDate, EndDate, VersionNumber, CollectionMode and InvoiceId (of an overdue invoice). Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementPaymentsCurrentEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementPaymentsCurrentEvent\u0027 workflow event. Category: Agreements. Starts when no invoice of an agreement is overdue any more. IsPaid is true when what was overdue was paid, and false when an overdue invoice was voided, revised, credited, written off, deleted or given a later due date instead: check it before you let a customer back in. Input: AgreementId, Number, Name, Status, Kind, AccountId, StartDate, EndDate, VersionNumber, CollectionMode and InvoiceId (of an overdue invoice). Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementRenewedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementRenewedEvent\u0027 workflow event. Category: Agreements. Starts when an agreement is renewed; RenewalId and RenewalNumber name the new version. Input: AgreementId, Number, Name, Status, Kind, AccountId, StartDate, EndDate (yyyy-MM-dd) and VersionNumber. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementStatusChangedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementStatusChangedEvent\u0027 workflow event. Category: Agreements. Starts when an agreement\u0027s state changes; FromStatus holds the earlier state. Input: AgreementId, Number, Name, Status, Kind, AccountId, StartDate, EndDate (yyyy-MM-dd) and VersionNumber. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementSuspendedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementSuspendedEvent\u0027 workflow event. Category: Agreements. Starts when an agreement is suspended. Input: AgreementId, Number, Name, Status, Kind, AccountId, StartDate, EndDate (yyyy-MM-dd) and VersionNumber. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementThresholdReachedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementThresholdReachedEvent\u0027 workflow event. Category: Agreements. Starts once a period when an entitlement passes a share of what it gives; EntitlementId and Percent. Input: AgreementId, Number, Name, Status, Kind, AccountId, StartDate, EndDate (yyyy-MM-dd) and VersionNumber. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementToppedUpEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementToppedUpEvent\u0027 workflow event. Category: Agreements. Starts when an entitlement is topped up; EntitlementId, PurchaseId, Amount, From and To. Input: AgreementId, Number, Name, Status, Kind, AccountId, StartDate, EndDate (yyyy-MM-dd) and VersionNumber. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementTypeCreatedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementTypeCreatedEvent\u0027 workflow event. Category: Agreements. Starts when an agreement type is created. Input: AgreementTypeId, Name, Kind, TermMonths, Currency and Enabled. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementTypeDeletedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementTypeDeletedEvent\u0027 workflow event. Category: Agreements. Starts when an agreement type is deleted. Input: AgreementTypeId, Name, Kind, TermMonths, Currency and Enabled. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementTypeUpdatedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementTypeUpdatedEvent\u0027 workflow event. Category: Agreements. Starts when an agreement type is changed. Input: AgreementTypeId, Name, Kind, TermMonths, Currency and Enabled. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "AgreementUpdatedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027AgreementUpdatedEvent\u0027 workflow event. Category: Agreements. Starts when an agreement is changed. Input: AgreementId, Number, Name, Status, Kind, AccountId, StartDate, EndDate (yyyy-MM-dd) and VersionNumber. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "ApplyAchReturnsTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "FileText": {
+                            "type": "object",
+                            "properties": {
+                              "Expression": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "The expression evaluated at runtime."
+                              },
+                              "Syntax": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "examples": [
+                                  "Literal",
+                                  "Liquid",
+                                  "JavaScript"
+                                ],
+                                "description": "The syntax of the expression: \u0027Literal\u0027, \u0027Liquid\u0027, \u0027JavaScript\u0027 or another registered syntax. Only the activities that let each expression choose its syntax read it; the other activities always use their own syntax."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "The Liquid template that gives the text of the bank\u0027s file. Leave it out to read the files that wait where the originators\u0027 files are sent."
+                          },
+                          "ApplyNotices": {
+                            "type": "boolean",
+                            "description": "Whether notices of change correct the bank accounts at once. Off, they wait for a person."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027ApplyAchReturnsTask\u0027 workflow task. Category: Banking. Applies the bank\u0027s returns and notices of change, from the text of a file or from the files that wait where the originators\u0027 files are sent. Writes Returned, Corrected, Pending, NeedsReview, Unmatched, AlreadyImported and Problems to the workflow output AchReturns. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, NeedsReview, Failed."
                       }
                     }
                   }
@@ -4746,6 +6020,182 @@
                   "if": {
                     "properties": {
                       "Name": {
+                        "const": "BankDebitClearedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027BankDebitClearedEvent\u0027 workflow event. Category: Banking. Starts when the clearing time of a debit ended without a return, so it counts as paid. Input: DebitId, Status, PayerKind, PayerId, PayerName, Amount, Currency, Description, SourceKind, SourceId, AuthorizationId, AccountLastFour, TraceNumber, FileId, ReturnCode, Failure, NeedsReview and Actor. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "BankDebitCreatedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027BankDebitCreatedEvent\u0027 workflow event. Category: Banking. Starts when a debit of a bank account is asked for, before it goes to the bank. Input: DebitId, Status, PayerKind, PayerId, PayerName, Amount, Currency, Description, SourceKind, SourceId, AuthorizationId, AccountLastFour, TraceNumber, FileId, ReturnCode, Failure, NeedsReview and Actor. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "BankDebitReturnedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027BankDebitReturnedEvent\u0027 workflow event. Category: Banking. Starts when a debit ended without the money. One the bank returned for missing funds starts it only when it is not presented again. Input: DebitId, Status, PayerKind, PayerId, PayerName, Amount, Currency, Description, SourceKind, SourceId, AuthorizationId, AccountLastFour, TraceNumber, FileId, ReturnCode, Failure, NeedsReview and Actor. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "BankDebitTransmittedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027BankDebitTransmittedEvent\u0027 workflow event. Category: Banking. Starts when the bank file of a debit was sent to the bank. Input: DebitId, Status, PayerKind, PayerId, PayerName, Amount, Currency, Description, SourceKind, SourceId, AuthorizationId, AccountLastFour, TraceNumber, FileId, ReturnCode, Failure, NeedsReview and Actor. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
                         "const": "BindModelStateTask"
                       }
                     },
@@ -5510,6 +6960,10 @@
                           "PayRunId": {
                             "type": "string",
                             "description": "The run\u0027s id or number. A plain string that supports Liquid."
+                          },
+                          "IncludeTotals": {
+                            "type": "string",
+                            "description": "\u0027true\u0027 to write Gross, Net and CashNeeded to the output, when the user the workflow runs for may view payroll reports."
                           }
                         },
                         "additionalProperties": true,
@@ -6290,6 +7744,122 @@
                   "if": {
                     "properties": {
                       "Name": {
+                        "const": "CancelFollowUpTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "FollowUpKind": {
+                            "type": "string",
+                            "description": "The technical name of the kind of follow-up, such as ProposalFollowUp. A plain string that supports Liquid."
+                          },
+                          "SubjectKind": {
+                            "type": "string",
+                            "description": "The kind of the record the follow-up is about, such as Estimate. A plain string that supports Liquid."
+                          },
+                          "SubjectId": {
+                            "type": "string",
+                            "description": "The id of the record the follow-up is about. A plain string that supports Liquid."
+                          },
+                          "Reason": {
+                            "type": "string",
+                            "description": "Why the follow-up is canceled, shown on its timeline. A plain string that supports Liquid."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027CancelFollowUpTask\u0027 workflow task. Category: Follow-ups. Cancels the open follow-ups of a kind about a record, so their remaining steps are never sent. Writes how many were canceled to the workflow output CanceledFollowUps. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, NotFound."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
                         "const": "CancelTransactionTask"
                       }
                     },
@@ -6762,6 +8332,114 @@
                   "if": {
                     "properties": {
                       "Name": {
+                        "const": "ChangeAgreementStatusTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "AgreementId": {
+                            "type": "string",
+                            "description": "The agreement. A plain string that supports Liquid."
+                          },
+                          "Action": {
+                            "type": "string",
+                            "description": "Activate, SendForSignature, Sign, Suspend, Resume or Cancel. A plain string that supports Liquid."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027ChangeAgreementStatusTask\u0027 workflow task. Category: Agreements. Activates, sends for signature, signs, suspends, resumes or cancels an agreement, by the moves its state allows. Canceling a renewal that hasn\u0027t started also turns off the automatic renewal of the agreement it renews: the outputs NoLongerRenewsId and Message say so. With nobody signed in it acts for the site: a workflow that anyone can start must check who calls it. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Failed."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
                         "const": "ChangeEnrollmentStatusTask"
                       }
                     },
@@ -6879,6 +8557,118 @@
                         ],
                         "additionalProperties": true,
                         "description": "Properties for the \u0027ChangeEnrollmentStatusTask\u0027 workflow task. Category: Learning. Moves an enrollment to another status, with a reason. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, NotFound, Failed."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "CheckAgreementPaymentsTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "AgreementId": {
+                            "type": "string",
+                            "description": "The agreement. A plain string that supports Liquid."
+                          },
+                          "Check": {
+                            "type": "string",
+                            "description": "What to look at: Overdue (the default) or PaymentMethod."
+                          },
+                          "AllOfAccount": {
+                            "type": "boolean",
+                            "description": "Whether every agreement of the agreement\u0027s account counts, not only the agreement. Defaults to false."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027CheckAgreementPaymentsTask\u0027 workflow task. Category: Agreements. Asks how the payments of an agreement, or of every agreement of its account, stand now. With Check set to Overdue it ends with Overdue (an invoice is overdue and nothing is on its way for all of it), OnItsWay (what is overdue has a payment on its way), Suspended (none is overdue, but an agreement is suspended) or Clear; with PaymentMethod, with Missing (an agreement in force is charged automatically and its account has nothing to charge) or Clear. Failed: the agreement doesn\u0027t exist. It only reads, so it needs no permission. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Overdue, OnItsWay, Suspended, Missing, Clear, Failed."
                       }
                     }
                   }
@@ -9325,6 +11115,110 @@
                   "if": {
                     "properties": {
                       "Name": {
+                        "const": "CreateBankDebitBatchTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "OriginatorId": {
+                            "type": "string",
+                            "description": "The id of the ACH originator that collects the money."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027CreateBankDebitBatchTask\u0027 workflow task. Category: Banking. Puts the bank debits that wait in one bank file for the next banking day, after it checked each account and authorization again. It does not send the file. Writes FileId, FileName, Count, Total, Waiting, Ended and Problems to the workflow output BankDebitBatch. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Nothing, Failed."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
                         "const": "CreateCalendarEventTask"
                       }
                     },
@@ -9457,6 +11351,134 @@
                         ],
                         "additionalProperties": true,
                         "description": "Properties for the \u0027CreateCalendarEventTask\u0027 workflow task. Category: Calendar. Adds an event to a calendar. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Failed."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "CreateChildTenantTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "DisplayName": {
+                            "type": "string",
+                            "description": "The name of the child tenant. A plain string that supports Liquid."
+                          },
+                          "Slug": {
+                            "type": "string",
+                            "description": "The address of the child tenant: the first label of its host, in lowercase letters, digits and hyphens. A plain string that supports Liquid."
+                          },
+                          "Description": {
+                            "type": "string",
+                            "description": "The description of the child tenant. Optional. A plain string that supports Liquid."
+                          },
+                          "RecipeName": {
+                            "type": "string",
+                            "description": "The name of the setup recipe. It must be one the parent policy allows, and may be left out when the policy allows only one. A plain string that supports Liquid."
+                          },
+                          "Owner": {
+                            "type": "string",
+                            "description": "The record the child tenant belongs to, written as Kind:Id, such as Content: and a content item id. Optional. A plain string that supports Liquid."
+                          },
+                          "OutputName": {
+                            "type": "string",
+                            "description": "The name of the workflow output that receives the child tenant and, when the task ends with Busy or Failed, the reason as Error. Defaults to \u0027ChildTenant\u0027."
+                          }
+                        },
+                        "required": [
+                          "DisplayName",
+                          "Slug"
+                        ],
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027CreateChildTenantTask\u0027 workflow task. Category: Tenant hierarchy. Makes sure a child tenant of this parent tenant exists and is set up. The host, the database, the allowed recipes and the limit come from the parent policy. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Busy, Failed."
                       }
                     }
                   }
@@ -11735,7 +13757,7 @@
                           }
                         },
                         "additionalProperties": true,
-                        "description": "Properties for the \u0027DisbursementReturnsAppliedEvent\u0027 workflow event. Category: Disbursements. Starts when the bank\u0027s returns file is applied; each returned disbursement starts Disbursement Returned too. Input: Returned, Problems (how many lines could not be applied), ProblemMessages and Actor. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                        "description": "Properties for the \u0027DisbursementReturnsAppliedEvent\u0027 workflow event. Category: Disbursements. Starts when the bank\u0027s returns file is applied; each returned disbursement starts Disbursement Returned too. Input: Returned, Problems (how many lines could not be applied, dishonored or contested returns, and controls that do not match the file), ProblemMessages (the first 100 of them) and Actor. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
                       }
                     }
                   }
@@ -13215,6 +15237,50 @@
                   "if": {
                     "properties": {
                       "Name": {
+                        "const": "EstimateSectionConvertedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027EstimateSectionConvertedEvent\u0027 workflow event. Category: Invoicing. Starts when a section of an accepted estimate is turned into another record, such as an agreement. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
                         "const": "EstimateSentEvent"
                       }
                     },
@@ -14489,6 +16555,54 @@
                   "if": {
                     "properties": {
                       "Name": {
+                        "const": "FollowUpDueEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "FollowUpKind": {
+                            "type": "string",
+                            "description": "Only follow-ups of this kind, by its technical name; empty for every kind."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027FollowUpDueEvent\u0027 workflow event. Category: Follow-ups. Starts when a step of a follow-up is due and inside its send window, once per step. Input: FollowUpId, Kind, Subject, SubjectKind, SubjectId, RecipientKind, RecipientId, Step, StepCount, IsLastStep, DueUtc, AnchorUtc and the follow-up\u0027s data. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
                         "const": "ForEachTask"
                       }
                     },
@@ -14910,7 +17024,7 @@
                               }
                             },
                             "additionalProperties": false,
-                            "description": "An expression evaluating to the exclusive end value. A plain number is also accepted. Defaults to \u002210\u0022."
+                            "description": "An expression evaluating to the end value, which is left out unless \u0027UpperBoundInclusive\u0027 is true. A plain number is also accepted. Defaults to \u002210\u0022."
                           },
                           "LiquidTo": {
                             "type": "object",
@@ -15013,9 +17127,20 @@
                             "type": "string",
                             "description": "The name of the looping variable. The current value of each iteration is set to a workflow property with this name as well as to the last result. Defaults to \u0022x\u0022."
                           },
+                          "UpperBoundInclusive": {
+                            "type": [
+                              "null",
+                              "boolean"
+                            ],
+                            "description": "Whether the loop also runs for the end value. When omitted, as in workflows created before Orchard Core 4, the end value is left out."
+                          },
                           "Index": {
                             "type": "number",
                             "description": "Runtime state. Holds the current index of the iteration and is normally omitted from recipes."
+                          },
+                          "IsLooping": {
+                            "type": "boolean",
+                            "description": "Runtime state. Whether the loop is iterating. It is normally omitted from recipes."
                           }
                         },
                         "additionalProperties": true,
@@ -16524,7 +18649,7 @@
                           },
                           "TokenLifeSpan": {
                             "type": "integer",
-                            "description": "The number of days before the generated URL token expires. Use 0 for the token to never expire. Defaults to 0."
+                            "description": "The number of days before the generated URL token expires. Use 0 for the token to never expire. Without it, the recipe step doesn\u0027t generate the URL of a new workflow type, so include it unless \u0027Url\u0027 is set after the import."
                           },
                           "FormLocationKey": {
                             "type": "string",
@@ -16532,8 +18657,7 @@
                           }
                         },
                         "required": [
-                          "HttpMethod",
-                          "TokenLifeSpan"
+                          "HttpMethod"
                         ],
                         "additionalProperties": true,
                         "description": "Properties for the \u0027HttpRequestEvent\u0027 workflow event. Category: HTTP. Triggers a workflow when a specific HTTP request is received on a generated URL. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
@@ -20281,6 +22405,50 @@
                   "if": {
                     "properties": {
                       "Name": {
+                        "const": "OrderOversoldEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027OrderOversoldEvent\u0027 workflow event. Category: Commerce. Starts when a paid order was sold over what was left, such as a buyer who paid after their hold ran out. The input carries the order, its id, number, total and customer email, and the items sold over capacity. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
                         "const": "OrderPaidEvent"
                       }
                     },
@@ -20897,6 +23065,94 @@
                   "if": {
                     "properties": {
                       "Name": {
+                        "const": "PaymentAuthorizationGrantedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027PaymentAuthorizationGrantedEvent\u0027 workflow event. Category: Payment Authorizations. Starts when a payer signs a payment authorization. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "PaymentAuthorizationRevokedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027PaymentAuthorizationRevokedEvent\u0027 workflow event. Category: Payment Authorizations. Starts when a granted payment authorization is revoked. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
                         "const": "PayrollFilingAmendedEvent"
                       }
                     },
@@ -21209,10 +23465,58 @@
                           "PayRunId": {
                             "type": "string",
                             "description": "The run\u0027s id or number. A plain string that supports Liquid."
+                          },
+                          "IncludeTotals": {
+                            "type": "string",
+                            "description": "\u0027true\u0027 to write Gross, Net and CashNeeded to the output, when the user the workflow runs for may view payroll reports."
                           }
                         },
                         "additionalProperties": true,
                         "description": "Properties for the \u0027ProcessPayRunTask\u0027 workflow task. Category: Payroll. Processes an approved pay run, or pays what is left of a partly paid one. Ends in Paid, PartiallyPaid or Failed. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Paid, PartiallyPaid, Failed."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "ProposalConvertedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027ProposalConvertedEvent\u0027 workflow event. Category: Invoicing. Starts when a signed proposal became its agreement and its first invoice. Input: EstimateId, Number, Client, SignerName, SignerEmail, SignedUtc, AgreementId, InvoiceId and RenewsAgreementId. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
                       }
                     }
                   }
@@ -22408,6 +24712,114 @@
                   "if": {
                     "properties": {
                       "Name": {
+                        "const": "RenewAgreementTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "AgreementId": {
+                            "type": "string",
+                            "description": "The agreement. A plain string that supports Liquid."
+                          },
+                          "UpliftPercent": {
+                            "type": "string",
+                            "description": "The uplift in percent; empty uses the agreement\u0027s renewal policy. A plain string that supports Liquid."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027RenewAgreementTask\u0027 workflow task. Category: Agreements. Renews an agreement as a new version with its recurring lines raised by the uplift. Writes AgreementId (the new version) to the workflow output. With nobody signed in it acts for the site: a workflow that anyone can start must check who calls it. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Failed."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
                         "const": "ReportExportedEvent"
                       }
                     },
@@ -22685,6 +25097,138 @@
                         },
                         "additionalProperties": true,
                         "description": "Properties for the \u0027RequestApprovalTask\u0027 workflow task. Category: Approvals. Asks for an approval of a type, under the policy named or the first enabled one whose type, amount and scope match. Asking again while a request about the subject is pending gives that request. Writes the request id to the workflow output ApprovalRequestId. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Failed."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "RequestSignatureTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "OwnerKind": {
+                            "type": "string",
+                            "description": "The kind of the record signed, such as Ticket. Not WaiverDocument: a waiver is sent from its own page, because this task records no waiver signature. A plain string that supports Liquid."
+                          },
+                          "OwnerId": {
+                            "type": "string",
+                            "description": "The id of the record signed. A plain string that supports Liquid."
+                          },
+                          "DocumentTitle": {
+                            "type": "string",
+                            "description": "The title of the document. A plain string that supports Liquid."
+                          },
+                          "DocumentText": {
+                            "type": "string",
+                            "description": "The text of the document, as HTML. A plain string that supports Liquid."
+                          },
+                          "SignerName": {
+                            "type": "string",
+                            "description": "The name of the person who signs. A plain string that supports Liquid."
+                          },
+                          "SignerEmail": {
+                            "type": "string",
+                            "description": "The e-mail address the signing link is sent to. A plain string that supports Liquid."
+                          }
+                        },
+                        "required": [
+                          "OwnerKind",
+                          "OwnerId",
+                          "DocumentTitle",
+                          "DocumentText",
+                          "SignerName",
+                          "SignerEmail"
+                        ],
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027RequestSignatureTask\u0027 workflow task. Category: Signatures. Asks a person to sign a document by e-mailing them a single-use signing link. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Not sent, Failed."
                       }
                     }
                   }
@@ -23170,6 +25714,126 @@
                         ],
                         "additionalProperties": true,
                         "description": "Properties for the \u0027RescheduleAppointmentTask\u0027 workflow task. Category: Scheduling. Moves an appointment to another time. Taken when the time is no longer free. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Taken, Failed."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "ResumeChildTenantTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "TenantName": {
+                            "type": "string",
+                            "description": "The tenant name or the address (slug) of the child tenant. Leave it out to name the child tenant by its owner. A plain string that supports Liquid."
+                          },
+                          "Owner": {
+                            "type": "string",
+                            "description": "The record the child tenant belongs to, written as Kind:Id. With TenantName as well, the child tenant must belong to it. A plain string that supports Liquid."
+                          },
+                          "AllOfOwner": {
+                            "type": "boolean",
+                            "description": "Whether every child tenant of the owner is changed when more than one can be. When false, the task fails and changes none."
+                          },
+                          "IncludeSuspendedByPerson": {
+                            "type": "boolean",
+                            "description": "Whether child tenants a person suspended, or keeps suspended, are resumed too. Defaults to false."
+                          },
+                          "OutputName": {
+                            "type": "string",
+                            "description": "The name of the workflow output that receives the child tenant and, when the task ends with Busy or Failed, the reason as Error. Defaults to \u0027ChildTenant\u0027."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027ResumeChildTenantTask\u0027 workflow task. Category: Tenant hierarchy. Makes sure child tenants a workflow suspended are running. One that is running already is left as it is, and one a person suspended stays suspended. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Busy, Failed."
                       }
                     }
                   }
@@ -23903,6 +26567,134 @@
                   "if": {
                     "properties": {
                       "Name": {
+                        "const": "ScheduleFollowUpTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "FollowUpKind": {
+                            "type": "string",
+                            "description": "The technical name of the kind of follow-up, such as ProposalFollowUp. A plain string that supports Liquid."
+                          },
+                          "SubjectKind": {
+                            "type": "string",
+                            "description": "The kind of the record the follow-up is about, such as Estimate. A plain string that supports Liquid."
+                          },
+                          "SubjectId": {
+                            "type": "string",
+                            "description": "The id of the record the follow-up is about. A plain string that supports Liquid."
+                          },
+                          "RecipientKind": {
+                            "type": "string",
+                            "description": "The kind of party the follow-up is for, such as User or Contact; empty for nobody in particular. A plain string that supports Liquid."
+                          },
+                          "RecipientId": {
+                            "type": "string",
+                            "description": "The id of the party the follow-up is for. A plain string that supports Liquid."
+                          },
+                          "StartUtc": {
+                            "type": "string",
+                            "description": "When the schedule starts, an ISO 8601 UTC time; now when empty. A plain string that supports Liquid."
+                          },
+                          "Schedule": {
+                            "type": "string",
+                            "description": "Days after the start, such as 2, 5, 10 (h for hours), to use instead of the kind\u0027s schedule; the kind\u0027s when empty. A plain string that supports Liquid."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027ScheduleFollowUpTask\u0027 workflow task. Category: Follow-ups. Starts a follow-up of a kind about a record, on the kind\u0027s schedule or the one given. Scheduling again replaces the open follow-up of the same kind about the record. Writes the follow-up id to the workflow output FollowUpId. Skipped when the kind is turned off or has no steps. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Skipped, Failed."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
                         "const": "ScriptTask"
                       }
                     },
@@ -24343,6 +27135,10 @@
                           "ProtectedSecret": {
                             "type": "string",
                             "description": "The signing secret, encrypted for this tenant. It can\u0027t be moved to another tenant; enter the secret again in the task\u0027s editor there."
+                          },
+                          "SecretName": {
+                            "type": "string",
+                            "description": "The name of the secret (OrchardCore.Secrets feature) that holds the signing secret. When it is set, it takes precedence over ProtectedSecret."
                           },
                           "MaxAttempts": {
                             "type": "integer",
@@ -26265,6 +29061,138 @@
                         },
                         "additionalProperties": true,
                         "description": "Properties for the \u0027SignalEvent\u0027 workflow event. Category: HTTP. Triggers a workflow when a matching signal is received. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "SignatureDeclinedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SignatureDeclinedEvent\u0027 workflow event. Category: Signatures. Starts when a person declines to sign a document. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "SignatureRequestedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SignatureRequestedEvent\u0027 workflow event. Category: Signatures. Starts when a signature is requested or a new signing link is sent. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "SignedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SignedEvent\u0027 workflow event. Category: Signatures. Starts when a person signs a document through a signature request. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
                       }
                     }
                   }
@@ -29279,6 +32207,126 @@
                   "if": {
                     "properties": {
                       "Name": {
+                        "const": "SuspendChildTenantTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "TenantName": {
+                            "type": "string",
+                            "description": "The tenant name or the address (slug) of the child tenant. Leave it out to name the child tenant by its owner. A plain string that supports Liquid."
+                          },
+                          "Owner": {
+                            "type": "string",
+                            "description": "The record the child tenant belongs to, written as Kind:Id. With TenantName as well, the child tenant must belong to it. A plain string that supports Liquid."
+                          },
+                          "AllOfOwner": {
+                            "type": "boolean",
+                            "description": "Whether every child tenant of the owner is changed when more than one can be. When false, the task fails and changes none."
+                          },
+                          "Reason": {
+                            "type": "string",
+                            "description": "Why the child tenant is suspended. People see it in the list of child tenants. Optional. A plain string that supports Liquid."
+                          },
+                          "OutputName": {
+                            "type": "string",
+                            "description": "The name of the workflow output that receives the child tenant and, when the task ends with Busy or Failed, the reason as Error. Defaults to \u0027ChildTenant\u0027."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027SuspendChildTenantTask\u0027 workflow task. Category: Tenant hierarchy. Makes sure child tenants are suspended. One that is suspended already is left as it is. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Busy, Failed."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
                         "const": "TaxDepositRecordedEvent"
                       }
                     },
@@ -30459,6 +33507,122 @@
                   "if": {
                     "properties": {
                       "Name": {
+                        "const": "TopUpAgreementTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "AgreementId": {
+                            "type": "string",
+                            "description": "The agreement. A plain string that supports Liquid."
+                          },
+                          "EntitlementId": {
+                            "type": "string",
+                            "description": "The entitlement. A plain string that supports Liquid."
+                          },
+                          "Amount": {
+                            "type": "string",
+                            "description": "The amount in the entitlement\u0027s unit (minutes for hours); empty uses its automatic top-up. A plain string that supports Liquid."
+                          },
+                          "ValidMonths": {
+                            "type": "string",
+                            "description": "How many months it is valid; empty uses its automatic top-up. A plain string that supports Liquid."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027TopUpAgreementTask\u0027 workflow task. Category: Agreements. Buys a top-up of an agreement\u0027s entitlement, valid for some months from today. With nobody signed in it acts for the site: a workflow that anyone can start must check who calls it. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done, Failed."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
                         "const": "TransactionCanceledEvent"
                       }
                     },
@@ -30711,6 +33875,58 @@
                         },
                         "additionalProperties": true,
                         "description": "Properties for the \u0027TransactionPaymentRecordedEvent\u0027 workflow event. Category: Transactions. Starts when a payment is applied to a transaction, online or recorded by staff. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "TransactionPaymentReturnedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "Sources": {
+                            "type": "string",
+                            "description": "A comma-separated list of the transaction sources (such as a payment provider key) that start the workflow, matched without regard to case. Empty for every source."
+                          },
+                          "ReferenceTypes": {
+                            "type": "string",
+                            "description": "A comma-separated list of the reference types (such as Invoice or Order) whose transactions start the workflow, matched without regard to case. Empty for every type."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027TransactionPaymentReturnedEvent\u0027 workflow event. Category: Transactions. Starts when the payer\u0027s bank returns a payment after it had cleared, so it is owed again. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
                       }
                     }
                   }
@@ -35630,7 +38846,7 @@
                 },
                 "SourceOutcomeName": {
                   "type": "string",
-                  "description": "The outcome produced by the source activity that triggers this transition. Valid values are listed in the description of the source activity\u0027s \u0027Properties\u0027 schema. Outcomes known to this tenant include: Alert started, Already Started, AlreadyAwarded, Anonymous, Approved, Authenticated, Blocked, Breached, Callback Scheduled, Canceled, Closed, Connected, Converted, Declined, Deleted, Delivered, Disabled, Done, Drew Blank, Enabled, Error, Exhausted, Exists, Failed, Failed: no user found, False, Found, Ignored, InRole, Indeterminate, Invalid, Iterate, Joined, Matched, No conversation, No rows, None, Noop, Normal, Not evaluated, Not found, Not in a conversation, Not starting, NotAllowed, NotFound, Nothing to analyze, Nothing to remember, OnTrack, Open, Paid, PartiallyPaid, Passed, Paused, Pending, Published, Queued, Rejected, Resolved, Retrieved, Scheduled, Skipped, Still alerting, Succeeded, Taken, True, UnhandledHttpStatus, Unknown, Unpublished, Updated, Valid, Waiting In Queue, Warning."
+                  "description": "The outcome produced by the source activity that triggers this transition. Valid values are listed in the description of the source activity\u0027s \u0027Properties\u0027 schema. Outcomes known to this tenant include: Alert started, Already Started, AlreadyAwarded, Anonymous, Approved, Authenticated, Blocked, Breached, Busy, Callback Scheduled, Canceled, Clear, Closed, Connected, Converted, Declined, Deleted, Delivered, Disabled, Done, Drew Blank, Enabled, Error, Exhausted, Exists, Failed, Failed: no user found, False, Found, Ignored, InRole, Indeterminate, Invalid, Iterate, Joined, Matched, Missing, NeedsReview, No conversation, No rows, None, Noop, Normal, Not evaluated, Not found, Not in a conversation, Not sent, Not starting, NotAllowed, NotFound, Nothing, Nothing to analyze, Nothing to remember, OnItsWay, OnTrack, Open, Overdue, Paid, PartiallyPaid, Passed, Paused, Pending, Published, Queued, Rejected, Resolved, Retrieved, Scheduled, Skipped, Still alerting, Succeeded, Suspended, Taken, True, UnhandledHttpStatus, Unknown, Unpublished, Updated, Valid, Waiting In Queue, Warning."
                 },
                 "DestinationActivityId": {
                   "type": "string",

@@ -1,6 +1,6 @@
 ---
 name: orchardcore-rate-limits
-description: Skill for the Orchard Core 4.0 Rate Limits module. Covers tenant rate-limit policies with Global, Endpoint and Group targets, fixed window, sliding window, concurrency and token bucket limiters, the seeded default global policy, the CreateOrUpdateRateLimitPolicies recipe step, deployment, built-in route and group limits registered through RateLimitsOptions, RateLimitPartitionHelpers with per-user or per-IP keys, route rejection handlers, global policy path exclusions, RateLimitGroupAttribute and WithRateLimitGroups, and the limits Users and OpenID apply to sign-in and token endpoints. Use this skill when requests mention Orchard Core rate limiting, throttling, 429 Too Many Requests, brute-force protection, login or API rate limits, users sharing an IP address, or related troubleshooting. Strong matches include OrchardCore.RateLimits, RateLimitsOptions, AddRouteRateLimit, AddGroupRateLimit, RateLimitPartitionHelpers, RateLimitGroupAttribute, ManageRateLimits, and UserRateLimiterPolicyNames.
+description: Skill for the Orchard Core 4.0 Rate Limits module. Covers tenant rate-limit policies with Global, Endpoint and Group targets, fixed window, sliding window, concurrency and token bucket limiters, the seeded default global policy, the CreateOrUpdateRateLimitPolicies recipe step, deployment, built-in route and group limits registered through RateLimitsOptions, RateLimitPartitionHelpers with per-user or per-IP keys, route rejection handlers, global policy path exclusions, RateLimitGroupAttribute and WithRateLimitGroups, and the limits Users and OpenID apply to sign-in and token endpoints. Use this skill when requests mention Orchard Core rate limiting, throttling, 429 Too Many Requests, brute-force protection, login or API rate limits, or related troubleshooting. Strong matches include OrchardCore.RateLimits, RateLimitsOptions, AddRouteRateLimit, AddGroupRateLimit, RateLimitPartitionHelpers, RateLimitGroupAttribute, AddRateLimiterSource, ManageRateLimits, and UserRateLimiterPolicyNames.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -18,7 +18,7 @@ You are an Orchard Core expert. Generate rate-limit policies, recipes, and modul
 - Enable `OrchardCore.RateLimits` (category Security) per tenant. It registers ASP.NET Core rate limiting and calls `UseRateLimiter()` in the tenant pipeline.
 - Rejected requests return `429 Too Many Requests`. With `OrchardCore.Diagnostics` enabled, browsers see the `HttpError__429` / `HttpError__TooManyRequests` page.
 - Static files are not limited, because static-file middleware runs before the limiter. Media files are served after it, so the Media module excludes its request path (`/media` by default) from **Global** policies; an `Endpoint` policy can still target it.
-- Policies are stored per tenant and managed under **Tools → Rate Limits**, which requires the `ManageRateLimits` permission (Administrator by default).
+- Policies are stored per tenant and managed under **Tools → Rate limits**, which requires the `ManageRateLimits` permission (Administrator by default).
 - Each policy has a target (`Global`, `Endpoint`, or `Group`), an enabled flag, and one or more limiters. Every limiter of every matching enabled policy is applied.
 - A disabled policy can be edited freely without reloading the tenant. An enabled policy only allows name and description edits. Enabling, disabling, or deleting an enabled policy reloads the tenant shell once.
 - The first time the feature runs, it seeds an enabled **Default Global Policy** with a fixed window of 1000 requests per 60 seconds per client and a queue limit of 0. Tenants seeded by an earlier 4.0 preview keep their stored policy (150 per IP); raise it if users share an IP address.
@@ -26,6 +26,7 @@ You are an Orchard Core expert. Generate rate-limit policies, recipes, and modul
 - Tenant policies count requests per client: each signed-in user has their own budget, and anonymous visitors share the budget of their remote IP address (`RateLimitPartitionHelpers.GetClientPartitionKey`). Users of a shared network (office gateway, carrier NAT, VPN) therefore only share a budget while anonymous or signing in.
 - Behind a proxy, load balancer or CDN, configure `orchardcore-reverse-proxy` (or the forwarded headers middleware) and trust only your own proxies, otherwise every anonymous client shares the proxy's budget.
 - A rejected request gets an empty `429`. A feature whose clients expect another error format registers `RateLimitsOptions.AddRouteRejectionHandler(routeName, handler)`.
+- Limiter algorithms are extensible: see [Adding a Limiter Source](#adding-a-limiter-source).
 - Rate limiting complements, and does not replace, authentication, lockout, captcha, or monitoring.
 - All recipe JSON must be wrapped in the root `{ "steps": [...] }` format.
 - All C# classes must use the `sealed` modifier, except View Models.
@@ -36,7 +37,7 @@ You are an Orchard Core expert. Generate rate-limit policies, recipes, and modul
 {
   "steps": [
     {
-      "name": "feature",
+      "name": "Feature",
       "enable": [
         "OrchardCore.RateLimits"
       ]
@@ -72,7 +73,7 @@ Use a `QueueLimit` of `0` to reject excess requests immediately instead of queui
 {
   "steps": [
     {
-      "name": "feature",
+      "name": "Feature",
       "enable": [ "OrchardCore.RateLimits" ]
     },
     {
@@ -144,7 +145,7 @@ Use a `QueueLimit` of `0` to reject excess requests immediately instead of queui
 }
 ```
 
-Add **All Rate Limit Policies** to a deployment plan to export every stored policy. Setup-style exports stamp `OwnerId` and `Author` with the tenant admin parameters.
+Add **All rate limit policies** to a deployment plan to export every stored policy. Setup-style exports stamp `OwnerId` and `Author` with the tenant admin parameters.
 
 ### Tagging Endpoints with a Rate-Limit Group
 
@@ -245,6 +246,64 @@ services.Configure<RateLimitsOptions>(options =>
 ```
 
 - Reference `OrchardCore.RateLimits.Core` from the module project. Give the protected route a stable name (`MapAreaControllerRoute(name: ...)`, `[HttpPost(Name = ...)]`, or `WithName(...)`).
+
+### Adding a Limiter Source
+
+A limiter source is a keyed singleton implementing `IRateLimiterSource` and `IRateLimiterSourceDescriptor` (`OrchardCore.RateLimits.Core`). The descriptor's `DisplayName` and `Description` are static `LocalizationSource` members, translated at display time.
+
+```csharp
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Localization;
+using OrchardCore.Localization;
+using OrchardCore.RateLimits;
+using OrchardCore.RateLimits.Core;
+using OrchardCore.RateLimits.Core.Models;
+
+namespace MyModule.RateLimits;
+
+public sealed class HourlyQuotaRateLimiterData
+{
+    public int PermitLimit { get; set; } = 1000;
+}
+
+public sealed class HourlyQuotaRateLimiterSource : RateLimiterSourceBase<HourlyQuotaRateLimiterData>, IRateLimiterSourceDescriptor
+{
+    public const string SourceName = "HourlyQuota";
+
+    public HourlyQuotaRateLimiterSource(IStringLocalizer<HourlyQuotaRateLimiterSource> stringLocalizer)
+        : base(stringLocalizer)
+    {
+    }
+
+    public static LocalizationSource DisplayName { get; } = LocalizationSource.Create<HourlyQuotaRateLimiterSource>("Hourly quota");
+
+    public static LocalizationSource Description { get; } = LocalizationSource.Create<HourlyQuotaRateLimiterSource>("Allows a number of requests per hour.");
+
+    public override string Name => SourceName;
+
+    protected override RateLimitPartition<string> CreatePartition(string policyName, HttpContext context, HourlyQuotaRateLimiterData model)
+        => RateLimitPartition.GetFixedWindowLimiter(
+            $"{policyName}:{SourceName}:{RateLimitPartitionHelpers.GetClientPartitionKey(context)}",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = model.PermitLimit,
+                Window = TimeSpan.FromHours(1),
+            });
+
+    protected override string Describe(HourlyQuotaRateLimiterData model)
+        => S["{0} requests per hour", model.PermitLimit];
+}
+```
+
+Register it in the `[RequireFeatures("OrchardCore.RateLimits")]` startup with a `DisplayDriver<RateLimitLimiter>` that ignores other values of `limiter.Source`, edits the data with `limiter.GetOrCreate<HourlyQuotaRateLimiterData>()` and `limiter.Put(...)`, and shows it in `SummaryAdmin`:
+
+```csharp
+services.AddRateLimiterSource<HourlyQuotaRateLimiterSource>(HourlyQuotaRateLimiterSource.SourceName)
+    .AddDisplayDriver<RateLimitLimiter, HourlyQuotaRateLimiterDisplayDriver>();
+```
+
+Read the names of the registered sources from `IOptions<RateLimiterSourceOptions>.Value.Sources`. Sources written for earlier 4.0 previews move `DisplayName` and `Description` out of `IRateLimiterSource` to these static members and register with `AddRateLimiterSource<TSource>(name)`.
 
 ### Built-In Limits Shipped by Orchard Core
 

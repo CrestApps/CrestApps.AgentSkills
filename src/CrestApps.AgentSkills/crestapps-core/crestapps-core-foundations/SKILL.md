@@ -1,6 +1,6 @@
 ---
 name: crestapps-core-foundations
-description: Skill for the CrestApps.Core foundation packages (CrestApps.Core.Abstractions, CrestApps.Core, CrestApps.Core.Infrastructure, CrestApps.Core.Support). Covers the CrestAppsCoreBuilder and feature builder layering, AddCoreServices, catalogs (IReadCatalog, ICatalog, INamedCatalog, ISourceCatalog, INamedSourceCatalog), catalog managers and AddCatalogManagers, ICatalogEntryHandler and CatalogEntryHandlerBase with ValidatingContext validation, QueryContext paging, multi-source binding sources (INamedCatalogSource, MultiSourceNamedCatalog), IStoreCommitter commit boundaries, CookieAuthenticationAntiforgeryEndpointFilter with AntiforgeryEndpointFilterOptions, IUserAccessor for hub-safe caller resolution, IODataValidator, keyed hashing and remote addresses with IKeyedHasher, IKeyedHashKeyStore, IRemoteAddressProtector and RemoteAddressStorageMode, and utilities such as UniqueId, JSOptions, RedactedSecret and DataProtectionHelper. Use it for custom catalogs, stores, handlers, or infrastructure on CrestApps.Core.
+description: Skill for the CrestApps.Core foundation packages (CrestApps.Core.Abstractions, CrestApps.Core, CrestApps.Core.Infrastructure, CrestApps.Core.Support). Covers the CrestAppsCoreBuilder and feature builder layering, AddCoreServices, catalogs (IReadCatalog, ICatalog, INamedCatalog, ISourceCatalog, INamedSourceCatalog), catalog managers and the AddCatalogManagers pipeline, ICatalogEntryHandler and CatalogEntryHandlerBase lifecycle handlers with validation through ValidatingContext, QueryContext paging, multi-source catalogs, IStoreCommitter commit boundaries and filters, CookieAuthenticationAntiforgeryEndpointFilter with AntiforgeryEndpointFilterOptions, IUserAccessor for hub-safe caller resolution, ICredentialReader for credentials kept in a secret store, IKeyedHasher and IRemoteAddressProtector for personal values, IODataValidator, and shared utilities. Use it when building custom catalogs, stores, handlers, or infrastructure on CrestApps.Core.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -15,8 +15,8 @@ You are a CrestApps.Core expert. Build on the framework contracts rather than on
 
 | Layer | Package | Contents |
 |---|---|---|
-| Abstractions | `CrestApps.Core.Abstractions` | `ExtensibleEntity`, `CatalogItem`, `SourceCatalogEntry`, `INameAwareModel`, `ISourceAwareModel`, `IDisplayTextAwareModel`, catalog and manager interfaces, handler contexts, `QueryContext`, `PageResult<T>`, `IStoreCommitter`, `IUserAccessor`, `UniqueId`, `IKeyedHasher`, `IKeyedHashKeyStore`, `IRemoteAddressProtector`, `RemoteAddressStorageMode`, `StoredRemoteAddress`, the feature builder classes |
-| Core | `CrestApps.Core` | `AddCrestAppsCore(...)`, `AddCoreServices()`, `AddCatalogManagers()`, `AddCoreKeyedHasher()`, `AddCoreRemoteAddressProtector()`, `KeyedHasher`, `RemoteAddressProtector`, catalog managers, `CatalogEntryHandlerBase<T>`, multi-source catalogs, store-committer filters, `ODataFilterValidator`, `UserAccessor`, `JSOptions`, `DataProtectionHelper` |
+| Abstractions | `CrestApps.Core.Abstractions` | `ExtensibleEntity`, `CatalogItem`, `SourceCatalogEntry`, `INameAwareModel`, `ISourceAwareModel`, `IDisplayTextAwareModel`, catalog and manager interfaces, handler contexts, `QueryContext`, `PageResult<T>`, `IStoreCommitter`, `IUserAccessor`, `UniqueId`, the feature builder classes |
+| Core | `CrestApps.Core` | `AddCrestAppsCore(...)`, `AddCoreServices()`, `AddCatalogManagers()`, catalog managers, `CatalogEntryHandlerBase<T>`, multi-source catalogs, store-committer filters, `ODataFilterValidator`, `UserAccessor`, `JSOptions`, `DataProtectionHelper` |
 | Infrastructure | `CrestApps.Core.Infrastructure.Abstractions`, `CrestApps.Core.Infrastructure` | indexing contracts (`ISearchIndexManager`, `IIndexProfileHandler`), `DataSourceConstants`, `DocumentIndexConstants`, `RedactedSecret`, `DictionaryExtensions` |
 | Utilities | `CrestApps.Core.Support` | string, enum, date and JSON helpers |
 
@@ -206,40 +206,79 @@ The chat document upload and remove endpoints use it (see `crestapps-core-chat-i
 
 ## Caller Identity
 
-Resolve the caller through `IUserAccessor.User`, not `IHttpContextAccessor`. SignalR hub methods run outside the request pipeline, so `HttpContext` is often null there. The default `UserAccessor` returns the principal a hub assigned for the current invocation and falls back to the HTTP request principal. A null `User` means a trusted server-side invocation (for example a background task), not an anonymous caller.
+Resolve the caller through `IUserAccessor.User`, not `IHttpContextAccessor`. SignalR hub methods run outside the request pipeline, so `HttpContext` is often null there. The default `UserAccessor` returns the principal a hub assigned for the current invocation and falls back to the HTTP request principal. A null `User` means nobody is signed in: AI tool access treats it as a **visitor**, never as trusted server code. Run background work under a principal with a scope, begun in the method that does the work (not in an `async` helper):
 
-## Keyed Hashing and Remote Addresses
+```csharp
+using var caller = userAccessor.BeginScope(principal); // null runs as a visitor
+```
 
-A feature that records the network address a request came from keeps it through one shared helper in `CrestApps.Core.Security`, so every feature offers the same choices and hashes the same way. The AI chat's visitor identity uses it (`crestapps-core-prompt-security`).
+A scope wins over `User` and `HttpContext.User` until disposed. A custom accessor used for background work overrides `BeginScope` and keeps the principal per async flow. For service identities see `crestapps-core-tool-access`.
+
+## Credentials From a Secret Store
+
+The framework reads the credentials stored on MCP (SSE) and A2A connections, AI deployments with their own connection, FTP and SFTP sources and resources, and the HTTP API and Algolia tools through `ICredentialReader` (`CrestApps.Core.Security`). The default decrypts the stored value. Register your own to supply it from somewhere else:
 
 ```csharp
 using CrestApps.Core;
+using CrestApps.Core.Security;
+using Microsoft.AspNetCore.DataProtection;
 
-builder.Services.AddCoreRemoteAddressProtector(); // IKeyedHasher and IRemoteAddressProtector
-// builder.Services.AddCoreKeyedHasher();         // IKeyedHasher only
+public sealed class SecretStoreCredentialReader : ICredentialReader
+{
+    private readonly ISecretStore _secrets;
+    private readonly DataProtectionCredentialReader _storedValues;
+
+    public SecretStoreCredentialReader(ISecretStore secrets, IDataProtectionProvider dataProtectionProvider)
+    {
+        _secrets = secrets;
+        _storedValues = new DataProtectionCredentialReader(dataProtectionProvider);
+    }
+
+    public async ValueTask<string> ReadAsync(CredentialContext context, CancellationToken cancellationToken = default)
+    {
+        if (context.Owner is not null &&
+            context.Owner.TryGet<SecretReferences>(out var references) &&
+            references.Names.TryGetValue(context.Name, out var secretName))
+        {
+            return await _secrets.GetAsync(secretName, cancellationToken);
+        }
+
+        return await _storedValues.ReadAsync(context, cancellationToken);
+    }
+
+    public bool IsReferenceProperty(string propertyName)
+        => string.Equals(propertyName, nameof(SecretReferences), StringComparison.OrdinalIgnoreCase);
+}
+
+public sealed class SecretReferences
+{
+    public Dictionary<string, string> Names { get; set; } = [];
+}
+
+builder.Services.AddScoped<ICredentialReader, SecretStoreCredentialReader>();
 ```
 
-`AddCoreServices()` does not register them; `AddCoreAIChatInteractions()` calls `AddCoreRemoteAddressProtector()` for you.
+- `ISecretStore` is the host's own service. The editor stores the secret's name on the record: `record.Put(new SecretReferences { ... })`.
+- The reader is asked even when no value is stored; return `null` for no credential. Throw when one exists but can't be read: the framework then goes on without it and never sends the stored value.
+- `IsReferenceProperty` keeps an AI deployment from trying to decrypt a secret's name.
+- The OpenAI and Azure OpenAI connection handlers, AI data sources and a tool instance's secret parameters still read their stored value with Data Protection only.
 
-| Service | Implementation | Lifetime | Purpose |
-|---|---|---|---|
-| `IKeyedHasher` | `KeyedHasher` | Singleton | `Hash(purpose, value)` returns an HMAC-SHA256 of the purpose, a line break and the value, in upper-case hex, so a value can be matched later without being kept. `EnsureKeyAsync()` loads the key |
-| `IRemoteAddressProtector` | `RemoteAddressProtector` | Singleton | `Store`, `Matches`, `Reveal` and `Convert` an address as a `RemoteAddressStorageMode` says |
-| `IKeyedHashKeyStore` | `YesSqlKeyedHashKeyStore`, `EntityCoreKeyedHashKeyStore`, or an internal in-memory fallback | Singleton (YesSql, in-memory), scoped (EntityCore) | Keeps the hasher's protected key |
+## Keyed Hashes and Remote Addresses
 
-`RemoteAddressStorageMode` is `Disabled` (keeps nothing), `Hashed` (a keyed hash that can confirm an address but not show it), `PlainText` or `Encrypted` (Data Protection). An IPv4 address mapped to IPv6 is kept as IPv4.
+`AddCoreRemoteAddressProtector()` (called by `AddCoreAIChatInteractions()`) registers `IKeyedHasher` and `IRemoteAddressProtector`:
 
 ```csharp
 var stored = remoteAddressProtector.Store("MyFeature.SignUpAddress", address, RemoteAddressStorageMode.Hashed);
 
-// Later, without ever having kept the address itself:
 var sameVisitor = remoteAddressProtector.Matches("MyFeature.SignUpAddress", stored, otherAddress);
 ```
 
-- `StoredRemoteAddress` holds the `Mode` with the `Value`. `Convert` keeps a record another way after the setting changes; a hash stays a hash, because it can't give the address back. The purpose separates features: a hash or cipher made for one purpose never matches or decrypts for another.
-- The key is 256 random bits, made once and kept by the `IKeyedHashKeyStore`, protected by Data Protection with the purpose `CrestApps.Core.KeyedHashKey` (`KeyedHasher.KeyProtectionPurpose`). It never goes into options or site settings, which are exported. Persist the Data Protection key ring and share it between instances; when the ring that protected the key is lost, the key is replaced, an error is logged, and older hashes stop matching once.
-- A hosted service loads the key at startup. A host that runs no hosted services calls `IKeyedHasher.EnsureKeyAsync()` when it starts; otherwise its first hash waits for the store. When the key can't be loaded, `Hash` throws and the store is tried again only after 30 seconds.
-- `AddCoreYesSqlDataStore` and `AddCoreEntityCoreDataStore` register a key store that adds no table. A host with its own persistence implements `IKeyedHashKeyStore` and registers it with `services.Replace(...)`: `AddProtectedKeyAsync` adds the key in one atomic step and returns the key the store keeps, or throws when another instance's key was saved first; `ReplaceProtectedKeyAsync` replaces an unreadable key only while the store still keeps it. `KeyedHasher` resolves the store in a scope of its own, so it may be scoped. Without a key store the key lives in memory, a warning is logged, and hashes stop matching after a restart.
+The modes are `Disabled`, `Hashed`, `PlainText` and `Encrypted`; `Reveal` reads an address back and `Convert` changes how it is kept. The key is random, kept by the YesSql or EntityCore store (or your `IKeyedHashKeyStore`, registered with `services.Replace(...)`) and protected by Data Protection, so persist and share the key ring.
+
+- The purpose separates features: a hash or cipher made for one purpose never matches or decrypts for another.
+- A `Hashed` record stays a hash when you `Convert` it, because a hash can't give the address back.
+- A hosted service loads the key at startup. A host without hosted services calls `IKeyedHasher.EnsureKeyAsync()`. While the key can't be loaded `Hash` throws, and the store is tried again after 30 seconds.
+- `AddCoreKeyedHasher()` registers only the hasher. A key store of your own must add the key in one atomic step (`AddProtectedKeyAsync`) and replace it only while the unreadable key is still the one kept (`ReplaceProtectedKeyAsync`).
 
 ## OData Filters
 
@@ -256,7 +295,6 @@ Validate user-supplied filters with `IODataValidator.IsValidFilter(filter)` befo
 
 ## Upgrading Within 2.0 Previews
 
-- Remote addresses are kept through `IRemoteAddressProtector` and hashed with `IKeyedHasher` (a random key in the data store) instead of a salt. `RemoteAddressStorageMode` replaces the obsolete `AIVisitorRemoteAddressMode` (same names and values).
 - The packages target `net10.0` and `net11.0`. On `net11.0` the `Microsoft.Extensions.*` abstractions they reference resolve to 11.0.0; on `net10.0` they stay on 10.0.x.
 
 ## Upgrading from 1.x

@@ -50,7 +50,7 @@ With Learning Assessments on, `AssessmentPassed` requirements and `QuizPassed` c
 
 ## Certification Paths
 
-One `CertificationPath` per Skills certification, edited in the **Earned through learning** card of the certification editor (**Content > Certification Types**). It is saved with its certification.
+One `CertificationPath` per Skills certification, edited in the **Earned through learning** card of the certification editor (**Content > Certification types**). It is saved with its certification.
 
 | Property | Meaning |
 |---|---|
@@ -74,10 +74,10 @@ Requirement kinds: `CourseCompleted` (optional minimum grade), `AssessmentPassed
 
 ## Education Credits and External Learning
 
-- `EducationCreditType` (`Name`, `Unit`, `Description`, `AllowExternalLearning`), managed in **Learning > Education Credits**.
+- `EducationCreditType` (`Name`, `Unit`, `Description`, `AllowExternalLearning`), managed in **Learning > Education credits**.
 - `EducationCreditsPart` (attachable; put on `Course` by the migration) lists `Awards` of `{ CreditTypeId, Amount, ValidityMonths }`. A completed course awards once per enrollment; a learning path with the part awards once per path progress.
 - Credits post to a quantity ledger (`IQuantityLedger`, collection `LearningCreditLedger`): account is the user, bucket the credit type.
-- External learning (`ExternalLearningSubmission`) is recorded by the learner on **My education credits** (`/learning/credits`) with optional evidence (protected area `ExternalLearningEvidence`) and reviewed under **Learning > External Learning**.
+- External learning (`ExternalLearningSubmission`) is recorded by the learner on **My education credits** (`/learning/credits`) with optional evidence (protected area `ExternalLearningEvidence`) and reviewed under **Learning > External learning**.
 - `IEducationCreditService` reads balances and awards credits; `services.AddEducationCreditObserver<T>()` hears awards, submissions and reviews. The **Record external learning** data pipeline step (`LearningRecordExternalLearning`) records rows as accepted.
 
 ## Competencies
@@ -88,7 +88,7 @@ Requirement kinds: `CourseCompleted` (optional minimum grade), `AssessmentPassed
 
 ## Digital Credentials (Open Badges 3.0)
 
-A `CredentialDefinition` content item (type part with an `Image` media field, plus `CredentialDefinitionPart`) defines the achievement. Awards are kept in the `LearningCredentials` collection (`CredentialAwardIndex`) with a copy of the achievement, a salted hash of the recipient's e-mail (never the address), the status list slot and the signed token.
+A `CredentialDefinition` content item (type part with an `Image` media field, plus `CredentialDefinitionPart`) defines the achievement. Awards are kept in the `LearningCredentials` collection (`CredentialAwardIndex`) with a copy of the achievement, a salted hash of the recipient's e-mail, or of their user id when they have none (never the value itself), the status list slot and the signed token.
 
 | `CredentialDefinitionPart` | Meaning |
 |---|---|
@@ -135,11 +135,11 @@ A `CredentialDefinition` content item (type part with an `Image` media field, pl
 
 | Menu or page | Address | Permission |
 |---|---|---|
-| **Learning > Education Credits** | `/Admin/learning/credit-types` | `ManageEducationCredits` |
-| **Learning > External Learning** | `/Admin/learning/external-learning` | `ReviewExternalLearning` |
-| **Learning > Credential Definitions** | Content list filtered to `CredentialDefinition` | `ManageCredentialDefinitions` |
-| **Learning > Credential Awards** | `/Admin/learning/credential-awards` (award by hand at `/new`, revoke) | `ViewCredentialAwards`; awarding needs `AwardCredentials` |
-| Content > Certification Types | The certification editor's **Earned through learning** card | Skills permissions |
+| **Learning > Education credits** | `/Admin/learning/credit-types` | `ManageEducationCredits` |
+| **Learning > External learning** | `/Admin/learning/external-learning` | `ReviewExternalLearning` |
+| **Learning > Credential definitions** | Content list filtered to `CredentialDefinition` | `ManageCredentialDefinitions` |
+| **Learning > Credential awards** | `/Admin/learning/credential-awards` (award by hand at `/new`, revoke) | `ViewCredentialAwards`; awarding needs `AwardCredentials` |
+| Content > Certification types | The certification editor's **Earned through learning** card | Skills permissions |
 | People on a path | `/Admin/learning/certification-paths/{id}/people` | View enrollments; Manage enrollments to start or check again |
 
 Learner pages (entries of the storefront account menu when My Account is on): **My certifications** `/learning/certifications`, **My competencies** `/learning/competencies`, **My education credits** `/learning/credits`, **My credentials** `/learning/credentials` (account or user menu entry only with Learner Pages on). The course completion panel lists *Your certificate*, *Counts toward* and *Your credential* links.
@@ -190,17 +190,17 @@ Learner pages (entries of the storefront account menu when My Account is on): **
 }
 ```
 
-- `LearningCreditTypes` matches by `itemId` or name. Deployment step **Education Credit Types**.
-- `LearningCertificationPaths` matches a path to its certification by `certificationName` (wins) or `certificationId`, else by `itemId`. Write `join` and `referenceDate` as numbers: the step deserializes without a string enum converter, so a name such as `"All"` fails the row. Progress is not exported. Deployment step **Learning Certification Paths**.
-- `LearningCredentialAwards` carries `Awards` with `RecipientUserName`, `AwardedByUserName`, `RevokedByUserName`; it skips codes already on the site, rejects slots outside or held in the status lists, and keeps the signed credential as issued (it verifies only against the issuing site's keys). The **Credential Awards (Learner Records)** deployment step is opt-in and needs **Export learner records**.
+- `LearningCreditTypes` matches by `itemId` or name. Deployment step **Education credit types**.
+- `LearningCertificationPaths` matches a path to its certification by `certificationName` (wins) or `certificationId`, else by `itemId`. Write `join` and `referenceDate` as numbers: the step deserializes without a string enum converter, so a name such as `"All"` fails the row. Progress is not exported. Deployment step **Learning certification paths**.
+- `LearningCredentialAwards` carries `Awards` with `RecipientUserName`, `AwardedByUserName`, `RevokedByUserName`; it skips codes already on the site, rejects slots outside or held in the status lists, and keeps the signed credential as issued (it verifies only against the issuing site's keys). The **Credential awards (learner records)** deployment step is opt-in and needs **Export learner records**.
 - Definitions move with `ContentDefinition` and `Content`.
 
 ## Workflows, Notifications, Reports and Data
 
 | Area | What it adds |
 |---|---|
-| Workflows | Certification Renewal Opened, Certification Lapsed events; Start Certification Path task; Education Credits Awarded, External Learning Submitted events; Award Education Credits task; Credential Awarded event (input `AwardId`, `PublicId`, `DefinitionId`, `AchievementName`, `UserId`, `RuleKind`, `SourceId`, `IssuedUtc`, `ExpiresUtc`); Award Credential task (definition id, user id, optional source id; outcomes Done and Failed). Skills adds Certificate Issued, Renewed, Revoked, Expiring and Expired. |
-| Notifications | `LearningCertificateIssued`, `LearningCertificateExpiring`, `LearningCertificationRenewalOpened`, `LearningCertificationLapsed`, `LearningCertificateRevoked`, `LearningCredentialAwarded`, `LearningCredentialRevoked` |
+| Workflows | Certification Renewal Opened, Certification Lapsed events; Start Certification Path task; Education Credits Awarded, External Learning Submitted events; Award Education Credits task; Credential Awarded event (input `AwardId`, `PublicId`, `DefinitionId`, `AchievementName`, `UserId`, `RuleKind`, `SourceId`, `IssuedUtc`, `ExpiresUtc`); Award Credential task (definition id, user id, optional source id; outcomes Done and Failed). Skills adds Certificate issued, Renewed, Revoked, Expiring and Expired. |
+| Notifications | `LearningCertificateIssued`, `LearningCertificationRenewalOpened`, `LearningCertificationLapsed`, `LearningCertificateRevoked`, `LearningCredentialAwarded`, `LearningCredentialRevoked`. The expiry notice is Skills' own `Skills.CertificateExpiring`, sent to the holder of every certificate (`orchardcore-skills`) |
 | Report | **Certification compliance** (`learning-certification-compliance`) |
 | Data sources | `LearningCertifications` (`LearningCertificationProgress`, education credits, external learning); `Learning.Credentials` (`CredentialAwards`, needs **View digital credential awards**, no e-mail or identity hash) |
 | Background task | **Learning certification upkeep** (`25 * * * *`): opens due renewals from a leased queue and re-checks people who met a requirement since the last look |
@@ -269,7 +269,7 @@ public sealed class EventCredentialAwarder
 - **No certificate after completing the course**: the path is disabled, `StartsOnFirstRequirement` is off and nobody started the person, the completion is under review or failed, or a required package item reported the result without **AllowSelfReported**. The hourly upkeep re-checks.
 - **Renewal never opens**: `RenewalWindowDays` is zero, or the certification has no **Valid for (months)**.
 - **Recipe reports "A certification path could not be read"**: an enum was written as a name; use numbers for `join` and `referenceDate`.
-- **No credential awarded**: the site has no Base URL, the recipient has no e-mail address, or they already hold a valid award of the definition.
+- **No credential awarded**: the site has no Base URL, the identifier a custom recipient resolver gave has an unknown type (`InvalidRecipientIdentity`), or they already hold a valid award of the definition.
 - **External verifiers cannot fetch the status list**: endpoints are rate limited (group `LearningCredentials`, 120 requests a minute) when Rate Limits is on; status lists are computed per request.
 
 Related skills: `orchardcore-skills`, `orchardcore-learning`, `orchardcore-learning-assessments`, `orchardcore-surveys`, `orchardcore-learning-standards`, `orchardcore-secrets`, `orchardcore-workforce`.

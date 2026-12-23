@@ -31,7 +31,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes, API calls and 
 | Feature | ID | Depends on | Adds |
 |---|---|---|---|
 | Calendars | `CrestApps.OrchardCore.Calendars` | `OrchardCore.Users`, `OrchardCore.Roles`, `CrestApps.OrchardCore.Resources` | Calendars, events, the `General` and `Personal` types, the calendar view, editors, permissions, recipe and deployment |
-| Team Calendars | `CrestApps.OrchardCore.Calendars.Teams` | Calendars | The `Team` type and **Team Availability** |
+| Team Calendars | `CrestApps.OrchardCore.Calendars.Teams` | Calendars | The `Team` type and **Team availability** |
 | Resource Calendars | `CrestApps.OrchardCore.Calendars.Resources` | Calendars | The `Room` and `Equipment` types (location, seats, amenities); rooms and equipment invited to events |
 | Office Calendars | `CrestApps.OrchardCore.Calendars.Office` | Calendars | The `Office` type: in office, desk bookings up to the desk count, visitors, office closed |
 | Calendar Reminders | `CrestApps.OrchardCore.Calendars.Reminders` | Calendars | On-screen reminders until dismissed; once-per-occurrence "starting soon" and "completed" moments |
@@ -64,8 +64,8 @@ You are an Orchard Core expert. Generate accurate setup, recipes, API calls and 
 
 | Feature on | What it adds |
 |---|---|
-| `OrchardCore.Workflows` | Calendar events and tasks (Starting Soon and Completed also need Calendar Reminders) |
-| `CrestApps.OrchardCore.AI` | Six calendar AI tools (`AIToolsStartup`) |
+| `OrchardCore.Workflows` | Calendar events and tasks (**Calendar event starting soon** and **Calendar event completed** also need Calendar Reminders) |
+| `CrestApps.OrchardCore.AI.Agent` | The calendar AI tools, the **Calendar agent** and the **Calendar setup agent** |
 | `OrchardCore.DataPipelines.Core` | The **Calendars** Report Builder data source |
 | `OrchardCore.AdminDashboard` | The **Calendar** dashboard widget (`CalendarWidget` content type) |
 | `CrestApps.OrchardCore.Teams` | Members of the team linked to a Team calendar's role get **Write** (with Team Calendars); the `CalendarAbsences` team availability source ("Not out of office or on time off in the calendar", honored by default) keeps team assignment from picking people while an absence event is happening on their own calendar or on one they attend and haven't declined. See `orchardcore-teams`. |
@@ -77,9 +77,9 @@ You are an Orchard Core expert. Generate accurate setup, recipes, API calls and 
 | Menu | Route | Permission |
 |---|---|---|
 | **Calendars > Calendar** | `calendar` (`?date=&view=&calendars=`, or `?schedule=everyone` / comma-separated user ids for whose schedule) | `AccessCalendars` (`ListCalendarEvents` for others' schedules) |
-| **Calendars > Manage Calendars** | `calendars`, `calendars/create/{type}`, `calendars/edit/{id}` | `AccessCalendars` (creating needs `CreateCalendars`; editing needs Manage on the calendar) |
+| **Calendars > Manage calendars** | `calendars`, `calendars/create/{type}`, `calendars/edit/{id}` | `AccessCalendars` (creating needs `CreateCalendars`; editing needs Manage on the calendar) |
 | **Calendars > Categories** | `calendar-categories` | `AccessCalendars` (shared categories need `ManageAllCalendars`) |
-| **Calendars > Team Availability** | `calendar/availability` (Team Calendars) | `AccessCalendars` |
+| **Calendars > Team availability** | `calendar/availability` (Team Calendars) | `AccessCalendars` |
 | Event editor | `calendar/events/choose`, `create`, `edit/{id}` (+ `cancel`, `delete`, `confirm`, `respond`); `modal=true` returns a partial and `{ "succeeded", "message" }` | per-calendar **Write** |
 | Feed and files | `calendars/{id}/feed` (Manage), `calendars/{id}/export` (Read), `calendars/{id}/import` (Write) (Calendar Feeds) | per-calendar level |
 
@@ -121,7 +121,7 @@ A type is a `CalendarTypeDescriptor` registered with `services.AddCalendarType(n
 | `WithOwner(kind, onePerOwner)` | `CalendarOwnerKind` `None`, `User` (owner id = user id), `Role` (role name) or `Resource` |
 | `WithCapabilities` | `CalendarCapabilities` flags `Attendees`, `Recurrence`, `AllDay`, `FreeBusy`, `ExternalSync`, `Feed` (default `All`) |
 | `WithVisibility` | Default `Private`, `Shared` or `Public` |
-| `LimitConcurrent(capacity = 1)` | New calendars refuse a busy event when `capacity` busy events already overlap |
+| `LimitConcurrent(capacity = 1)` | New calendars refuse a busy event when the places taken at one moment would pass `capacity` |
 | `ManagedByCode()` | Not in **Add calendar**; only code creates calendars of it |
 | `AddEventType(name, displayName, e => ...)` | `Color`, `Icon`, `RemindBefore(minutes)`, `Busy()`/`Free()`, `AllDayByDefault()`, `Lasts(minutes)` (60), `NeedsApproval()` (created Tentative), `RequiresAttendee()`, `IgnoresCapacity()`, `MarksAbsence()` (its people are away while it lasts: team assignment passes them over). A type with none gets `Event`. |
 
@@ -158,12 +158,14 @@ Module-managed calendars, writing events from code, type-specific fields and eve
 
 ## Events, Recurrence and Concurrency
 
-- `Calendar`: `Name`, `Description`, `Type`, `Color`, `TimeZoneId`, `OwnerKind`, `OwnerId`, `Visibility`, `Shares` (`PrincipalKind` `User`/`Role`, `PrincipalId`, `DisplayName`, `Access`), `ConflictPolicy` (`AllowOverlaps`, `LimitConcurrent`), `Capacity`, `BookingVersion`, `Enabled`, `Source`, `SourceId`, `FeedToken`.
-- `CalendarEvent`: `CalendarId`, `EventType`, `Title`, `Description`, `Location`, `Color`, `CategoryId`, `AllDay`, `Start`, `End`, `TimeZoneId`, `Status` (`Confirmed`, `Tentative`, `Cancelled`), `Transparency` (`Busy`, `Free`), `Visibility` (`Default`, `Public`, `Private`), `ReminderMinutes`, `Attendees`, `Recurrence` (`Rule`, `ExceptionDates`, `EndUtc`), `SeriesId`, `OriginalStartUtc`, `Source`, `SourceId`, `Editable`, `Uid`, `Sequence`, `ProviderMappings`.
-- Attendees (`CalendarAttendee`): `UserId`, or `Email` + `Name`, or `ResourceCalendarId`; `Role` (`Required`, `Optional`, `Organizer`, `Resource`); `Response` (`NeedsAction`, `Accepted`, `Tentative`, `Declined`). `GetKey()` gives `user:{id}`, `email:{address}` or `resource:{calendarId}`.
+- `Calendar`: `Name`, `Description`, `Type`, `Color`, `TimeZoneId`, `OwnerKind`, `OwnerId`, `Visibility`, `Shares` (`PrincipalKind` `User`/`Role`, `PrincipalId`, `DisplayName`, `Access`), `ConflictPolicy` (`AllowOverlaps`, `LimitConcurrent`), `Capacity`, `ParentCalendarId`, `BookingVersion`, `Enabled`, `Source`, `SourceId`, `FeedToken`.
+- `CalendarEvent`: `CalendarId`, `EventType`, `Title`, `Description`, `Location`, `Color`, `CategoryId`, `AllDay`, `Start`, `End`, `TimeZoneId`, `Status` (`Confirmed`, `Tentative`, `Cancelled`), `Transparency` (`Busy`, `Free`), `Visibility` (`Default`, `Public`, `Private`), `ReminderMinutes`, `CapacityUnits`, `Attendees`, `Recurrence` (`Rule`, `ExceptionDates`, `EndUtc`), `SeriesId`, `OriginalStartUtc`, `Source`, `SourceId`, `Editable`, `Uid`, `Sequence`, `ProviderMappings`.
+- Attendees (`CalendarAttendee`): `UserId`, or `Email` + `Name`, or `ResourceCalendarId`; `Role` (`Required`, `Optional`, `Organizer`, `Resource`); `Response` (`NeedsAction`, `Accepted`, `Tentative`, `Declined`); `CapacityUnits` (the places a resource attendee takes, `null` for the event's). `GetKey()` gives `user:{id}`, `email:{address}` or `resource:{calendarId}`.
 - `RecurrenceRule` supports `FREQ` (`DAILY`, `WEEKLY`, `MONTHLY`, `YEARLY`), `INTERVAL`, `COUNT`, `UNTIL`, `BYDAY` (with ordinals such as `2TU`, `-1FR`), `BYMONTHDAY`, `BYMONTH`, `BYSETPOS`, `WKST`. `BYHOUR`, `BYMINUTE` and `BYSECOND` are refused. Expansion is in local time with NodaTime, so a 09:00 weekly meeting stays at 09:00 across DST.
 - A changed or cancelled occurrence is an **override** (its own event with `SeriesId` + `OriginalStartUtc`). **This and following** ends the master with `UNTIL` and starts a new master. Use `UpdateOccurrenceAsync` / `CancelOccurrenceAsync` with `CalendarEditScope` `ThisOccurrence`, `ThisAndFollowing` or `AllOccurrences`.
-- On every create, change and move to a `LimitConcurrent` calendar (or an invited room/equipment calendar), the manager takes the distributed lock `CALENDAR_{id}` (`CalendarLockKeys.Calendar`) on each target in id order, checks overlaps (`CalendarConflictChecker`, next 366 days and up to 500 occurrences for a series), bumps each calendar's `BookingVersion` with YesSql's concurrency check, then stages the event. A refusal is a `CalendarError` with `Code == CalendarError.ConflictCode`.
+- **Places.** An event takes `CapacityUnits` places (1 by default) of its own calendar and of each resource it books, so booking 3 desks of an office takes 3. An event that alone takes more than the capacity is refused.
+- **Resource hierarchy.** A resource calendar can be a part of another one through `ParentCalendarId`, such as a ground that splits into fields. Booking the ground blocks every field, and booking a field counts toward the ground; fields beside each other don't limit each other. Both must be resource calendars, with at most 10 levels and no loop. Deleting a calendar moves its parts up to its own parent. Walk the links with `ICalendarService.GetAncestorsAsync`, `GetDescendantsAsync` and `GetLinkedCalendarIdsAsync`.
+- On every create, change and move to a `LimitConcurrent` calendar (or an invited room/equipment calendar), the manager takes the distributed lock `CALENDAR_{id}` (`CalendarLockKeys.Calendar`) on each target, and on every calendar above or below it in a resource hierarchy, in id order, checks overlaps (`CalendarConflictChecker`, next 366 days and up to 500 occurrences for a series), bumps each calendar's `BookingVersion` with YesSql's concurrency check, then stages the event. A refusal is a `CalendarError` with `Code == CalendarError.ConflictCode`.
 - Every write takes `CalendarChangeOptions`: `Actor`, `Reason`, `SkipConflictCheck`, `CalendarLocksHeld`, `Notify` (true), `SendInvitations` (true).
 - Every index provider is declared `.ExclusiveToDocumentType()`; all but `CalendarEventAttendeeIndex` (one row per attendee) and `CalendarShareIndex` (one row per share) are also `.SingleRecordPerDocument()`.
 - Queries are bounded by `CalendarOptions`: `MaxOccurrencesPerQuery` 5000, `MaxEventsPerQuery` 5000, `MaxQueryDays` 400; `DefaultReminderMinutes` 10. Reminder choices are 0, 5, 10, 15, 30, 60, 120 or 1440 minutes.
@@ -173,7 +175,7 @@ Module-managed calendars, writing events from code, type-specific fields and eve
 | Contract | Use |
 |---|---|
 | `ICalendarTypeManager` | List and find calendar and event types |
-| `ICalendarService` | `NewAsync(type)` + `CreateAsync`, `UpdateAsync`, `DeleteAsync`, `FindBySourceAsync`, `GetOrCreatePersonalCalendarAsync` |
+| `ICalendarService` | `NewAsync(type)` + `CreateAsync`, `UpdateAsync`, `DeleteAsync`, `FindBySourceAsync`, `GetOrCreatePersonalCalendarAsync`, `GetAncestorsAsync`, `GetDescendantsAsync`, `GetLinkedCalendarIdsAsync` |
 | `ICalendarEventManager` | `NewAsync(calendar, eventType)`, create, update, cancel, delete, occurrences, attendees, `RespondAsync`, `FindBySourceAsync`, `ValidateAsync` |
 | `ICalendarQueryService` | `GetOccurrencesAsync(CalendarOccurrenceQuery)` (expanded, overrides applied, `Viewer` reduces to busy blocks) |
 | `ICalendarAvailabilityService` | `GetBusyAsync(CalendarBusyQuery)` and `FindFreeWindowsAsync(query, duration, within, maxResults)` |
@@ -275,7 +277,7 @@ Activities are in the **Calendar** category, triggered by `CalendarWorkflowObser
 
 | Events | Tasks (outcomes) |
 |---|---|
-| `CalendarEventCreatedEvent`, `CalendarEventUpdatedEvent`, `CalendarEventCancelledEvent`, `CalendarEventDeletedEvent`, `CalendarAttendeeInvitedEvent`, `CalendarAttendeeRespondedEvent`; `CalendarEventStartingSoonEvent` and `CalendarEventCompletedEvent` (need Calendar Reminders) | Create Calendar Event (Done, Failed), Update and Cancel Calendar Event (Done, NotFound, Failed), Get Calendar Event (Found, NotFound), Find Calendar Events (Found, None), Add/Remove Calendar Attendee (Done, NotFound, Failed), Find Free Time (Found, None) |
+| `CalendarEventCreatedEvent`, `CalendarEventUpdatedEvent`, `CalendarEventCancelledEvent`, `CalendarEventDeletedEvent`, `CalendarAttendeeInvitedEvent`, `CalendarAttendeeRespondedEvent`; `CalendarEventStartingSoonEvent` and `CalendarEventCompletedEvent` (need Calendar Reminders) | Create calendar event (Done, Failed), Update and Cancel calendar event (Done, NotFound, Failed), Get calendar event (Found, NotFound), Find calendar events (Found, None), Add/Remove calendar attendee (Done, NotFound, Failed), Find free time (Found, None) |
 
 Input keys include `CalendarEvent`, `EventId`, `CalendarId`, `CalendarName`, `CalendarType`, `EventType`, `Title`, `StartUtc`, `EndUtc`, `Source`, `SourceId`, `Kind`, `Actor`, `Previous`, attendee keys, and `OccurrenceStartUtc`, `OccurrenceEndUtc`, `MinutesBefore`. Task fields are Liquid; times without an offset are wall-clock in the event's zone; attendees are emails, `Name <email>` or `user:{userId}`.
 
@@ -298,9 +300,9 @@ The Calendars API maps `/api/calendars/v1` (Orchard Core `Api` scheme, no antifo
 
 An overlap refusal is `409` Problem Details; validation errors are `400`. Repeated cancels or identical answers succeed without raising a second workflow event.
 
-## AI Tools
+## AI tools
 
-With `CrestApps.OrchardCore.AI` on, tools in the **Calendar** category act for the signed-in user with their calendar access (refusing anonymous callers and callers without `AccessCalendars`): `listCalendars`, `findCalendarEvents` (at most 62 days), `findFreeTime` (at most 31 days), `createCalendarEvent`, `moveCalendarEvent`, `cancelCalendarEvent`. See `orchardcore-ai-tools`.
+With `CrestApps.OrchardCore.AI.Agent` on, the module registers tools to read and change calendars, events and categories, the **Calendar agent** (`calendar-agent`) and the **Calendar setup agent** (`calendar-setup-agent`). They need `AccessCalendars` and act for the signed-in person, and `ICalendarAccessService` still decides which calendars that person reaches. Team availability needs Team Calendars and the feed address tool needs Calendar Feeds. See [references/ai-tools.md](references/ai-tools.md).
 
 ## Report Builder Data Source
 
@@ -350,7 +352,8 @@ The **Calendars** deployment step (category **Calendar**, `CalendarsDeploymentSt
 | A room imported by recipe allows double booking | The step copies `conflictPolicy`, `visibility` and `enabled` as given; omitting `conflictPolicy` stores `AllowOverlaps`. Set `"conflictPolicy": "LimitConcurrent"` and `capacity`. |
 | `The calendar type '...' is not enabled` | Enable the feature that registers the type before the step runs; `NewAsync` returns `null` while it is off. |
 | Event times shift by hours | Wall-clock `DateTime`s in your own models need `WallClockDateTimeJsonConverter`; never set `StartUtc`/`EndUtc`. |
-| "The calendar ... is busy. Try again in a moment." | The `CALENDAR_{id}` lock could not be taken; retry. If you hold your own lock, take calendar locks after it in one ordered set and pass `CalendarLocksHeld`. |
+| "The calendar ... is busy. Try again in a moment." | The `CALENDAR_{id}` lock could not be taken; retry. If you hold your own lock, take calendar locks after it in one ordered set, for the ids `GetLinkedCalendarIdsAsync` returns, and pass `CalendarLocksHeld`. |
+| A room shows busy though it has no event | A calendar above or below it in its resource hierarchy is booked. |
 | An event can't be dragged or edited | `Editable = false` (owned by Scheduling, Bookings or a source) or the user has only Read/FreeBusy. |
 | Someone sees busy blocks only | Their level is FreeBusy, or the event is `Private`. |
 | Workflow loops | Keep `IgnoreWorkflowChanges` on; task changes use actor `workflow`. |

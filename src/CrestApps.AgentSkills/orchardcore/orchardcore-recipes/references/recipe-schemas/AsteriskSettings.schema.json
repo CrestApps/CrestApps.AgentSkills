@@ -35,6 +35,13 @@
           ],
           "description": "ARI password. Secret: supply it in clear text and it is data-protected before it is stored. It is never exported, and when it is omitted or empty the destination keeps the value it already stores."
         },
+        "PasswordSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the ARI password. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
+        },
         "ApplicationName": {
           "type": [
             "null",
@@ -110,6 +117,13 @@
           ],
           "description": "coturn REST shared secret used to issue time-limited TURN credentials. Secret: supply it in clear text and it is data-protected before it is stored. It is never exported, and when it is omitted or empty the destination keeps the value it already stores."
         },
+        "TurnSharedSecretSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the coturn REST shared secret. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
+        },
         "IceTransportPolicy": {
           "type": [
             "null",
@@ -149,6 +163,13 @@
             "string"
           ],
           "description": "PJSIP Realtime database connection string. Secret: supply it in clear text and it is data-protected before it is stored. It is never exported, and when it is omitted or empty the destination keeps the value it already stores."
+        },
+        "PjsipRealtimeConnectionStringSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the PJSIP Realtime database connection string. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "PjsipRealtimeTablePrefix": {
           "type": [

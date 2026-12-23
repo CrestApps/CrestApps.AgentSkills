@@ -19,7 +19,7 @@ embedding compatibility.
 
 - Enable the exact feature ID `CrestApps.OrchardCore.AI.Memory.Elasticsearch`.
 - Its manifest depends on `CrestApps.OrchardCore.AI.Memory` and `OrchardCore.Elasticsearch`; the base memory feature is enabled by dependency.
-- Create **AI memory (Elasticsearch)** from **Search > Indexes**, select an embedding deployment, and choose it on the **Memory** card of **Settings > Artificial Intelligence**.
+- Create **AI memory (Elasticsearch)** from **Search > Indexes**, select an embedding deployment, and choose it on the **Memory** card of **Settings > Artificial intelligence**.
 - The provider is registered as keyed `IMemoryVectorSearchService` using `ElasticsearchConstants.ProviderName`.
 - Vector similarity never replaces authorization. Every retrieval must remain filtered to the current authenticated `userId`.
 - Install this package in the web or startup project and secure the Elasticsearch connection with production secret configuration.

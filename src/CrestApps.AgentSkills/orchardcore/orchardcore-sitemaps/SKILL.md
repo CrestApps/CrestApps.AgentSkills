@@ -15,8 +15,8 @@ You are an Orchard Core expert. Generate sitemap configurations, sitemap index s
 
 ### Guidelines
 
-- Enable `OrchardCore.Sitemaps` (depends on `OrchardCore.Contents`) for XML sitemap generation. Manage them under **Tools > Search Engine Optimization > Sitemaps / Sitemap Indexes / Sitemaps Cache**; this requires the `ManageSitemaps` permission (`SitemapsPermissions.ManageSitemaps`).
-- Sitemaps are configured by creating a sitemap and adding sources to it: **Sitemap Content Types** (`ContentTypesSitemapSource`) or **Sitemap Custom Path** (`CustomPathSitemapSource`) for a fixed URL.
+- Enable `OrchardCore.Sitemaps` (depends on `OrchardCore.Contents`) for XML sitemap generation. Manage them under **Tools > Search engine optimization > Sitemaps / Sitemap indexes / Sitemaps cache**; this requires the `ManageSitemaps` permission (`SitemapsPermissions.ManageSitemaps`).
+- Sitemaps are configured by creating a sitemap and adding sources to it: **Sitemap content types** (`ContentTypesSitemapSource`) or **Sitemap custom path** (`CustomPathSitemapSource`) for a fixed URL.
 - A source type is registered as `ISitemapSourceFactory` (`SitemapSourceFactory<TSource>`, named after the source class). The add-source URL `SitemapSource/Create/{sitemapId}/{sourceType}` matches the type case-insensitively (a lowercase URL returned 404 before #20337) and saves the factory's exact name.
 - Sitemap paths must end in `.xml` (e.g., `sitemap.xml`) and are unique; the admin validates this, recipes do not, so always use `.xml` in recipes too.
 - Only content types with `AutoroutePart` are listed for inclusion by default. To include content routed another way, implement `IRouteableContentTypeProvider`.
@@ -26,6 +26,7 @@ You are an Orchard Core expert. Generate sitemap configurations, sitemap index s
 - Enable `OrchardCore.ContentLocalization.Sitemaps` (**Localized Content Item Sitemaps**) for `hreflang` alternates of localized items.
 - Enable `OrchardCore.Sitemaps.RazorPages` (**Sitemaps for Decoupled Razor Pages**) for Razor Page routes.
 - Sitemaps are cached per tenant in `wwwroot/{tenant}/sm-cache` and auto-cleared on publish. `OrchardCore.Sitemaps.Cleanup` adds the **Sitemap Cache Cleaner** background task (every 5 minutes) that removes stale cache files.
+- A sitemap or sitemap index name can't contain `..`, control characters, or any of `/ \ : * ? " < > |`, because it is part of the cache file name. The editor rejects it, and the `Sitemaps` recipe step reports an error and skips that sitemap (`SitemapHelperService.IsValidName`).
 - When both `OrchardCore.Seo` and `OrchardCore.Sitemaps` are enabled, sitemap and sitemap index URLs are added to `robots.txt`.
 - Sitemaps are served through a dynamic controller route (`/{**sitemap}`). In Orchard Core 4.0 dynamic routes no longer break named link generation for `[EndpointName]` API actions.
 - Always seal classes.
@@ -66,7 +67,7 @@ You are an Orchard Core expert. Generate sitemap configurations, sitemap index s
 
 ### The `Sitemaps` Recipe Step
 
-The `Sitemaps` step (also produced by the **All Sitemaps** deployment step) takes a `data` array of polymorphic sitemap documents. Every sitemap and every source needs a `$type` discriminator:
+The `Sitemaps` step (also produced by the **All sitemaps** deployment step) takes a `data` array of polymorphic sitemap documents. Every sitemap and every source needs a `$type` discriminator:
 
 | Object | `$type` |
 |---|---|
@@ -361,13 +362,13 @@ Always include the `area` in the route values.
 
 ### Robots.txt Integration
 
-When both `OrchardCore.Seo` and `OrchardCore.Sitemaps` are enabled and no static `robots.txt` exists on the filesystem, sitemap index and sitemap URLs are added to the generated `robots.txt`. Toggle this at **Settings > Search > Search Engine Optimization > Robots** or with the `settings` step:
+When both `OrchardCore.Seo` and `OrchardCore.Sitemaps` are enabled and no static `robots.txt` exists on the filesystem, sitemap index and sitemap URLs are added to the generated `robots.txt`. Toggle this at **Settings > Search > Search engine optimization > Robots** or with the `settings` step:
 
 ```json
 {
   "steps": [
     {
-      "name": "settings",
+      "name": "Settings",
       "SitemapsRobotsSettings": {
         "IncludeSitemaps": true
       }
@@ -379,7 +380,7 @@ When both `OrchardCore.Seo` and `OrchardCore.Sitemaps` are enabled and no static
 ### Sitemap Caching
 
 - Sitemaps are cached in `wwwroot/{tenant}/sm-cache` and cleared automatically when content items are published or sitemaps change.
-- Manually clear the cache at **Tools > Search Engine Optimization > Sitemaps Cache**, or enable `OrchardCore.Sitemaps.Cleanup` to remove orphaned cache files periodically.
+- Manually clear the cache at **Tools > Search engine optimization > Sitemaps cache**, or enable `OrchardCore.Sitemaps.Cleanup` to remove orphaned cache files periodically.
 
 ### Upgrading from 3.x
 

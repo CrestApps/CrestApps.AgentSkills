@@ -15,7 +15,7 @@ A filing is prepared from a Taxation **tax form** whose source is **Payroll** (`
 
 ### Payroll's tax forms
 
-The forms are records under **Commerce > Taxation > Tax Forms** (`ManageTaxForms`), built from fields with formulas, yearly values and checks (see `orchardcore-tax-filing`). They ship as the recipes **United States Payroll: federal tax forms** (`PayrollUnitedStatesTaxForms`) and **Canada Payroll: T4 and RL-1 tax forms** (`PayrollCanadaTaxForms`); turning on a country feature, or updating a site that had it on, adds the forms the site doesn't have yet (Taxation's `TaxFormRecipeSeeder`). Edit a form to follow a new year's layout instead of waiting for code.
+The forms are records under **Commerce > Taxation > Tax forms** (`ManageTaxForms`), built from fields with formulas, yearly values and checks (see `orchardcore-tax-filing`). They ship as the recipes **United States Payroll: federal tax forms** (`PayrollUnitedStatesTaxForms`) and **Canada Payroll: T4 and RL-1 tax forms** (`PayrollCanadaTaxForms`); turning on a country feature, or updating a site that had it on, adds the forms the site doesn't have yet (Taxation's `TaxFormRecipeSeeder`). Edit a form to follow a new year's layout instead of waiting for code.
 
 - **Functions** (`PayrollTaxFormFunctions`): `WAGES(category)`, `TAX(code, ...)`, `TAXABLE(code, ...)`, `HASTAX(code, ...)` (codes take `*`), `PAYKIND(kind)`, `PAYCODEFIELD(name)`, `GROSS()`, `HEADCOUNT(day)`, `DEPOSITS(jurisdiction, [group])`, `RULE(code, figure)`, `ACCOUNT(jurisdiction)`, `REGIONWAGES()`, `REGIONTAX()`, `LOCALWAGES()`, `LOCALTAX()`, and with Canada Payroll Filings `DENTALCODE()` (`CanadaTaxFormFunctions`).
 - **Recipients**: each reported person (grouped by pay profile), or each person and province for a form with a statement per jurisdiction. A field with **Pay codes report to it** adds the lines of the pay codes whose `FormBoxes` name it (`PayCodeFieldPrefix` plus the field's number, such as `W2:12D`).
@@ -60,7 +60,7 @@ Boxes 15 to 20 come from the employee's income tax lines of each jurisdiction be
 
 `YearEndBlockersAsync`, `CloseYearAsync`, `ReopenYearAsync`: a year closes once every run with a pay date in it is paid or cancelled. Closing prepares the per-person forms and adds the year to `Employer.ClosedYears`; no run of a closed year is opened, calculated or processed, and no statement voided.
 
-Pages: **Payroll > Liabilities and Filings > Liabilities**, **Filings** (**Prepare**, **Mark as filed**, **Prepare again**, **Amend**, people's PDFs) and **Year End**, each for `ManagePayrollFilings` per employer. With Multiple Employers on, each page has an employer filter.
+Pages: **Payroll > Liabilities and filings > Liabilities**, **Filings** (**Prepare**, **Mark as filed**, **Prepare again**, **Amend**, people's PDFs) and **Year end**, each for `ManagePayrollFilings` per employer. With Multiple Employers on, each page has an employer filter.
 
 ## Garnishments
 
@@ -74,16 +74,16 @@ Pages: **Payroll > Liabilities and Filings > Liabilities**, **Filings** (**Prepa
 
 ## My Pay
 
-My Pay (`CrestApps.OrchardCore.Payroll.SelfService`) shows a person their own pay in the **Pay** section of their own staff profile, linked from **Staff > My Profile** (`ViewOwnPay`); `~/Admin/my-pay` redirects there. `MyPayController` reads only the records of the staff member linked to the signed-in user; drafts and other people's records are not found.
+My Pay (`CrestApps.OrchardCore.Payroll.SelfService`) shows a person their own pay in the **Pay** section of their own staff profile, linked from **Staff > My profile** (`ViewOwnPay`); `~/Admin/my-pay` redirects there. `MyPayController` reads only the records of the staff member linked to the signed-in user; drafts and other people's records are not found.
 
-- Statements (not drafts), stubs (PDF, `PayStubService`), filed tax forms (W-2, 1099-NEC, T4, RL-1), pay profiles and a link to Banking's **My Bank Accounts**.
+- Statements (not drafts), stubs (PDF, `PayStubService`), filed tax forms (W-2, 1099-NEC, T4, RL-1), pay profiles and a link to Banking's **My bank accounts**.
 - **Pay details** (`ManageOwnPayDetails`): the profile editor in the `MyPay` group, limited to tax elections and the net pay split. A save notifies `PayDetailsChanged` to the person.
 - With `PayrollSettings.EmployeeReview`, a calculation sends **Review your coming pay** (`PayReviewRequested`); the person answers at `my-pay/review/{id}` with **This looks right** or **Ask about it**, which notifies the preparer (`PayReviewQuestioned`). Nothing is blocked.
 - The person's own pay always asks for the password each time their profile opens (`StaffPayPrivacy`).
 
 ## Payroll AI Tools
 
-`CrestApps.OrchardCore.Payroll.AI` (off by default; pay goes to the site's AI provider when a profile uses a tool) registers two tools with `AddCoreAITool`, in the **Payroll** category of an AI profile's tools. Both run as the signed-in person and never return a tax id or account number.
+`CrestApps.OrchardCore.Payroll.AI` (off by default; pay goes to the site's AI provider when a profile uses a tool) registers two tools with `AddCoreAITool` when the AI Agent feature is on, each with the rule that says who may call it, in the **Payroll** category of an AI profile's tools. Both run as the signed-in person and never return a tax id or account number.
 
 | Tool name | Mirrors | Answers |
 |---|---|---|

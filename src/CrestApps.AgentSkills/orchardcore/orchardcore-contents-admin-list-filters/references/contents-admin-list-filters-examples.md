@@ -2,7 +2,7 @@
 
 ## Example 1: End-to-end `product` filter
 
-A single-value `product:` token that filters content items on a custom `ProductIndex.SerialNumber`, documented with a card in the **Available Filters** dialog.
+A single-value `product:` token that filters content items on a custom `ProductIndex.SerialNumber`, documented with a card in the **Available filters** dialog.
 
 ### Index
 
@@ -127,7 +127,7 @@ public sealed class Startup : StartupBase
         // Filter logic: adds the `product:` token to the admin search box.
         services.AddScoped<IContentsAdminListFilterProvider, ProductContentsAdminListFilterProvider>();
 
-        // Filter card: documents the token in the Available Filters dialog.
+        // Filter card: documents the token in the Available filters dialog.
         services.AddDisplayDriver<ContentOptionsViewModel, ProductContentsAdminListDisplayDriver>();
     }
 }

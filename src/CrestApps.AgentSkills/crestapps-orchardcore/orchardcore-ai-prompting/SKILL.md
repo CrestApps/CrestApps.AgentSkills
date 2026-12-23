@@ -16,7 +16,7 @@ entity's own system message.
 | Need | Use |
 | --- | --- |
 | A reusable instruction fragment shipped with code | A prompt file under `Templates/Prompts/` in a module |
-| A reusable instruction fragment managed by administrators | A **System Prompt** template under **Artificial Intelligence > Templates** |
+| A reusable instruction fragment managed by administrators | A **System prompt** template under **Artificial intelligence > Templates** |
 | Reusable defaults for creating whole profiles | A **Profile** template; see `orchardcore-ai-profile-templates` |
 
 ## Feature
@@ -76,7 +76,7 @@ context are covered by `crestapps-core-ai-templates`.
 The **Prompt templates** picker (**Add prompt template**) appears on the **Instructions** card of AI
 profiles and profile templates, the **Settings** tab of chat interactions, and the **AI Completion using
 Direct Config** workflow task (when chat interactions and workflows are enabled). It lists module prompt
-files plus saved **System Prompt** templates. The selection is stored as `PromptTemplateMetadata`:
+files plus saved **System prompt** templates. The selection is stored as `PromptTemplateMetadata`:
 
 ```json
 {
@@ -111,7 +111,7 @@ In code, set it with `profile.Put(new PromptTemplateMetadata { Templates = [new 
 
 ## Saved System Prompt templates
 
-A template created under **Artificial Intelligence > Templates** with the **System Prompt** source holds
+A template created under **Artificial intelligence > Templates** with the **System prompt** source holds
 `SystemPromptTemplateMetadata.SystemMessage`. In 3.0 it is served by CrestApps.Core's
 `AIProfileSystemPromptTemplateProvider` under its **technical name**, which is the ID the picker stores.
 Saved templates are read on every request (not cached tenant-wide), so an edit applies on the next message.
@@ -141,7 +141,7 @@ A module prompt file with the same ID wins over a saved template.
 
 Speaking styles and guardrail topics are System Prompt templates too, in the categories
 `AISpeakingStyles.Category` ("Speaking style") and `AIGuardrailTopics.Category`. They are not listable, so they
-stay out of the prompt template picker; **Artificial Intelligence > Speaking Styles** and **Guardrail Topics**
+stay out of the prompt template picker; **Artificial intelligence > Speaking styles** and **Guardrail topics**
 list them, and the profile's **Speaking style** and **Guardrails** cards pick them. The eight default styles and
 topics are seeded once per tenant (`AISystemPromptTemplateDefaultsMigrations`), so a deleted default stays
 deleted. See `orchardcore-ai-conversations`.

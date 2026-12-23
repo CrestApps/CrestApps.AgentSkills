@@ -29,8 +29,134 @@
             "description": "The id of the stock location the register sells from."
           },
           "Address": {
-            "type": "object",
-            "description": "The store\u0027s address, with AddressLine1, City and a two-letter Country: its sales are taxed by it."
+            "type": [
+              "null",
+              "object"
+            ],
+            "description": "The store\u0027s address, by which its sales are taxed. AddressLine1, City and Country are needed.",
+            "properties": {
+              "Name": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The person or attention line the address is addressed to."
+              },
+              "Company": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The company, when the address belongs to a business."
+              },
+              "AddressLine1": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The first street line: street number and name, or PO box."
+              },
+              "AddressLine2": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The second street line, such as an apartment, suite or building."
+              },
+              "DependentLocality": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The part of the city, for the countries whose post uses one."
+              },
+              "City": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The city."
+              },
+              "SortingCode": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The sorting code a few countries add after the city, such as the French CEDEX."
+              },
+              "Region": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The state, province or region, by its code when the country has a list of them, such as CA."
+              },
+              "PostalCode": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The postal or ZIP code."
+              },
+              "Country": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The ISO 3166-1 alpha-2 country code, such as US."
+              },
+              "County": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The county, by name or code."
+              },
+              "District": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The special or tax district."
+              },
+              "Phone": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The phone number for deliveries."
+              },
+              "Latitude": {
+                "type": [
+                  "null",
+                  "number"
+                ],
+                "description": "The latitude, when the address was geocoded or pinned on a map."
+              },
+              "Longitude": {
+                "type": [
+                  "null",
+                  "number"
+                ],
+                "description": "The longitude, when the address was geocoded or pinned on a map."
+              },
+              "GeocodedUtc": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "When the address was geocoded, in UTC.",
+                "format": "date-time"
+              },
+              "GeocodeSource": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "Where the coordinates came from: a geocoding provider\u0027s name, or Manual."
+              }
+            },
+            "additionalProperties": true
           },
           "Currency": {
             "type": [
@@ -48,8 +174,42 @@
             "description": "Whether the register is in use."
           },
           "Keys": {
-            "type": "array",
-            "description": "The department keys on its keypad, in order: each with a DepartmentId, an optional Label and an optional PresetAmount. None shows a key for every department that\u0027s on."
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "description": "A department key.",
+              "properties": {
+                "DepartmentId": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "description": "The department the key rings up."
+                },
+                "Label": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "description": "What the key reads, or null for the department\u0027s name."
+                },
+                "PresetAmount": {
+                  "type": [
+                    "null",
+                    "number"
+                  ],
+                  "description": "The amount the key rings up when nothing is keyed in, or null for a key that needs an amount keyed in first."
+                }
+              },
+              "additionalProperties": true
+            },
+            "description": "The department keys on its keypad, in order. None shows a key for every department that\u0027s on."
           }
         },
         "additionalProperties": true,

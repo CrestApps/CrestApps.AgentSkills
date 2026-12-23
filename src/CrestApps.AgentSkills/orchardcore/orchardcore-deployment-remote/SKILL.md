@@ -25,7 +25,7 @@ operations because they can move site configuration and content.
 - `RemoteClientService` protects client API keys with a time-limited data protector before persistence.
 - `RemoteInstanceService` stores remote instance data through its document manager.
 - Never copy an API key into public recipes, theme files, or application logs.
-- Manage clients and instances under **Tools** → **Deployments** → **Remote Clients** and **Remote Instances**.
+- Manage clients and instances under **Tools** → **Deployments** → **Remote clients** and **Remote instances**.
 - Test with a non-production tenant before exchanging a production deployment plan.
 
 ## Enable Remote Deployment

@@ -3,8 +3,11 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "command",
-      "description": "Recipe step discriminator. Must be \u0027command\u0027."
+      "enum": [
+        "Command",
+        "command"
+      ],
+      "description": "Recipe step discriminator. Use \u0027Command\u0027; Orchard Core ignores its case."
     },
     "Commands": {
       "type": "array",

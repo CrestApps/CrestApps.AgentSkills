@@ -99,11 +99,11 @@ Environment variables follow the same shape, for example `OrchardCore__Search__E
 
 ### Docker Deployment
 
-For local development, deploy Elasticsearch with Docker Compose.
+For local development, deploy Elasticsearch with Docker Compose. Orchard Core's sample `docker-compose.yml` uses the `9.6.0` images of `docker.elastic.co/elasticsearch/elasticsearch` and `docker.elastic.co/kibana/kibana`.
 
 **WSL2 prerequisite** — set `vm.max_map_count` in `%userprofile%\.wslconfig`:
 
-```
+```text
 [wsl2]
 kernelCommandLine = "sysctl.vm.max_map_count=262144"
 ```
@@ -344,7 +344,7 @@ Verbs: `POST` and `GET`
 
 Same parameters as `api/elasticsearch/content`.
 
-Both endpoints use the `Api` authentication scheme and require `ElasticsearchPermissions.QueryElasticApi`. Endpoint names: `ApiGetElasticsearchContent`, `ApiPostElasticsearchContent`, `ApiGetElasticsearchDocuments`, `ApiPostElasticsearchDocuments`.
+Both endpoints use the `Api` authentication scheme and require `ElasticsearchPermissions.QueryElasticApi`. The caller also needs `IndexingPermissions.QuerySearchIndex`, or the permission of that index (`QueryIndex_{ProfileName}`). An index that doesn't exist returns `404`. The `content` endpoint only returns items the caller can view, and unpublished versions the caller can preview. Endpoint names: `ApiGetElasticsearchContent`, `ApiPostElasticsearchContent`, `ApiGetElasticsearchDocuments`, `ApiPostElasticsearchDocuments`.
 
 ### Permissions
 
@@ -421,6 +421,7 @@ Adapt queries when switching between Lucene and Elasticsearch — field types ma
 - Rename the `OrchardCore_Elasticsearch` configuration section to `OrchardCore:Search:Elasticsearch` (env var `OrchardCore__OrchardCore_Elasticsearch__Url` becomes `OrchardCore__Search__Elasticsearch__Url`). The old name still works; when both exist, the new one wins.
 - `OrchardCore.Elasticsearch.ElasticsearchIndexPermissionHelper.GetElasticIndexPermission(string)` was removed; use `OrchardCore.Indexing.Core.IndexingPermissions.CreateDynamicPermission(IndexProfile)`, or authorize `IndexingPermissions.QuerySearchIndex` against the `IndexProfile` resource.
 - `OrchardCore.Search.Permissions.QuerySearchIndex` was removed; use `IndexingPermissions.QuerySearchIndex`.
+- `api/elasticsearch/*` checks the permission of the queried index; grant it to the roles of existing API clients.
 - Roles keep their stored permissions; only code referencing the removed members must change.
 
 ### Videos

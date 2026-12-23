@@ -19,10 +19,10 @@ You are an Orchard Core expert. Generate configuration, recipes, and code for Cr
 - The knowledge base index is an Orchard index profile of type `DataSourceIndex`, created under **Search > Indexes** as **AI knowledge base index (Elasticsearch)** or **AI knowledge base index (Azure AI Search)**. Lucene cannot hold a knowledge base.
 - Each knowledge base index names one **embedding deployment**. The picker lists deployments that fill the `embedding` slot, so the deployment must declare the `textEmbedding` capability. The deployment is locked once the index exists, because it fixes the vector dimensions.
 - A `SearchIndexProfile` source must be an Elasticsearch or Azure AI Search index profile. Only those providers register an `IDataSourceDocumentReader`; a Lucene index or an AI-managed index (AI Documents, AI Memory, another knowledge base) is rejected.
-- The source type is chosen in the **Add Data Source** dialog and stays fixed. The destination index and field mapping lock once the data source is configured.
+- The source type is chosen in the **Add data source** dialog and stays fixed. The destination index and field mapping lock once the data source is configured.
 - Field mapping (key, title, content) is shown and required only for `SearchIndexProfile`, `Elasticsearch`, `AzureAISearch`, and `PostgreSQL`. `Web` and `File` sources shape their own documents.
 - Read data source defaults through `IOptionsMonitor<AIDataSourceOptions>.CurrentValue`. Saving the **Data sources** card no longer releases the tenant.
-- Install provider packages in the web/startup project and keep connection strings and keys in user secrets, environment variables, or a key vault.
+- Install provider packages in the web/startup project and keep connection strings and keys in user secrets, environment variables, or a key vault. With `OrchardCore.Secrets` on, a source's API key, password or connection string can use an Orchard Core secret, named in `Properties.SecretReferences`. A recipe that sends `Properties` replaces all of them, so repeat the names (see `orchardcore-credentials-and-secrets`).
 
 ### Features
 
@@ -71,7 +71,7 @@ For Azure AI Search, enable `OrchardCore.AzureAI` and `CrestApps.OrchardCore.AI.
 
 1. Create an embedding deployment that declares `textEmbedding` (see `orchardcore-ai-model-capabilities`).
 2. Go to **Search > Indexes**, add **AI knowledge base index (Elasticsearch)** or **(Azure AI Search)**, and pick the embedding deployment.
-3. Go to **Artificial Intelligence > Data Sources**, choose **Add data source**, pick a source type, then set the source settings, the destination index, and the field mapping.
+3. Go to **Artificial intelligence > Data sources**, choose **Add data source**, pick a source type, then set the source settings, the destination index, and the field mapping.
 4. Saving queues a full sync. Use **Sync index** in the row's **Actions** menu to re-run one later.
 5. Attach the data source on the **Knowledge** tab of an AI profile, profile template, or chat interaction, or bind it to a **Data source search** tool instance (see `orchardcore-ai-tool-instances`).
 
@@ -106,7 +106,7 @@ Field defaults for the content index: Elasticsearch uses key `ContentItemId`, ti
 - `DisplayText` and `AIKnowledgeBaseIndexProfileName` are always required, and `ContentFieldName` is required for every source except `Web`.
 - Source-specific settings go in `Properties`, for example `PostgreSQLSourceMetadata` or `ElasticsearchSourceMetadata`. See [data source examples](references/data-sources-examples.md) for each source type, the knowledge base index recipe, and the profile recipe.
 
-The `AIDataSource` deployment step (**Artificial Intelligence** category) exports all or selected data sources (`IncludeAll`, `SourceIds`).
+The `AIDataSource` deployment step (**Artificial intelligence** category) exports all or selected data sources (`IncludeAll`, `SourceIds`).
 
 ### Use a data connection
 
@@ -136,7 +136,7 @@ The profile stores the selection in `DataSourceMetadata` and the retrieval setti
   "steps": [
     {
       "name": "AIProfile",
-      "profiles": [
+      "Profiles": [
         {
           "Name": "knowledge-assistant",
           "DisplayText": "Knowledge Assistant",
@@ -170,7 +170,7 @@ The profile stores the selection in `DataSourceMetadata` and the retrieval setti
 | **Restrict answers to retrieved data only** | `AIDataSourceRagMetadata.IsInScope` | |
 | **Filter** | `AIDataSourceRagMetadata.Filter` | OData, validated with `IODataValidator` on save |
 
-Site defaults live on the **Data sources** card of **Settings > Artificial Intelligence** (`AIDataSourceSettings.DefaultStrictness`, default 3, and `DefaultTopNDocuments`, default 5). Preemptive retrieval is the **Enable preemptive retrieval-augmented generation (RAG)** switch of the **Default orchestrator** card; when a profile has tools disabled, preemptive RAG always runs.
+Site defaults live on the **Data sources** card of **Settings > Artificial intelligence** (`AIDataSourceSettings.DefaultStrictness`, default 3, and `DefaultTopNDocuments`, default 5). Preemptive retrieval is the **Enable preemptive retrieval-augmented generation (RAG)** switch of the **Default orchestrator** card; when a profile has tools disabled, preemptive RAG always runs.
 
 ### Retrieval behavior
 
@@ -285,7 +285,7 @@ The handler returns its key from `SourceType`, validates its settings (`Validate
 
 ### Admin list
 
-**Artificial Intelligence > Data Sources** renders through the Orchard Core `AdminList` shape under the list name `AIDataSources`, with the grid columns `Name`, `Indexes`, `Modified`, and `Actions`. Each row is the `AIDataSource` shape in the `SummaryAdmin` (List) and `SummaryAdminGrid` (Grid) display types. A driver that adds to a row must place its shape for both display types; add a column with an `IAdminListColumnsProvider` for `AIDataSources`. Mechanics are in `orchardcore-admin-lists`.
+**Artificial intelligence > Data sources** renders through the Orchard Core `AdminList` shape under the list name `AIDataSources`, with the grid columns `Name`, `Indexes`, `Modified`, and `Actions`. Each row is the `AIDataSource` shape in the `SummaryAdmin` (List) and `SummaryAdminGrid` (Grid) display types. A driver that adds to a row must place its shape for both display types; add a column with an `IAdminListColumnsProvider` for `AIDataSources`. Mechanics are in `orchardcore-admin-lists`.
 
 ### Permissions
 

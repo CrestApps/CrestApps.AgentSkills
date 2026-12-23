@@ -14,7 +14,7 @@ Supporting detail for `orchardcore-learning`. Module `CrestApps.OrchardCore.Lear
 
 ## The Tutor
 
-1. Create an AI profile from the **Learning tutor** profile template (id `learning-tutor`) under **Artificial Intelligence > Profiles**. `LearningTutorTemplateApplicationHandler` marks it with `LearningTutorProfileMetadata { IsTutor = true }`; the **Learning tutor: answer only from the learner's own courses** checkbox in the **Learning tutor** card of the profile's **Knowledge** tab sets the same mark. In a recipe, the `CreateAIProfileFromTemplate` step runs the handler; otherwise set `Properties.LearningTutorProfileMetadata.IsTutor`.
+1. Create an AI profile from the **Learning tutor** profile template (id `learning-tutor`) under **Artificial intelligence > Profiles**. `LearningTutorTemplateApplicationHandler` marks it with `LearningTutorProfileMetadata { IsTutor = true }`; the **Learning tutor: answer only from the learner's own courses** checkbox in the **Learning tutor** card of the profile's **Knowledge** tab sets the same mark. In a recipe, the `CreateAIProfileFromTemplate` step runs the handler; otherwise set `Properties.LearningTutorProfileMetadata.IsTutor`.
 2. Give the profile an AI data source over a content index holding `PageLesson`, `VideoLesson` and `FileLesson`.
 3. Turn on the learning assistant switch (`LearningAssistantPart.Enabled`) on each course; it is off by default and a tutor retrieves nothing from a course while it is off.
 4. Show the profile with the AI Chat widget, for example in a layer on the learner pages.
@@ -39,21 +39,21 @@ public sealed class TutorKindsStartup : StartupBase
 
 ## Learning AI Tools
 
-Registered with `AddCoreAITool`, category **Learning**, selectable on any AI profile. Each acts as the signed-in person and refuses anonymous callers.
+Registered with `AddCoreAITool`, category **Learning**, selectable on any AI profile while `CrestApps.OrchardCore.AI.Agent` is on. The **Learning tutor agent** (`learning-tutor-agent`) carries the three learner tools.
 
-| Tool | Scope | Returns |
+| Tool | Permission and scope | Returns |
 |---|---|---|
-| `getMyLearningProgress` | Access learning; own enrollments | Status, progress, required items done, due date, access end, grade. Optional `courseId`. |
-| `getMyNextLesson` | Access learning; own enrollments | First open, uncompleted item of an active course with its player link. Optional `courseId`. |
-| `explainMyQuizResult` | Access learning; own quiz survey responses (registered only with Learning Assessments) | Score and review details only as the review settings of the attempt's survey version allow. `quiz`, optional `attempt`. |
-| `listOverdueLearners` | Staff scope | Active enrollments past due. `take` 1 to 50. |
-| `listLearnersExpiringSoon` | Staff scope | Active enrollments whose access ends within `days` (1 to 90, default 14). `take`. |
+| `getMyLearningProgress` | `AccessLearning`; own enrollments | Status, progress, required items done, due date, access end, grade. Optional `courseId`. |
+| `getMyNextLesson` | `AccessLearning`; own enrollments | First open, uncompleted item of an active course with its player link. Optional `courseId`. |
+| `explainMyQuizResult` | `AccessLearning`; own quiz survey responses (registered only with Learning Assessments) | Score and review details only as the review settings of the attempt's survey version allow. `quiz`, optional `attempt`. |
+| `listOverdueLearners` | `ViewLearnerRecords`; every course | Active enrollments past due. `take` 1 to 50. |
+| `listLearnersExpiringSoon` | `ViewLearnerRecords`; every course | Active enrollments whose access ends within `days` (1 to 90, default 14). `take`. |
 
-Staff scope: everyone for **View learner records**; otherwise learners of the person's courses (with **Manage the courses you teach**) and, with Staff on, the people they manage. At most 1,000 enrollments are read.
+The two staff tools don't narrow the list to the learners of the person asking, so course staff without `ViewLearnerRecords` can't use them.
 
 ## Author Prompts
 
-**Learning > Authoring Assistant** (`/Admin/learning/ai/authoring`, feature Learning Authoring Assistant) saves drafts only, never publishes.
+**Learning > Authoring assistant** (`/Admin/learning/ai/authoring`, feature Learning Authoring Assistant) saves drafts only, never publishes.
 
 | Prompt | Template | Needs | Saves |
 |---|---|---|---|

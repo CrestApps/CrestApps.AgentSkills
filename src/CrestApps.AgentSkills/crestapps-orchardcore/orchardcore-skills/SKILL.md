@@ -1,6 +1,6 @@
 ---
 name: orchardcore-skills
-description: Skill for the CrestApps Orchard Core Skills module (CrestApps.OrchardCore.Skills), the one skill catalog of a site. Covers skills held at a proficiency from 1 to 5 by users and staff members, SkillRequirement and HoldsAllAsync, certifications and certificates, certificates the site issues with ICertificateIssuer, certificate templates, PDFs and the public verification page, the daily expiry check, ISkillAssignmentService, ICertificationRecordService, observers, Skills editor sections, workflows, webhooks, audience rules, importing skills and Moodle competency frameworks, the Skill holders report and the Skills recipe step. Use this skill when requests mention skills, proficiency, required skills, certifications, licences, issuing or verifying certificates, or certificates expiring. Strong matches include Skill, SkillAssignment, SkillSubject, SkillRequirement, CertificationRecord, ICertificateIssuer, CertificateTemplate and AddSkillsCore.
+description: Skill for the CrestApps Orchard Core Skills module (CrestApps.OrchardCore.Skills), the one skill catalog of a site. Covers skills held at a proficiency from 1 to 5 by users and staff, SkillRequirement and HoldsAllAsync, certifications and certificates with private copies, certificates people add themselves and the queue to check them, required certifications for roles and audiences with ICertificationComplianceService, certificates the site issues with ICertificateIssuer, templates, PDFs and the verification page, the daily expiry check, holder notices, observers, workflows, webhooks, audience rules, AI tools, importing skills and competency frameworks, the Skill holders report and the Skills recipe step. Use this skill when requests mention skills, proficiency, certifications, licences, compliance, issuing or verifying certificates, or certificates expiring. Strong matches include SkillSubject, CertificationRecord, RequiredCertification, CertificateTemplate and AddSkillsCore.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -17,7 +17,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension c
 
 - Install `CrestApps.OrchardCore.Skills` (or the `CrestApps.OrchardCore.Cms.Core.Targets` bundle, which includes it) in the web/startup project.
 - Reference `CrestApps.OrchardCore.Skills.Abstractions` (models, contracts, `SkillsPermissions`) or `CrestApps.OrchardCore.Skills.Core` (stores, services, `AddSkillsCore()`, `SkillSubjectSkillsDisplayDriverBase<TModel>`) from your module.
-- The feature depends on CrestApps Users and CrestApps Resources. Workforce and the Contact Center Agents feature depend on Skills, so they turn it on.
+- The feature depends on CrestApps Users, CrestApps Resources and CrestApps Attachments (private copies of certificates). Workforce and the Contact Center Agents feature depend on Skills, so they turn it on.
 - Change skills only through `ISkillAssignmentService` and certificates through `ICertificationRecordService`; they validate, keep one assignment per person and skill, and call the handlers. Issue, renew and revoke the site's own certificates through `ICertificateIssuer`.
 - A certificate the site issued (`VerificationCode` set) is revoked or renewed, never edited or deleted; the admin screens refuse to.
 - Staff members are the `Staff` subject kind (it replaced `Worker`, see `orchardcore-staff`); Staff links each staff member to their user, so skills given to either count for both.
@@ -29,12 +29,13 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension c
 
 | Feature | ID | Depends on |
 |---|---|---|
-| Skills | `CrestApps.OrchardCore.Skills` | `CrestApps.OrchardCore.Users`, `CrestApps.OrchardCore.Resources` |
+| Skills | `CrestApps.OrchardCore.Skills` | `CrestApps.OrchardCore.Users`, `CrestApps.OrchardCore.Resources`, `CrestApps.OrchardCore.Attachments` |
 | Skills: Issued Certificates | `CrestApps.OrchardCore.Skills.IssuedCertificates` | Skills, `OrchardCore.Contents`, `OrchardCore.Title`, `OrchardCore.Liquid`, `OrchardCore.Media` |
 
 | Feature on | What Skills adds |
 |---|---|
 | `OrchardCore.Workflows` | Skills events and the **Assign Skill** task. |
+| `OrchardCore.Notifications` | Notices to the holder: certificate checked, not accepted, expiring, expired. |
 | CrestApps Webhooks | Events `skills.certificate.issued`, `skills.certificate.renewed`, `skills.certificate.revoked` (category **Skills**, never the verification code). |
 | CrestApps Reports | The **Skill holders** report (`skills-skill-holders`, category Operations, `ViewSkills`) with the **Category (framework)** filter. |
 | `OrchardCore.DataPipelines.Core` | The `Skills` data source with the `SkillsCertifications` and `SkillsCertificates` data sets (never the code), for Data Pipelines and the Report Builder. |
@@ -63,9 +64,10 @@ All live in the `Skills` YesSql collection. Names are unique ignoring case and s
 | Record | Key properties |
 |---|---|
 | `Skill` | `Name`, `Category`, `Description`, `RequiredCertificationId`, `Enabled` |
-| `Certification` (shown as **Certification Types**) | `Name`, `Issuer`, `Description`, `ValidityMonths`, `RequiresDocument`, `ReminderDays` (for example `[60, 30, 7]`), `Enabled`, `GenerateNumbers`, `NumberPrefix` (default `CERT-`), `CertificateTemplateId` |
+| `Certification` (shown as **Certification types**) | `Name`, `Issuer`, `Description`, `ValidityMonths`, `RequiresDocument`, `ReminderDays` (for example `[60, 30, 7]`), `Enabled`, `GenerateNumbers`, `NumberPrefix` (default `CERT-`), `CertificateTemplateId` |
 | `SkillAssignment` | `SubjectKind`, `SubjectId`, `SkillId`, `Proficiency`, `EffectiveFrom`, `EffectiveTo`, `AssignedBy`, `AssignedUtc` |
-| `CertificationRecord` (a certificate) | `SubjectKind`, `SubjectId`, `SubjectName`, `CertificationId`, `Number`, `IssuedOn`, `ExpiresOn`, `DocumentPath` (media library), `Status` (`Pending`, `Valid`, `Expired`, `Revoked`), `VerifiedBy`, `VerifiedUtc`, `Notes`; for issued certificates `Source`, `SourceId`, `Evidence`, `VerificationCode`, `PreviousRecordId`, `RenewedByRecordId`; on revocation `RevokedReason`, `RevokedBy`, `RevokedUtc` |
+| `CertificationRecord` (a certificate) | `SubjectKind`, `SubjectId`, `SubjectName`, `CertificationId`, `Number`, `IssuedOn`, `ExpiresOn`, `DocumentId` (the private attachment that is its copy; `DocumentPath` is obsolete), `Status` (`Pending`, `Valid`, `Expired`, `Revoked`, `Rejected`), `SubmittedByHolder`, `RejectedReason`, `RejectedBy`, `RejectedUtc`, `VerifiedBy`, `VerifiedUtc`, `Notes`; for issued certificates `Source`, `SourceId`, `Evidence`, `VerificationCode`, `PreviousRecordId`, `RenewedByRecordId`; on revocation `RevokedReason`, `RevokedBy`, `RevokedUtc` |
+| `RequiredCertification` | `Name`, `CertificationId`, `Roles`, `AudienceName`, `DueRule` (`Immediately`, `FixedDate`, `DaysAfterCovered`), `DueDate`, `DueDays`, `ExpiringDays`, `Enabled` |
 
 A person is a `SkillSubject(Kind, Id)`: `SkillSubject.User(userId)` or `SkillSubject.Staff(staffMemberId)`. `SkillSubjectKind.User` and `SkillSubjectKind.Staff` are the well-known kinds; the kind is an open string, so `new SkillSubject("Volunteer", id)` works without changing Skills. `SkillSubject.Worker` and `SkillSubjectKind.Worker` are gone: `SkillSubjectKind.Parse` (and the JSON converter) read the old `Worker` value, or the number `1`, as `Staff` (`0` is `User`), and migration 3 re-indexes old assignments and certificates as held by staff.
 
@@ -89,8 +91,10 @@ var qualified = await _assignmentService.HoldsAllAsync(SkillSubject.Staff(staffM
 | Contract | Key members |
 |---|---|
 | `ISkillManager`, `ICertificationManager` | `ICatalogManager<T>` plus `FindByNameAsync`, `GetEnabledAsync`, `SearchAsync(search, skip, take)` |
+| `IRequiredCertificationManager` | The same members, for required certifications |
+| `ICertificationComplianceService` | `CheckAsync(userId)`, `CheckAsync(userId, requirementId)`, `PageAsync(requirementId, state, skip, take)`, `ListCoveredUserIdsAsync`, `GetHoldingAsync(userId, certificationId)`, `GetHolderUserIdsAsync(record)`. See [Required certifications](#required-certifications) |
 | `ISkillAssignmentService` | `GetAssignmentsAsync(subject)`, `GetEffectiveAsync(subject, date)` (inside dates, skill enabled, required certificate valid that day, linked subjects included), `SetAsync`, `AssignAsync(subject, SkillAssignmentInput, actor)`, `RemoveAsync`, `FindHoldersAsync(skillId, minimumProficiency, date, kind)`, `HoldsAsync` |
-| `ICertificationRecordService` | `SaveAsync` (fills `ExpiresOn` from `IssuedOn` and `ValidityMonths`; refuses a valid hand-recorded record without its copy when the certification `RequiresDocument`), `VerifyAsync`, `RevokeAsync(id, actor, reason)` (keeps the reason, who and when in `Revoked*`, commits, then tells `ICertificationRecordObserver`s; a second revoke changes nothing), `DeleteAsync`, `GetForSubjectAsync`, `IsValidOnAsync`, `PageAsync` |
+| `ICertificationRecordService` | `SaveAsync` (fills `ExpiresOn` from `IssuedOn` and `ValidityMonths`; refuses a valid hand-recorded record without its private copy when the certification `RequiresDocument`), `VerifyAsync`, `RejectAsync(id, actor, reason)` (only a `Pending` one), `RevokeAsync(id, actor, reason)` (keeps the reason, who and when in `Revoked*`, commits, then tells `ICertificationRecordObserver`s; a second revoke changes nothing), `DeleteAsync`, `GetForSubjectAsync`, `IsValidOnAsync`, `PageAsync` |
 | `ICertificateIssuer` | `IssueAsync(CertificateIssueRequest)`, `RenewAsync(previousRecordId, request)`, `RevokeAsync(recordId, actor, reason)`, `FindByVerificationCodeAsync(code)`, `FindIssuedAsync(certificationId, source, sourceId)`. See [Issued Certificates](#issued-certificates). |
 
 ```csharp
@@ -110,6 +114,33 @@ if (!result.Succeeded)
 
 var holders = await _assignmentService.FindHoldersAsync(spanish.ItemId, minimumProficiency: 3, today, SkillSubjectKind.Staff);
 ```
+
+## Required certifications
+
+A `RequiredCertification` says that the users in some roles, a user audience, or both must hold a valid certificate, such as "every coach holds a safeguarding certificate". Edit them under **Content > Required certifications** (`ManageSkills`); **Who holds it** on a row lists the people with their standing.
+
+```csharp
+using CrestApps.OrchardCore.Skills.Services;
+
+var compliance = await _complianceService.CheckAsync(userId, cancellationToken);
+
+if (!compliance.IsCompliant)
+{
+    // Close the feature and say what is missing.
+    var missing = compliance.Missing.Select(standing => standing.Certification?.Name);
+}
+```
+
+- A standing's `State` is `Met`, `Expiring` (within `ExpiringDays`), `Due` (the due day hasn't passed) or `Missing`. Only `Missing` makes a person non-compliant. A person no requirement applies to is compliant.
+- With `DaysAfterCovered`, the day a person got the role or joined the audience is recorded when the requirement is saved and by the daily check.
+- A user audience a requirement uses can't be deleted. Learning's required learning can target a held certification (`orchardcore-learning`).
+
+## Certificates people add themselves
+
+- A signed-in person with `SubmitOwnCertificates` adds a certificate with its copy on **My certificates** (`/skills/certificates`, `SkillsConstants.MyCertificatesUrl`). It starts `Pending`.
+- **Content > Certificates to check** (`AssignSkills`) is the queue, with **Mark as checked** and **Reject** (needs a reason).
+- With Notifications on, the holder of every certificate gets `Skills.CertificateVerified`, `Skills.CertificateRejected`, `Skills.CertificateExpiring` and `Skills.CertificateExpired` notices.
+- The copy is a private attachment owned by `Skills.Certificate:{id}` (`CertificateDocuments.OwnerOf(id)`), served only to the holder and to people with `ViewSkills`. Recipes, deployment plans and AI tools can't set or carry it. Migration 5 moves old media library copies.
 
 ## Issued Certificates
 
@@ -147,8 +178,11 @@ The **Skills: Issued Certificates** feature prints and proves them: the `Certifi
 | Menu | Routes | Permission |
 |---|---|---|
 | **Content > Skills** | `Admin/skills`, `Admin/skills/edit/{id?}`, `Admin/skills/delete/{id}`; **Import** (`Admin/import/contents/Skills.Skill`) when Content Transfer is on | `ManageSkills` |
-| **Content > Certification Types** | `Admin/certifications`, `Admin/certifications/edit/{id?}`, `Admin/certifications/delete/{id}`; the editor is built with `IDisplayManager<Certification>` (`CertificationFields_Edit` card plus module cards) | `ManageSkills` |
+| **Content > Certification types** | `Admin/certifications`, `Admin/certifications/edit/{id?}`, `Admin/certifications/delete/{id}`; the editor is built with `IDisplayManager<Certification>` (`CertificationFields_Edit` card plus module cards) | `ManageSkills` |
 | **Content > Certificates** | `Admin/certificates` (filters include expiring in the next 60 days), `Admin/certificates/edit/{id?}`, `.../verify/{id}`, `.../revoke/{id}`, `.../delete/{id}`; an issued certificate has a **Certificate** (PDF) button and no edit or delete | `ViewSkills` to list; `AssignSkills` to add, verify, revoke |
+| **Content > Required certifications** | `Admin/required-certifications`, `Admin/required-certifications/compliance/{id}` | `ManageSkills`; `ViewSkills` for who holds it |
+| **Content > Certificates to check** | `Admin/certificates/queue`, `Admin/certificates/reject/{id}` | `AssignSkills` |
+| **My certificates** (site) | `/skills/certificates` | Any signed-in user; `SubmitOwnCertificates` to add |
 | User editor **Skills** section | `UserSkills_Edit` at `Content:12` | `AssignSkills` |
 | Staff editor **Skills** section (Staff module) | `StaffMemberSkills_Edit` | `AssignSkills` |
 
@@ -161,6 +195,7 @@ Skills also registers two user audience rules (`IUserAudienceRuleSource`, see `o
 | `ManageSkills` | Manage skills and certifications | none | Administrator |
 | `AssignSkills` | Assign skills and record certifications | `ManageSkills` | Administrator |
 | `ViewSkills` | View skills and certifications | `AssignSkills` | Administrator |
+| `SubmitOwnCertificates` | Add your own certificates for a check | none | Authenticated on a new site; grant it yourself on an existing one |
 
 With Contact Center on, a role with `ManageContactCenterSkills` (Manage Contact Center skills) may also manage and assign the shared skills (`ContactCenterSkillsAuthorizationHandler`).
 
@@ -171,10 +206,11 @@ The **Skills and certificates daily check** background task (schedule `5 * * * *
 1. A valid certificate reaching a reminder offset raises one reminder (only the nearest of the offsets already reached), once per expiry date; renewing it (a new expiry date) starts the reminders again. A certificate renewed by another record (`RenewedByRecordId`) gets no reminders and just expires.
 2. The day after `ExpiresOn`, `Status` becomes `Expired`.
 3. People whose assignment starts today or ended yesterday are passed to every `ISkillAssignmentHandler` with `EffectiveDatesOnly = true`.
+4. The day people came under each `DaysAfterCovered` required certification is recorded, and forgotten when they no longer do.
 
 ## Recipes and Deployment
 
-The `Skills` step (needs `OrchardCore.Recipes.Core`) imports, in order, `Certifications` and `Skills` (by `itemId`, else by name), then `Assignments` and `CertificationRecords`. Records use camelCase property names and enum names. `RequiredCertificationName` (PascalCase, on a skill), `certificationName` (on a certificate) and `skillName` (on an assignment) name records so a recipe imports on another site.
+The `Skills` step (needs `OrchardCore.Recipes.Core`) imports, in order, `Certifications`, `RequiredCertifications` and `Skills` (by `itemId`, else by name), then `Assignments` and `CertificationRecords`. Records use camelCase property names and enum names. `RequiredCertificationName` (PascalCase, on a skill), `certificationName` (on a certificate or a required certification) and `skillName` (on an assignment) name records so a recipe imports on another site.
 
 ```json
 {
@@ -184,6 +220,9 @@ The `Skills` step (needs `OrchardCore.Recipes.Core`) imports, in order, `Certifi
       "Certifications": [
         { "name": "Gas safety", "issuer": "Gas Board", "validityMonths": 12, "reminderDays": [ 60, 30, 7 ], "requiresDocument": true }
       ],
+      "RequiredCertifications": [
+        { "name": "Engineers hold gas safety", "certificationName": "Gas safety", "roles": [ "Engineer" ], "dueRule": "DaysAfterCovered", "dueDays": 30, "expiringDays": 30 }
+      ],
       "Skills": [
         { "name": "Spanish", "category": "Languages" },
         { "name": "Boiler servicing", "category": "Heating", "RequiredCertificationName": "Gas safety" }
@@ -192,7 +231,7 @@ The `Skills` step (needs `OrchardCore.Recipes.Core`) imports, in order, `Certifi
         { "subjectKind": "User", "subjectId": "4x2kf6wqmq7a9y3p0v1d8hn5bt", "skillName": "Spanish", "proficiency": 4, "effectiveFrom": "2026-12-01" }
       ],
       "CertificationRecords": [
-        { "subjectKind": "User", "subjectId": "4x2kf6wqmq7a9y3p0v1d8hn5bt", "subjectName": "John Smith", "certificationName": "Gas safety", "number": "GS-1042", "issuedOn": "2026-03-15", "status": "Valid" }
+        { "subjectKind": "User", "subjectId": "4x2kf6wqmq7a9y3p0v1d8hn5bt", "subjectName": "John Smith", "certificationName": "Gas safety", "number": "GS-1042", "issuedOn": "2026-03-15", "status": "Pending" }
       ]
     }
   ]
@@ -202,7 +241,7 @@ The `Skills` step (needs `OrchardCore.Recipes.Core`) imports, in order, `Certifi
 - `subjectKind` is `User` or `Staff` (an old `Worker` is read as `Staff`).
 - A certification also takes `generateNumbers`, `numberPrefix` and `certificateTemplateId`; a certificate takes `source`, `sourceId`, `evidence`, `verificationCode`, `previousRecordId`, `renewedByRecordId`, `revokedReason`, `revokedBy` and `revokedUtc` (see [references/issued-certificates.md](references/issued-certificates.md)).
 - An assignment needs a `subjectId` and a skill that exists (`skillId` or `skillName`); `proficiency` defaults to 3. Refusals are reported as recipe errors.
-- The **Skills and certifications** deployment step (category **Workforce**) exports every certification and skill, and optionally `IncludeAssignments` and `IncludeCertificationRecords` (up to 50,000 certificates, without reminder bookkeeping).
+- The **Skills and certifications** deployment step (category **Workforce**) exports every certification, required certification and skill, and optionally `IncludeAssignments` and `IncludeCertificationRecords` (up to 50,000 certificates, without reminder bookkeeping). A certificate whose certification needs a copy can't be imported as `Valid`, since the copy stays on the site.
 
 ## Workflow Activities
 
@@ -210,12 +249,12 @@ With `OrchardCore.Workflows` on (category **Skills**). Events start after the ch
 
 | Activity | Display name | Input |
 |---|---|---|
-| `CertificationExpiringEvent` | Certificate Expiring | `CertificationRecordId`, `CertificationId`, `CertificationName`, `SubjectKind`, `SubjectId`, `SubjectName`, `Number`, `ExpiresOn`, `DaysBefore` |
-| `CertificationExpiredEvent` | Certificate Expired | same, without `DaysBefore` |
-| `CertificateIssuedEvent` | Certificate Issued | the certificate fields plus `IssuedOn`, `Source`, `SourceId`, `Actor` |
-| `CertificateRenewedEvent` | Certificate Renewed | same, plus `PreviousRecordId` |
-| `CertificateRevokedEvent` | Certificate Revoked | same, plus `Reason` |
-| `SkillsChangedEvent` | Skills Changed | `SubjectKind`, `SubjectId`, `SkillIds`, `ChangedSkillIds`, `RemovedSkillIds`, `EffectiveDatesOnly`, `Actor` |
+| `CertificationExpiringEvent` | Certificate expiring | `CertificationRecordId`, `CertificationId`, `CertificationName`, `SubjectKind`, `SubjectId`, `SubjectName`, `Number`, `ExpiresOn`, `DaysBefore` |
+| `CertificationExpiredEvent` | Certificate expired | same, without `DaysBefore` |
+| `CertificateIssuedEvent` | Certificate issued | the certificate fields plus `IssuedOn`, `Source`, `SourceId`, `Actor` |
+| `CertificateRenewedEvent` | Certificate renewed | same, plus `PreviousRecordId` |
+| `CertificateRevokedEvent` | Certificate revoked | same, plus `Reason` |
+| `SkillsChangedEvent` | Skills changed | `SubjectKind`, `SubjectId`, `SkillIds`, `ChangedSkillIds`, `RemovedSkillIds`, `EffectiveDatesOnly`, `Actor` |
 | `AssignSkillTask` (task) | Assign Skill | Properties `SubjectKind` (default `User`), `SubjectId`, `Skill` (name or id), `Proficiency` (default `3`; `0` removes), all expressions. Outcomes `Done`, `Failed`. |
 
 ## Extension Points
@@ -224,8 +263,9 @@ With `OrchardCore.Workflows` on (category **Skills**). Events start after the ch
 |---|---|
 | `ISkillAssignmentHandler` | `AssignmentsChangedAsync(SkillAssignmentsChangedContext)` runs in the request, before the session commits, and from the daily check (`EffectiveDatesOnly`). Keep a copy of a person's skills in step. |
 | `ICertificationExpiryObserver` | `ExpiringAsync(record, certification, daysBefore)` and `ExpiredAsync(record, certification)` from the daily check. A failing observer is logged and the check goes on. |
-| `ICertificationRecordObserver` | `IssuedAsync`, `RenewedAsync`, `RevokedAsync(CertificationRecordContext)` after the commit; default no-op members, so implement only what you need. |
+| `ICertificationRecordObserver` | `IssuedAsync`, `RenewedAsync`, `RevokedAsync`, `VerifiedAsync`, `RejectedAsync(CertificationRecordContext)` after the commit; default no-op members, so implement only what you need. |
 | `ISkillSubjectLinkProvider` | `GetLinkedSubjectsAsync(subject)` tells Skills which subjects are the same person; the higher proficiency counts. Staff (`StaffSkillSubjectLinkProvider`) links a staff member and their user. |
+| `ISkillSubjectProvider` | Name the people of a subject kind (`GetNamesAsync`) and say who may change their skills (`CanManageAsync`), which the AI tools ask. |
 | `ICatalogEntryHandler<Skill>`, `ICatalogEntryHandler<Certification>` | React to catalog changes. |
 | `SkillSubjectSkillsDisplayDriverBase<TModel>` | Add a Skills section (one proficiency choice per enabled skill) to any editor built with `IDisplayManager<TModel>`. |
 
@@ -299,14 +339,18 @@ Skills are matched by name in any case: a new name adds a skill; a known one in 
 - The Contact Center Agents feature depends on Skills. With Work Distribution (Queues) on, `IContactCenterSkillStore` reads and writes the shared catalog; Contact Center-only skills are copied in once with the same ids (a name the catalog already has is skipped).
 - Skills are edited on `Admin/skills`; the old `Admin/contact-center/skills` addresses redirect there.
 - An agent's routing proficiencies (`AgentProfile.SkillProficiencies`, keyed by skill name) and the user's assignments stay in step both ways. Changes are written after the agent's save commits, in their own scope, so a broken catalog never cancels an agent state change; a failed sync is logged and retried at the next save.
-- The **Contact Center shared skills backfill** background task pushes agents saved before Skills was on, 100 every five minutes. See `orchardcore-contact-center`.
+- The **Contact center shared skills backfill** background task pushes agents saved before Skills was on, 100 every five minutes. See `orchardcore-contact-center`.
+
+## AI tools
+
+With `CrestApps.OrchardCore.AI.Agent` on, the module registers the **Skills agent** (`skills-agent`) and twelve tools for the catalog, assignments and certificates. See [references/ai-tools.md](references/ai-tools.md).
 
 ## Gotchas
 
 | Symptom | Check |
 |---|---|
 | A held skill doesn't count | It is outside its dates, the skill is disabled, or its required certificate isn't `Valid` that day. |
-| Valid certificate refused | The certification `RequiresDocument`; set `DocumentPath`. |
+| Valid certificate refused | The certification `RequiresDocument`; attach the copy on the certificate's editor. A file of another record doesn't count. |
 | Skills section missing in an editor | The user lacks `AssignSkills`, no enabled skill exists, or the subject is empty (new record without an id). |
 | Recipe assignment skipped | `skillName` doesn't match, or `subjectId` is empty. |
 | `RequiredCertificationName` ignored | It is read with that exact PascalCase name. |
@@ -317,4 +361,4 @@ Skills are matched by name in any case: a new name adds a skill; a known one in 
 | Old `Worker` assignments missing after the upgrade | Migration 3 re-indexes them as `Staff` in a deferred task; a failure is logged and each record is re-indexed when next saved. |
 | **Import** button missing on Content > Skills | Enable CrestApps Content Transfer. |
 
-Related skills: `orchardcore-staff`, `orchardcore-workforce`, `orchardcore-contact-center`, `orchardcore-dispatch`, `orchardcore-work-orders`, `orchardcore-teams`, `orchardcore-crestapps-users`, `orchardcore-content-transfer`, `orchardcore-reports`, `orchardcore-webhooks`, `orchardcore-learning-certifications` (certificates and competencies earned through Learning courses).
+Related skills: `orchardcore-staff`, `orchardcore-workforce`, `orchardcore-contact-center`, `orchardcore-dispatch`, `orchardcore-work-orders`, `orchardcore-teams`, `orchardcore-crestapps-users`, `orchardcore-content-transfer`, `orchardcore-reports`, `orchardcore-webhooks`, `orchardcore-attachments`, `orchardcore-waivers`, `orchardcore-learning-certifications` (certificates and competencies earned through Learning courses).

@@ -33,6 +33,143 @@
                 ],
                 "description": "The person\u0027s name."
               },
+              "Phone": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The phone number, in E.164 form."
+              },
+              "Address": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "description": "The postal address.",
+                "properties": {
+                  "Name": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "The person or attention line the address is addressed to."
+                  },
+                  "Company": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "The company, when the address belongs to a business."
+                  },
+                  "AddressLine1": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "The first street line: street number and name, or PO box."
+                  },
+                  "AddressLine2": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "The second street line, such as an apartment, suite or building."
+                  },
+                  "DependentLocality": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "The part of the city, for the countries whose post uses one."
+                  },
+                  "City": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "The city."
+                  },
+                  "SortingCode": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "The sorting code a few countries add after the city, such as the French CEDEX."
+                  },
+                  "Region": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "The state, province or region, by its code when the country has a list of them, such as CA."
+                  },
+                  "PostalCode": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "The postal or ZIP code."
+                  },
+                  "Country": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "The ISO 3166-1 alpha-2 country code, such as US."
+                  },
+                  "County": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "The county, by name or code."
+                  },
+                  "District": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "The special or tax district."
+                  },
+                  "Phone": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "The phone number for deliveries."
+                  },
+                  "Latitude": {
+                    "type": [
+                      "null",
+                      "number"
+                    ],
+                    "description": "The latitude, when the address was geocoded or pinned on a map."
+                  },
+                  "Longitude": {
+                    "type": [
+                      "null",
+                      "number"
+                    ],
+                    "description": "The longitude, when the address was geocoded or pinned on a map."
+                  },
+                  "GeocodedUtc": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "When the address was geocoded, in UTC.",
+                    "format": "date-time"
+                  },
+                  "GeocodeSource": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "Where the coordinates came from: a geocoding provider\u0027s name, or Manual."
+                  }
+                },
+                "additionalProperties": true
+              },
               "Email": {
                 "type": "string",
                 "format": "email",
@@ -70,6 +207,20 @@
             "maxLength": 64,
             "description": "The name of where the member first signed up, such as footer or blog."
           },
+          "SourceId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The id of the thing the member was added through, such as the sign-up widget\u0027s content item id."
+          },
+          "UserId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The id of the user who signed up while signed in, when there was one."
+          },
           "EmailVerifiedUtc": {
             "type": [
               "null",
@@ -99,6 +250,33 @@
             "format": "date-time",
             "description": "When the member\u0027s state last changed, in UTC."
           },
+          "UnsubscribeReason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why the member left, when they said or the provider told."
+          },
+          "Fields": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The member\u0027s profile fields that other features fill, by name, such as a welcome code."
+          },
+          "Tags": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The member\u0027s own tags, such as where an import came from."
+          },
           "Consent": {
             "type": [
               "null",
@@ -111,6 +289,10 @@
                   "string"
                 ],
                 "description": "The consent text the person agreed to."
+              },
+              "TextVersion": {
+                "type": "integer",
+                "description": "The version of the list\u0027s consent text the person agreed to."
               },
               "Form": {
                 "type": [
@@ -129,7 +311,92 @@
                   "null",
                   "string"
                 ],
-                "description": "The address the request came from."
+                "description": "The address the request came from, as an earlier version kept it. New evidence uses \u0027SignUpAddress\u0027."
+              },
+              "SignUpAddress": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "description": "The address the sign-up request came from.",
+                "properties": {
+                  "Mode": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ],
+                    "description": "How the address is kept, such as Hashed."
+                  },
+                  "Value": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "The address, as the mode keeps it."
+                  }
+                },
+                "additionalProperties": true
+              },
+              "SignUpUserAgent": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The browser of the sign-up request."
+              },
+              "AddedByUserId": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The id of the user who added the person, having confirmed that they hold the person\u0027s consent."
+              },
+              "ConfirmationSentUtc": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "When the last confirmation e-mail of the sign-up was sent, in UTC.",
+                "format": "date-time"
+              },
+              "ConfirmedUtc": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "When the person confirmed the address, in UTC.",
+                "format": "date-time"
+              },
+              "ConfirmedAddress": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "description": "The address the confirming request came from.",
+                "properties": {
+                  "Mode": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ],
+                    "description": "How the address is kept, such as Hashed."
+                  },
+                  "Value": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "The address, as the mode keeps it."
+                  }
+                },
+                "additionalProperties": true
+              },
+              "ConfirmedUserAgent": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The browser of the confirming request."
               }
             },
             "additionalProperties": true,

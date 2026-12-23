@@ -19,6 +19,8 @@ public class StaffUniformViewModel
 
 internal sealed class StaffUniformDisplayDriver : DisplayDriver<StaffMember>
 {
+    private static readonly LocalizationSource _uniformSource = LocalizationSource.Create<StaffUniformDisplayDriver>("Uniform");
+
     internal readonly IStringLocalizer S;
 
     public StaffUniformDisplayDriver(IStringLocalizer<StaffUniformDisplayDriver> stringLocalizer)
@@ -31,7 +33,7 @@ internal sealed class StaffUniformDisplayDriver : DisplayDriver<StaffMember>
         return Initialize<StaffUniformViewModel>("StaffUniform_Edit", model =>
         {
             model.Size = staff.TryGet<StaffUniform>(out var uniform) ? uniform.Size : null;
-        }).Location(l => l.Zone("Content", "20").Card(S["Uniform"], "90"));
+        }).Location(l => l.Zone("Content", "20").Card(_uniformSource, "90"));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(StaffMember staff, UpdateEditorContext context)
@@ -53,25 +55,7 @@ internal sealed class StaffUniformDisplayDriver : DisplayDriver<StaffMember>
 // Startup: services.AddDisplayDriver<StaffMember, StaffUniformDisplayDriver>();
 ```
 
-Built-in cards (card title and position): `StaffMemberPerson_Edit` (**Person**, 10), `StaffMemberEmployment_Edit` (**Employment**, 20), `StaffMemberPlace_Edit` (**Place of Work**, 30, only when shown, see below), `StaffTeams_Edit` (Teams, **Teams**, 30), `StaffMemberSkills_Edit` (Skills, **Skills**, 40), `WorkforceStaffFields_Edit` (Workforce, **Workforce Shifts**, 45), `StaffMemberCapabilities_Edit` (**Capabilities**, 50), `StaffMemberPay_Edit` (Compensation, **Pay**, 60), `StaffMemberBadge_Edit` (Badges, **Badge**, 80), `PhoneStaff_Edit` (Telephony, **Phone**, 9) and `AgentStaff_Edit` (Contact Center, **Contact Center**, 8). Give your card its own title and position.
-
-### Show optional fields your module needs
-
-**Place of Work** and the scheduling fields (seniority date, contracted hours a week) stay hidden until a module that reads them asks, the site turns the place on (**Settings > Staff > Show where each person works**), or the person already has a value. Ask in your startup:
-
-```csharp
-[RequireFeatures(StaffConstants.Features.Staff)]
-public sealed class DeliveryStaffEditorStartup : StartupBase
-{
-    public override void ConfigureServices(IServiceCollection services)
-    {
-        // Drivers start the day from their home base.
-        services.Configure<StaffEditorOptions>(options => options.ShowPlaceOfWork = true);
-    }
-}
-```
-
-`StaffEditorOptions` (`CrestApps.OrchardCore.Staff.Models`) also has `ShowSchedulingFields` and `ShowRatesByKindOfWork`. A field that wasn't shown is never cleared on save.
+Built-in cards (card title and position): `StaffMemberPerson_Edit` (**Person**, 10), `StaffMemberEmployment_Edit` (**Employment**, 20), `StaffMemberPlace_Edit` (**Place of work**, 30, shown only when the site setting or a module asks for it, or the person has one), `StaffTeams_Edit` (Teams, **Teams**, 30), `StaffMemberSkills_Edit` (Skills, **Skills**, 40), `WorkforceStaffFields_Edit` (Workforce, **Workforce shifts**, 45), `StaffMemberCapabilities_Edit` (**Capabilities**, 50), `StaffMemberPay_Edit` (Compensation, **Pay**, 60), `StaffMemberBadge_Edit` (Badges, **Badge**, 80), `PhoneStaff_Edit` (Telephony, **Phone**, 9) and `AgentStaff_Edit` (Contact Center, **Contact center**, 8). Give your card its own title and position.
 
 ## Add a Section to the Staff Profile
 

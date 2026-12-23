@@ -44,9 +44,9 @@ You are an Orchard Core expert. Generate accurate guidance and extension code fo
 | Audience | `AudienceSource`, `PageSize` (50) | Name of an `IOutreachAudienceSource`; required. |
 | Sending | `Sender`, `Channel`, `SenderAddress`, `ActorId` | Name of an `IOutreachChannelSender`; required. |
 | Content | `Template` (`Subject`, `Body`, `IsHtml`), `Renderer` | Empty `Renderer` means `Text` (the template as it is). |
-| Consent | `ConsentChannel`, `ConsentContactKind` | Such as `ConsentChannels.Email` or `SMS`, and `ConsentContactKinds.Customer` or `Contact`. |
+| Consent | `ConsentChannel`, `ConsentContactKind`, `ConsentPurpose` | Such as `ConsentChannels.Email` or `SMS`, `ConsentContactKinds.Customer` or `Contact`, and why the run contacts them (`ConsentPurposes.Marketing`, or empty for every purpose). |
 | Quiet hours | `SendingHoursScheduleId` | A Business Hours schedule, used only when the sender observes quiet hours. |
-| Progress | `Status` (`Queued`, `Running`, `Completed`, `Canceled`, `Failed`), `Cursor`, `BatchesCompleted`, `Sent`, `Skipped`, `Failed`, `LastError`, `CreatedUtc`, `StartedUtc`, `CompletedUtc` | Kept by the engine; `IsFinished` for the last three statuses. |
+| Progress | `Status` (`Queued`, `Running`, `Completed`, `Canceled`, `Failed`), `Cursor`, `BatchesCompleted`, `Sent`, `Queued`, `Skipped`, `Failed`, `LastError`, `CreatedUtc`, `StartedUtc`, `CompletedUtc` | Kept by the engine; `IsFinished` for the last three statuses. |
 
 - `StartAsync` stores the run and enqueues its first batch **in the caller's session**, so starting is atomic with the change that asked for it (the outbox pattern). A run may start with a `Cursor` and counters to carry over earlier progress.
 - `FindRunAsync(runId)` reads a run. `CancelAsync(runId)` marks it `Canceled`; queued batches then complete without sending. Cancelling does not notify observers, so update your own record yourself.
@@ -65,21 +65,22 @@ Each page is an `OutreachBatch` (`RunId`, `Sequence`, `Cursor`, `NextCursor`, `P
 | Outcome | Effect |
 |---|---|
 | `OutreachSendResult.Success()` | Counted as sent. |
+| `OutreachSendResult.Queued()` | The channel accepted it and sends it later, as an email address at its limit does. Counted in `Sent` and in `Queued`; the channel reports what became of it. |
 | `OutreachSendResult.Failure(error)` | Counted as failed; the run carries on. |
 | Sender, source or renderer throws | Batch retried with back-off of 1 minute doubling to 30 minutes; after 5 failed attempts it is dead-lettered and the run fails with `LastError`. |
 
 ## Consent and Opt-outs
 
-`ConsentOutreachRecipientPolicy` (registered by the engine) asks the first `IConsentService` with `ConsentQuery { Channel = run.ConsentChannel, Address, ContactKind = run.ConsentContactKind, ContactId = recipient.ContactId }` just before each send, and skips with `OptedOut` when `HasOptedOut`. An opt-out recorded after the run started still stops the message. No check is made when the run has no `ConsentChannel` or no feature registers the consent service. `OutreachConstants.SkipReasons` has `NoAddress`, `OptedOut` and `NoConsent`.
+`ConsentOutreachRecipientPolicy` (registered by the engine) asks the first `IConsentService` with `ConsentQuery { Channel = run.ConsentChannel, Address, ContactKind = run.ConsentContactKind, ContactId = recipient.ContactId, Purpose = run.ConsentPurpose }` just before each send, and skips with `OptedOut` when `HasOptedOut`. With a purpose, an address that opted out of that purpose is skipped too; without one, only an opt-out of every purpose counts (see `orchardcore-consent`). An opt-out recorded after the run started still stops the message. No check is made when the run has no `ConsentChannel` or no feature registers the consent service. `OutreachConstants.SkipReasons` has `NoAddress`, `OptedOut` and `NoConsent`.
 
 ## Built-in Runs
 
 | Record | `AudienceSource` | `Sender` | `Renderer` | Consent | Record fields |
 |---|---|---|---|---|---|
 | Messaging broadcast | `MessagingBroadcastRecipients` (the broadcast's list, by position, first place of a number only) | `Messaging` (a 1:1 thread per recipient; observes quiet hours when the channel's capabilities say so) | `Text` | Broadcast's channel, `Contact` | `SentCount`, `FailedCount`, `SkippedCount`, `OutreachRunId` |
-| Marketing campaign | `MarketingSegment` (segment customers by document id; customers not accepting marketing are skipped), or `MailingList` (`MailingListsConstants.OutreachAudienceSource`) when the campaign's audience is a mailing list | `Messaging` on the `Email` channel (bulk mail through the Email Messaging Channel, with its sending limits, suppression list and one-click unsubscribe headers) | `MarketingCampaign` (Liquid with the e-mail preferences unsubscribe link) | `Email` with `ConsentPurpose = Marketing`; contact kind `Customer` for a segment, none for a list (checked by address) | `Sent`, `Queued`, `Skipped`, `Failed`, `Cursor`, `OutreachRunId` |
+| Marketing campaign | `MarketingSegment` (segment customers by document id; customers not accepting marketing are skipped), or `MailingList` (a list's subscribed members) | `Messaging`, on the `Email` channel | `MarketingCampaign` (Liquid with the unsubscribe link; `IsHtml`, `TextBody`, `UnsubscribeUrl`) | `Email`, `Customer`, purpose `Marketing` | `Sent`, `Queued`, `Skipped`, `Failed`, `Cursor`, `OutreachRunId` |
 
-Marketing depends on Outreach, the Email Messaging Channel, E-mail Preferences (`CrestApps.OrchardCore.Consent`), Liquid and Resources, so a campaign cannot be queued on a site without the e-mail channel. An address that chose "stop all marketing" on the e-mail preferences page is skipped even when its customer record still accepts marketing. Broadcasts and campaigns keep their admin screens; their recipe steps reset `OutreachRunId` and counters on import. See `orchardcore-omnichannel-messaging` and `orchardcore-marketing`.
+Marketing depends on the Email Messaging Channel and sends through the `Messaging` sender, so the sending address's limits, suppression list and one-click unsubscribe apply. The plain `Email` sender remains for your own runs. A broadcast can also go to an audience such as a mailing list. Broadcasts and campaigns keep their admin screens; their recipe steps reset `OutreachRunId` and counters on import. See `orchardcore-omnichannel-messaging` and `orchardcore-marketing`.
 
 ## Extension Points
 
@@ -87,8 +88,9 @@ Marketing depends on Outreach, the Email Messaging Channel, E-mail Preferences (
 |---|---|---|
 | `IOutreachAudienceSource` | `AddOutreachAudienceSource<T>()` | `Name`; `GetPageAsync(run, cursor, pageSize)` returns `OutreachAudiencePage` (`Recipients`, `NextCursor`, `null` on the last page). Give each `OutreachRecipient` (`Key`, `Address`, `ContactId`, `DisplayName`, `SkipReason`) a key stable within the run. |
 | `IOutreachChannelSender` | `AddOutreachChannelSender<T>()` | `Name`, `ObservesQuietHours(run)`, `SendAsync(run, recipient, content)`. Return `Failure` for a permanent refusal; throw for a transient error. |
-| `IOutreachTemplateRenderer` | `AddOutreachTemplateRenderer<T>()` | `Name`, `RenderAsync(run, recipient)` returns `OutreachContent`. |
+| `IOutreachTemplateRenderer` | `AddOutreachTemplateRenderer<T>()` | `Name`, `RenderAsync(run, recipient)` returns `OutreachContent`. For HTML set `IsHtml`, `TextBody` and your own `UnsubscribeUrl`, which goes in the one-click headers. |
 | `IOutreachRecipientPolicy` | `AddOutreachRecipientPolicy<T>()` | `GetSkipReasonAsync(run, recipient)` returns a reason or `null`. Consent is already covered. |
+| `IOutreachAudienceProvider` | `AddOutreachAudienceProvider<T>()` | Named audiences people pick in a campaign or a broadcast, such as mailing lists: `Name`, `DisplayName`, `Supports(channel)`, `ListAsync()`, `FindAsync(id)`, `CanSendAsync(user)` and `ConfigureAsync(run, id)`, which points the run at the audience. |
 | `IOutreachRunObserver` | `AddOutreachRunObserver<T>()` | `RunUpdatedAsync(run)` copies status and counters onto your record; runs inside the batch transaction and must not commit. |
 
 The helpers are in the `Microsoft.Extensions.DependencyInjection` namespace and use `TryAddEnumerable`, so registering twice is harmless.

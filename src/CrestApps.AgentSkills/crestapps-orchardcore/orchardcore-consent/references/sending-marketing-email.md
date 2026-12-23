@@ -1,8 +1,91 @@
-# Sending Marketing E-mail With Its Own Unsubscribe Scope
+# Sending Marketing E-mail
 
-A module that e-mails people about its own records (here, webinar series) adds a scope kind, so a link stops only that series, and a preference source, so the series show under **Your Subscriptions** on the e-mail preferences page. `IWebinarSeriesStore` stands for your own store.
+## A Few Sends From Your Module
 
-## Scope Handler and Preference Source
+```csharp
+using System.Text.Encodings.Web;
+using CrestApps.OrchardCore.Consent;
+using CrestApps.OrchardCore.Consent.Unsubscribe;
+using OrchardCore.Email;
+
+namespace MyCompany.OrchardCore.Webinars;
+
+public sealed class WebinarAnnouncementSender
+{
+    private readonly IConsentService _consentService;
+    private readonly IUnsubscribeLinks _unsubscribeLinks;
+    private readonly IEmailService _emailService;
+
+    public WebinarAnnouncementSender(IConsentService consentService, IUnsubscribeLinks unsubscribeLinks, IEmailService emailService)
+    {
+        _consentService = consentService;
+        _unsubscribeLinks = unsubscribeLinks;
+        _emailService = emailService;
+    }
+
+    public async Task<bool> SendAsync(string email, string subject, string html, CancellationToken cancellationToken = default)
+    {
+        // Honor "stop all marketing" and every-purpose opt-outs of the address.
+        var consent = await _consentService.GetAsync(new ConsentQuery
+        {
+            Channel = ConsentChannels.Email,
+            Address = email,
+            Purpose = ConsentPurposes.Marketing,
+        }, cancellationToken);
+
+        // A source that couldn't answer makes the status unknown; don't market to it.
+        if (consent.HasOptedOut || consent.IsUnknown)
+        {
+            return false;
+        }
+
+        // Null without a base URL: never send marketing without a working link.
+        var unsubscribeUrl = await _unsubscribeLinks.CreateUrlAsync(email, UnsubscribeScope.AllMarketing, cancellationToken);
+
+        if (unsubscribeUrl is null)
+        {
+            return false;
+        }
+
+        var link = HtmlEncoder.Default.Encode(unsubscribeUrl);
+        var result = await _emailService.SendAsync(new MailMessage
+        {
+            To = email,
+            Subject = subject,
+            HtmlBody = $"{html}<p><a href=\"{link}\">Unsubscribe or change your e-mail preferences</a></p>",
+        }, cancellationToken: cancellationToken);
+
+        return result.Succeeded;
+    }
+}
+```
+
+This suits a few sends. Orchard Core's `MailMessage` can't carry `List-Unsubscribe` headers, so bulk mail goes through the Outreach engine with the Email Messaging Channel's `Messaging` sender (see [Bulk Sends Through Outreach](#bulk-sends-through-outreach)), which adds the one-click headers from an address with its own SMTP server.
+
+Declare the dependency so the page and the links exist:
+
+```csharp
+using CrestApps.OrchardCore.Consent;
+using OrchardCore.Modules.Manifest;
+
+[assembly: Module(Name = "Webinars", Author = "My Company", Version = "1.0.0")]
+
+[assembly: Feature(
+    Id = "MyCompany.OrchardCore.Webinars",
+    Name = "Webinars",
+    Dependencies =
+    [
+        ConsentConstants.Features.Consent,
+        "OrchardCore.Email",
+    ]
+)]
+```
+
+## A Scope of Your Own
+
+A module that e-mails people about its own records (here, webinar series) adds a scope kind, so a link stops only that series, and a preference source, so the series show under **Your subscriptions** on the e-mail preferences page. `IWebinarSeriesStore` stands for your own store.
+
+### Scope Handler and Preference Source
 
 ```csharp
 using CrestApps.OrchardCore.Consent.Unsubscribe;
@@ -87,7 +170,7 @@ public sealed class WebinarEmailPreferenceSource : IEmailPreferenceSource
 
 The page asks only the source that listed a choice to change it, and only when its switch changed. `EmailPreferenceChoice` also has `Description` and `AwaitsConfirmation` (shown as waiting for the person's confirmation).
 
-## Registration
+### Registration
 
 ```csharp
 using Microsoft.Extensions.DependencyInjection;
@@ -117,7 +200,7 @@ var unsubscribeUrl = await _unsubscribeLinks.CreateUrlAsync(
     cancellationToken);
 ```
 
-The page then shows **Unsubscribe** (this series) and **Stop All Marketing E-mail**.
+The page then shows **Unsubscribe** (this series) and **Stop all marketing e-mail**.
 
 ## Bulk Sends Through Outreach
 
@@ -125,7 +208,7 @@ For more than a handful of recipients, send through the Outreach engine (`orchar
 
 ## Override the Page in a Theme
 
-Place `Views/CrestApps.OrchardCore.Consent/EmailPreferences/Index.cshtml` in the theme. The theme's `_ViewImports.cshtml` needs the MVC tag helpers. `GET` must stay read-only.
+The page is the MVC view `EmailPreferences/Index` of the module. Override it in a theme at `Views/CrestApps.OrchardCore.Consent/EmailPreferences/Index.cshtml` with `@model CrestApps.OrchardCore.Consent.ViewModels.EmailPreferencesViewModel` (`Token`, `IsValid`, `Email`, `ScopeTitle`, `IsAllMarketing`, `CanUnsubscribeScope`, `ScopeStopsAllMarketing`, `Unsubscribed`, `StoppedAllMarketing`, `Choices`, `Saved`, `ConfirmationsSent`, `Refused`). Post the buttons to the route names `ConsentEmailPreferencesUpdate` and `ConsentEmailPreferencesSave` with `asp-route-token`, keep the form tag helpers (they add the antiforgery token), and keep the page changing nothing on `GET`. The controller's route-name constants are internal, so a theme writes the names as strings. The theme's `_ViewImports.cshtml` needs the MVC tag helpers.
 
 ```cshtml
 @model CrestApps.OrchardCore.Consent.ViewModels.EmailPreferencesViewModel
@@ -157,7 +240,7 @@ Place `Views/CrestApps.OrchardCore.Consent/EmailPreferences/Index.cshtml` in the
             }
             @if (!Model.CanUnsubscribeScope || !Model.ScopeStopsAllMarketing)
             {
-                <button type="submit" name="stopAll" value="true" class="btn btn-outline-secondary">@T["Stop All Marketing E-mail"]</button>
+                <button type="submit" name="stopAll" value="true" class="btn btn-outline-secondary">@T["Stop all marketing e-mail"]</button>
             }
         </form>
     }
@@ -165,7 +248,7 @@ Place `Views/CrestApps.OrchardCore.Consent/EmailPreferences/Index.cshtml` in the
     @if (Model.IsValid && Model.Choices.Count > 0)
     {
         <form asp-route="ConsentEmailPreferencesSave" asp-route-token="@Model.Token" method="post" class="mt-5">
-            <h2 class="h5">@T["Your Subscriptions"]</h2>
+            <h2 class="h5">@T["Your subscriptions"]</h2>
             @foreach (var choice in Model.Choices)
             {
                 <div class="form-check form-switch">
@@ -173,7 +256,7 @@ Place `Views/CrestApps.OrchardCore.Consent/EmailPreferences/Index.cshtml` in the
                     <label class="form-check-label" for="pref-@choice.Key">@choice.Title</label>
                 </div>
             }
-            <button type="submit" class="btn btn-primary mt-3">@T["Save Preferences"]</button>
+            <button type="submit" class="btn btn-primary mt-3">@T["Save preferences"]</button>
         </form>
     }
 </section>

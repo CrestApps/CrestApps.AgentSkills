@@ -79,9 +79,13 @@ using CrestApps.OrchardCore.Taxation.Models;
 using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
+using OrchardCore.Localization;
 
 internal sealed class PaidFromDisplayDriver : DisplayDriver<TaxReturnPaymentEntry>
 {
+    // Joins the form's Payment card: a card is identified by the text of its source.
+    private static readonly LocalizationSource _paymentSource = LocalizationSource.Create<PaidFromDisplayDriver>("Payment");
+
     internal readonly IStringLocalizer S;
 
     public PaidFromDisplayDriver(IStringLocalizer<PaidFromDisplayDriver> stringLocalizer)
@@ -92,7 +96,7 @@ internal sealed class PaidFromDisplayDriver : DisplayDriver<TaxReturnPaymentEntr
     public override IDisplayResult Edit(TaxReturnPaymentEntry entry, BuildEditorContext context)
         => entry.Return?.JurisdictionId == "us-mi"
             ? Initialize<PaidFromViewModel>("TaxReturnPaymentEntryPaidFrom_Edit", model => model.AccountId = entry.Payment.Properties.GetValueOrDefault("PaidFrom") as string)
-                .Location(l => l.Zone("Content", "5").Card(S["Payment"], "10"))
+                .Location(l => l.Zone("Content", "5").Card(_paymentSource, "10"))
             : null;
 
     public override async Task<IDisplayResult> UpdateAsync(TaxReturnPaymentEntry entry, UpdateEditorContext context)

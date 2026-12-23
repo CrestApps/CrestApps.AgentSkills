@@ -1,6 +1,6 @@
 ---
 name: orchardcore-ai-chat
-description: Skill for Orchard Core AI Chat (CrestApps AI Chat module). Covers the AI Chat and AI Chat Admin Widget features, chat profiles on the admin menu, chat session and history pages, Invoke Profile, the frontend AIChat widget with AIProfilePart, chat modes with ChatModeProfileSettings, session uploads and citations, AG-UI tool cards and tool approvals, the admin widget's Display style (Floating or Offcanvas) and page context with IAIChatPageContextProvider and SendPageContext, the AG-UI endpoint, PromptSecurityOptions rate-limit tiers, AIVisitorIdentityOptions cookies and keyed remote-address hashing, AIChatHub methods, and upgrading from deployment purposes and ChatMode.Realtime. Use it for Orchard Core AI Chat, chat profiles and widgets, the admin chat widget, anonymous visitors, chat rate limits, or prompt security. Strong matches include AIChatHub, AG-UI, RequireApproval, IAIChatPageContextProvider, AIChatProfileSettings, AIChatAdminWidgetSettings, IsOnAdminMenu, AIProfilePart, QueryAIProfile, and AIChatApp.
+description: Skill for setting up and extending AI Chat in Orchard Core with the CrestApps AI Chat module. Covers the AI Chat and AI Chat Admin Widget features, chat profiles on the admin menu, chat session and history pages, Invoke Profile, the frontend AIChat widget with AIProfilePart, chat modes with ChatModeProfileSettings, session uploads and citations, AG-UI tool cards and tool approvals, admin widget page context with IAIChatPageContextProvider and SendPageContext, the AG-UI endpoint, PromptSecurityOptions rate-limit tiers, AIVisitorIdentityOptions cookies, AIChatHub methods, and upgrading from deployment purposes and ChatMode.Realtime. Use this skill when requests mention Orchard Core AI Chat, chat profiles, chat widgets, the admin chat widget, anonymous chat visitors, chat rate limits, or prompt security. Strong matches include AIChatHub, AG-UI, RequireApproval, IAIChatPageContextProvider, AIChatProfileSettings, IsOnAdminMenu, AIProfilePart, QueryAIProfile, and AIChatApp.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -18,9 +18,9 @@ You are an Orchard Core expert. Generate code, configuration, and recipes for ad
 - Install `CrestApps.OrchardCore.AI.Chat` and at least one provider package (OpenAI, Azure OpenAI, Azure AI Inference or Ollama) in the web/startup project.
 - `CrestApps.OrchardCore.AI.Chat` depends on `OrchardCore.SignalR` (the Orchard Core module, not the deprecated CrestApps one), `OrchardCore.Liquid`, `CrestApps.OrchardCore.Resources`, `CrestApps.OrchardCore.AI` and the dependency-only `CrestApps.OrchardCore.AI.Chat.Core` (**AI Chat Services**).
 - AI Chat ships no completion client. Enable a provider feature and create a connection and deployments for it.
-- A deployment declares **model capabilities** in `Properties.AIDeploymentMetadata.Features`. The deployment purpose (`Purpose`, `Type`) is gone in 3.0. Which deployment serves chat, utility, speech and the other slots is chosen on the **Default deployments** card of **Settings > Artificial Intelligence** or on the profile. See `orchardcore-ai-model-capabilities`.
-- A chat-type profile with **Show on admin menu** (`AIChatProfileSettings.IsOnAdminMenu`) appears under **Artificial Intelligence**. The menu entry needs `QueryAnyAIProfile` or the per-profile `QueryAIProfile_{profileName}` permission.
-- **Add profile** opens the **New AI Profile** picker. **Blank profile** opens the editor; every other card creates the profile from a profile template. See `orchardcore-ai-profile-templates`.
+- A deployment declares **model capabilities** in `Properties.AIDeploymentMetadata.Features`. The deployment purpose (`Purpose`, `Type`) is gone in 3.0. Which deployment serves chat, utility, speech and the other slots is chosen on the **Default deployments** card of **Settings > Artificial intelligence** or on the profile. See `orchardcore-ai-model-capabilities`.
+- A chat-type profile with **Show on admin menu** (`AIChatProfileSettings.IsOnAdminMenu`) appears under **Artificial intelligence**. The menu entry needs `QueryAnyAIProfile` or the per-profile `QueryAIProfile_{profileName}` permission.
+- **Add profile** opens the **New AI profile** picker. **Blank profile** opens the editor; every other card creates the profile from a profile template. See `orchardcore-ai-profile-templates`.
 - The **Chat deployment** is the text model only. A spoken conversation is carried by the **Conversation deployment**. See `orchardcore-ai-realtime-voice`.
 - Read chat-mode settings with `profile.TryGetSettings<ChatModeProfileSettings>()` and write them with `profile.AlterSettings<ChatModeProfileSettings>(...)`. They live in `AIProfile.Settings`, not in `Properties`.
 - Never put API keys in recipes or committed configuration. Use user secrets, environment variables, or a key vault.
@@ -198,10 +198,10 @@ For agent profiles, profile types and tools, see `orchardcore-ai`, `orchardcore-
 
 ### Profile Editor Layout
 
-- The first tab holds the **General**, **Deployments & interactions**, **Instructions**, **Parameters** and **Prompt security** cards (plus **Speaking style** and **Guardrails**). **Knowledge**, **Capabilities** and **Data processing & metrics** tabs come from enabled features; **Data processing & metrics** also holds **Contact memory** and **Privacy** (see `orchardcore-ai-conversations`).
+- The first tab holds the **General**, **Deployments and interactions**, **Instructions**, **Parameters** and **Prompt security** cards (plus **Speaking style** and **Guardrails**). **Knowledge**, **Capabilities** and **Data processing and metrics** tabs come from enabled features; **Data processing and metrics** also holds **Contact memory** and **Privacy** (see `orchardcore-ai-conversations`).
 - Every save of a profile is kept as a version (**Versions** in the row menu: compare and restore).
 - With the WebMCP module, the **Capabilities** tab has **Allow page tools** and **Allow consequential page tools** (`WebMcpProfileSettings`): the chat discovers and runs the WebMCP tools of the page the user has open, through the hub's `SetPageTools` and `ClearPageTools`. See [orchardcore-ai-webmcp](../orchardcore-ai-webmcp/SKILL.md).
-- **Deployments & interactions** reads in one pass: chat deployment, its model parameters, **Chat mode**, **Conversation deployment**, **Voice**, **Enable text-to-speech playback**, then the utility deployment and its parameters.
+- **Deployments and interactions** reads in one pass: chat deployment, its model parameters, **Chat mode**, **Conversation deployment**, **Voice**, **Enable text-to-speech playback**, then the utility deployment and its parameters.
 - **Start the conversation automatically** (formerly **Add initial prompt**) with its **Opening message** (formerly **Initial prompt**) still stores `AIProfileMetadata.InitialPrompt`. The session is created lazily: it is persisted only when the visitor sends the first message, and the opening message is inserted ahead of it.
 - A **Welcome message** is placeholder text for new sessions and is never added to the model history.
 
@@ -246,10 +246,7 @@ The history page renders through Orchard Core's `AdminList` shape (`AIChatSessio
 
 ### Admin Widget
 
-Enable `CrestApps.OrchardCore.AI.Chat.AdminWidget`, then pick the profile, the **Display style**, the history size (1 to 50, default 10), the primary color (default `#41b670`) and **Tell the AI which page the user is on** (`SendPageContext`, on by default) on the **Admin widget** card of **Settings > Artificial Intelligence** (permission `ManageAIProfiles`). It renders for signed-in users allowed to query that profile and keeps its open state, position, size and session in browser local storage.
-
-- **Display style** (`AIChatAdminWidgetSettings.DisplayMode`, enum `AIChatAdminWidgetDisplayMode`, stored by name): **Floating window** (`Floating`, the default) or **Side panel (offcanvas)** (`Offcanvas`), a full-height panel docked to the end edge of the screen. The panel can be widened from its inner edge, remembers its width, and makes room for itself on admin pages so the bottom action bar stays visible. Orchard Core has no placement setting; the panel always docks to the end edge.
-- The widget comes back open or closed, floating or docked, and at its size from the first paint, instead of starting closed and opening once the chat has loaded; the side panel no longer slides in on every page. The widget script (`AIChatWidgetApp`) loads in the head for this. The frontend `AIChat` widget still loads it at the foot.
+Enable `CrestApps.OrchardCore.AI.Chat.AdminWidget`, then pick the profile, the history size (1 to 50, default 10), the **Display style** (**Floating window**, the default, or **Side panel (offcanvas)**, a full-height panel docked to the end edge), the primary color (default `#41b670`) and **Tell the AI which page the user is on** (`SendPageContext`, on by default) on the **Admin widget** card of **Settings > Artificial intelligence** (permission `ManageAIProfiles`). It renders for signed-in users allowed to query that profile and keeps its position, size and session in browser local storage.
 
 ```json
 {
@@ -259,6 +256,7 @@ Enable `CrestApps.OrchardCore.AI.Chat.AdminWidget`, then pick the profile, the *
       "AIChatAdminWidgetSettings": {
         "ProfileId": "<chat-profile-id>",
         "MaxSessions": 10,
+        "DisplayMode": "Offcanvas",
         "PrimaryColor": "#41b670",
         "DisplayMode": "Offcanvas",
         "SendPageContext": true
@@ -273,14 +271,15 @@ Enable `CrestApps.OrchardCore.AI.Chat.AdminWidget`, then pick the profile, the *
 The chat page, the admin widget, the frontend widget and the profile test page run the chat as an [AG-UI](https://docs.ag-ui.com) agent over the AI chat hub (`RunAgent`, from CrestApps.Core; see `crestapps-core-ag-ui`). Nothing needs to be enabled.
 
 - **Tool cards.** Each tool call shows as a card in the message with the tool's title (`.WithTitle(...)`), input and result, also after the chat reloads. The UI texts are localized by `AIChatUIConfiguration`.
-- **Tool approvals.** A tool registered with `.RequireApproval()` waits for the user: the run ends with an interrupt, the card shows **Allow** and **Deny**, and the answer starts a new run. The tool's own permission checks still run. Where nobody can answer (an SMS or voice conversation, a workflow, an MCP client), a tool that asks does not run. Most **Orchard Core AI Agent** tools ask first because of their kind: they delete something (Destructive), send something outside the site or call a paid service (External), or change access, sign-in, secrets or what the site runs (Security).
+- **Tool approvals.** A tool whose kind is Destructive, External or Security, or that is registered with `.RequireApproval()`, waits for the user: the run ends with an interrupt, the card shows **Allow** and **Deny**, and the answer starts a new run. The tool's access rule is still checked. Where nobody can answer (SMS, voice, workflows, MCP clients), such a tool does not run. The **Orchard Core AI Agent** tools that delete, disable, import, set up tenants or send email/SMS ask first.
 - **Page context.** The admin widget sends the page title and address, the selected text and what the page is about (at most 10 entries of 1,000 characters, read by the model as data). Built-in providers: `ContentItemPageContextProvider` (content item being edited or viewed, or the type being created; needs `OrchardCore.Contents`) and `SitePageContextProvider` (site name and tenant). `SendPageContext = false` turns all of it off.
-- **Page tools.** With WebMCP and a profile that has **Allow page tools**, the assistant reads the page (`page_read_content`), fills forms without submitting them and opens other site pages; a `page_navigate` run continues on the next page (up to five pages in a row). See `orchardcore-ai-webmcp`.
+- **Page tools.** With WebMCP and a profile that has **Allow page tools**, the assistant reads the page (`page_read_content`), outlines the field, button or record it means, fills in forms, saves a form once the user allows it, and opens other site pages; a `page_navigate` run continues on the next page (up to five pages in a row, then a **Keep going** button). See `orchardcore-ai-webmcp`.
 
 ```csharp
 services.AddCoreAITool<ArchiveOrdersTool>(ArchiveOrdersTool.TheName)
     .WithTitle(S["Archive orders"])
-    .RequireApproval()
+    .AsDestructive()
+    .RequirePermission(OrderPermissions.ManageOrders)
     .Selectable();
 ```
 
@@ -329,7 +328,7 @@ With `OrchardCore.Widgets` enabled, the module creates the `AIChat` widget type 
 
 ### Prompt Security and Visitor Identity
 
-Both are cards of **Settings > Artificial Intelligence** (**Prompt security**, with **Rate limits**, and **Visitor identity**) (permission `ManageAIProfiles`) and both are site settings that can be set with the `Settings` recipe step. Saving either still releases the tenant shell, because their readers in CrestApps.Core use `IOptions<T>`.
+Both are cards of **Settings > Artificial intelligence** (**Prompt security**, with **Rate limits**, and **Visitor identity**) (permission `ManageAIProfiles`) and both are site settings that can be set with the `Settings` recipe step. Saving either still releases the tenant shell, because their readers in CrestApps.Core use `IOptions<T>`.
 
 ```json
 {
@@ -408,7 +407,7 @@ The chat UI comes from the `@crestapps/ai-chat-ui` package. Scripts `AIChatApp`,
 - The chat deployment picker now lists text-capable deployments only.
 - The CrestApps SignalR module is deprecated. AI Chat depends on `OrchardCore.SignalR` directly, and `HubRouteManager` is replaced by `SignalRHubRoutes.GetHubPath<T>()` and `Html.SignalRHubUrl<T>()`.
 - The chat history list uses the `AdminList` shape. A theme override of the whole row only applies to the List layout.
-- The **Apply templates** card is gone from the profile editor; use the **New AI Profile** picker, or link to `Create?templateId=`.
+- The **Apply templates** card is gone from the profile editor; use the **New AI profile** picker, or link to `Create?templateId=`.
 - The CSS source maps `ai-chat.css.map` and `chat-widget.css.map` are no longer shipped.
 - `AIChatWidgetApp` no longer depends on `AIChatApp`. A custom view that renders a chat widget with only `AIChatWidgetApp` now also registers `<script asp-name="AIChatApp" at="Foot"></script>`.
 - Visitor addresses are hashed with a random tenant key instead of a salt. The **Remote address hash salt** setting is gone, the hashes of new chat sessions and the address rate limits change once on upgrade, and encrypted addresses stay readable. Code that used `AIVisitorRemoteAddressMode` uses `CrestApps.Core.Security.RemoteAddressStorageMode` (same names and values).

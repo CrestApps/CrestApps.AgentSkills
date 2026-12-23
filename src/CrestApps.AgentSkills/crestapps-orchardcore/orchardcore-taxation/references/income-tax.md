@@ -7,8 +7,8 @@ Income Tax (`CrestApps.OrchardCore.Taxation.IncomeTax`) depends only on Tax Tabl
 | `IncomeTaxRequest` member | Carries |
 | --- | --- |
 | `PayerId`, `EarnerId` | Ids for a provider that keeps its own records |
-| `RegisteredJurisdictions`, `Registrations` | Where the payer is registered; each `IncomeTaxRegistration` (`Jurisdiction`, `AccountId`, and the tax `Categories` it covers when the payer has several accounts in one jurisdiction; a registration's jurisdiction counts as registered too) |
-| `PayerValues` | The values agencies assigned the payer, in effect on the pay date, by tax code (`IncomeTaxPayerValue`: `TaxCode`, `Value`): an unemployment insurance rate, Quebec's health services fund rate, a reduced EI multiplier. A rule with a `PayerValue` reads the one of its `TaxCode` |
+| `RegisteredJurisdictions`, `Registrations` | Where the payer is registered; each `IncomeTaxRegistration` (`Jurisdiction`, `AccountId`, and the tax `Categories` it covers when the payer has several accounts in one jurisdiction) |
+| `PayerValues` | The values agencies assigned the payer, in effect on the pay date, by tax code (`IncomeTaxPayerValue`: `TaxCode`, `Value`) |
 | `IncomeKind`, `ContractorWithholding` | `Employment`, `Contractor`, `Pension`, `Other`; whether a contractor is withheld on |
 | `HomeJurisdictions`, `WorkJurisdictions` | Such as `CA`, `CA-ON`, or `US`, `US-MI`, `US-MI-DETROIT` (a city is `{Country}-{Region}-{CITY}`, upper case, letters and digits only) |
 | `Elections` | `IncomeTaxElection` (`Jurisdiction`, `Values`) in effect |
@@ -76,7 +76,7 @@ Payroll uses the provider named in **Settings > Payroll** (`PayrollSettings.TaxP
 
 ## Income tax rules
 
-`IncomeTaxRule` (catalog entry, `IncomeTax` collection, **Commerce > Taxation > Income Tax Rules**). A rule applies when the payer is registered in the jurisdiction that collects it, it covers the income kind, the person is in its jurisdiction (for one below a country) and its residency, and in none of its excepted jurisdictions.
+`IncomeTaxRule` (catalog entry, `IncomeTax` collection, **Commerce > Taxation > Income tax rules**). A rule applies when the payer is registered in the jurisdiction that collects it, it covers the income kind, the person is in its jurisdiction (for one below a country) and its residency, and in none of its excepted jurisdictions.
 
 | Field | Use |
 | --- | --- |
@@ -87,7 +87,7 @@ Payroll uses the provider named in **Settings > Payroll** (`PayrollSettings.TaxP
 | `Category`, `IncomeKinds`, `Payer` | Income taxed, kinds of income (empty is all), who pays |
 | `Source`, `Method` | The kind of rule (fixed after creation) and its calculation or withholding method |
 | `Rate`, `FixedAmount`, `TaxTableId` | The amount |
-| `PayerValue` | The kind of value each payer has for the tax (`IncomeTaxPayerValueKinds`), read from the request's `PayerValues` by `TaxCode` (`IncomeTaxRulesProvider.PayerValueFor`). `Rate`: the payer's percent replaces `Rate` on a flat rate rule, `Rate` applying to a payer without one (with neither, the rule isn't worked out and the result warns). `Multiplier`: the payer's multiplier replaces `ShareMultiplier` on a share of another tax. `IncomeTaxRule.WithPayerValue(value)` returns the copy worked out. The obsolete `RateFromRegistration: true` reads as `Rate` |
+| `PayerValue` (`IncomeTaxPayerValueKinds`) | The value each payer has for the tax, read from `PayerValues` by the rule's `TaxCode`: `Rate` replaces `Rate` on a flat rate rule (an unemployment insurance rate), `Multiplier` replaces `ShareMultiplier` on a share of another tax (a reduced EI employer rate). The rule's own number applies to a payer without one. An older `RateFromRegistration: true` reads as `Rate` |
 | `Residency` | `IncomeTaxResidency`: `Any` (default), `Resident` (the jurisdiction is a home jurisdiction), `Nonresident` (a work jurisdiction and not a home one) |
 | `ExclusiveGroup`, `GroupPriority` | Of the applicable rules of one group, only the lowest priority is worked out (a home city's resident rate before the work city's nonresident rate) |
 | `ElectionsFrom` | The jurisdiction whose election the rule reads instead of its own (`US-MI` for `US-MI-DETROIT`) |
@@ -179,7 +179,7 @@ For a Form W-4 from 2020 or later marked **Nonresident alien**, the rule's `Nonr
 
 ## United States: state and local taxes
 
-No state or city figures ship: a state is data, a rule per state and year. Add them as rules (a `FlatRate` state unemployment rule with `PayerValue` `Rate`, each employer's rate kept by its tax code, a `TaxTable` state income tax, the rules below) or use a tax engine's provider.
+No state or city figures ship: a state is data, a rule per state and year. Add them as rules (a `FlatRate` state unemployment rule with `PayerValue` `Rate`, a `TaxTable` state income tax, the rules below) or use a tax engine's provider.
 
 **State income tax (withholding certificate)** (source and method `UnitedStatesStateCertificate`) is for a state that withholds by its guide's annualized method (Michigan, Massachusetts, Virginia and others). It annualizes the period's wages, withholds nothing at or under `NoTaxThreshold`, takes off the deductions and exemptions and the employee's taxes named in `DeductedTaxCodes` (up to `DeductedTaxesLimit` a year), works out the `Brackets` table progressively (rates as fractions), and divides by the periods. It runs after the contributions, and a state rule keeps `UsesElections` on.
 

@@ -170,7 +170,7 @@ Create profiles under **Media → Profiles** (`ManageMediaProfiles`) or with the
 }
 ```
 
-Profiles are exported with the **All Media Profiles** deployment step.
+Profiles are exported with the **All media profiles** deployment step.
 
 ## Rendering Media
 
@@ -214,7 +214,7 @@ Reference the `OrchardCore.Media` package from the theme or module and add
 |---|---|
 | Standard (default) | Picks existing library files; Secure Media folder permissions apply. |
 | `Gallery` | Same storage as Standard, with card/list views and drag-and-drop reordering. |
-| `Attached` | Uploads into `mediafields/{ContentType}/{ContentItemId}/` with hash-based names; requires `ManageAttachedMediaFieldsFolder`; with Secure Media, files follow the item's `ViewContent`. Supports TUS. |
+| `Attached` | Uploads into `mediafields/{ContentType}/{ContentItemId}/` with hash-based names; cloning an item copies only files of its own folder, and paths outside it are dropped and logged; requires `ManageAttachedMediaFieldsFolder`; with Secure Media, files follow the item's `ViewContent`. Supports TUS. |
 
 ```csharp
 await _contentDefinitionManager.AlterPartDefinitionAsync("Article", part => part
@@ -274,7 +274,7 @@ rejected before anything is read or overwritten.
 | `ManageMediaFolder` | `ManageMediaFolder` | Broadest; implies all others below it and the Secure Media view permissions. |
 | `ManageOthersMedia` | `ManageOthersMediaContent` | Implied by `ManageMediaFolder`. |
 | `ManageOwnMedia` | `ManageOwnMediaContent` | Implied by `ManageOthersMedia`. |
-| `ManageAttachedMediaFieldsFolder` | `ManageAttachedMediaFieldsFolder` | `mediafields/` folder. |
+| `ManageAttachedMediaFieldsFolder` | `ManageAttachedMediaFieldsFolder` | `mediafields/` folder. Reserved folders (`mediafields`, `_Users`) are matched ignoring case; a user's own folder is matched with its exact casing. |
 | `ManageMedia` | `ManageMediaContent` | Minimum to open the library. |
 | `UploadRestrictedMedia` | `UploadRestrictedMedia` | Restricted extensions. |
 | `ManageMediaProfiles` | `ManageMediaProfiles` | Profiles. |
@@ -294,7 +294,7 @@ if (!await _authorizationService.AuthorizeAsync(User, MediaPermissions.ManageMed
 
 - Adds `ViewMediaContent_{folder}` permissions for the root and each first-level folder, plus own/others view permissions on top of `ManageMediaContent`.
 - Unauthorized and anonymous requests get `404`. Secure files are sent with `Cache-Control: no-store` unless `MaxSecureFilesBrowserCacheDays` is set.
-- Enabling it changes access immediately: only Administrators view all media, and **Authenticated** gets `ViewOwnMediaContent`. The **Anonymous** role has no view permission by default, so grant `ViewMediaContent` (or folder permissions) to Anonymous for public media. An admin notification reminds you to review roles.
+- Enabling it changes access immediately: only Administrators view all media, and **Authenticated** gets `ViewOwnMediaContent`. The **Anonymous** role has no view permission by default, so grant `ViewMediaContent` (or folder permissions) to Anonymous for public media. An admin notification reminds you to review roles, with a link to the **Roles** page.
 
 ## Media Events
 

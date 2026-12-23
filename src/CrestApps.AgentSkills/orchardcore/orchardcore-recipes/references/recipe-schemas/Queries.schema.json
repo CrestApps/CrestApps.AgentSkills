@@ -3,8 +3,11 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "Queries",
-      "description": "Recipe step discriminator. Must be \u0027Queries\u0027."
+      "enum": [
+        "Queries",
+        "queries"
+      ],
+      "description": "Recipe step discriminator. Use \u0027Queries\u0027; Orchard Core ignores its case."
     },
     "Queries": {
       "type": "array",
@@ -31,6 +34,11 @@
           "ReturnContentItems": {
             "type": "boolean",
             "description": "Whether the query returns full content items instead of the raw source results."
+          },
+          "Properties": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The members of the source as deployment plans export them, under the name of their type, for example { \u0022SqlQueryMetadata\u0022: { \u0022Template\u0022: \u0022...\u0022 } }. In hand-written recipes, set them on the query instead."
           }
         },
         "required": [
@@ -71,9 +79,18 @@
                   "description": "The Elasticsearch query JSON executed against the index. It supports Liquid and file expressions such as [file:text(\u0027Snippets/query.json\u0027)]."
                 }
               },
-              "required": [
-                "Index",
-                "Template"
+              "anyOf": [
+                {
+                  "required": [
+                    "Index",
+                    "Template"
+                  ]
+                },
+                {
+                  "required": [
+                    "Properties"
+                  ]
+                }
               ]
             }
           },
@@ -108,9 +125,18 @@
                   "description": "The Lucene query JSON executed against the index. It supports Liquid and file expressions such as [file:text(\u0027Snippets/query.json\u0027)]."
                 }
               },
-              "required": [
-                "Index",
-                "Template"
+              "anyOf": [
+                {
+                  "required": [
+                    "Index",
+                    "Template"
+                  ]
+                },
+                {
+                  "required": [
+                    "Properties"
+                  ]
+                }
               ]
             }
           },
@@ -136,8 +162,17 @@
                   "description": "The SQL query text executed against the tenant database. It supports Liquid expressions and query parameters such as @limit:3."
                 }
               },
-              "required": [
-                "Template"
+              "anyOf": [
+                {
+                  "required": [
+                    "Template"
+                  ]
+                },
+                {
+                  "required": [
+                    "Properties"
+                  ]
+                }
               ]
             }
           }

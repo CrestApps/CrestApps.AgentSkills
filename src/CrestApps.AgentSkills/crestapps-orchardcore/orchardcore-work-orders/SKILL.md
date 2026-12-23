@@ -52,12 +52,13 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension c
 |---|---|
 | `CrestApps.OrchardCore.Inventory` | Lines name a stock item; `UsePartAsync` takes counted parts off a stock location (such as a van's) with `IInventoryService.ConsumeAsync`, reference type `WorkOrder` (`InventoryWorkOrderParts`). |
 | `CrestApps.OrchardCore.Invoicing` | Completing a billed work order issues an invoice (`InvoicingWorkOrderBilling`, `Priority` 10): labor as service lines, parts as item lines, billed to the payer, once per work order. The work order keeps `InvoiceId` and its page links to the invoice. |
-| `CrestApps.OrchardCore.Transactions` | Without Invoicing, completing a billed work order posts an outstanding invoice: source `WorkOrders`, `ReferenceType` `WorkOrder`, due in 30 days, with an invoice number (`TransactionsWorkOrderBilling`). The payer is the account, else the customer user, else the CRM contact. |
+| `CrestApps.OrchardCore.Transactions` | Without Invoicing, completing a billed work order posts an outstanding invoice: source `WorkOrders`, `ReferenceType` `WorkOrder`, due in 30 days, with an invoice number (`TransactionsWorkOrderBilling`). The payer is the account, else the customer user, else the CRM contact. When an account pays, reminders and receipts go to its billing contacts, not to the contact at the job. |
+| `CrestApps.OrchardCore.AI.Agent` | Tools for work orders, their settings and service agreements, and two agents, below. |
 | `CrestApps.OrchardCore.Geo` | A new or changed service address gets its territory and is queued for geocoding as target type `WorkOrderServiceAddress`; the editor places the job with a map pin (`GeocodeSource` `Pin`). |
 | `CrestApps.OrchardCore.Assets` | Work orders can be for assets; customer, account and contact pickers search through `IPartyDirectory`. |
 | `CrestApps.OrchardCore.Skills` | A type edits its required skills (`SkillRequirement`: `SkillId`, `MinProficiency`) and certifications, for Dispatch. |
 | `CrestApps.OrchardCore.Scheduling` | A type lists appointment types (`AppointmentTypeIds`); `AppointmentWorkOrderObserver` makes, moves and cancels a work order per confirmed booking. |
-| `CrestApps.OrchardCore.Omnichannel.Managements` | The **Create Work Order** subject action (`CreateWorkOrder`) and a **Work orders** card on CRM contacts. |
+| `CrestApps.OrchardCore.Omnichannel.Managements` | The **Create work order** subject action (`CreateWorkOrder`) and a **Work orders** card on CRM contacts. |
 | `CrestApps.OrchardCore.Accounts` | **Work orders** in the account page's **Service** tab; an account location fills an empty service address. The Agreements module adds the account's **Agreements**. |
 | `CrestApps.OrchardCore.Tickets` | A help desk ticket becomes a work order from its page (`Source` `Ticket`, the ticket as `SourceId`) and hears when it is completed or canceled. |
 | `CrestApps.OrchardCore.Dispatch` | Visits for each work order (a panel on its page) and the **Technicians** card in the editor (`PreferredWorkerIds`, `ExcludedWorkerIds`: staff member ids, excluded wins). |
@@ -102,20 +103,20 @@ Work orders and their settings live in the `WorkOrders` YesSql collection and ar
 
 ## Service Agreements
 
-The feature adds recurring visits to agreements of the shared **Agreements** module (`Agreement`: `Number` `SA-00042`, `Name`, `Status` `Draft`/`Active`/`Paused`/`Expired`/`Canceled`, `AccountId`, `StartDate`, `EndDate`, `TimeZoneId`, `Hours`, `ExpiringNoticeDays`, `Properties`). Work Orders keeps its terms on the agreement as `WorkOrderAgreementTerms`: `CustomerId` (a user, when visits are for a person), `Contact`, `ServiceAddress`, `AccessNotes`, `AssetIds`, `Schedules`, `Pricing` (`Included` or `PerVisit`) and `PricePerVisit`. The agreement editor gets a **Visits** panel (`WorkOrderAgreementTermsDisplayDriver`), checked through `IAgreementTermsValidator`.
+The feature adds recurring visits to agreements of the shared **Agreements** module (`Agreement`: `Number` `SA-00042`, `Name`, `Status` `Draft`/`PendingSignature`/`Active`/`Paused`/`Expired`/`Renewed`/`Canceled`, `AccountId`, `StartDate`, `EndDate`, `TimeZoneId`, `Hours`, `Currency`, `ExpiringNoticeDays`, `Properties`). Work Orders keeps its terms on the agreement as `WorkOrderAgreementTerms`: `CustomerId` (a user, when visits are for a person), `Contact`, `ServiceAddress`, `AccessNotes`, `AssetIds`, `Schedules`, `Pricing` (`Included` or `PerVisit`) and `PricePerVisit`. The agreement editor gets a **Visits** panel (`WorkOrderAgreementTermsDisplayDriver`), checked through `IAgreementTermsValidator`.
 
 - `AgreementSchedule`: `Id`, `Name`, `TypeId`, `Rule` (RFC 5545 such as `FREQ=MONTHLY;INTERVAL=6`), `LeadDays` (14), `AssetIds` (none means all of the agreement's assets).
-- The **Service agreement visits** background task (hourly, at minute 5) runs `ServiceAgreementScheduler` over agreements in force: for every visit day within the lead time it makes one work order (source `Agreement`, source id = agreement, schedule and day), windowed to that day in the agreement's time zone, with `AgreementId` and `AgreedPrice` zero when included or the per-visit price. **Make due work orders now** on the visits page does the same.
-- The Agreements module expires agreements and tells observers (`IAgreementObserver.OnExpiringAsync`); for an agreement with visits that raises **Service Agreement Expiring**. Billable labor hours of completed work orders that name an agreement count against its covered hours (`WorkOrderAgreementUsageProvider`, an `IAgreementUsageProvider`).
+- The **Service agreement visits** background task (hourly, at minute 5) runs `ServiceAgreementScheduler` over agreements in force: for every visit day within the lead time it makes one work order (source `Agreement`, source id = agreement, schedule and day), windowed to that day in the agreement's time zone, with `AgreementId`, `AgreedPrice` zero when included or the per-visit price, and `AgreedCurrency` the agreement's currency (the type's when it has none). **Make due work orders now** on the visits page does the same.
+- The Agreements module expires agreements and tells observers (`IAgreementObserver.OnExpiringAsync`); for an agreement with visits that raises **Service Agreement Expiring**. Billable labor hours of completed work orders that name an agreement count against its covered hours (`WorkOrderAgreementUsageProvider`, an `IAgreementUsageProvider`), unless the work order was billed itself.
 
 ## Admin UI
 
 | Menu | Route | Permission |
 |---|---|---|
-| **Field Service > Work Orders** | `work-orders`, `work-orders/new/{typeId}`, `work-orders/edit/{id}`, `work-orders/view/{id}` | `ViewWorkOrders` (list, page), `ManageWorkOrders` (edit) |
-| **Field Service > Service Agreements** (Service Agreements feature) | `work-orders/agreements` redirects to the Agreements list; visits page `work-orders/agreements/view/{id}` (`.../run` to make visits now) | `ViewAgreements` (list, visits), `ManageAgreements` (run, edit) |
-| **Field Service > Work Order Types**, **Checklists**, **Sub-statuses** | `work-orders/settings/{kind}` (`types`, `checklists`, `sub-statuses`); editors `work-orders/types/edit/{id?}`, `work-orders/checklists/edit/{id?}`, `work-orders/sub-statuses/edit/{id?}` | `ManageWorkOrderSettings` |
-| **Content > Service Levels** (Service Levels module) | the shared policy list and editor; pick the `WorkOrders` scope | `ManageServiceLevelPolicies` |
+| **Field service > Work orders** | `work-orders`, `work-orders/new/{typeId}`, `work-orders/edit/{id}`, `work-orders/view/{id}` | `ViewWorkOrders` (list, page), `ManageWorkOrders` (edit) |
+| **Field service > Service agreements** (Service Agreements feature) | `work-orders/agreements` redirects to the Agreements list; visits page `work-orders/agreements/view/{id}` (`.../run` to make visits now) | `ViewAgreements` (list, visits), `ManageAgreements` (run, edit) |
+| **Field service > Work order types**, **Checklists**, **Sub-statuses** | `work-orders/settings/{kind}` (`types`, `checklists`, `sub-statuses`); editors `work-orders/types/edit/{id?}`, `work-orders/checklists/edit/{id?}`, `work-orders/sub-statuses/edit/{id?}` | `ManageWorkOrderSettings` |
+| **Content > Service levels** (Service Levels module) | the shared policy list and editor; pick the `WorkOrders` scope | `ManageServiceLevelPolicies` |
 | **Content > Agreements** (Agreements module) | the agreement list and editor with the **Visits** panel | `ManageAgreements` |
 
 The customer and contact pickers call `Admin/api/crestapps/work-orders/customers/search?kind=&query=` (requires `ManageWorkOrders`); the account picker uses the Accounts search.
@@ -188,6 +189,10 @@ Full checklists with rules, types with lines and agreements are in [references/w
 - A target without `Priority` applies to every other priority; `HoursScheduleId` names a Business Hours schedule (empty counts around the clock).
 - A `ServiceLevels` section in an older `WorkOrders` step is still read and copied to shared policies with the same ids; write new recipes with `ServiceLevelPolicies`.
 - The **Work order settings** deployment step (category **Work**, `WorkOrdersDeploymentStep`, `IncludeAgreements` false by default) exports checklists, sub-statuses and types, and agreements with visits only when asked. Policies are exported by the **Service level policies** step; every agreement by the Agreements module's step. Work orders themselves are never exported (numbers and timers belong to their site).
+
+## AI tools
+
+With `CrestApps.OrchardCore.AI.Agent` on, the **Work orders agent** (`work-orders-agent`) works with work orders, assets and service-level timers, and the **Field service setup agent** (`field-service-setup-agent`) sets up types, checklists, service levels, sub-statuses, service agreements and territories. See [references/ai-tools.md](references/ai-tools.md).
 
 ## Upgrading Older Sites
 

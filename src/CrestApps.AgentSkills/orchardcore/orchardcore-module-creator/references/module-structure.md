@@ -92,10 +92,10 @@ public sealed class Startup : StartupBase
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="OrchardCore.Module.Targets" Version="3.*" />
-    <PackageReference Include="OrchardCore.ContentManagement" Version="3.*" />
-    <PackageReference Include="OrchardCore.ContentTypes.Abstractions" Version="3.*" />
-    <PackageReference Include="OrchardCore.DisplayManagement" Version="3.*" />
+    <PackageReference Include="OrchardCore.Module.Targets" Version="4.0.0-*" />
+    <PackageReference Include="OrchardCore.ContentManagement" Version="4.0.0-*" />
+    <PackageReference Include="OrchardCore.ContentTypes.Abstractions" Version="4.0.0-*" />
+    <PackageReference Include="OrchardCore.DisplayManagement" Version="4.0.0-*" />
   </ItemGroup>
 
 </Project>

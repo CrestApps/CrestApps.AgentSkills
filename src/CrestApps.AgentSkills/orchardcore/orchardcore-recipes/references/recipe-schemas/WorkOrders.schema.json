@@ -905,7 +905,9 @@
               "Active",
               "Paused",
               "Expired",
-              "Canceled"
+              "Canceled",
+              "PendingSignature",
+              "Renewed"
             ],
             "description": "Where the agreement is."
           },
@@ -1101,7 +1103,7 @@
               "null",
               "string"
             ],
-            "description": "The IANA time zone its days are in."
+            "description": "The IANA time zone its days are in. Left out, an agreement keeps the one it has, and a new one gets the site\u0027s."
           },
           "Schedules": {
             "type": "array",
@@ -1164,6 +1166,13 @@
           "PricePerVisit": {
             "type": "number",
             "description": "The price of a visit, when each is invoiced."
+          },
+          "Currency": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The ISO currency code of the price of a visit, such as USD. Required when a new agreement has one."
           },
           "ExpiringNoticeDays": {
             "type": "integer",

@@ -19,6 +19,13 @@
             "type": "string",
             "description": "The policy\u0027s name."
           },
+          "Description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A note for staff about when the policy applies."
+          },
           "Enabled": {
             "type": "boolean",
             "description": "Whether the policy charges fees."

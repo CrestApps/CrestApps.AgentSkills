@@ -202,7 +202,7 @@ public sealed class WebhookEmailOptionsConfiguration : IConfigureOptions<Webhook
     }
 }
 
-public sealed class WebhookEmailProvider : IEmailProvider
+public sealed class WebhookEmailProvider : IEmailProvider, IEmailProviderDescriptor
 {
     public const string TechnicalName = "Webhook";
 
@@ -221,7 +221,7 @@ public sealed class WebhookEmailProvider : IEmailProvider
         S = stringLocalizer;
     }
 
-    public LocalizedString DisplayName => S["Webhook"];
+    public static LocalizationSource DisplayName { get; } = LocalizationSource.Create<WebhookEmailProvider>("Webhook");
 
     public async Task<Result> SendAsync(MailMessage message, CancellationToken cancellationToken = default)
     {
@@ -255,10 +255,10 @@ public sealed class WebhookEmailProviderOptionsConfiguration : IConfigureOptions
 
     public void Configure(EmailProviderOptions options)
     {
-        options.TryAddProvider(WebhookEmailProvider.TechnicalName, new EmailProviderTypeOptions(typeof(WebhookEmailProvider))
-        {
-            IsEnabled = _options.CurrentValue.IsEnabled,
-        });
+        var typeOptions = EmailProviderTypeOptions.Create<WebhookEmailProvider>();
+        typeOptions.IsEnabled = _options.CurrentValue.IsEnabled;
+
+        options.TryAddProvider(WebhookEmailProvider.TechnicalName, typeOptions);
     }
 }
 ```

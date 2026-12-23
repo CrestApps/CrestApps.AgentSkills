@@ -6,7 +6,7 @@ The Plaid module (`CrestApps.OrchardCore.Plaid`, feature **Plaid Bank Account Li
 
 1. In the Plaid dashboard copy the client id and secret of the environment. Ask Plaid for Auth in Production.
 2. Under **Tools > Security > Secrets**, add a text secret such as `Plaid.Secret` (`PlaidConstants.DefaultSecretName`). Its value comes from configuration (`OrchardCore:Secrets:Plaid.Secret`) or the secret editor, never from a recipe.
-3. Under **Settings > Plaid** (`ManagePlaidSettings`; cards **Credentials**, **Webhook** and **Connection Test**, plus **Transfer** with Plaid Transfer on), choose the environment (`Sandbox` or `Production`), enter the client id, pick the secret and save. **Test the Connection** asks Plaid for a link token. When the host supplies the keys (an `IPlaidCredentialsProvider`), the page says so instead of showing the fields.
+3. Under **Settings > Plaid** (`ManagePlaidSettings`; cards **Credentials**, **Webhook** and **Connection test**, plus **Transfer** with Plaid Transfer on), choose the environment (`Sandbox` or `Production`), enter the client id, pick the secret and save. **Test the connection** asks Plaid for a link token. When the host supplies the keys (an `IPlaidCredentialsProvider`), the page says so instead of showing the fields.
 4. With a Content Security Policy, allow `https://cdn.plaid.com` for scripts and `https://*.plaid.com` for frames: the `plaid-link` resource is CDN-only.
 
 ```json
@@ -28,9 +28,9 @@ Changing the environment needs that environment's secret.
 
 | Page | Route | Permission |
 |---|---|---|
-| **Banking > My Bank Accounts**, **Add**: **Link Your Bank** (**Link Your Bank With Plaid** when several link providers are on) (new account) | `banking/my-accounts/link/{provider}` | `ManageOwnBankAccounts` |
-| **Banking > My Bank Accounts**, **Edit**: **Link Your Bank Instead** (replaces the numbers) | `banking/my-accounts/link/{provider}/{id}` | `ManageOwnBankAccounts`, own accounts |
-| Admin account page action bar (secondary): **Link With Plaid** | `banking/accounts/link/{id}/{provider}` | `ManageBankAccounts` |
+| **Banking > My bank accounts**, **Add**: **Link your bank with Plaid** (new account) | `banking/my-accounts/link/{provider}` | `ManageOwnBankAccounts` |
+| **Banking > My bank accounts**, **Edit**: **Link your bank with Plaid instead** (replaces the numbers) | `banking/my-accounts/link/{provider}/{id}` | `ManageOwnBankAccounts`, own accounts |
+| Admin account page action bar (secondary): **Link with Plaid** | `banking/accounts/link/{id}/{provider}` | `ManageBankAccounts` |
 
 ## The flow
 
@@ -53,11 +53,11 @@ Banks that give Plaid a tokenized account number (such as Chase, PNC, US Bank) k
 1. The `Plaid-Verification` JWT is checked (`ES256`, key by `kid` from `/webhook_verification_key/get` cached a day, `iat` within five minutes, `request_body_sha256` equal to the body hash). Otherwise 400. Bodies over 64 KB are refused.
 2. The body is stored in the provider webhook inbox (`IProviderWebhookInbox`, provider `Plaid`, handler `plaid-webhook`); delivery id is the body's SHA-256, so resends are stored once. A `TRANSFER` webhook always has the same body (it only says new events exist), so its delivery id also hashes the `Plaid-Verification` header and each signed send is its own delivery (`PlaidWebhookEndpoint.DeliveryId`). See `orchardcore-webhooks`.
 3. `PlaidWebhookInboxHandler` hands every webhook to every registered `IPlaidWebhookHandler` (the signature was checked once, in step 1). Every handler runs even when another throws; a failure is then rethrown so the inbox dispatches the webhook again, so handlers must be idempotent.
-4. The module's own `PlaidBankAccountWebhookHandler` acts on `ITEM: USER_PERMISSION_REVOKED`, and `ITEM: USER_ACCOUNT_REVOKED` for a linked account, by moving a Plaid-verified account back to `Unverified` and dropping its item.
+4. The module's own `PlaidBankAccountWebhookHandler` acts on `ITEM: USER_PERMISSION_REVOKED`, and `ITEM: USER_ACCOUNT_REVOKED` for a linked account, by setting each account that still has the number the bank made for Plaid to `Failed` and dropping its item. An account whose numbers are newer keeps its status. Linking the bank again verifies it again.
 
 ## Plaid Transfer
 
-The **Plaid Transfer** feature (`CrestApps.OrchardCore.Plaid.Transfer`, `PlaidConstants.Features.Transfer`; depends on Plaid Bank Account Linking and Banking's Disbursements) is a second ACH `IDisbursementProvider` next to the bank file: `Name` `PlaidTransfer` (`PlaidConstants.TransferProviderName`), display name **Plaid Transfer (ACH)**, method `Ach`. A disbursement only says `Ach`; the provider is chosen on **Banking > Disbursements** with **Batch to send by Plaid Transfer (ACH)**, then the batch is released on **Banking > Disbursement Batches**. Payroll creates its net pay disbursements only while Direct Deposit is on, so enable both to pay staff this way.
+The **Plaid Transfer** feature (`CrestApps.OrchardCore.Plaid.Transfer`, `PlaidConstants.Features.Transfer`; depends on Plaid Bank Account Linking and Banking's Disbursements) is a second ACH `IDisbursementProvider` next to the bank file: `Name` `PlaidTransfer` (`PlaidConstants.TransferProviderName`), display name **Plaid Transfer (ACH)**, method `Ach`. A disbursement only says `Ach`; the provider is chosen on **Banking > Disbursements** with **Batch to send by Plaid Transfer (ACH)**, then the batch is released on **Banking > Disbursement batches**. Payroll creates its net pay disbursements only while Direct Deposit is on, so enable both to pay staff this way.
 
 Releasing a batch (`PlaidTransferDisbursementProvider.SubmitAsync`):
 
@@ -70,10 +70,10 @@ Releasing a batch (`PlaidTransferDisbursementProvider.SubmitAsync`):
 
 | Setting (`PlaidTransferSettings`, **Transfer** card) | Meaning |
 | --- | --- |
-| `SameDayAch` (**Send by Same Day ACH**) | Same Day ACH instead of standard ACH; costs more, lower limit per transfer |
+| `SameDayAch` (**Send by same day ACH**) | Same Day ACH instead of standard ACH; costs more, lower limit per transfer |
 | `SendToAccountsEnteredByNumber` (**Pay accounts entered by number**) | Pay accounts that have no kept Plaid item through account migration, which Plaid enables on request |
 | `MaxDaysEarly` (**Send at most this many days early**) | 0 to 10, default 3 |
-| `LedgerId` (**Plaid Ledger id**) | The Plaid Ledger the money leaves from; empty for the default |
+| `LedgerId` (**Plaid Ledger ID**) | The Plaid Ledger the money leaves from; empty for the default |
 
 ```json
 {

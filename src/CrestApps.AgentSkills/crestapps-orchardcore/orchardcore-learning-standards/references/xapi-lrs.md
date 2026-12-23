@@ -72,7 +72,7 @@ Statements cannot change, so account actors keep the user id of the site they ca
 
 ## Admin and Learner Records
 
-- **Learning > Learning Statements** (`/Admin/learning/statements`): search by actor (user name, e-mail or account name), filter by verb, activity IRI, registration and stored dates; a statement page shows it as stored.
+- **Learning > Learning statements** (`/Admin/learning/statements`): search by actor (user name, e-mail or account name), filter by verb, activity IRI, registration and stored dates; a statement page shows it as stored.
 - Data source `Learning.Xapi`, data set `LearningStatements` (actor as account or `mbox_sha1sum`, never an e-mail address).
 - Personal data: statements whose actor is the person's account or mailbox, and the documents of those agents, are exported and erased with their attachments.
 

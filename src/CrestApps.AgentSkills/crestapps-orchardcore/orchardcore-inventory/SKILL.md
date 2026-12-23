@@ -78,7 +78,8 @@ The default location id is `InventoryConstants.DefaultLocationId` (`default`). `
 | `TransferAsync(stockItemId, fromLocationId, toLocationId, quantity, reason, actor)` | Moves available units between locations |
 | `ReceiveAsync(stockItemId, locationId, quantity, purchaseOrderId, reason, actor)` | Receives purchase order units |
 | `ReserveAsync(orderId, lines, expiresUtc)` | Holds all counted lines or none; returns a `StockShortage` |
-| `CommitAsync(orderId, lines)` | Sells what the order holds, once |
+| `RenewHoldsAsync(orderId, lines, expiresUtc)` | Extends an order's holds before a payment; expired holds are held again, all or none, or a `StockShortage` is returned |
+| `CommitAsync(orderId, lines)` | Sells what the order holds, once. A line whose hold is gone is sold anyway, and `Shortages` lists what was sold over the available units |
 | `ReleaseAsync(orderId, reason)`, `ReleaseExpiredAsync(take)` | Lets holds go |
 | `RestockAsync(orderId, reason, actor)` and `RestockAsync(orderId, lines, locationId, reason, actor)` | Returns sold units, never more than bought |
 | `ConsumeAsync(stockItemId, locationId, quantity, referenceType, referenceId, reason, actor)` | Uses units up at a location (such as parts fitted on a work order) with a `Consumed` movement; refuses more than available (`NotEnoughAtLocation`) |
@@ -88,7 +89,7 @@ Results are `StockChangeResult`; errors are `NotFound`, `InvalidQuantity`, `Busy
 
 ## Orders and availability
 
-With Orders on, `InventoryOrderEventHandler` reserves on **Created** for `HoldMinutes` (refusing the order with *Only 1 of Mug left.* when short), sells on **Paid** in the checkout's unit of work, releases on **Canceled** (restocking a paid order when asked), restocks on a full **Refunded** when asked, re-holds on **Lines changed**, and restocks returned lines on **Returned**. `ExpiredStockHoldsBackgroundTask` releases expired holds every five minutes.
+With Orders on, `InventoryOrderEventHandler` reserves on **Created** for `HoldMinutes` (refusing the order with *Only 1 of Mug left.* when short), sells on **Paid** in the checkout's unit of work (reporting lines sold over what was left with `ReportOversold`), releases on **Canceled** (restocking a paid order when asked), restocks on a full **Refunded** when asked, re-holds on **Lines changed**, and restocks returned lines on **Returned**. `ExpiredStockHoldsBackgroundTask` releases expired holds every five minutes. Before the buyer pays, `InventoryHoldPaymentGate` renews the holds; when they ran out and the units are gone, the payment is refused before any provider is charged.
 
 `InventoryAvailabilityProvider` answers availability across all locations; when a request names a cart, that cart's own holds count as available to it. Uncounted products are left out and can always be bought. With Product Bundles, `BundleAvailabilityProvider` answers for bundles from their parts.
 
@@ -157,7 +158,7 @@ The `StockLocations` step imports the site's own locations (`Locations`, each wi
 ## Back-in-stock alerts and purchase orders
 
 - **StockAlerts:** `StockAlertForm` shows on a sold-out product's page; `POST stock/alerts` records a `StockAlert` (limited per email and per IP); `BackInStockAlertHandler` emails waiting requests when `BackInStock`, through the store's `stock-alert` email template (`StockItem` record). Alerts take part in personal data export and erasure.
-- **PurchaseOrders:** **Commerce > Purchase Orders** (`purchase-orders`) manages `PurchaseOrder` records (`Number` such as `PO-261019-K3QZ7`, from the `Inventory.PurchaseOrder` series of the shared `INumberSequence`, `Supplier`, `LocationId`, `Currency`, `Lines` with `Ordered`, `Received`, `UnitCost`, `Status`: `Draft`, `Ordered`, `PartiallyReceived`, `Received`, `Canceled`). `PurchaseOrderReceiver.ReceiveAsync` receives through `IInventoryService.ReceiveAsync`. Suppliers are not emailed.
+- **PurchaseOrders:** **Commerce > Purchase orders** (`purchase-orders`) manages `PurchaseOrder` records (`Number` such as `PO-261019-K3QZ7`, from the `Inventory.PurchaseOrder` series of the shared `INumberSequence`, `Supplier`, `LocationId`, `Currency`, `Lines` with `Ordered`, `Received`, `UnitCost`, `Status`: `Draft`, `Ordered`, `PartiallyReceived`, `Received`, `Canceled`). `PurchaseOrderReceiver.ReceiveAsync` receives through `IInventoryService.ReceiveAsync`. Suppliers are not emailed.
 
 ## Inventory API
 
@@ -167,10 +168,21 @@ The `StockLocations` step imports the site's own locations (`Locations`, each wi
 
 - **Commerce > Inventory** (`InventoryAdminController`, an `AdminList`) lists items fewest available first, with *Low stock*, *Out of stock* and *Backordered* filters, and each item's movement history and forms.
 - **Settings > Commerce > Inventory** (group `inventory`) is opened by `ManageInventory` without **Manage settings**.
-- With Reports: **Stock on hand** and **Stock movements** (`ViewInventory`), and the **Low Stock** and **Stock Movements** dashboard widgets with Admin Dashboard (see `orchardcore-reports`).
+- With Reports: **Stock on hand** and **Stock movements** (`ViewInventory`), and the **Low stock** and **Stock movements** dashboard widgets with Admin Dashboard (see `orchardcore-reports`).
 - With **Data Pipelines Core** on (Report Builder), the **Inventory** data source (`Inventory`, permission `ViewInventory`): `StockItems`, `StockLevels`, `StockMovements`, `StockReservations` and `Locations`, plus `PurchaseOrders` and `PurchaseOrderLines` (Purchase Orders) and `StockAlerts` (Back-in-Stock Alerts, never exposing who asked). The `InventoryReportBuilderReports` recipe adds editable copies of the stock reports. See `orchardcore-report-builder`.
 
 | Permission | Allows | Default roles |
 | --- | --- | --- |
 | `ManageInventory` | Changing stock, syncing products, Inventory settings, purchase orders; implies `ViewInventory` | Administrator, Store manager, Warehouse |
 | `ViewInventory` | Listing stock and history, viewing purchase orders | Administrator, Store manager, Warehouse, Customer support |
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- Inventory (`CrestApps.OrchardCore.Inventory`): `listStockItems`, `getStockItem`, `adjustStock`, `transferStock`, `importStockCounts`, `syncInventory`, `listStockLocations`, `saveStockLocation`, `deleteStockLocation`*
+- Purchase order (`CrestApps.OrchardCore.Inventory.PurchaseOrders`): `listPurchaseOrders`, `getPurchaseOrder`, `savePurchaseOrder`, `markPurchaseOrderOrdered`, `receivePurchaseOrder`, `cancelPurchaseOrder`*, `deletePurchaseOrder`*
+
+The ready-made `inventory-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.

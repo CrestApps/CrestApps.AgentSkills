@@ -44,15 +44,15 @@ through its contracts instead of changing the workspace.
 |---|---|---|
 | Omnichannel Messaging Workspace | `CrestApps.OrchardCore.Omnichannel.Messaging` | `CrestApps.OrchardCore.Omnichannel.ChannelEndpoints`, `CrestApps.OrchardCore.ContactCenter.AgentServices`, `CrestApps.OrchardCore.ContactCenter.EntryPoints`, `OrchardCore.SignalR`, `CrestApps.OrchardCore.Teams` (routing rules pick through it), `CrestApps.OrchardCore.Outreach` (sends broadcasts) |
 | SMS Messaging Channel | `CrestApps.OrchardCore.Omnichannel.Messaging.Sms` | the workspace, `CrestApps.OrchardCore.ContactCenter.ProviderInbox` (the **Provider Webhook Inbox** of the Webhooks module), `OrchardCore.Sms` |
-| Email Messaging Channel | `CrestApps.OrchardCore.Omnichannel.Messaging.Email` | the workspace, `CrestApps.OrchardCore.ContactCenter.ProviderInbox`, E-mail Preferences (`CrestApps.OrchardCore.Consent`, its unsubscribe page; see `orchardcore-email-preferences`), `OrchardCore.Email` |
+| Email Messaging Channel | `CrestApps.OrchardCore.Omnichannel.Messaging.Email` | the workspace, `CrestApps.OrchardCore.ContactCenter.ProviderInbox`, E-mail Preferences (`CrestApps.OrchardCore.Consent`, its unsubscribe page; see `orchardcore-consent`), `OrchardCore.Email` |
 | Email Omnichannel Automation | `CrestApps.OrchardCore.Omnichannel.Email` | `CrestApps.OrchardCore.AI`, `CrestApps.OrchardCore.AI.Chat.Core`, `CrestApps.OrchardCore.Omnichannel.Managements`, the Email Messaging Channel, `CrestApps.OrchardCore.ContactCenter.BusinessHours` |
 | Omnichannel Messaging Routed Distribution | `CrestApps.OrchardCore.Omnichannel.Messaging.RoutedDistribution` | the workspace, `CrestApps.OrchardCore.ContactCenter.Queues` |
 | Omnichannel Messaging - Azure Blob Storage | `CrestApps.OrchardCore.Omnichannel.Messaging.Azure` | the workspace. Keeps pictures in Azure Blob Storage (see Pictures below) |
 
 All are in the **Contact Center** category. Admin menus: **Messaging >
 Inbox**, **Messaging > Broadcasts**, **Messaging > Templates**, **Messaging >
-Routing Rules**, and (email) **Interaction Center > Management > Email
-Suppressions** plus the **Inbound email** tab of **Settings > Communication >
+Routing rules**, and (email) **Interaction center > Management > Email
+suppressions** plus the **Inbound email** tab of **Settings > Communication >
 Email**.
 
 ```json
@@ -80,12 +80,12 @@ queues.
 1. Configure an SMS provider (Twilio, Azure from `orchardcore-sms-azure`, or
    Telnyx from `orchardcore-telephony-telnyx`) and the tenant default at
    **Settings > Communication > SMS**.
-2. Add each number at **Interaction Center > Management > Omnichannel
-   Addresses** with **Text messages (SMS)** ticked. The SMS settings pick the
+2. Add each number at **Interaction center > Management > Omnichannel
+   addresses** with **Text messages (SMS)** ticked. The SMS settings pick the
    **Provider** that owns the number (empty uses the default) and the **Agents
    who text from this number**.
-3. Add a **Text messages** entry point under **Interaction Center > Management
-   > Inbound Entry Points**: route to an agent or a queue, choose **Shared
+3. Add a **Text messages** entry point under **Interaction center > Management
+   > Inbound entry points**: route to an agent or a queue, choose **Shared
    pool** or **Routed** distribution, and set the auto-reply (at most once a
    day per conversation) and closed auto-reply.
 4. Grant the permissions below.
@@ -167,8 +167,8 @@ replies with `SmsKeywordReplySettings`:
 
 1. Enable **Email Messaging Channel** (and **Email Omnichannel Automation**
    for AI email).
-2. Add the address at **Interaction Center > Management > Omnichannel
-   Addresses** (type **Email address**, tick **Email**). On its **Email** card
+2. Add the address at **Interaction center > Management > Omnichannel
+   addresses** (type **Email address**, tick **Email**). On its **Email** card
    pick **Send through**: **Orchard Core email service** (site email settings,
    no threading or unsubscribe headers) or **The address's own SMTP server**
    (full headers; use it for bulk mail). Set **Receive mail by**: a provider
@@ -177,8 +177,8 @@ replies with `SmsKeywordReplySettings`:
    key, then point the provider at
    `api/omnichannel/email/inbound/{sendgrid|mailgun|postmark|ses|mime|json}?key=...`
    and its bounce and complaint events at `api/omnichannel/email/events/{provider}`.
-4. Add an **Email** entry point under **Interaction Center > Management >
-   Inbound Entry Points** routing the addresses to a queue, an agent or an AI
+4. Add an **Email** entry point under **Interaction center > Management >
+   Inbound entry points** routing the addresses to a queue, an agent or an AI
    agent.
 
 Inbound email (webhook or IMAP) goes through one receiver: `Message-ID`
@@ -187,7 +187,7 @@ folded, attachments stored, bounces matched to the email they name, automatic
 mail and the business's own addresses never auto-answered. Outbound email is
 threaded, embeds attachments (up to 10, 20 MB), and passes a sending governor
 (limits, warm-up, per-domain pacing, suppression list, health pauses). Full
-setup, deliverability, the **Email Suppressions** page, the `EmailSuppressions`
+setup, deliverability, the **Email suppressions** page, the `EmailSuppressions`
 step, AI email automation, extension points and troubleshooting are in
 [references/email-channel.md](references/email-channel.md).
 
@@ -204,13 +204,9 @@ step, AI email automation, extension points and troubleshooting are in
   queues otherwise) and **Campaign** (`campaign=`). They only narrow what the
   viewer may already see, carry through links, live refresh and the open
   conversation, and show as removable chips. The campaign filter reads
-  `MessagingConversation.CampaignId` (indexed by messaging migration 7; step 8
-  adds the column and index where they are missing). It is recorded from the
-  activity an AI agent handed the conversation off from, from
-  `MessagingDirectSendRequest.CampaignId` when a send names one (the **Send
-  Text Message** task's campaign), and, when a routing rule names campaigns
-  and the conversation has none, from the contact's latest campaign activity
-  on any channel, which the rules then keep on the conversation.
+  `MessagingConversation.CampaignId`, recorded from the activity a conversation
+  was handed off from, from **Send Text Message**, or by a routing rule that names
+  campaigns; other conversations have none.
 - The thread header shows the customer and their number; when the conversation
   is linked to a contact or a lead, the name opens it with a **Contact** or
   **Lead** badge, and **Our number** shows the service address. The **Customer**
@@ -223,14 +219,14 @@ step, AI email automation, extension points and troubleshooting are in
 
 ## Routing Rules
 
-Ordered, admin-defined rules at **Messaging > Routing Rules**
+Ordered, admin-defined rules at **Messaging > Routing rules**
 (`ManageMessagingRoutingRules`) give conversations nobody owns (replies to
 workflow or broadcast texts, shared-pool threads, waiting messages) to an
 agent: signed in to a queue, entitled to a queue, team members, users in roles
 or named users, picked by round robin, fewest open conversations or least busy
 through Teams. They run on every channel, on a new conversation, a reply, an
 agentless automated send (opt-in) and a sweep every minute. Rules travel with
-the **Messaging Routing Rules** deployment step and the `MessagingRoutingRules`
+the **Messaging routing rules** deployment step and the `MessagingRoutingRules`
 recipe step. See [references/routing-rules.md](references/routing-rules.md).
 
 ## Hand-off From AI
@@ -252,14 +248,14 @@ implements `IOmnichannelHandoffService` for messaging channels.
 | `SendGroupMessages` | Broadcasts and multi-recipient messages |
 | `SendMessagesDuringQuietHours` | Plain quiet-hours notice |
 | `ManageMessaging` | **Messaging > Templates** |
-| `ManageMessagingRoutingRules` | **Messaging > Routing Rules** (Administrator and Supervisor) |
+| `ManageMessagingRoutingRules` | **Messaging > Routing rules** (Administrator and Supervisor) |
 
 View-all implies queue, which implies own. **Agent** gets
 `UseMessagingWorkspace` and `ViewQueueMessagingConversations`; **Supervisor**
 gets `UseMessagingWorkspace`, `ViewAllMessagingConversations`,
 `SendGroupMessages`, `SendMessagesDuringQuietHours`, `ManageMessaging` and
 `ManageMessagingRoutingRules`. There is no per-channel permission. Email
-addresses, the **Email Suppressions** page and the inbound email settings
+addresses, the **Email suppressions** page and the inbound email settings
 need `ManageChannelEndpoints` (**Manage omnichannel addresses**).
 
 Authorize a conversation in code against `ViewAllMessagingConversations`; the
@@ -281,7 +277,7 @@ if (!await _authorizationService.AuthorizeConversationAsync(User, conversation, 
 ## Templates, Broadcasts and Workflows
 
 - **Templates** (`ManageMessaging`) are reply templates with a **Name** and
-  **Body**, exported by the **Messaging Templates** deployment step. With
+  **Body**, exported by the **Messaging templates** deployment step. With
   **Fill in placeholders** (`FillsPlaceholders`, on for new templates) the body's
   Liquid placeholders, such as `{{ Contact.DisplayName }}`, are filled in by
   `IMessageTemplateRenderer.RenderAsync(template, models)` in restricted Liquid
@@ -303,34 +299,24 @@ if (!await _authorizationService.AuthorizeConversationAsync(User, conversation, 
   opted-out recipients are skipped (`SkippedCount`), a refused send counts as
   failed (it is not retried), a batch that throws is retried with back-off from
   1 minute doubling to 30 (five attempts) and then stops the run, and a number
-  listed twice gets one message. They cannot be cancelled once queued.
+  listed twice gets one message. They cannot be cancelled once queued. **Send to**
+  can name an audience instead, such as a mailing list (`AudienceProvider`
+  `MailingList` and `AudienceId` in the recipe step; needs **Manage mailing lists**).
+  On email, bulk mail needs an address that sends through its own SMTP server.
 - A broadcast opens no conversation: a recipient who already has one gets the
   message in it (not reopened, marked read or reassigned), anyone else gets a
   conversation when they reply, with the broadcast in it. A refused send to
   someone without a conversation leaves nothing behind. A message the channel
   holds back (an email address at its limit) counts in `QueuedCount` and the
   broadcast shows **Sending** until the outbox sends it or gives up.
-- Broadcasts travel as drafts through the **Messaging Broadcasts** deployment
+- Broadcasts travel as drafts through the **Messaging broadcasts** deployment
   step and the `MessagingBroadcasts` recipe step: delivery state is never
   exported, an import never queues a message, and a queued or sent broadcast on
   the target is left alone. Recipients are personal data.
 - With `OrchardCore.Workflows`, the SMS channel adds the **Send Text Message**
   task (`SendTextMessageTask`: `From`, `To`, `Body`, optional `UserName` and
-  `Campaign`; outcomes **Done** and **Failed**), which sends into the
-  customer's conversation through `SendDirectAsync(MessagingDirectSendRequest)`.
-  The conversation is moved to the campaign `Campaign` resolves (Liquid), or,
-  when it is empty, to `{{ Workflow.Input.Data.CampaignId }}`, the campaign a
-  Contact Center event such as a disposition carries, so routing rules that
-  name the campaign take the contact's reply.
-- Broadcasts on the email channel can **Send to** an Outreach audience instead
-  of the recipients picked (`MessagingBroadcast.AudienceProvider` and
-  `AudienceId`, `IOutreachAudienceProvider`), such as a mailing list
-  (`orchardcore-mailing-lists`, needs **Manage mailing lists**). Bulk email
-  (broadcasts, campaigns, group messages) is refused from an address that
-  sends through the site's **Email** settings, which can't add
-  `List-Unsubscribe` (`IBulkSendCheck`, `EmailBulkSendCheck`,
-  `BulkSendCheckExtensions.FindProblemAsync`); a queued broadcast is checked
-  again when it starts and fails.
+  `Campaign`, by default the campaign of the event that started the workflow;
+  outcomes **Done** and **Failed**), which sends into the customer's conversation.
 - With `OrchardCore.DataPipelines.Core`, a **Messaging** data source exposes
   conversations and messages to report builders (`orchardcore-reports`).
 
@@ -417,6 +403,16 @@ are `IMessagingInboundHandler`s; delivery receipts go to
 `IMessagingConversationService.ApplyDeliveryReceiptAsync`. Automate a channel
 with `IAutomatedMessagingChannel` and `services.AddAutomatedMessagingChannel<T>()`.
 See [references/adding-a-channel.md](references/adding-a-channel.md).
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `listMessagingConversations`, `getMessagingConversation`, `sendMessagingMessage`*, `updateMessagingConversation`, `transferMessagingConversation`, `setMessagingAvailability`, `listMessagingBroadcasts`, `sendMessagingBroadcast`*
+
+The ready-made `customer-service-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
 
 ## Related Skills
 

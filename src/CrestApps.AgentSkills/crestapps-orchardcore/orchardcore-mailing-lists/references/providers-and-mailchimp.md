@@ -327,7 +327,7 @@ Also build, as Mailchimp does:
 
 1. In Mailchimp create an API key (it never expires and opens the whole account).
 2. Save it as an Orchard Core **text secret**, for example `Mailchimp.ApiKey` (`MailchimpConstants.DefaultSecretName`).
-3. On **Settings > Mailing Lists**, in the **Mailchimp** card, choose the secret in **API key secret** and fill **Server prefix** (such as `us21`) only when the key has no data-center suffix. Save, then click **Test the Connection**.
+3. On **Settings > Mailing lists**, in the **Mailchimp** card, choose the secret in **API key secret** and fill **Server prefix** (such as `us21`) only when the key has no data-center suffix. Save, then click **Test the connection**.
 
 `MailchimpSettings` (`SecretName`, `ServerPrefix`) is a site setting; the key is read per request through `IMailchimpCredentialsProvider`, so a rotated secret is used at once. An empty `SecretName` turns Mailchimp off.
 
@@ -354,14 +354,14 @@ Set **Where the list lives** to **Mailchimp**, save, then fill the **Mailchimp**
 | `AudienceId` | | The audience. Changing it forgets the webhook and resends the members to the new audience |
 | `Tags` | | Added to every member pushed, plus the member's own `Tags` |
 | `SendNameMergeFields` | `true` | Name in `FNAME` and `LNAME`, and name changes read back |
-| `MergeFields` | | Profile field to merge tag, such as `WelcomeCode` to `WCODE` (up to 10 capital letters, digits, `_`). **Create the Merge Field in Mailchimp** adds one |
+| `MergeFields` | | Profile field to merge tag, such as `WelcomeCode` to `WCODE` (up to 10 capital letters, digits, `_`). **Create the merge field in Mailchimp** adds one |
 | `WebhookId`, `WebhookUrlSecret`, `WebhookSigningSecret`, `WebhookRegisteredUtc` | | The registered webhook; secrets protected with the purpose `MailchimpConstants.WebhookSecretPurpose`. Leave them out of hand-written recipes and register again after moving a list to another site |
 
 | Action | Route (under the admin prefix) | Permission |
 |---|---|---|
-| **Test the Connection** | `POST mailing-lists/mailchimp/test` | `ManageMailingListSettings` |
-| **Create the Merge Field in Mailchimp** | `POST mailing-lists/mailchimp/{listId}/merge-field` | `ManageMailingLists` |
-| **Register the Webhook** | `POST mailing-lists/mailchimp/{listId}/webhook` | `ManageMailingLists` |
+| **Test the connection** | `POST mailing-lists/mailchimp/test` | `ManageMailingListSettings` |
+| **Create the merge field in Mailchimp** | `POST mailing-lists/mailchimp/{listId}/merge-field` | `ManageMailingLists` |
+| **Register the webhook** | `POST mailing-lists/mailchimp/{listId}/webhook` | `ManageMailingLists` |
 
 Whether Mailchimp sends the confirmation e-mail is the list's own **Confirm sign-ups** (`Confirmation = Provider`).
 
@@ -371,7 +371,7 @@ The member's id at Mailchimp is its subscriber hash (MD5 of the lower-case addre
 
 ### Webhooks
 
-**Register the Webhook** creates one webhook for `subscribe`, `unsubscribe`, `profile`, `cleaned` and `upemail` from the `user` and `admin` sources (not `api`), at the site's base URL plus `mailing-lists/mailchimp/webhooks/{listId}/{secret}` (`MailchimpConstants.WebhookRoutePattern`). Mailchimp must reach the site over HTTPS. The anonymous endpoint refuses bodies over 64 KB (413), answers 404 for an unknown list or a wrong URL secret, checks `X-Mailchimp-Signature` within 5 minutes when Mailchimp returned a signing secret (401), stores the delivery in the provider webhook inbox (handler `mailchimp-mailing-list-webhook`, delivery id the SHA-256 of the list id and the body) and answers 200, or 503 when the inbox is busy.
+**Register the webhook** creates one webhook for `subscribe`, `unsubscribe`, `profile`, `cleaned` and `upemail` from the `user` and `admin` sources (not `api`), at the site's base URL plus `mailing-lists/mailchimp/webhooks/{listId}/{secret}` (`MailchimpConstants.WebhookRoutePattern`). Mailchimp must reach the site over HTTPS. The anonymous endpoint refuses bodies over 64 KB (413), answers 404 for an unknown list or a wrong URL secret, checks `X-Mailchimp-Signature` within 5 minutes when Mailchimp returned a signing secret (401), stores the delivery in the provider webhook inbox (handler `mailchimp-mailing-list-webhook`, delivery id the SHA-256 of the list id and the body) and answers 200, or 503 when the inbox is busy.
 
 | Event | Change applied by `MailchimpWebhookInboxHandler` |
 |---|---|

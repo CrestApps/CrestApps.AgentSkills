@@ -80,6 +80,24 @@ Reads are bounded through `BoundedHttpContent`: page bodies stop at `WebCrawlerO
 
 A base URL or a sitemap URL is required. The Sitemap strategy follows flat `urlset`, nested `sitemapindex`, gzip and plain-text sitemaps, RSS and Atom feeds and `robots.txt` advertisements, and skips non-HTML responses. Pages are cleaned with `HtmlIngestionDocumentReader` (AngleSharp HTML5 parsing that removes `script`, `style` and other non-content nodes), then normalized, chunked and embedded by the data source pipeline. The page URL is each chunk's reference id and the citation link.
 
+## Convert a Page to Markdown
+
+`HtmlIngestionDocumentReader.ExtractText` gives plain text. To keep a page's structure (a Markdown copy for `llms.txt`, a content audit, or text for a model) use the converter in the same `CrestApps.Core.DataIngestion` package:
+
+```csharp
+using CrestApps.Core.DataIngestion;
+
+var markdown = HtmlToMarkdownConverter.Default.Convert(html, new HtmlToMarkdownOptions
+{
+    BaseUri = new Uri("https://www.example.com/blog/hello"),
+    RemoveSelectors = ["nav", "footer", "form"],
+});
+```
+
+- Or register it with `services.AddCoreHtmlToMarkdownConverter()` and inject `IHtmlToMarkdownConverter`.
+- `ContentSelector` picks the main content (else `main` or `[role=main]`, the `article` elements, then the body); `IncludeImages` and `IncludeTables` are on by default. An invalid selector throws `ArgumentException`.
+- The output is CommonMark with GitHub tables and strikethrough. The HTML is untrusted: scripts, form controls and hidden elements are dropped, `javascript:` and `data:` addresses are never written, and text is escaped.
+
 ## Re-indexing
 
 `WebCrawlerReindexBackgroundService` checks every `ReindexCheckIntervalMinutes` and calls `IWebCrawlerReindexService.ReindexDueAsync()`. For each due crawler, `IWebCrawlerReindexPlanner.PlanAndEnqueueAsync(crawler)` compares discovery with the stored `WebCrawlState`:

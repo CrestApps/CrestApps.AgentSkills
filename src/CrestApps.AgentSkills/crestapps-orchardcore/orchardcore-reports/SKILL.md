@@ -52,7 +52,7 @@ The feature IDs are constants on `ReportsConstants` (`Feature`, `OpenXmlFeature`
 }
 ```
 
-The AI analytics are reports of this framework too: **AI Chat Session Analytics**, **AI Chat Extracted Data** and **AI Chat Conversion Goals** (AI Chat Session Analytics feature, see `orchardcore-ai-chat-analytics`), **AI Usage Analytics** (AI Usage Analytics feature), and the **AI QA Dashboard** (AI Quality).
+The AI analytics are reports of this framework too: **AI chat session analytics**, **AI chat extracted data** and **AI chat conversion goals** (AI Chat Session Analytics feature, see `orchardcore-ai-chat-analytics`), **AI usage analytics** (AI Usage Analytics feature), and the **AI QA dashboard** (AI Quality).
 
 ## Layers and namespaces
 
@@ -384,9 +384,9 @@ An export format is static too: `Name`, `DisplayName` (a `LocalizationSource`), 
 
 ## Admin area
 
-Enabling Reports adds the top-level **Reports** admin menu (`ReportsAdminMenu`, shown when at least one report is registered): **Reports → {category} → {report}**, each item gated by the report's permission. Report Subscriptions add **Reports → Subscriptions**, and the Report Builder adds **Reports → Report Builder**, **Report Views** and **Report Groups** (see `orchardcore-report-builder`).
+Enabling Reports adds the top-level **Reports** admin menu (`ReportsAdminMenu`, shown when at least one report is registered): **Reports → {category} → {report}**, each item gated by the report's permission. Report Subscriptions add **Reports → Subscriptions**, and the Report Builder adds **Reports → Report builder**, **Report views** and **Report groups** (see `orchardcore-report-builder`).
 
-- `/Admin/Reports` lists the reports the user may run; the menu groups them by category in a fixed order (Executive, Operations, Queue & Routing, Agent Performance, Workforce & Payroll, Billing & Usage, Commerce, CRM & Campaigns, Artificial Intelligence Reports, Compliance & Audit, Technical & IT, General) and alphabetizes inside each.
+- `/Admin/Reports` lists the reports the user may run; the menu groups them by category in a fixed order (Executive, Operations, Queue and routing, Agent performance, Workforce and payroll, Billing and usage, Commerce, CRM and campaigns, Artificial intelligence reports, Compliance and audit, Technical and IT, General) and alphabetizes inside each.
 - `/Admin/Reports/view/{name}` shows the filter form, the document and the export actions.
 - `/Admin/Reports/view/{name}/export/{format}` exports with the same filter (CSV when no format is given).
 - Other modules adding items under **Reports** use a menu priority below `ReportsConstants.AdminMenuPriority` so the top item keeps its `reports` id and icon.
@@ -477,8 +477,19 @@ Orders, Inventory, Reviews, Shipping, Downloads and Subscriptions ship ready-mad
 - `IReportProvider` is replaced by `ReportOptions` plus `IReportRunner` and one `ReportDescriptor` per report.
 - `IReportExportFormat` members `Name`, `DisplayName`, `Extension`, `ContentType` are static; register with `AddReportExportFormat<TFormat>()`; `IReportExportManager.GetFormats()` returns `ReportExportFormatDescriptor`s.
 - Report pages now open on today instead of the last 30 days.
-- The Supervisor role now defaults to `ViewOmnichannelReports` and `RunPhoneNumberVerificationsReport`; on existing tenants grant them under **Access Control → Roles**.
+- The Supervisor role now defaults to `ViewOmnichannelReports` and `RunPhoneNumberVerificationsReport`; on existing tenants grant them under **Access control → Roles**.
 - Report metrics dropped the `crestapps.report.id`, `crestapps.report.query.id` and `crestapps.report.data_set` tags (still on spans) and the `crestapps.report.outcome` tag; use `outcome` (`ok`, `error`, `cancelled`) and, on `crestapps.report.run.failures`, `crestapps.report.level` (`run`, `query`).
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- Report (`CrestApps.OrchardCore.Reports`): `listReports`, `getReport`, `runReport`, `exportReport`
+- Report subscription (`CrestApps.OrchardCore.Reports.Subscriptions`): `listReportSubscriptions`, `saveReportSubscription`*, `sendReportSubscription`*, `deleteReportSubscription`*
+
+The ready-made `reports-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
 
 ## Troubleshooting
 
@@ -492,7 +503,7 @@ Orders, Inventory, Reviews, Shipping, Downloads and Subscriptions ship ready-mad
 - **PDF shows `?` instead of letters**: the host has no TrueType font with those glyphs (Helvetica fallback writes ASCII only); install a font package such as `fonts-liberation`, or export to Excel.
 - **Subscription not sent, `LastError` says the saver may no longer view it**: the person who last saved it lost the report's permission or account; open and save it as someone who holds it.
 - **A report shows everything, or nothing, in a subscription or widget**: it reads the current user from the request; read `context.User` instead.
-- **Report widget missing from Add Widget**: Admin Dashboard or Reports is off, or the widget startup lacks `[RequireFeatures(ReportsConstants.Feature, ReportWidgetConstants.AdminDashboardFeature)]`.
+- **Report widget missing from 'Add widget'**: Admin Dashboard or Reports is off, or the widget startup lacks `[RequireFeatures(ReportsConstants.Feature, ReportWidgetConstants.AdminDashboardFeature)]`.
 
 ## Telemetry
 

@@ -103,9 +103,10 @@ Admin **Prices by SKU** takes `SKU,price` lines (comma, semicolon or tab), at mo
 |---|---|---|
 | **Business account** page (account menu item `account-business`) | `account/business`, `POST account/business/approvals/{orderId}` | An account buyer; approvals for its admins |
 | Commerce API (`api/commerce/v1`, needs `CrestApps.OrchardCore.Checkout.Api`) | `GET account/business`, `GET account/business/approvals`, `POST account/business/approvals/{orderId}`, `PUT checkout/{id}/business`, `POST` and `DELETE checkout/{id}/account` | Bearer token, buyer |
-| **Commerce > B2B Accounts** | Content list of account types with the part, `q=b2b:true` | `ManageB2BAccounts` (the list itself needs `ListContent`) |
-| **Commerce > Price Lists** | Admin `b2b/price-lists` (`Index`, `Create`, `Edit`, `Delete`) | `ManageB2BAccounts` |
-| Account editor **Business** tab, page **Business buying** tab | `AccountPageTabs.Business` | `ManageB2BAccounts`; choosing buyers needs `ManageAccountMembers` |
+| **Commerce > B2B accounts** | Content list of account types with the part, `q=b2b:true` | `ManageB2BAccounts` (the list itself needs `ListContent`) |
+| **Commerce > Price lists** | Admin `b2b/price-lists` (`Index`, `Create`, `Edit`, `Delete`) | `ManageB2BAccounts` |
+| Account editor **Business** tab, page **Business buying** tab | `AccountPageTabs.Business` | `ManageB2BAccounts` |
+| **Account membership** card on a user's page (Account Members), which makes a user a buyer of an account | `Access control > Users` | `ManageAccountMembers` |
 
 The `b2b:` content list term filters any content list to accounts that buy as a business (`b2b:true`) or not (`b2b:false`). `ApiOrder` carries `accountId`, `purchaseOrderNumber`, `quote` and `approval`.
 
@@ -132,11 +133,28 @@ Accounts (with `B2BAccountPart`) move with the `Accounts` or `Content` steps. Pr
 }
 ```
 
-The **Price Lists** deployment step (`PriceListsDeploymentStep`, category **Commerce**, no options) exports every list in this shape. A B2B account with terms and a price list, and a deployment plan, are in [references/b2b-recipes-and-extensions.md](references/b2b-recipes-and-extensions.md).
+The **Price lists** deployment step (`PriceListsDeploymentStep`, category **Commerce**, no options) exports every list in this shape. A B2B account with terms and a price list, and a deployment plan, are in [references/b2b-recipes-and-extensions.md](references/b2b-recipes-and-extensions.md).
 
 ## Report Builder
 
 With `OrchardCore.DataPipelines.Core` on, the **B2B accounts** source (`B2BAccounts`) adds the `B2BAccounts`, `B2BBuyers`, `PriceLists` and `PriceListEntries` data sets, each requiring `ManageB2BAccounts`. The Orders data set's `AccountId` joins to `B2BAccounts`. The punchout key is never exposed. See `orchardcore-report-builder`.
+
+## AI tools
+
+With `CrestApps.OrchardCore.AI.Agent` on, these tools can be ticked on an AI profile. The rule in the last column is checked before every call, and ticking a tool gives nobody its permission. Destructive, External and Security tools, and those marked "asks", wait for the person to allow the call. See `orchardcore-ai-tools`.
+
+The **Account agent** carries them (`orchardcore-accounts`).
+
+| Tool | What it does | Kind | Who may call it |
+| --- | --- | --- | --- |
+| `configureB2BPunchout` | Enables or disables punchout for an account and chooses the member the procurement system shops as. | Security | `ManageB2BAccounts` and editing the account |
+| `deletePriceList` | Deletes a price list. | Destructive | `ManageB2BAccounts` |
+| `getB2BAccountSummary` | An account's buying setup, credit, amounts owed, budget, price list and buyers. | Read | `ManageB2BAccounts` and viewing the account |
+| `listPriceLists` | Lists price lists with their percent off, currency and entry count, filtered by name; pass an id to get its prices by SKU. | Read | `ManageB2BAccounts` |
+| `saveB2BAccountSettings` | Turns business buying on or off for an account and sets tax id, billing email, payment terms, price list, monthly budget and per-buyer order limits. | Write, asks | `ManageB2BAccounts` and editing the account |
+| `savePriceList` | Creates or updates a price list: name, percent off and unit prices by SKU, in the store's currency. | Write | `ManageB2BAccounts` |
+
+No tool issues, returns or accepts a punchout key. Issue the first key on the **Business buying** card before `configureB2BPunchout` can turn punchout on.
 
 ## Extension Points
 

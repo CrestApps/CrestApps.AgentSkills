@@ -14,6 +14,133 @@
           "object"
         ],
         "properties": {
+          "CollectorId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "Recipient": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "properties": {
+              "Kind": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The party kind, such as User, Contact or Customer."
+              },
+              "Id": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The party\u0027s id in its kind."
+              }
+            },
+            "additionalProperties": false,
+            "description": "A party, written as an object with its Kind and Id."
+          },
+          "Email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "Phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "DisplayName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "TokenHash": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The SHA-256 of the personal link\u0027s token; the token itself never travels."
+          },
+          "SealLookup": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "Status": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "One of: Pending, Sent, Opened, Started, Completed, Bounced, OptedOut, Expired."
+          },
+          "CreatedUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "An ISO 8601 date and time in UTC."
+          },
+          "SentUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "An ISO 8601 date and time in UTC."
+          },
+          "LastReminderUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "An ISO 8601 date and time in UTC."
+          },
+          "RemindersSent": {
+            "type": "integer"
+          },
+          "ResponseId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ExpiresUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "An ISO 8601 date and time in UTC."
+          },
+          "ItemId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "Properties": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          },
           "SurveyName": {
             "type": "string",
             "minLength": 1,
@@ -32,13 +159,6 @@
               "string"
             ],
             "description": "The user name of the person invited; the user must be on the site."
-          },
-          "TokenHash": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "The SHA-256 of the personal link\u0027s token; the token itself never travels."
           }
         },
         "additionalProperties": true,

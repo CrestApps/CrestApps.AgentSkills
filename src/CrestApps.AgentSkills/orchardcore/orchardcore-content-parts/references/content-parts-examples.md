@@ -19,7 +19,7 @@ public sealed class BlogMigrations : DataMigration
     {
         // Create the Blog container type
         await _contentDefinitionManager.AlterTypeDefinitionAsync("Blog", type => type
-            .DisplayedAs("Blog")
+            .WithDisplayName("Blog")
             .Creatable()
             .Listable()
             .Draftable()
@@ -54,7 +54,7 @@ public sealed class BlogMigrations : DataMigration
 
         // Create the BlogPost content type
         await _contentDefinitionManager.AlterTypeDefinitionAsync("BlogPost", type => type
-            .DisplayedAs("Blog Post")
+            .WithDisplayName("Blog Post")
             .Creatable()
             .Draftable()
             .Versionable()
@@ -107,7 +107,7 @@ public sealed class LandingPageMigrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("LandingPage", type => type
-            .DisplayedAs("Landing Page")
+            .WithDisplayName("Landing Page")
             .Creatable()
             .Listable()
             .Draftable()
@@ -256,7 +256,7 @@ public sealed class TaxonomyMigrations : DataMigration
     {
         // Create the term content type
         await _contentDefinitionManager.AlterTypeDefinitionAsync("Category", type => type
-            .DisplayedAs("Category")
+            .WithDisplayName("Category")
             .WithPart("TitlePart", part => part.WithPosition("0"))
             .WithPart("HtmlBodyPart", part => part
                 .WithDisplayName("Description")
@@ -267,7 +267,7 @@ public sealed class TaxonomyMigrations : DataMigration
 
         // Create the taxonomy content type
         await _contentDefinitionManager.AlterTypeDefinitionAsync("Categories", type => type
-            .DisplayedAs("Categories")
+            .WithDisplayName("Categories")
             .Creatable()
             .Listable()
             .WithPart("TitlePart", part => part.WithPosition("0"))
@@ -306,7 +306,7 @@ public sealed class NewsArticleMigrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("NewsArticle", type => type
-            .DisplayedAs("News Article")
+            .WithDisplayName("News Article")
             .Creatable()
             .Listable()
             .Draftable()

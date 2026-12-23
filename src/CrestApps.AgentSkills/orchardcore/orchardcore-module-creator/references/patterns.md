@@ -240,7 +240,7 @@ public sealed class AdminMenu : AdminNavigationProvider
     {
         builder
             .Add(S["Tools"], tools => tools
-                .Add(S["Your Item"], S["Your Item"].PrefixPosition(), item => item
+                .Add(S["Your item"], S["Your item"].PrefixPosition(), item => item
                     .Id("yourModule")
                     .Action("Index", "Admin", "Contoso.YourModule")
                     .Permission(YourModulePermissions.ManageYourFeature)
@@ -344,21 +344,14 @@ When building admin CRUD for custom models (not content items), use `DisplayDriv
 ### Custom Model Display Driver
 
 ```csharp
-using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
+using OrchardCore.Localization;
 
 namespace YourModule.Drivers;
 
 internal sealed class YourModelDisplayDriver : DisplayDriver<YourModel>
 {
-    internal readonly IStringLocalizer S;
-
-    public YourModelDisplayDriver(IStringLocalizer<YourModelDisplayDriver> stringLocalizer)
-    {
-        S = stringLocalizer;
-    }
-
     public override Task<IDisplayResult> DisplayAsync(YourModel model, BuildDisplayContext context)
     {
         return CombineAsync(
@@ -374,7 +367,7 @@ internal sealed class YourModelDisplayDriver : DisplayDriver<YourModel>
         return Initialize<YourModelViewModel, YourModel>("YourModelFields_Edit", static (m, model) =>
         {
             m.DisplayText = model.DisplayText;
-        }, model).Location(l => l.Zone("Content", "1").Card(S["General"], "10"));
+        }, model).Location(l => l.Zone("Content", "1").Card(CommonLocalizationSources.General, "10"));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(YourModel model, UpdateEditorContext context)

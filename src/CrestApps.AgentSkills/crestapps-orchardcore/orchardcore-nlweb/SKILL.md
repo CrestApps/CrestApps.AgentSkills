@@ -20,7 +20,8 @@ metadata:
 |---|---|
 | *(always)* | `/ask`, `/await`, list mode, the content item resolver, settings, permissions |
 | `OrchardCore.Search` | Keyword retriever over the selected search indexes (Lucene, Elasticsearch, Azure AI Search) |
-| `CrestApps.OrchardCore.AI` | Follow-up query rewriting, AI ranking, `summarize` and `generate` modes, the `ask` AI tool |
+| `CrestApps.OrchardCore.AI` | Follow-up query rewriting, AI ranking, `summarize` and `generate` modes |
+| `CrestApps.OrchardCore.AI.Agent` | The `ask` AI tool |
 | `CrestApps.OrchardCore.AI.DataSources` | Vector retriever over an AI data source's knowledge base index |
 | `OrchardCore.RateLimits` | 30 questions a minute per IP address, in the `NLWeb` rate limit group |
 
@@ -65,7 +66,7 @@ curl -X POST https://example.com/ask \
 
 AI steps use the deployment picked in the settings (`DeploymentName`) or the default utility deployment, and record usage under the `NLWeb` purpose. Their prompts are overridable prompt templates: `nlweb-decontextualize`, `nlweb-rank`, `nlweb-summarize`, `nlweb-generate`.
 
-The `ask` AI tool takes the same `query`, `context` and `prefer` arguments as `POST /ask`, returns the NLWeb JSON response, and answers as the calling user. Select it on the **Exposed tools** card of **Settings > Artificial Intelligence** (`orchardcore-ai-mcp-server`), on the **WebMCP** card (`orchardcore-ai-webmcp`), or in an AI profile.
+The `ask` AI tool takes the same `query`, `context` and `prefer` arguments as `POST /ask`, returns the NLWeb JSON response, and answers as the calling user. Its caller needs **Ask the site questions with NLWeb** (`QueryNLWeb`), as `POST /ask` does; visitors hold it by default. Select it on the **Exposed tools** card of **Settings > Artificial intelligence** (`orchardcore-ai-mcp-server`), on the **WebMCP** card (`orchardcore-ai-webmcp`), or in an AI profile.
 
 ## Settings and deployment
 

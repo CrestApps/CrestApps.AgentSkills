@@ -55,7 +55,7 @@ The feature defines the **Knowledge Article** type (`KnowledgeArticle`, `Knowled
 | `Summary` | One or two sentences for lists, searches and suggestions |
 | `HelpfulCount`, `NotHelpfulCount` | Readers' answers to "Was this helpful?", used to sort the help center |
 
-Categories are terms (`KnowledgeCategory` term type) of the **Knowledge Base Categories** taxonomy the feature creates, managed as the taxonomy content item under **Content > Content Items** and nestable. `KnowledgeArticleIndex` holds the published article's title, summary, category term, published date and helpful count.
+Categories are terms (`KnowledgeCategory` term type) of the **Knowledge Base Categories** taxonomy the feature creates, managed as the taxonomy content item under **Content > Content items** and nestable. `KnowledgeArticleIndex` holds the published article's title, summary, category term, published date and helpful count.
 
 ### Who Can Read an Article
 
@@ -65,11 +65,11 @@ Categories are terms (`KnowledgeCategory` term type) of the **Knowledge Base Cat
 | `Authenticated` | Anyone signed in |
 | Staff roles (for example `Editor`) | People in one of those roles |
 
-Administrators read every article. Content Access Control refuses every read permission (view, preview, list, own variants, `ViewContent_KnowledgeArticle`) to anyone outside the roles, so Orchard search hits leave restricted articles out. `KnowledgeArticleSearch` joins `KnowledgeArticleIndex` with `ContentAccessRoleIndex` in SQL, so the help center, categories, search and suggestions only load what the reader may open. Writing articles uses the type's content permissions. See `orchardcore-content-access-control`.
+Administrators read every article. Content Access Control refuses every read permission (view, preview, list and their own variants) to anyone outside the roles, so Orchard search hits leave restricted articles out. `KnowledgeArticleSearch` joins `KnowledgeArticleIndex` with `ContentAccessRoleIndex` in SQL, so the help center, categories, search and suggestions only load what the reader may open. Writing articles uses the type's content permissions. See `orchardcore-content-access-control`.
 
 ## Admin Locations and Permission
 
-The module adds no admin menu. Articles and the categories taxonomy are under **Content > Content Items**; the feedback report is under **Reports**; widgets under **Design > Widgets**.
+The module adds no admin menu. Articles and the categories taxonomy are under **Content > Content items**; the feedback report is under **Reports**; widgets under **Design > Widgets**.
 
 | Permission | Display name | Default roles |
 |---|---|---|
@@ -132,13 +132,24 @@ The **Knowledge Base** recipe runs `feature`, `KnowledgeBaseZones`, a `Layers` s
 ## Feedback, Report and Data Set
 
 - Each answer is a `KnowledgeArticleFeedback` document in the `KnowledgeBase` collection (`ContentItemId`, `ContentItemVersionId`, `Title`, `CategoryId`, `Helpful`, `Comment`, `CreatedUtc`, `UserId`, `UserName`), indexed by `KnowledgeArticleFeedbackIndex` (exclusive to its document type, one record per document).
-- With Reports on, **Knowledge Base Feedback** (`knowledge-base-feedback`, category **General**, last 30 days by default) shows a summary, by article (least helpful first), by category and the newest 200 comments. Needs `ViewKnowledgeBaseFeedback`.
-- With Data Pipelines Core on, the **Knowledge Base** data source (`KnowledgeBase`) has the `KnowledgeArticleFeedback` data set. Needs `ViewKnowledgeBaseFeedback`.
+- With Reports on, **Knowledge base feedback** (`knowledge-base-feedback`, category **General**, last 30 days by default) shows a summary, by article (least helpful first), by category and the newest 200 comments. Needs `ViewKnowledgeBaseFeedback`.
+- With Data Pipelines Core on, the **Knowledge base** data source (`KnowledgeBase`) has the `KnowledgeArticleFeedback` data set. Needs `ViewKnowledgeBaseFeedback`.
 - `KnowledgeArticleFeedbackPersonalDataContributor` exports a signed-in reader's answers and, on erasure, clears `UserId`/`UserName` and scrubs the comment; counts don't change.
 
 ## AI Answers From Articles
 
 An AI data source over a content index of the `KnowledgeArticle` type lets AI profiles answer from articles with citations that link to them (`ContentItemAILinkGenerator`). Use Elasticsearch (`CrestApps.OrchardCore.AI.DataSources.Elasticsearch`) or Azure AI Search (`CrestApps.OrchardCore.AI.DataSources.AzureAI`); Lucene has no AI knowledge base index. Index only published versions with source data stored, keep the data source's key field the content item id, and use `Content.ContentItem.FullText` as the content field. Content Access Control's `IIndexedDocumentVisibility` keeps restricted articles (any role picked) out of the AI index, even for staff. For a public chat widget, grant `Anonymous` the profile's own `QueryAIProfile_{profileName}`, never `QueryAnyAIProfile`. Full setup is in [references/ai-search.md](references/ai-search.md).
+
+## AI tools
+
+With `CrestApps.OrchardCore.AI.Agent` on, two read-only tools are selectable in the **Knowledge base** category:
+
+| Tool | What it does |
+| --- | --- |
+| `searchKnowledgeBase` | Finds published articles by keywords or a question, optionally in a category: title, summary, category, link and the passage that matches (`take` up to 10). `reader` (`me`, `public` or `signedIn`) keeps to articles that reader may open too, before a link goes to a customer. |
+| `getKnowledgeArticle` | Reads one published article in full (up to 20,000 characters). |
+
+The caller needs `View_KnowledgeArticle`, which **View content** gives, so a visitor can use them when the **Anonymous** role may view articles. The search keeps to the articles the caller's roles may read. See `orchardcore-ai-tools`.
 
 ## Troubleshooting
 

@@ -45,6 +45,35 @@
           },
           "Properties": {
             "type": "object",
+            "properties": {
+              "SecretReferences": {
+                "type": "object",
+                "properties": {
+                  "Names": {
+                    "type": "object",
+                    "properties": {
+                      "Password": {
+                        "type": "string",
+                        "description": "The name of the secret (OrchardCore.Secrets feature) that holds Password. It wins over the value in the metadata. Create the secret with the \u0027Secrets\u0027 recipe step."
+                      },
+                      "Passphrase": {
+                        "type": "string",
+                        "description": "The name of the secret (OrchardCore.Secrets feature) that holds Passphrase. It wins over the value in the metadata. Create the secret with the \u0027Secrets\u0027 recipe step."
+                      },
+                      "ProxyPassword": {
+                        "type": "string",
+                        "description": "The name of the secret (OrchardCore.Secrets feature) that holds ProxyPassword. It wins over the value in the metadata. Create the secret with the \u0027Secrets\u0027 recipe step."
+                      }
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "additionalProperties": true,
+                "description": "The secrets the record uses instead of credentials of its own, by the name of the credential. The names are exported; the values never are."
+              }
+            },
             "description": "The connector\u0027s settings, such as the folder to read. Passwords and keys left out keep the stored ones."
           }
         },

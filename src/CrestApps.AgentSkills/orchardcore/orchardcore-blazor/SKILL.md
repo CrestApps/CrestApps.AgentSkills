@@ -34,7 +34,7 @@ You are an Orchard Core expert. Generate code and configuration for building Bla
 
 A typical Blazor + Orchard Core solution consists of two projects:
 
-```
+```text
 MySolution/
 ├── MySolution.sln
 ├── BlazorCms/                    # Orchard Core web project
@@ -87,7 +87,7 @@ The Razor class library must include a `FrameworkReference` to `Microsoft.AspNet
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="OrchardCore.ContentManagement" Version="3.*" />
+    <PackageReference Include="OrchardCore.ContentManagement" Version="4.0.0-*" />
   </ItemGroup>
 
 </Project>
@@ -431,7 +431,7 @@ Orchard Core multi-tenancy assigns each tenant a unique URL prefix. The Blazor a
 
 ### Importing Content Type and Data via Recipe
 
-Import content definitions and content items for your Blazor app through the admin UI at `Tools > Deployments > JSON Import`:
+Import content definitions and content items for your Blazor app through the admin UI at `Tools > Deployments > JSON import`:
 
 ```json
 {

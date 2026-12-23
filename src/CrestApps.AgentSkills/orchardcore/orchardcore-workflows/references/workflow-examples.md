@@ -4,7 +4,7 @@ Build and test workflows in the designer, publish them, then export them for rec
 
 ## Example 1: Notify on Content Published
 
-```
+```text
 ContentPublishedEvent (BlogPost) → IfElseTask (Condition) → EmailTask → NotifyTask
 ```
 
@@ -14,7 +14,7 @@ ContentPublishedEvent (BlogPost) → IfElseTask (Condition) → EmailTask → No
 
 ## Example 2: Retry a Flaky HTTP Call
 
-```
+```text
 TimerEvent → HttpRequestTask → [200]    LogTask (success)
                              → [Failed] LogTask (gave up)
 ```
@@ -194,7 +194,7 @@ With `"BranchingMode": "All"`, both transitions of `Done` run in the order they 
 
 ## State Machine
 
-```
+```text
 SetVariableTask (state = "Draft")
   → ScriptTask (AvailableOutcomes: Draft, Review, Published; script: setOutcome(variable('state'));)
       [Draft]  → SignalEvent ("submit")  → SetVariableTask (state = "Review") → back to ScriptTask
@@ -240,7 +240,7 @@ The same applies to `CorrelateTask`, `ForEachTask`, `ForLoopTask`, `SetOutputTas
 
 ## Example 7: Run a Data Pipeline Every Night
 
-```
+```text
 TimerEvent (0 1 * * *) → RunDataPipelineTask → [Succeeded] EmailTask (report link)
                                             → [Failed]    NotifyUserTask (administrators)
                                             → [Skipped]   LogTask
@@ -254,7 +254,7 @@ TimerEvent (0 1 * * *) → RunDataPipelineTask → [Succeeded] EmailTask (report
 
 ## Example 8: Clean Up on Logout
 
-```
+```text
 UserLoggedOutEvent → ScriptTask (clear per-user state) → LogTask
 ```
 

@@ -45,7 +45,7 @@ Common resources provided by `OrchardCore.Resources` (latest versions; older ver
 
 | Name | Type | Version | Dependencies |
 |------|------|---------|--------------|
-| `jQuery` / `jQuery.slim` | Script | 3.7.1 | - |
+| `jQuery` / `jQuery.slim` | Script | 3.7.1 (also 3.6.0, 3.5.1) | - |
 | `jQuery-ui` | Script, Style | 1.14.2 | jQuery |
 | `jQuery-ui-i18n` | Script | 1.14.2 | jQuery-ui |
 | `popperjs` | Script | 2.11.8 | - |
@@ -462,6 +462,8 @@ Register the filter with `services.Configure<MvcOptions>(options => options.Filt
 
 - TheAdmin no longer includes `bootstrap-select` styles. Views that use `bootstrap-select` must add `<style asp-name="bootstrap-select" at="Head"></style>` (and the script).
 - Admin scripts were rewritten without jQuery and jQuery UI. Front-end themes or modules that relied on jQuery being loaded by another resource must require `jQuery` explicitly.
+- `jQuery` and `jQuery.slim` 3.4.1 were removed for known cross-site scripting vulnerabilities. Requiring `3.4` or `3.4.1` throws: drop the version, or require `3.5.1`, `3.6.0` or `3.7.1` and check your scripts against the jQuery 3.5 upgrade guide.
+- `trumbowyg-plugins` no longer includes the `cleanpaste` plugin; remove it from custom Trumbowyg options.
 - Vue 2 resources were removed: `vuejs` 2.7.16, `vue-multiselect` 2.1.6, `vue-multiselect-wrapper`, and `vue-draggable` 2.24.3. Use `vuejs` 3 and `vue-draggable` 4, and drop `:2` version pins from `depends-on`. Move multiselect pickers to `bootstrap-select` rather than `vue-multiselect` 3, which is obsolete.
 - Removed with the move of the pickers to `bootstrap-select`: the `admin-menu-permission-picker`, `menu-permission-picker` and `tags-editor` styles, `OrchardCore.ContentFields/Scripts/vue-multiselect-fields/vue-multiselect-fields.js` (now `picker-fields/picker-fields.js`), and the `vue-multiselect-created`, `vue-multiselect-userpicker-created`, `menu-permission-picker-created` and `admin-menu-permission-picker-created` events.
 - `monaco-loader` was removed; `monaco` is now an ES module build with a separate `monaco` stylesheet.

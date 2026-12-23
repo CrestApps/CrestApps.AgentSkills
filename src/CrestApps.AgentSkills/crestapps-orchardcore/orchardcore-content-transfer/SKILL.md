@@ -57,8 +57,8 @@ You are an Orchard Core expert. CrestApps Content Transfer bulk imports and expo
 
 | Permission | Grants |
 |---|---|
-| `ListContentTransferEntries` | **Content > Import** menu and the **Bulk Import** list |
-| `DeleteContentTransferEntries` | Deleting entries, one at a time or in bulk; it includes `ListContentTransferEntries` |
+| `ListContentTransferEntries` | **Content > Import** menu and the **Bulk import** list |
+| `DeleteContentTransferEntries` | Deleting entries (implies list) |
 | `ImportContentFromFile` | Importing any type, templates, error files, pause and resume |
 | `ImportContentFromFile_{ContentType}` | The same for one type (implied by `ImportContentFromFile`) |
 | Target's own permission | Importing into a non-content import target (`IContentTransferImportTarget.AuthorizeAsync`); `ImportContentFromFile` does not grant it |
@@ -71,7 +71,7 @@ Build a typed permission with `ContentTransferPermissions.CreateDynamicPermissio
 
 ## Import processing
 
-1. An upload is stored through `IContentTransferFileStore` as a **Pending** `ContentTransferEntry` and processing starts immediately. The **Imported Files Processor** background task (`ImportFilesBackgroundTask`, schedule `* * * * *`, every minute) picks up pending entries and resumes imports a restart interrupted or that stalled. Every run, including one started from the admin, is linked to the host stopping, so a shutdown does not mark the import failed.
+1. An upload is stored through `IContentTransferFileStore` as a **Pending** `ContentTransferEntry` and processing starts immediately. The **Imported files processor** background task (`ImportFilesBackgroundTask`, schedule `* * * * *`, every minute) picks up pending entries and resumes imports a restart interrupted or that stalled. Every run, including one started from the admin, is linked to the host stopping, so a shutdown does not mark the import failed.
 2. One run works on an import at a time under a lock named after the entry. The lock lasts 30 minutes, so a run reads rows for at most 15 minutes, saves progress after the batch in flight, and the import continues under a fresh lock.
 3. A watchdog names any row slower than a minute in a warning, abandons a row still running after 10 minutes or a run past 28 minutes (releasing the lock), and skips a row that stops two runs, listing it in the error file. An abandoned run cannot save progress later.
 4. A run that fails with an unexpected error (for example a database timeout) does not fail the import: the same run retries it after a pause growing from 15 seconds to two minutes, up to five times, then leaves it to the next scheduled run. The import is marked **Failed** only after the same row failed three runs in a row with no progress between them.
@@ -192,6 +192,20 @@ The module emits OpenTelemetry traces and metrics on the meter and activity sour
 `AddContentPartImportHandler` and `AddContentFieldImportHandler` live in namespace `CrestApps.OrchardCore.ContentTransfer`; `StandardFieldImportHandler` in `CrestApps.OrchardCore.ContentTransfer.Handlers`. Built-in handlers cover `TitlePart`, `HtmlBodyPart`, `MarkdownBodyPart`, common fields and taxonomy fields (`{Part}_{Field}_Terms` by name, or `{Part}_{Field}_TermContentItemIds`).
 
 Omnichannel Management contributes contact-specific import options (duplicate phone filtering, lead country, DNC checks) and an export **CRM last activity** section; see the `orchardcore-omnichannel-management` skill.
+
+## AI tools
+
+With `CrestApps.OrchardCore.AI.Agent` on, these tools can be ticked on an AI profile. The rule in the last column is checked before every call, and ticking a tool gives nobody its permission. Destructive, External and Security tools, and those marked "asks", wait for the person to allow the call. See `orchardcore-ai-tools`.
+
+| Tool | What it does | Kind | Who may call it |
+| --- | --- | --- | --- |
+| `deleteContentTransferEntry` | Deletes an entry and its stored file in the background after the reply. | Destructive | `DeleteContentTransferEntries` |
+| `getContentTransferEntry` | Returns one entry with its progress, its first 50 failed rows with their errors, and the download link of a completed export. | Read | the permission of that import, or the owner of that export |
+| `listContentTransferEntries` | Lists bulk imports, or the user's own exports, with status, file, progress, author and dates, filtered by status, newest first. | Read | the permission of the import or export list |
+| `listContentTransferTypes` | Lists the content types that can be bulk imported or exported, the file formats enabled, and the import and export columns of one content type. | Read | may import and export every type it lists |
+| `setContentImportState` | Pauses a processing import, or resumes a pending, paused or failed one; the Imported files processor continues it within about a minute. | Write | the permission of that import, or the owner of that export |
+
+Upload and export files on the admin pages; the tools follow and manage the entries.
 
 ## Upgrading from 2.x
 

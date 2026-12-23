@@ -1,6 +1,6 @@
 ---
 name: crestapps-core-a2a
-description: Skill for Agent-to-Agent (A2A) protocol support in CrestApps.Core on the A2A 1.0 SDK. Covers AddA2AClient and AddCoreAIA2AClient with Entity Framework Core or YesSql connection stores, A2AConnection and A2AConnectionMetadata authentication, AIProfileA2AMetadata, the agent card cache and A2AToolRegistryProvider, the listAvailableAgents, findAgentForTask and findToolsForTask tools, building an A2A host with IAgentHandler, A2AServer, ITaskStore and MapA2A, A2A 1.0 agent cards with supportedInterfaces published at /.well-known/agent-card.json, A2AHostOptions authentication and ExposeAgentsAsSkill, system agents exposed through the host, and upgrading from the 0.3 SDK.
+description: Skill for Agent-to-Agent (A2A) protocol support in CrestApps.Core on the A2A 1.0 SDK. Covers AddA2AClient and AddCoreAIA2AClient with Entity Framework Core or YesSql connection stores, A2AConnection and A2AConnectionMetadata authentication, AIProfileA2AMetadata, who may call a remote agent with A2AConnectionAccessMetadata, the agent card cache and A2AToolRegistryProvider, the listAvailableAgents, findAgentForTask and findToolsForTask tools, building an A2A host with IAgentHandler, A2AServer, ITaskStore and MapA2A, A2A 1.0 agent cards with supportedInterfaces published at /.well-known/agent-card.json, A2AHostOptions authentication and ExposeAgentsAsSkill, keeping tasks and system agents private, and upgrading from the 0.3 SDK.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -22,7 +22,7 @@ builder.Services.AddCrestAppsCore(crestApps => crestApps
     .AddEntityCoreSqliteDataStore("Data Source=app.db"));
 ```
 
-`AddCoreAIA2AClient()` registers a resilient named `HttpClient`, `IMemoryCache`, `A2AAICompletionContextBuilderHandler`, `A2AToolRegistryProvider`, `IA2AAgentCardCacheService` (15-minute cache), `IA2AConnectionAuthService`, and the system tools `listAvailableAgents`, `findAgentForTask` and `findToolsForTask`. When an agent profile runs directly, `listAvailableAgents` and `findAgentForTask` leave that agent out (`AICompletionContext.RunningAgentName`); inside a sub-agent, which never calls other agents, they list no local agent.
+`AddCoreAIA2AClient()` registers a resilient named `HttpClient`, `IMemoryCache`, `A2AAICompletionContextBuilderHandler`, `A2AToolRegistryProvider`, `IA2AAgentCardCacheService` (15-minute cache), `IA2AConnectionAuthService`, and the system tools `listAvailableAgents`, `findAgentForTask` and `findToolsForTask`. These three are offered only when the request has A2A connections or names agents, and tell only of what that request offers its caller. A custom orchestrator calls `AICompletionContext.SetOfferedToolEntries()` when it hands tools to the model, or `findToolsForTask` finds nothing. When an agent profile runs directly, `listAvailableAgents` and `findAgentForTask` leave that agent out (`AICompletionContext.RunningAgentName`); inside a sub-agent, which never calls other agents, they list no local agent.
 
 ### Connections
 
@@ -31,6 +31,7 @@ using CrestApps.Core;
 using CrestApps.Core.AI.A2A;
 using CrestApps.Core.AI.A2A.Models;
 using CrestApps.Core.AI.Models;
+using CrestApps.Core.AI.Tooling;
 
 var protector = dataProtectionProvider.CreateProtector(A2AConstants.DataProtectionPurpose); // "A2AClientConnection"
 
@@ -48,12 +49,21 @@ connection.Put(new A2AConnectionMetadata
     ApiKey = protector.Protect(apiKey),
 });
 
+connection.Put(new A2AConnectionAccessMetadata
+{
+    Callers = AIToolCallers.SignedInUsers,
+    Kind = AIToolKind.Read,
+});
+
 await connectionCatalog.CreateAsync(connection);
 
 profile.Put(new AIProfileA2AMetadata { ConnectionIds = [connection.ItemId] });
 ```
 
-- Authentication types are `Anonymous`, `ApiKey`, `Basic`, `OAuth2ClientCredentials`, `OAuth2PrivateKeyJwt`, `OAuth2Mtls` and `CustomHeaders`. Protect every secret with the `A2AClientConnection` purpose. OAuth2 tokens come from `IOAuth2TokenService`, which never follows redirects (configure the final token endpoint) and builds mTLS handlers through `IOAuth2MtlsHandlerFactory` (see `crestapps-core-mcp`).
+- **Who may call it**: without `A2AConnectionAccessMetadata` a connection needs the application's default permission, is `External` and asks for an approval on every call. An explicit `RequiresApproval` asks even when the profile runs the kind unasked. The remote agent runs with the connection's credentials for everyone, so this rule is the only control. See `crestapps-core-tool-access`.
+- Agent cards are not pinned like MCP tools: a changed card is offered at once. Connect only to agents you trust to that extent.
+- Replies are untrusted: they are cleaned, cut at 32,000 characters and given to the model as JSON with a `notice`. A connection offers at most 64 skills, and a skill whose name is invalid or clashes with another tool is left out with a warning.
+- Authentication types are `Anonymous`, `ApiKey`, `Basic`, `OAuth2ClientCredentials`, `OAuth2PrivateKeyJwt`, `OAuth2Mtls` and `CustomHeaders`. Protect every secret with the `A2AClientConnection` purpose, or supply it with an `ICredentialReader` (see `crestapps-core-foundations`). OAuth2 tokens come from `IOAuth2TokenService`, which never follows redirects (configure the final token endpoint) and builds mTLS handlers through `IOAuth2MtlsHandlerFactory` (see `crestapps-core-mcp`).
 - The card is fetched with `A2ACardResolver` from `connection.Endpoint` (the SDK reads `/.well-known/agent-card.json` under it) and each skill becomes a tool `a2a:{connectionId}:{skillId}` whose name keeps only letters, digits and `_`.
 - `A2AAgentProxyTool` sends a 1.0 `SendMessageRequest` with a `Message` (`Role.User`, `Part.FromText`, `ContextId`, metadata `agentName`) to `connection.Endpoint`, not to the URL in the card's `supportedInterfaces`. Set `Endpoint` to the address that accepts JSON-RPC messages and also serves the card.
 - `A2ACardResolver` returns a single `AgentCard`. A host that publishes an array of cards (one per agent) is best consumed in skill mode (`ExposeAgentsAsSkill = true`).
@@ -76,7 +86,7 @@ builder.Services.AddSingleton<IA2ARequestHandler>(sp => new A2AServer(
     sp.GetRequiredService<IAgentHandler>(),
     sp.GetRequiredService<ITaskStore>(),
     sp.GetRequiredService<ChannelEventNotifier>(),
-    sp.GetRequiredService<ILogger<A2AServer>>()));
+    sp.GetRequiredService<ILogger<A2AServer>>())); // see Host Rules below before you expose it
 
 var app = builder.Build();
 
@@ -113,6 +123,14 @@ public sealed class ProfileAgentHandler : IAgentHandler
     }
 }
 ```
+
+### Host Rules
+
+- Run each request inside `using var path = AIToolCallPath.Begin(AIToolCallPath.A2A);` so audit records say how it came in.
+- Publish and run only agents the client may call: check `await services.IsAIAgentOfferedAsync(agent, cancellationToken)`. Answer the same "not found" for an agent that is missing and one that is refused.
+- An API key lets the client in and grants nothing: the client is a visitor unless your `IAIServiceIdentityProvider` maps `A2AKey` to a service identity (`GetKeyClientPrincipalAsync`). Read the key only from `Authorization: Bearer` or `ApiKey`, and compare it in fixed time.
+- The SDK's `A2AServer` serves task methods to any client without asking who created the task. Wrap it in an `IA2ARequestHandler` that refuses reading, cancelling and continuing tasks by id and push notifications, as the sample hosts' `A2AHostRequestHandler` does.
+- Leave system agents (`AgentMetadata.IsSystem`) out of the cards: they work on a chat's documents and are open to anyone.
 
 ### Agent Cards (A2A 1.0)
 
@@ -166,7 +184,13 @@ Advertise authentication with `SecuritySchemes` and `SecurityRequirements` (an `
 
 The options are settings only; the host enforces them in its authentication handler and authorization policy.
 
-Cards are built from `IAIProfileManager.GetAsync(AIProfileType.Agent)`, which includes code-defined system agents such as `tabular-data-agent`, `presentation-agent`, `word-agent` and `pdf-agent`. They are hidden from UI pickers but discoverable by remote clients. Filter the list if they should stay private.
+Cards are built from `IAIProfileManager.GetAsync(AIProfileType.Agent)`, which includes code-defined system agents such as `tabular-data-agent`, `presentation-agent`, `word-agent` and `pdf-agent`. Filter them out with `AgentMetadata.IsSystem`, as the sample hosts do.
+
+## Upgrading Within 2.0 Previews
+
+- Connections without `A2AConnectionAccessMetadata`, and agents without `AIAgentAccessMetadata`, need a mapped default permission.
+- An API-key client is no longer a signed-in user. Map the key to a service identity, or open the agents to visitors.
+- The sample hosts refuse the task methods and leave out system agents.
 
 ## Upgrading from 1.x
 

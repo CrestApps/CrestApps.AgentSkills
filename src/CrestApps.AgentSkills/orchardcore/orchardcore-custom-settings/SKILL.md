@@ -73,7 +73,7 @@ public sealed class Migrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("{{SettingsTypeName}}", type => type
-            .DisplayedAs("{{Settings Display Name}}")
+            .WithDisplayName("{{Settings Display Name}}")
             .Stereotype("CustomSettings")
             .WithPart("{{SettingsPartName}}", part => part
                 .WithPosition("0")
@@ -243,7 +243,7 @@ public sealed class Migrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("BrandingSettings", type => type
-            .DisplayedAs("Branding Settings")
+            .WithDisplayName("Branding Settings")
             .Stereotype("CustomSettings")
             .WithPart("BrandingSettings", part => part
                 .WithPosition("0")
@@ -340,7 +340,7 @@ The `custom-settings` step copies each named entry into the site `Properties`:
 
 ### Deployment
 
-The **Custom Settings** deployment step (in the **Settings** category, requires `OrchardCore.Deployment`) exports all sections, or the selected `SettingsTypeNames`, as a `custom-settings` recipe step. Only sections the exporting user may manage are exported.
+The **Custom settings** deployment step (in the **Settings** category, requires `OrchardCore.Deployment`) exports all sections, or the selected `SettingsTypeNames`, as a `custom-settings` recipe step. Only sections the exporting user may manage are exported.
 
 ### Upgrading from 3.x
 

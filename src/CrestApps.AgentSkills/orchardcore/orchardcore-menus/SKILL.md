@@ -46,7 +46,7 @@ Wrap every menu item in a complete root recipe document:
       ]
     },
     {
-      "name": "content",
+      "name": "Content",
       "data": [
         {
           "ContentItemId": "4j42fxryjcpqkkacmg6cwz3pr5",
@@ -88,7 +88,7 @@ The menu editor finds a menu item by its `ContentItemId`, so every menu item (at
 {
   "steps": [
     {
-      "name": "content",
+      "name": "Content",
       "data": [
         {
           "ContentItemId": "4footermenu0000000000000a",
@@ -169,7 +169,7 @@ part:
 {
   "steps": [
     {
-      "name": "recipes",
+      "name": "Recipes",
       "Values": [
         {
           "executionid": "MenuAddPermissions",

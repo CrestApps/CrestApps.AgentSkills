@@ -91,6 +91,771 @@
                     },
                     "Properties": {
                       "type": "object",
+                      "properties": {
+                        "AggregateStepSettings": {
+                          "type": "object",
+                          "properties": {
+                            "GroupBy": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "The fields whose values define the groups. When empty, every row belongs to one group."
+                            },
+                            "Measures": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "Name": {
+                                    "type": "string",
+                                    "description": "The name of the field that holds the value."
+                                  },
+                                  "Function": {
+                                    "type": "string",
+                                    "enum": [
+                                      "None",
+                                      "Count",
+                                      "CountDistinct",
+                                      "Sum",
+                                      "Average",
+                                      "Min",
+                                      "Max",
+                                      "Median"
+                                    ],
+                                    "default": "Count",
+                                    "description": "The function to compute."
+                                  },
+                                  "Field": {
+                                    "type": "string",
+                                    "description": "The field the function reads. A count without a field counts the rows."
+                                  }
+                                },
+                                "additionalProperties": true
+                              },
+                              "description": "The values computed for each group."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of an \u0027Aggregate\u0027 step."
+                        },
+                        "CalculatedFieldsStepSettings": {
+                          "type": "object",
+                          "properties": {
+                            "Fields": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "Name": {
+                                    "type": "string",
+                                    "description": "The name of the field."
+                                  },
+                                  "Formula": {
+                                    "type": "string",
+                                    "description": "The formula, for example \u0027[Price] * [Quantity]\u0027."
+                                  }
+                                },
+                                "additionalProperties": true
+                              },
+                              "description": "The fields to calculate, in order."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of a \u0027CalculatedFields\u0027 step."
+                        },
+                        "ConvertTimeZoneStepSettings": {
+                          "type": "object",
+                          "properties": {
+                            "Fields": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "The date and time fields to convert. When empty, every date and time field is converted."
+                            },
+                            "Conversion": {
+                              "type": "string",
+                              "enum": [
+                                "FromUtc",
+                                "ToUtc"
+                              ],
+                              "default": "FromUtc",
+                              "description": "The direction of the conversion."
+                            },
+                            "TimeZone": {
+                              "type": "string",
+                              "enum": [
+                                "Site",
+                                "User",
+                                "Specific"
+                              ],
+                              "default": "Site",
+                              "description": "The time zone of the values: the one of the site, of the user the pipeline runs for, or \u0027TimeZoneId\u0027."
+                            },
+                            "TimeZoneId": {
+                              "type": "string",
+                              "description": "The IANA identifier of the time zone when \u0027TimeZone\u0027 is \u0027Specific\u0027, for example \u0027Europe/Paris\u0027."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of a \u0027ConvertTimeZone\u0027 step."
+                        },
+                        "CreateFileStepSettings": {
+                          "type": "object",
+                          "properties": {
+                            "Format": {
+                              "type": "string",
+                              "examples": [
+                                "csv",
+                                "json",
+                                "jsonl",
+                                "xlsx"
+                              ],
+                              "default": "csv",
+                              "description": "The technical name of the file format."
+                            },
+                            "FileName": {
+                              "type": "string",
+                              "description": "The name of the file, without its extension. It can use placeholders, for example \u0027orders-{Date:yyyyMMdd}\u0027."
+                            },
+                            "IncludeHeader": {
+                              "type": "boolean",
+                              "default": true,
+                              "description": "Whether a CSV file or a workbook starts with a row of column names."
+                            },
+                            "UseDisplayNames": {
+                              "type": "boolean",
+                              "description": "Whether the columns are named with the labels of the fields instead of their technical names."
+                            },
+                            "Delimiter": {
+                              "type": "string",
+                              "default": ",",
+                              "description": "The character that separates the values of a CSV file."
+                            },
+                            "SheetName": {
+                              "type": "string",
+                              "description": "The name of the worksheet of a workbook. With several inputs, one name per line, in the order of the connections."
+                            },
+                            "Indented": {
+                              "type": "boolean",
+                              "description": "Whether a JSON file is indented."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of a \u0027CreateFile\u0027 step."
+                        },
+                        "DataSourceStepSettings": {
+                          "type": "object",
+                          "properties": {
+                            "Source": {
+                              "type": "string",
+                              "description": "The technical name of the data source, for example \u0027Contents\u0027."
+                            },
+                            "DataSet": {
+                              "type": "string",
+                              "description": "The technical name of the data set."
+                            },
+                            "Fields": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "The fields to read, in order. When empty, every field is read."
+                            },
+                            "Filters": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "Field": {
+                                    "type": "string",
+                                    "description": "The field to compare."
+                                  },
+                                  "Operator": {
+                                    "type": "string",
+                                    "enum": [
+                                      "Equals",
+                                      "NotEquals",
+                                      "Contains",
+                                      "NotContains",
+                                      "StartsWith",
+                                      "EndsWith",
+                                      "GreaterThan",
+                                      "GreaterThanOrEqual",
+                                      "LessThan",
+                                      "LessThanOrEqual",
+                                      "Between",
+                                      "In",
+                                      "NotIn",
+                                      "IsEmpty",
+                                      "IsNotEmpty",
+                                      "InLastDays",
+                                      "InNextDays"
+                                    ],
+                                    "description": "The comparison."
+                                  },
+                                  "Values": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    },
+                                    "description": "The values to compare with, as text: numbers with a dot, dates as \u0027yyyy-MM-dd\u0027."
+                                  }
+                                },
+                                "additionalProperties": true
+                              },
+                              "description": "The conditions the rows must match."
+                            },
+                            "MaxRows": {
+                              "type": "integer",
+                              "description": "The maximum number of rows to read. 0 reads every row."
+                            },
+                            "IncrementalField": {
+                              "type": "string",
+                              "description": "The field that makes the step read only the rows that are new or changed since the last successful run, for example a modification date. When empty, every run reads every row."
+                            },
+                            "Parameters": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "description": "The values of the parameters of a data set that takes them, such as a saved query."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of a \u0027DataSource\u0027 step."
+                        },
+                        "DistinctStepSettings": {
+                          "type": "object",
+                          "properties": {
+                            "Fields": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "The fields whose values identify a duplicate. When empty, every field is compared."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of a \u0027Distinct\u0027 step."
+                        },
+                        "FilterStepSettings": {
+                          "type": "object",
+                          "properties": {
+                            "Condition": {
+                              "type": "string",
+                              "description": "The condition the rows must match: a formula that is true or false."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of a \u0027Filter\u0027 step."
+                        },
+                        "JoinStepSettings": {
+                          "type": "object",
+                          "properties": {
+                            "JoinType": {
+                              "type": "string",
+                              "enum": [
+                                "Inner",
+                                "Left",
+                                "Right",
+                                "Full"
+                              ],
+                              "default": "Inner",
+                              "description": "Which rows without a match are kept."
+                            },
+                            "Keys": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "LeftField": {
+                                    "type": "string",
+                                    "description": "The field of the left input."
+                                  },
+                                  "RightField": {
+                                    "type": "string",
+                                    "description": "The field of the right input."
+                                  }
+                                },
+                                "additionalProperties": true
+                              },
+                              "description": "The pairs of fields whose values must be equal for two rows to match."
+                            },
+                            "IgnoreCase": {
+                              "type": "boolean",
+                              "description": "Whether text keys match ignoring case."
+                            },
+                            "RightPrefix": {
+                              "type": "string",
+                              "default": "Right.",
+                              "description": "The prefix added to a field of the right input whose name the left input already has."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of a \u0027Join\u0027 step."
+                        },
+                        "LimitStepSettings": {
+                          "type": "object",
+                          "properties": {
+                            "Count": {
+                              "type": "integer",
+                              "default": 100,
+                              "description": "The number of rows to keep."
+                            },
+                            "Skip": {
+                              "type": "integer",
+                              "description": "The number of rows to skip first."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of a \u0027Limit\u0027 step."
+                        },
+                        "ReadMediaFileStepSettings": {
+                          "type": "object",
+                          "properties": {
+                            "Path": {
+                              "type": "string",
+                              "description": "The path of the file in the media library."
+                            },
+                            "Format": {
+                              "type": "string",
+                              "description": "The technical name of the format of the file. When omitted, it comes from the extension."
+                            },
+                            "Delimiter": {
+                              "type": "string",
+                              "default": ",",
+                              "description": "The character that separates the values of a CSV file."
+                            },
+                            "HasHeaderRow": {
+                              "type": "boolean",
+                              "default": true,
+                              "description": "Whether the first row of a CSV file or a workbook holds the names of the columns."
+                            },
+                            "SheetName": {
+                              "type": "string",
+                              "description": "The worksheet of a workbook to read. When omitted, the first one."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of a \u0027ReadMediaFile\u0027 step."
+                        },
+                        "SaveContentItemsStepSettings": {
+                          "type": "object",
+                          "properties": {
+                            "ContentType": {
+                              "type": "string",
+                              "description": "The content type of the items."
+                            },
+                            "Mode": {
+                              "type": "string",
+                              "enum": [
+                                "CreateOrUpdate",
+                                "CreateOnly",
+                                "UpdateOnly"
+                              ],
+                              "default": "CreateOrUpdate",
+                              "description": "Whether rows create items, update them, or both."
+                            },
+                            "MatchBy": {
+                              "type": "string",
+                              "enum": [
+                                "ContentItemId",
+                                "DisplayText"
+                              ],
+                              "default": "ContentItemId",
+                              "description": "How a row finds the item it updates."
+                            },
+                            "KeyField": {
+                              "type": "string",
+                              "description": "The field of the rows that holds the value of \u0027MatchBy\u0027."
+                            },
+                            "Mappings": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "Target": {
+                                    "type": "string",
+                                    "description": "The column of the content type to write, for example \u0027TitlePart.Title\u0027 or \u0027Product.Price\u0027."
+                                  },
+                                  "Source": {
+                                    "type": "string",
+                                    "description": "The field of the rows that holds the value."
+                                  }
+                                },
+                                "additionalProperties": true
+                              },
+                              "description": "The fields of the rows written to the parts and fields of the items."
+                            },
+                            "Publish": {
+                              "type": "boolean",
+                              "default": true,
+                              "description": "Whether the items are published instead of saved as drafts."
+                            },
+                            "BatchSize": {
+                              "type": "integer",
+                              "default": 100,
+                              "description": "The number of items saved to the database at once."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of a \u0027SaveContentItems\u0027 step."
+                        },
+                        "SaveToMediaStepSettings": {
+                          "type": "object",
+                          "properties": {
+                            "Folder": {
+                              "type": "string",
+                              "description": "The folder of the media library the files are saved to. Empty for the root."
+                            },
+                            "Overwrite": {
+                              "type": "boolean",
+                              "default": true,
+                              "description": "Whether a file with the same name is replaced. Otherwise a number is added to the name."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of a \u0027SaveToMedia\u0027 step."
+                        },
+                        "SelectFieldsStepSettings": {
+                          "type": "object",
+                          "properties": {
+                            "Fields": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "Field": {
+                                    "type": "string",
+                                    "description": "The name of the input field."
+                                  },
+                                  "Name": {
+                                    "type": "string",
+                                    "description": "The new name of the field. Omit it to keep the name."
+                                  },
+                                  "Type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "Text",
+                                      "Integer",
+                                      "Decimal",
+                                      "Boolean",
+                                      "Date",
+                                      "DateTime"
+                                    ],
+                                    "description": "The type to convert the values to. Omit it to keep their type."
+                                  }
+                                },
+                                "additionalProperties": true
+                              },
+                              "description": "The fields to keep, in order. When empty, every field is kept."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of a \u0027SelectFields\u0027 step."
+                        },
+                        "SendByEmailStepSettings": {
+                          "type": "object",
+                          "properties": {
+                            "To": {
+                              "type": "string",
+                              "description": "The recipients, separated by commas or semicolons."
+                            },
+                            "Cc": {
+                              "type": "string",
+                              "description": "The recipients of a copy, separated by commas or semicolons."
+                            },
+                            "Bcc": {
+                              "type": "string",
+                              "description": "The recipients of a blind copy, separated by commas or semicolons."
+                            },
+                            "Subject": {
+                              "type": "string",
+                              "description": "The subject. It can use placeholders, for example \u0027{PipelineName} - {Date:yyyy-MM-dd}\u0027."
+                            },
+                            "Body": {
+                              "type": "string",
+                              "description": "The body. It can use placeholders, for example \u0027{FileNames}\u0027."
+                            },
+                            "IsHtmlBody": {
+                              "type": "boolean",
+                              "description": "Whether the body is HTML."
+                            },
+                            "MaxAttachmentSizeMegabytes": {
+                              "type": "integer",
+                              "default": 10,
+                              "description": "The maximum total size of the attachments, in megabytes. The step fails when the files are larger."
+                            },
+                            "SendWhenEmpty": {
+                              "type": "boolean",
+                              "description": "Whether an email is sent when there are no files to attach."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of a \u0027SendByEmail\u0027 step."
+                        },
+                        "SendToWebApiStepSettings": {
+                          "type": "object",
+                          "properties": {
+                            "Url": {
+                              "type": "string",
+                              "description": "The absolute http or https URL the files are sent to."
+                            },
+                            "Method": {
+                              "type": "string",
+                              "enum": [
+                                "Post",
+                                "Put"
+                              ],
+                              "default": "Post",
+                              "description": "The HTTP method of the requests."
+                            },
+                            "BodyMode": {
+                              "type": "string",
+                              "enum": [
+                                "Multipart",
+                                "Raw"
+                              ],
+                              "default": "Multipart",
+                              "description": "Whether each file is sent in a multipart form or as the body itself."
+                            },
+                            "FormFieldName": {
+                              "type": "string",
+                              "default": "file",
+                              "description": "The name of the form field that holds the file in a multipart form."
+                            },
+                            "Headers": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "Name": {
+                                    "type": "string",
+                                    "description": "The name of the header."
+                                  },
+                                  "Value": {
+                                    "type": "string",
+                                    "description": "The value of the header."
+                                  }
+                                },
+                                "additionalProperties": true
+                              },
+                              "description": "The headers added to each request. They are not secret: set credentials with \u0027Authentication\u0027."
+                            },
+                            "Authentication": {
+                              "type": "string",
+                              "enum": [
+                                "None",
+                                "Basic",
+                                "Bearer",
+                                "ApiKey"
+                              ],
+                              "default": "None",
+                              "description": "How the requests are authenticated."
+                            },
+                            "Username": {
+                              "type": "string",
+                              "description": "The user name of the basic authentication."
+                            },
+                            "ProtectedPassword": {
+                              "type": "string",
+                              "description": "The password of the basic authentication. Protected with the keys of the site, so a clear value does not work: enter it in the designer before publishing."
+                            },
+                            "ProtectedToken": {
+                              "type": "string",
+                              "description": "The bearer token. Protected with the keys of the site, so a clear value does not work: enter it in the designer before publishing."
+                            },
+                            "ApiKeyHeaderName": {
+                              "type": "string",
+                              "default": "X-API-Key",
+                              "description": "The name of the header that holds the API key."
+                            },
+                            "ProtectedApiKey": {
+                              "type": "string",
+                              "description": "The API key. Protected with the keys of the site, so a clear value does not work: enter it in the designer before publishing."
+                            },
+                            "TimeoutSeconds": {
+                              "type": "integer",
+                              "default": 100,
+                              "description": "The number of seconds to wait for the answer to each request."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of a \u0027SendToWebApi\u0027 step."
+                        },
+                        "ShareDownloadLinkStepSettings": {
+                          "type": "object",
+                          "properties": {
+                            "Recipients": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "The user names or emails of the users the files are shared with."
+                            },
+                            "ExpiresAfterDays": {
+                              "type": "integer",
+                              "default": 7,
+                              "description": "The number of days a link works."
+                            },
+                            "MaxDownloads": {
+                              "type": "integer",
+                              "description": "How many times each link can be used. 0 for no limit."
+                            },
+                            "Subject": {
+                              "type": "string",
+                              "description": "The subject of the email. It can use placeholders."
+                            },
+                            "Message": {
+                              "type": "string",
+                              "description": "A message added to the email."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of a \u0027ShareDownloadLink\u0027 step."
+                        },
+                        "SortStepSettings": {
+                          "type": "object",
+                          "properties": {
+                            "Keys": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "Field": {
+                                    "type": "string",
+                                    "description": "The field to sort by."
+                                  },
+                                  "Descending": {
+                                    "type": "boolean",
+                                    "description": "Whether the largest values come first."
+                                  }
+                                },
+                                "additionalProperties": true
+                              },
+                              "description": "The fields to sort by, in order."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of a \u0027Sort\u0027 step."
+                        },
+                        "UploadToFtpStepSettings": {
+                          "type": "object",
+                          "properties": {
+                            "Host": {
+                              "type": "string",
+                              "description": "The host name or IP address of the server."
+                            },
+                            "Port": {
+                              "type": "integer",
+                              "default": 21,
+                              "description": "The port of the server."
+                            },
+                            "Encryption": {
+                              "type": "string",
+                              "enum": [
+                                "ExplicitTls",
+                                "ImplicitTls",
+                                "None"
+                              ],
+                              "default": "ExplicitTls",
+                              "description": "How the connection is encrypted."
+                            },
+                            "ValidateCertificate": {
+                              "type": "boolean",
+                              "default": true,
+                              "description": "Whether the certificate of the server must be valid."
+                            },
+                            "Username": {
+                              "type": "string",
+                              "description": "The user name."
+                            },
+                            "ProtectedPassword": {
+                              "type": "string",
+                              "description": "The password. Protected with the keys of the site, so a clear value does not work: enter it in the designer before publishing."
+                            },
+                            "RemoteFolder": {
+                              "type": "string",
+                              "description": "The folder the files are uploaded to. It can use placeholders, and is created when it does not exist."
+                            },
+                            "Overwrite": {
+                              "type": "boolean",
+                              "default": true,
+                              "description": "Whether existing files are replaced. Otherwise the step fails when a file exists."
+                            },
+                            "TimeoutSeconds": {
+                              "type": "integer",
+                              "default": 30,
+                              "description": "The number of seconds to wait for the server."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of an \u0027UploadToFtp\u0027 step."
+                        },
+                        "UploadToSftpStepSettings": {
+                          "type": "object",
+                          "properties": {
+                            "Host": {
+                              "type": "string",
+                              "description": "The host name or IP address of the server."
+                            },
+                            "Port": {
+                              "type": "integer",
+                              "default": 22,
+                              "description": "The port of the server."
+                            },
+                            "Username": {
+                              "type": "string",
+                              "description": "The user name."
+                            },
+                            "ProtectedPassword": {
+                              "type": "string",
+                              "description": "The password. Protected with the keys of the site, so a clear value does not work: enter it in the designer before publishing."
+                            },
+                            "ProtectedPrivateKey": {
+                              "type": "string",
+                              "description": "The private key, in PEM or OpenSSH format. Protected with the keys of the site, so a clear value does not work: enter it in the designer before publishing."
+                            },
+                            "ProtectedPassphrase": {
+                              "type": "string",
+                              "description": "The passphrase of the private key. Protected with the keys of the site, so a clear value does not work: enter it in the designer before publishing."
+                            },
+                            "HostKeyFingerprint": {
+                              "type": "string",
+                              "description": "The expected SHA-256 fingerprint of the host key, for example \u0027SHA256:...\u0027. When it is empty, the host is not verified."
+                            },
+                            "RemoteFolder": {
+                              "type": "string",
+                              "description": "The folder the files are uploaded to. It can use placeholders, and is created when it does not exist."
+                            },
+                            "Overwrite": {
+                              "type": "boolean",
+                              "default": true,
+                              "description": "Whether existing files are replaced. Otherwise the step fails when a file exists."
+                            },
+                            "TimeoutSeconds": {
+                              "type": "integer",
+                              "default": 30,
+                              "description": "The number of seconds to wait for the server."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of an \u0027UploadToSftp\u0027 step."
+                        },
+                        "ZipFilesStepSettings": {
+                          "type": "object",
+                          "properties": {
+                            "FileName": {
+                              "type": "string",
+                              "description": "The name of the archive, without its extension. It can use placeholders."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of a \u0027ZipFiles\u0027 step."
+                        }
+                      },
                       "additionalProperties": true,
                       "description": "The settings of the step, under the name of their type, for example { \u0022DataSourceStepSettings\u0022: { \u0022Source\u0022: \u0022Contents\u0022, \u0022DataSet\u0022: \u0022BlogPost\u0022 } }. Settings whose names start with \u0027Protected\u0027 hold secrets, which are not exported: enter them again before publishing."
                     }

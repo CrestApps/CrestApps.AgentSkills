@@ -4,7 +4,7 @@ The `WorkforceForecasting` and `WorkforceAdherence` steps read camelCase propert
 
 ## The Workforce for Contact Center Sample
 
-This is the module's `WorkforceContactCenterSample` recipe, trimmed of its header. After running it, give agents the Customer Care team under **Workforce > Contact Center Agents**, then make a forecast under **Workforce > Forecasting**.
+This is the module's `WorkforceContactCenterSample` recipe, trimmed of its header. After running it, give agents the Customer Care team under **Workforce > Contact center agents**, then make a forecast under **Workforce > Forecasting**.
 
 ```json
 {
@@ -105,4 +105,4 @@ Forecasts themselves are not imported: create them on **Workforce > Forecasting 
 |---|---|---|
 | **Adherence rule sets** (`WorkforceAdherence`) | Workforce | Every rule set with its ids. |
 | **Forecasting setup** (`WorkforceForecasting`) | Workforce | Planning groups, forecast events and capacity plans with their ids. |
-| **Contact Center time stages** | Site settings | The `ContactCenterTimeStages` setting (stage of each agent state and break reason). |
+| **Contact center time stages** | Site settings | The `ContactCenterTimeStages` setting (stage of each agent state and break reason). |

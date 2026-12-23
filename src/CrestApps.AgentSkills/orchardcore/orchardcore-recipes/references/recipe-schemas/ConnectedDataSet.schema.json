@@ -267,7 +267,6 @@
         ],
         "additionalProperties": true
       },
-      "minItems": 1,
       "description": "The connected data sets to create or update. Imported data sets that hold no rows yet are queued for their first import."
     }
   },

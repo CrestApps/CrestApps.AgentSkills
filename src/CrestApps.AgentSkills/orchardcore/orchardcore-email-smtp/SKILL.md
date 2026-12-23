@@ -103,7 +103,7 @@ the `OrchardCore.Secrets` feature it is protected in `SmtpSettings.Password`, as
 before. With it, choose **Use a secret** and pick or create a `TextSecret`
 (suggested name `Smtp.Password`); `PasswordSecretName` then wins and the
 protected password is cleared when saved. An existing password can be moved
-without retyping it from **Tools → Security → Migrate Secrets**. In a recipe,
+without retyping it from **Tools → Security → Migrate secrets**. In a recipe,
 create the secret with the `Secrets` step (value from the
 `OrchardCore__Secrets__Smtp.Password` environment variable) and set
 `"PasswordSecretName": "Smtp.Password"` in `SmtpSettings`. `SmtpOptions.Password`
@@ -165,7 +165,7 @@ public sealed class ReceiptService
 }
 ```
 
-Test a selected enabled provider at **Tools → Testing → Email Test**.
+Test a selected enabled provider at **Tools → Testing → Email test**.
 
 ## Options and Custom SMTP Providers
 
@@ -179,12 +179,13 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using OrchardCore.Email;
 using OrchardCore.Email.Smtp.Services;
+using OrchardCore.Localization;
 
 namespace MyModule;
 
 public sealed class MarketingSmtpOptions : SmtpOptions;
 
-public sealed class MarketingSmtpEmailProvider : SmtpEmailProviderBase<MarketingSmtpOptions>
+public sealed class MarketingSmtpEmailProvider : SmtpEmailProviderBase<MarketingSmtpOptions>, IEmailProviderDescriptor
 {
     public const string TechnicalName = "MarketingSMTP";
 
@@ -197,7 +198,7 @@ public sealed class MarketingSmtpEmailProvider : SmtpEmailProviderBase<Marketing
     {
     }
 
-    public override LocalizedString DisplayName => S["Marketing SMTP"];
+    public static LocalizationSource DisplayName { get; } = LocalizationSource.Create<MarketingSmtpEmailProvider>("Marketing SMTP");
 }
 ```
 
@@ -215,7 +216,8 @@ or an `IConfigureOptions<EmailProviderOptions>` registered with
 - `IOptions<SmtpOptions>` → `IOptionsMonitor<SmtpOptions>.CurrentValue`.
 - `class MyProvider : SmtpEmailProviderBase` with an `SmtpOptions` constructor
   argument → `SmtpEmailProviderBase<TOptions>` with
-  `IOptionsMonitor<TOptions>`.
+  `IOptionsMonitor<TOptions>`, and the `DisplayName` override → the static
+  `LocalizationSource DisplayName` of `IEmailProviderDescriptor`.
 - `ISmtpService`, `SmtpResult`, `MailKitSmtpService`, `Body`, and `IsHtmlBody`
   are obsolete; use `IEmailService`, `Result`, `HtmlBody`, and `TextBody`.
 - Saved passwords keep working. `SmtpSettings` gains `PasswordSecretName`;

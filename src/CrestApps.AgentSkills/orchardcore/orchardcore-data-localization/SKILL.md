@@ -1,6 +1,6 @@
 ---
 name: orchardcore-data-localization
-description: Skill for managing translation data in Orchard Core with the OrchardCore.DataLocalization module. Covers the Dynamic Translations editor UI, translation statistics dashboard, ViewDynamicTranslations and ManageTranslations permissions with per-culture permissions, built-in translation providers and their contexts, custom ILocalizationDataProvider implementation, the Translations recipe step and deployment steps, IDataLocalizer, TranslationsManager, and the Liquid d filter. Use this skill when requests mention Orchard Core Data Localization, Dynamic Translations, Enabling Data Localization, Permissions, Built-in Data Providers, Creating a Custom Localization Data Provider, Data Localization Filters, translating content type names or permission categories, upgrading data localization to Orchard Core 4, or closely related Orchard Core implementation, setup, extension, or troubleshooting work. Strong matches include OrchardCore.DataLocalization and OrchardCore.Localization.Data.
+description: Skill for managing translation data in Orchard Core with the OrchardCore.DataLocalization module. Covers the Dynamic Translations editor UI, translation statistics dashboard, ViewDynamicTranslations and ManageTranslations permissions with per-culture permissions, built-in translation providers and their contexts, custom ILocalizationDataProvider implementation, the Translations recipe step and deployment steps, default translations of data strings in PO files, tab and card names, user task actions, IDataLocalizer, IDataTranslationStore, TranslationsManager, and the Liquid d filter. Use this skill when requests mention Orchard Core Data Localization, Dynamic Translations, a custom localization data provider, translating content type names or permission categories, upgrading data localization to Orchard Core 4, or related troubleshooting work. Strong matches include OrchardCore.DataLocalization and OrchardCore.Localization.Data.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -40,11 +40,41 @@ metadata:
 }
 ```
 
+## How a Data String Is Translated
+
+`IDataLocalizer` is registered by `OrchardCore.Localization`, so default translations
+apply even without Data Localization. The order is:
+
+1. The translation stored by the site for the current culture (Data Localization).
+2. The default translation of the culture, from a PO file.
+3. With **Fall back to parent culture(s)** checked, the same two for each parent culture.
+4. The string itself.
+
+A PO entry is a default translation when its `msgctxt` is the data context prefixed
+with `data:`. Ship them in the PO files of the module or theme whose recipes or
+migrations create the strings (any location of `orchardcore-localization` works):
+
+```po
+msgctxt "data:Content Types"
+msgid "Blog Post"
+msgstr "Billet de blog"
+
+msgctxt "data:Content Fields:BlogPost"
+msgid "Subtitle"
+msgstr "Sous-titre"
+```
+
+The `OrchardCore.Translations.*` packages carry them for the setup recipes, translated
+from `<Project>.DataTranslations.pot` templates. They mostly cover neutral cultures
+such as `fr`, so a `fr-FR` site needs the parent culture fallback to use them.
+
 ## Admin UI
 
-**Settings → Localization → Dynamic Translations** opens the translation
+**Settings → Localization → Dynamic translations** opens the translation
 editor: pick a culture, search, filter by category, and edit each string;
-auto-save (on by default) saves after 2 seconds of inactivity. The
+auto-save (on by default) saves after 2 seconds of inactivity. An input without
+a site translation shows the default or parent culture translation as its
+placeholder and counts as translated; clearing a translation returns to it. The
 **Statistics** page shows overall, per-culture, and per-category progress
 (green ≥75%, yellow 25–74%, red <25%).
 
@@ -69,11 +99,13 @@ editor).
 
 | Provider | Context | Strings Provided |
 |----------|---------|-----------------|
-| Content types (`OrchardCore.Contents`) | `Content Types` | Content type display names |
+| Content types (`OrchardCore.Contents`) | `Content Types` | Display names of content types and of the parts attached to them |
 | Content fields (`OrchardCore.Contents`) | `Content Fields:{PartName}` | Content field display names, grouped by part |
 | Permissions (`OrchardCore.Roles`) | `Permissions` or `Permissions:{Group}` | Permission categories, and descriptions that are not templates and have no PO context |
-| Admin menus (`OrchardCore.AdminMenu`) | `Admin Menus` or `Admin Menus:{MenuName}` | Admin menu and admin node text |
+| Admin menus (`OrchardCore.AdminMenu`) | `Admin Menus` or `Admin Menus:{MenuName}` | Names of the admin menus and the text of their items at every level |
 | Search (`OrchardCore.Search`) | `Search` | Search-related text such as the placeholder |
+| User task actions (`OrchardCore.Workflows` with Contents and Roles) | `User Task Actions` | The actions of the **User Task Event** activities |
+| Tabs and cards (placement files, `OrchardCore.Placements`, `OrchardCore.Users`) | `Tabs and Cards` | Tab and card names of `placement.json` files, stored placement rules and custom user settings tabs. Names that drivers declare with a `LocalizationSource` are translated with PO files and aren't listed |
 
 Built-in permission descriptions now carry a PO context, so they are translated
 with PO files and are not listed here. Descriptions of permissions created by a
@@ -81,6 +113,14 @@ with PO files and are not listed here. Descriptions of permissions created by a
 "Manage French (France) translations") are formatted into context-free text by
 `CreateDynamicPermission(...)`, so they still are. Values that still contain
 `{0}` are skipped.
+
+A data translation of a tab or card name takes precedence over the PO translation of
+a driver that names the same group. When an admin menu is renamed, the translations of
+its items move to the new context.
+
+If your own context is built from a name that can change, move the translations with
+`IDataTranslationStore.MoveContextAsync(context, newContext, keepOriginals)`. The service
+is only registered with Data Localization, so inject `IEnumerable<IDataTranslationStore>`.
 
 ## Creating a Custom Localization Data Provider
 
@@ -151,7 +191,7 @@ The same step also accepts the legacy `DynamicDataTranslations` step name.
 
 - **Translations** exports the `Translations` format above, with all or
   selected cultures (`IncludeAll`, `Cultures`) and optional `Categories`.
-- **Dynamic Data Translations** exports every translation as a
+- **Dynamic data translations** exports every translation as a
   `DynamicDataTranslations` step.
 
 ## Using IDataLocalizer in Razor Views
@@ -172,7 +212,7 @@ than using `Html.Raw`.
 
 | Feature | `IStringLocalizer` (T) | `IDataLocalizer` (D) |
 |---------|------------------------|----------------------|
-| Source | PO files (static) | Database (dynamic) |
+| Source | PO files (static) | Database, then default translations of PO files |
 | HTML encoding | Auto-encoded by Razor | Auto-encoded by Razor |
 | Pluralization | Supported | Not supported |
 | Arguments | `T["Hello {0}", name]` | `D["Hello {0}", "Context", name]` |
@@ -188,8 +228,8 @@ reference:
 ```
 
 It returns the translation for the current culture, for example `مدونة` for
-`ar`. For missing translations or unsupported cultures it returns
-`Blog.Content Types`.
+`ar`. Without a translation it returns the string itself. More arguments
+format the string: `{{ "New {0}" | d: "Content Types", "Article" }}`.
 
 ## Managing Translations in Code
 
@@ -219,5 +259,6 @@ changes.
   context (for example `OrchardCore.Email.EmailPermissions`).
 - `IDataResourceStringProvider` was removed; implement `ILocalizationDataProvider`.
 - Data Localization does not extract strings into POT templates: its values come from data, not code. The `d` filter's arguments now use the Fluid 3 `ToStringValue(context)`/`StringValue.Create(...)` APIs internally; custom filters must do the same (see `orchardcore-liquid`).
+- Translations of user task actions move from PO keys to the `User Task Actions` context.
 - The Liquid documentation section "Localization Filters" for `d` is now
   "Data Localization Filters".

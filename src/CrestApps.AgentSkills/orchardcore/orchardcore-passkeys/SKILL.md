@@ -59,7 +59,7 @@ The constants are on `OrchardCore.Users.UserConstants.Features` (`Passkeys`, `Us
 }
 ```
 
-Both settings are edited in **Settings → Security → User Login**: `TwoFactorLoginSettings` on the **Two-Factor Authentication** tab, `UserSecuritySettings` (**Use site theme for the security pages**) on the **Security Page** tab. Both require `ManageUsers`. A role can also require two-factor authentication for its users (`RoleLoginSettings`).
+Both settings are edited in **Settings → Security → User login**: `TwoFactorLoginSettings` on the **Two-factor authentication** tab, `UserSecuritySettings` (**Use site theme for the security pages**) on the **Security page** tab. Both require `ManageUsers`. A role can also require two-factor authentication for its users (`RoleLoginSettings`).
 
 ## The Security Page
 
@@ -171,7 +171,7 @@ The relying party ID defaults to the request host. Other options bind from `Orch
 | Option | Values |
 |---|---|
 | `ServerDomain` | Common registrable domain when the site has several hosts (`example.com` for `www.example.com` and `example.com`). Changing it invalidates registered passkeys. |
-| `AuthenticatorTimeout` | How long the browser waits; the `Identity.Passkey` state cookie lives one minute longer. |
+| `AuthenticatorTimeout` | How long the browser waits; the `orchpasskey_{TenantName}` state cookie (`OrchardCore:Cookies:Users:Passkey`) lives one minute longer. |
 | `UserVerificationRequirement` | `required`, `preferred`, `discouraged`. Only `required` (exact value) makes a passkey multi-factor. |
 | `ResidentKeyRequirement` | `required`, `preferred`, `discouraged`; discoverable passkeys allow login without a user name. |
 | `AttestationConveyancePreference` | `none`, `indirect`, `direct`, `enterprise`. |
@@ -182,7 +182,7 @@ The relying party ID defaults to the request host. Other options bind from `Orch
 
 ### Administration
 
-On **Access Control → Users**, a user who has passkeys gets a **Remove passkeys** item in the row's actions menu (`UserPasskeyActionsMenu` shape, `ActionsMenu:11` in both `SummaryAdmin` and `SummaryAdminGrid`), shown to users who can `EditUsers` for that user. It asks through the confirm dialog, posts to `AdminPasskeyController.RemoveAll`, removes every passkey in one update, and disables two-factor when passkeys were the user's only method.
+On **Access control → Users**, a user who has passkeys gets a **Remove passkeys** item in the row's actions menu (`UserPasskeyActionsMenu` shape, `ActionsMenu:11` in both `SummaryAdmin` and `SummaryAdminGrid`), shown to users who can `EditUsers` for that user. It asks through the confirm dialog, posts to `AdminPasskeyController.RemoveAll`, removes every passkey in one update, and disables two-factor when passkeys were the user's only method.
 
 ### Rate Limiting
 
@@ -192,7 +192,7 @@ With `OrchardCore.RateLimits` enabled, POST `Passkeys/Login` (route name `RateLi
 
 - `User.Passkeys` is an `IList<UserPasskey>` (`CredentialId`, `PublicKey`, `Name`, `CreatedUtc`, `LastUsedUtc`, `SignCount`, `Transports`, `IsUserVerified`, `IsBackupEligible`, `IsBackedUp`, `AttestationObject`, `ClientDataJson`). It holds no secret.
 - `UserByPasskeyIndex` (created by a migration of `OrchardCore.Users`) stores `CredentialIdHash`, a Base64Url SHA-256 of the credential id (`UserByPasskeyIndex.HashCredentialId(byte[])`), one record per passkey. `UserManager.FindByPasskeyIdAsync()` uses it so a passkey is registered only once.
-- The **All Users** deployment step does not export passkeys (they are bound to the site's domain), and the users audit trail cannot snapshot `User.Passkeys`.
+- The **All users** deployment step does not export passkeys (they are bound to the site's domain), and the users audit trail cannot snapshot `User.Passkeys`.
 - A passkey login does not run a full user update, so user validators and user-updated handlers do not run on each login.
 
 ```csharp

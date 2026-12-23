@@ -104,7 +104,7 @@ For a production multi-instance deployment with SSL:
 
 Redis Data Protection stores keys using the following pattern:
 
-```
+```text
 {InstancePrefix}{TenantName}:DataProtection-Keys
 ```
 

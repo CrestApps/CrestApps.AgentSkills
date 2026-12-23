@@ -110,6 +110,6 @@ var isSystem = typeDefinition.GetSettings<ContentSettings>().IsSystemDefined;
 
 Attempting to remove a system-defined definition through `IContentDefinitionService` throws:
 
-```
+```text
 System.InvalidOperationException: Unable to remove system-defined type.
 ```

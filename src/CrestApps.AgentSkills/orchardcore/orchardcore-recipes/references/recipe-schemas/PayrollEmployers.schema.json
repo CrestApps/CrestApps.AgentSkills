@@ -32,6 +32,16 @@
             ],
             "description": "The legal name printed on statements, checks and forms."
           },
+          "ClosedYears": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "integer"
+            },
+            "description": "The years closed at year end: no pay run with a pay date in them is opened or processed."
+          },
           "TaxId": {
             "type": [
               "null",

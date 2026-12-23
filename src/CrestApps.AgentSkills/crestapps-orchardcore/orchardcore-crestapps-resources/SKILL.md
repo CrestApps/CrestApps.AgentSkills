@@ -1,6 +1,6 @@
 ---
 name: orchardcore-crestapps-resources
-description: Skill for the CrestApps Resources module in Orchard Core. Covers the shared script and stylesheet manifest, FullCalendar 7.1.4, the d3-org-chart organization chart, the AI chat UI resources, the DateRangePicker, ItemSelector, PartyPicker and RecordPicker view components, the FileDropInput, EmailHtmlEditor, PageSections and TemplatedEmailTemplatesEditor shapes, IRecordSource record kinds, list-management-ui, admin confirm buttons, the Vite asset build, and the 3.0 removal of crestapps-bootstrap-select. Use this skill when requests mention CrestApps shared resources, a date range picker, an item, party or record picker, a file drop zone, an org chart, page sections, a confirm dialog, building CrestApps front-end assets, fullcalendar, chart.js, flatpickr or DOMPurify. Strong matches include CrestApps.OrchardCore.Resources, ResourceManagementOptionsConfiguration, DateRangePickerViewComponent, ItemSelectorViewComponent, PartyPickerViewComponent, RecordPickerViewComponent, FileDropInput and AddPageSection.
+description: Skill for the CrestApps Resources module in Orchard Core. Covers the shared script and stylesheet manifest, FullCalendar 7.1.4, Leaflet, the d3-org-chart chart, the AI chat UI resources, the DateRangePicker, ItemSelector, PartyPicker and RecordPicker view components, the crestapps-repeater rows, the SignaturePad, EmailHtmlEditor, FileDropInput, PageSections and templated email editor shapes, public form trap and challenge, IRecordSource record kinds, list-management-ui, admin confirm buttons and the Vite asset build. Use this skill when requests mention CrestApps shared resources, a date range picker, an item, party or record picker, add and remove rows in a form, a drawn signature, an e-mail editor with preview, protecting a public form from robots, a file drop zone, page sections, a confirm dialog, or building CrestApps front-end assets. Strong matches include CrestApps.OrchardCore.Resources, ResourceManagementOptionsConfiguration, data-repeater, IPublicFormChallenge and AddPageSection.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -11,7 +11,7 @@ metadata:
 
 ## Consume CrestApps shared frontend resources
 
-You are an Orchard Core expert. `CrestApps.OrchardCore.Resources` is the shared resource manifest for CrestApps modules. It registers named scripts and stylesheets with Orchard Core Resource Management, ships the `DateRangePicker`, `ItemSelector`, `PartyPicker` and `RecordPicker` view components, the `FileDropInput`, `EmailHtmlEditor`, `PageSections` and `TemplatedEmailTemplatesEditor` shapes, and the party and record search endpoints. Consumers request a resource by name and let Orchard Core choose the local or CDN URL.
+You are an Orchard Core expert. `CrestApps.OrchardCore.Resources` is the shared resource manifest for CrestApps modules. It registers named scripts and stylesheets with Orchard Core Resource Management, ships the `DateRangePicker`, `ItemSelector`, `PartyPicker` and `RecordPicker` view components, the `FileDropInput`, `PageSections`, `SignaturePad`, `EmailHtmlEditor`, `PublicFormTrap`, `PublicFormChallenge` and templated email editor shapes, the row repeater, and the party and record search endpoints. Consumers request a resource by name and let Orchard Core choose the local or CDN URL.
 
 ### Guidelines
 
@@ -57,16 +57,18 @@ All names are registered in `ResourceManagementOptionsConfiguration`, added thro
 | `crestapps-conditions` | Script | - | `window.CrestAppsConditions`, the browser copy of the server's condition evaluator (show and hide questions or fields the way the server decides; bundles import `Assets/js/conditions.js` instead), local only |
 | `collapsible-panel` | Script | - | Collapsible admin panel behavior, local only |
 | `file-drop` | Script and style | - | Behind the `FileDropInput` shape, local only |
-| `email-html-editor` | Script and style | - | Behind the `EmailHtmlEditor` shape; sets up Orchard Core's `monaco` (and `liquid-intellisense` while Liquid is on) itself, local only |
+| `crestapps-repeater` | Script | - | **Add** and **Remove** buttons for the rows of a list edited in a form, `window.crestAppsRepeater`, local only |
+| `signature-pad` | Script | - | Behind the `SignaturePad` shape, `window.CrestAppsSignaturePad`, local only |
+| `email-html-editor` | Script and style | - | Behind the `EmailHtmlEditor` shape; loads Orchard Core's `monaco`, local only |
 | `tool-instance-parameters` | Script | - | AI tool instance parameter editor, local only |
 | `easymde` | Script and style | - | EasyMDE 2.21.0, local only |
 | `chart.js` | Script | - | Chart.js 4.5.1, jsDelivr fallback |
 | `medium-zoom` | Script | - | medium-zoom 1.1.0, enlarges chat figures, jsDelivr fallback |
-| `marked` | Script | - | marked 18, bundled to `window.marked`, jsDelivr fallback |
+| `marked` | Script | - | marked 18.0.14, bundled to `window.marked`, jsDelivr fallback |
 | `flatpickr` | Script and style | - | Flatpickr 4.6.13, jsDelivr fallback |
 | `flatpickr-culture` | Script | - | `flatpickrCulture.createLocalizedDateConfig` / `createLocalizedDateTimeConfig` helpers that map .NET culture patterns to Flatpickr |
 | `date-range-picker` | Script | `flatpickr`, `flatpickr-culture` | Date-range dropdown, see below |
-| `dompurify` | Script | - | DOMPurify 3.4, jsDelivr fallback |
+| `dompurify` | Script | - | DOMPurify 3.4.16, jsDelivr fallback |
 | `highlightjs` | Script and style | - | Highlight.js 11.12.0; the script is CDN only (cdnjs), the GitHub style has a local copy |
 | `technical-name-generator` | Script | - | From `@crestapps/ai-chat-ui` |
 | `document-drop-zone` | Script and style | - | From `@crestapps/ai-chat-ui` |
@@ -81,14 +83,15 @@ All names are registered in `ResourceManagementOptionsConfiguration`, added thro
 | `fullcalendar-theme` | Script and style | `fullcalendar` | The classic theme plugin and theme CSS; FullCalendar 7 draws nothing without a theme |
 | `fullcalendar-palette` | Style | `fullcalendar-theme` | The classic theme palette |
 | `leaflet` | Script and style | - | Leaflet 1.9.4, jsDelivr fallback with SRI |
-| `leaflet-markercluster`, `leaflet-markercluster-default` | Script and styles | `leaflet` | Leaflet.markercluster 1.5.3 |
+| `leaflet-markercluster` | Script | `leaflet` | Leaflet.markercluster 2.0.0, its global build |
+| `leaflet-markercluster-default` | Style | `leaflet` | The cluster styles. The separate `leaflet-markercluster` style is gone |
 | `leaflet-geoman` | Script and style | `leaflet` | Geoman free 2.20.4 drawing tools |
 | `crestapps-map` | Script | `leaflet` | Map wrapper that reads the site's tile settings from the map element, local only |
 | `d3` | Script | - | d3 7.9.0, local only |
 | `d3-flextree` | Script | `d3` | d3-flextree 2.1.2, local only |
 | `d3-org-chart` | Script | `d3`, `d3-flextree` | d3-org-chart 3.1.1, organization charts with zoom, pan, expand and collapse (the staff organization chart, see `orchardcore-staff`), local only |
 
-The AI chat resources come from the `@crestapps/ai-chat-ui` package. Their CDN URLs are built from the shared `AIChatUiCdn.DistUrl` constant (`CrestApps.OrchardCore.Abstractions`, `AIChatUiCdn.Version` is `2.0.0-preview.258` at the time of writing), so one constant moves every chat UI resource; local copies and SRI hashes are updated with it. The `AIChatApp` and `ChatInteractionApp` scripts declare dependencies on `chat-markers`, `chat-image-carousel`, `realtime-audio` and `medium-zoom`, so pages that require those apps need no change.
+The AI chat resources come from the `@crestapps/ai-chat-ui` package. Their CDN URLs are built from the shared `AIChatUiCdn.DistUrl` constant (`CrestApps.OrchardCore.Abstractions`, `AIChatUiCdn.Version` is `2.0.0-preview.298` at the time of writing), so one constant moves every chat UI resource; local copies and SRI hashes are updated with it. The `AIChatApp` and `ChatInteractionApp` scripts declare dependencies on `chat-markers`, `chat-image-carousel`, `realtime-audio` and `medium-zoom`, so pages that require those apps need no change.
 
 ## Register resources in Razor
 
@@ -196,6 +199,7 @@ The module's `Views/Shared/Components/DateRangePicker/Default.cshtml` is the com
 
 - `id`, `inputName` and `endpoint` are required. Other options include `multiple`, `enableSelectAll`, `searchDelay` (default 300 ms), `smallButton` and `required` (a required single selector hides its empty choice).
 - The endpoint answers `GET ?query=<text>` with a JSON array of `{ "value", "text", "secondaryText", "isEnabled" }`.
+- `label` names the selector for assistive technology when no visible label does.
 - `initialItemsJson` lists the saved values in the same shape; each item is selected unless it sets `"selected": false`.
 - Selected items are real `<option>` elements, so they post with the form under `inputName`.
 
@@ -206,7 +210,9 @@ The module's `Views/Shared/Components/DateRangePicker/Default.cshtml` is the com
 | `PartyPicker` | View component | Pick parties of one or more kinds; values `Kind:Id` |
 | `RecordPicker` | View component | Pick records of one kind (`IRecordSource`); values are ids or `Kind:Id` |
 | `FileDropInput` | Shape | Drop, paste or browse files into a normal file input |
-| `EmailHtmlEditor` | Shape | Edit an HTML e-mail body with Liquid in Monaco, with a live, sandboxed preview the owning module renders |
+| `SignaturePad` | Shape | Draw a signature that posts as a PNG data URL |
+| `EmailHtmlEditor` | Shape | Edit an HTML e-mail body with Liquid beside a live preview |
+| `PublicFormTrap`, `PublicFormChallenge` | Shapes | Keep robots out of a form visitors post |
 | `PageSections` | Shape | Group a record page's `Content` zone into side-list sections (`AddPageSection`) |
 | `TemplatedEmailLayoutEditor`, `TemplatedEmailTemplateEditor` | Shapes | Settings editor for a module's templated emails: the layout card and one card per email kind (they replaced the single `TemplatedEmailTemplatesEditor` shape) |
 
@@ -221,7 +227,7 @@ The module's `Views/Shared/Components/DateRangePicker/Default.cshtml` is the com
 })
 ```
 
-Read [shared components](references/shared-components.md) for every parameter, the search endpoints, adding an `IRecordSource`, the e-mail HTML editor and its preview endpoint, page sections and confirm buttons.
+Read [shared components](references/shared-components.md) for every parameter, the search endpoints, adding an `IRecordSource`, the repeater, the signature pad, the e-mail editor, public forms, page sections and confirm buttons.
 
 ## Building the module's front-end assets
 
@@ -268,6 +274,8 @@ Add `SetCdn(...)` and `SetCdnIntegrity(...)` only when a published artifact with
 - The item selector renders as a plain select: make sure `OrchardCore.Resources` is enabled so `bootstrap-select` resolves.
 - A script works in the readable file but a page global is missing: publish the API with `window.name = ...` instead of a top-level `var`.
 - A CDN resource is blocked: check CSP, SRI and the local or CDN preference before hardcoding a URL.
+- A picker's element id changed: pickers now use ASP.NET Core's id of the field name (`Html.IdFor`), without a `party-picker-` or `record-picker-` prefix, so a `<label for>` finds them.
+- Rows of a repeater don't bind: each row needs its hidden `<prefix>.Index` field with the row's key.
 - Bulk actions appear only after two rows are checked: set `data-minimum-selection="1"` on the list root.
 - A confirm anchor does nothing after **OK**: the page needs an antiforgery token (any form) and the target action must accept POST.
 - `RecordPicker` renders nothing: no `IRecordSource` is registered for that kind (the `Content` kind needs `OrchardCore.Contents`).

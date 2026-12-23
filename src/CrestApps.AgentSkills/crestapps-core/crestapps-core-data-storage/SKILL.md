@@ -127,6 +127,8 @@ A custom `IAIChatSessionStore` must implement `ListByLastActivityAsync(profileId
 
 ## Upgrading Within 2.0 Previews
 
+- `AddCoreYesSqlDataStore` and `AddCoreEntityCoreDataStore` also keep the key that hashes remote addresses (`IKeyedHashKeyStore`), without a new table. A host with its own persistence registers its own store, or the key lives in memory only (see `crestapps-core-foundations`).
+- `IAIChatSessionPromptStore.GetPromptsBeforeAsync` reads one page of a session. It has a default implementation; implement it when your store can page in the database.
 - `IAIChatSessionStore` gained `ListByLastActivityAsync` and `DeleteAsync`. The YesSql and EntityCore stores implement them; a host with its own store must add both or it no longer compiles.
 - `AIChatSessionQueryContext` gained `UserId` and `ClientId`; the built-in session managers filter on both. YesSql databases add the `AIChatSessionIndex.ClientId` column with `AddAIChatSessionIndexClientIdColumnAsync` (see `crestapps-core-yessql-stores`).
 - The YesSql and EntityCore AI usage stores write each record in their own session or context and commit it at once; their constructors take an `IStore` (YesSql) or `IServiceScopeFactory` (EntityCore).

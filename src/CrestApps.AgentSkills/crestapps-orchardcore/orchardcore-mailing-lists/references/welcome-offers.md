@@ -62,7 +62,7 @@ public sealed class StarterGuideObserver : MailingListMemberObserverBase
         {
             Title = S["Your starter guide"],
             Text = S["Everything you need for your first week."],
-            LinkText = S["Read the Guide"],
+            LinkText = S["Read the guide"],
             LinkUrl = guideUrl,
         });
     }
@@ -76,7 +76,7 @@ A custom template then reads `{{ Values.GuideUrl }}`; the built-in e-mail alread
 
 ## The Welcome Coupon
 
-Feature **Mailing List Welcome Coupon** (`CrestApps.OrchardCore.Checkout.MailingLists`, module **Checkout for Mailing Lists**, depends on Checkout and Mailing Lists). It adds the **Welcome Coupon** card to the list editor (`MailingListWelcomeCouponDisplayDriver`), the observer `MailingListWelcomeCouponObserver`, the validator `MailingListWelcomeCouponSettingsValidator` and the profile fields `WelcomeCode` and `WelcomeCodeExpires` (**Welcome code**, **Welcome code end**).
+Feature **Mailing List Welcome Coupon** (`CrestApps.OrchardCore.Checkout.MailingLists`, module **Checkout for Mailing Lists**, depends on Checkout and Mailing Lists). It adds the **Welcome coupon** card to the list editor (`MailingListWelcomeCouponDisplayDriver`), the observer `MailingListWelcomeCouponObserver`, the validator `MailingListWelcomeCouponSettingsValidator` and the profile fields `WelcomeCode` and `WelcomeCodeExpires` (**Welcome code**, **Welcome code end**).
 
 | `MailingListWelcomeCoupon` property | Default | Meaning |
 |---|---|---|

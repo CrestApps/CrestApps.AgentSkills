@@ -82,7 +82,7 @@ Mapped only when `CrestApps.OrchardCore.Assets` is on.
 
 ## Technician Mobile at `api/dispatch/v1/mobile`
 
-The Field page (`~/Admin/my-work/field`) calls the same handlers at `my-work/field/api` with its cookie and an antiforgery header from `my-work/field/api/token`; other apps use `api/dispatch/v1/mobile` with the `Api` scheme. The caller needs **Use the My Work portal** and a staff member linked to their user (see `orchardcore-staff`); the visits are those where that staff member is on the crew.
+The Field page (`~/Admin/my-work/field`) calls the same handlers at `my-work/field/api` with its cookie and an antiforgery header from `my-work/field/api/token`; other apps use `api/dispatch/v1/mobile` with the `Api` scheme. The caller needs **Use the My work portal** and a staff member linked to their user (see `orchardcore-staff`); the visits are those where that staff member is on the crew.
 
 | Endpoint | Body | Answer |
 |---|---|---|

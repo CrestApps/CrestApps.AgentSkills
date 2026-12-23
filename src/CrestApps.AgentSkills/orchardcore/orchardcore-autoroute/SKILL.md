@@ -67,7 +67,7 @@ public sealed class Migrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("{{ContentTypeName}}", type => type
-            .DisplayedAs("{{DisplayName}}")
+            .WithDisplayName("{{DisplayName}}")
             .Creatable()
             .Listable()
             .Draftable()
@@ -262,7 +262,7 @@ Set it from a recipe with the `settings` step:
 {
   "steps": [
     {
-      "name": "settings",
+      "name": "Settings",
       "HomeRoute": {
         "Area": "OrchardCore.Contents",
         "Controller": "Item",

@@ -19,6 +19,55 @@
             "minLength": 1,
             "description": "The unique technical name."
           },
+          "Title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "Description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "Tags": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          },
+          "Owner": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A reference written as Kind:Id."
+          },
+          "ItemId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "Properties": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          },
           "OwnerUserName": {
             "type": [
               "null",
@@ -34,6 +83,51 @@
                 "object"
               ],
               "properties": {
+                "Tags": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  }
+                },
+                "Difficulty": {
+                  "type": "integer"
+                },
+                "SourceIdentifier": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "Retired": {
+                  "type": "boolean"
+                },
+                "Revision": {
+                  "type": "integer"
+                },
+                "ItemId": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "Properties": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  }
+                },
                 "Question": {
                   "type": [
                     "null",

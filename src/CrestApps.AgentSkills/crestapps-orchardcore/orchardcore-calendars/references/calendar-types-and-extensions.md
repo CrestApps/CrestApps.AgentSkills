@@ -133,12 +133,7 @@ public class VehicleSettingsViewModel
 
 public sealed class VehicleSettingsDisplayDriver : DisplayDriver<Calendar>
 {
-    internal readonly IStringLocalizer S;
-
-    public VehicleSettingsDisplayDriver(IStringLocalizer<VehicleSettingsDisplayDriver> stringLocalizer)
-    {
-        S = stringLocalizer;
-    }
+    private static readonly LocalizationSource _detailsSource = LocalizationSource.Create<VehicleSettingsDisplayDriver>("Details");
 
     public override IDisplayResult Edit(Calendar calendar, BuildEditorContext context)
     {
@@ -150,7 +145,7 @@ public sealed class VehicleSettingsDisplayDriver : DisplayDriver<Calendar>
         var settings = calendar.GetOrCreate<VehicleSettings>();
 
         return Initialize<VehicleSettingsViewModel>("VehicleSettings_Edit", model => model.Plate = settings.Plate)
-            .Location(l => l.Zone("Content", "3").Card(S["Details"], "6"));
+            .Location(l => l.Zone("Content", "3").Card(_detailsSource, "6"));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(Calendar calendar, UpdateEditorContext context)

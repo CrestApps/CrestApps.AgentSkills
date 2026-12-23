@@ -137,9 +137,9 @@ builder.Services.AddScoped<IChatInteractionSettingsHandler, AudienceChatInteract
 
 Read the value later with `interaction.TryGet<AudienceChatInteractionMetadata>(out var metadata)`, for example in an `IAICompletionContextBuilderHandler` that adjusts the system message.
 
-## Per-User Tool Permissions
+## Which Tools a User May Pick
 
-Chat Interactions re-check every listable tool at send time. Replace the allow-all default to enforce your own rules:
+The access gate decides which tools a chat offers and runs (see `crestapps-core-tool-access`). `IAIToolAccessEvaluator` only decides which tools a user may pick when saving an interaction, a profile or a template. Replace it to narrow the pickers:
 
 ```csharp
 using System.Security.Claims;

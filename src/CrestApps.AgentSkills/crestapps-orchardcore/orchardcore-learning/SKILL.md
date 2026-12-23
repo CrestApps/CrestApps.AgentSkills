@@ -18,7 +18,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension c
 - Install `CrestApps.OrchardCore.Learning` and the companion module packages you need (or the `CrestApps.OrchardCore.Cms.Core.Targets` bundle, which includes all thirteen Learning modules) in the web/startup project.
 - From your own module, reference the contracts (`CrestApps.OrchardCore.Learning.Abstractions`, `...Learning.Core`, and the `*.Abstractions`/`*.Core` project of each companion), never the module projects.
 - Write enrollments through `IEnrollmentService` and progress through `ILearnerProgressService`: they take a distributed lock per enrollment, commit the whole session inside it and raise observers after the commit. Finish your own writes before calling them.
-- Every Learning admin page lives under the top-level **Learning** menu; package settings are under **Settings > Learning Packages**. Features, recipes and deployments are under **Tools**.
+- Every Learning admin page lives under the top-level **Learning** menu; package settings are under **Settings > Learning packages**. Features, recipes and deployments are under **Tools**.
 - Learner records (enrollments, submissions, statements, credential awards, runtime states) move only through opt-in deployment steps that need **Export learner records**; people are written by user name.
 - All recipe JSON must be wrapped in `{ "steps": [...] }`.
 - All C# classes must use the `sealed` modifier, except View Models.
@@ -99,6 +99,8 @@ Lessons are contained in the course through Orchard's List part; `CourseOutlineP
 | `CoursePart` | `Code`, `Summary`, `Level`, `EstimatedMinutes`, `EnrollmentMode` (`Closed`, `Open`, `Key`, `Approval`), `AccessDays` (self enrollments only), `StartsUtc`, `EndsUtc`, `PassMark`, `GradeCategories`, `Prerequisites`, `CompletionCriteria`, `NeverCompletes`, `ItemsInOrder`, `Staff` (`UserId` + `Instructor`, `Assistant`, `Grader` or `Observer`), `SourceIdentifier` |
 | `CourseOutlinePart` | `Sections` of `{ Id, Title, Summary, ReleaseRules, Items: [{ ContentItemId, Required }] }` |
 | `CourseItemPart` | `Kind`, `CompletionMode`, `MinimumMinutes`, `EstimatedMinutes`, `Gradable`, `Weight`, `GradeCategoryId`, `PassMark` (not used for a kind that decides its own pass, such as a quiz), `FreePreview`, `AllowSelfReported`, `ReleaseRules`, `SourceIdentifier` |
+
+A prerequisite is a `CoursePrerequisite` with a `Kind` (`CoursePrerequisiteKinds`) and an `Id`. `Course` needs that course completed once. With Skills on, `Certification` needs a certificate of it valid today and `Skill` the skill held today, at any level. A kind nobody answers is never met, so with Skills off those two stay on the course and close it. The course editor keeps the kinds it doesn't edit.
 
 Completion modes (`CompletionModes`): `Viewed`, `MarkedDone`, `MinimumTime`, `Watched`, `Acknowledged`, `Submitted`, `Graded`, `Passed`, `Attended`, `PackageReported`, `MinimumScore`. Each kind lists the modes it supports.
 
@@ -221,12 +223,12 @@ public sealed class PartnerEnrollmentService
 |---|---|---|
 | **Learning > Courses** | The content list filtered to `Course` | `ManageOwnCourses` |
 | **Learning > Enrollments** | `/Admin/learning/enrollments` (enroll, approve, reject, status, extend, complete an item, approve completion, clear review) | `ViewEnrollments`, else `ManageOwnCourses` for own courses |
-| **Learning > Required Learning** | `/Admin/learning/required` | `ManageRequiredLearning` |
-| **Learning > Team Learning** | `/Admin/learning/team` | `ViewTeamLearning` |
-| **Learning > Authoring Assistant** | `/Admin/learning/ai/authoring` | `UseLearningAuthoringAssistant` |
+| **Learning > Required learning** | `/Admin/learning/required` | `ManageRequiredLearning` |
+| **Learning > Team learning** | `/Admin/learning/team` | `ViewTeamLearning` |
+| **Learning > Authoring assistant** | `/Admin/learning/ai/authoring` | `UseLearningAuthoringAssistant` |
 | Content > New > Learning Path | The path editor; **People** at `/Admin/learning/paths/{id}/people` | Edit the path |
 
-Companion skills add **Grading**, **Gradebook**, **Grade Scales**, **Education Credits**, **External Learning**, **Credential Definitions**, **Credential Awards**, **External Tools** and **Learning Statements** under **Learning**. Course surveys, choices and quizzes are edited in the Surveys designer, linked from the item's editor.
+Companion skills add **Grading**, **Gradebook**, **Grade scales**, **Education credits**, **External learning**, **Credential definitions**, **Credential awards**, **External tools** and **Learning statements** under **Learning**. Course surveys, choices and quizzes are edited in the Surveys designer, linked from the item's editor.
 
 | Learner page | URL |
 |---|---|
@@ -281,7 +283,7 @@ The `LearningEnrollments` step imports enrollments with progress. Users are matc
 }
 ```
 
-- The **Learning Enrollments (Learner Records)** deployment step (category **Learning**) has `CourseId` (empty for every course), `FromUtc`, `ToUtc` and `IncludeProgress`; it needs **Export learner records** and is written to the Audit Trail.
+- The **Learning enrollments (learner records)** deployment step (category **Learning**) has `CourseId` (empty for every course), `FromUtc`, `ToUtc` and `IncludeProgress`; it needs **Export learner records** and is written to the Audit Trail.
 - `LearningRequirements` (required learning rules) is in [programs](references/learning-programs.md); coursework submissions (`LearningSubmissions`) are in [activities](references/learning-activities.md).
 - Courses, lessons, categories, cohorts on a course (`LearningCohortsPart`) and learning paths move with the `Content` and `ContentDefinition` steps. With CrestApps Recipes on, every Learning step publishes a JSON schema.
 
@@ -289,8 +291,8 @@ The `LearningEnrollments` step imports enrollments with progress. Users are matc
 
 | Area | What Learning adds |
 |---|---|
-| Workflow events | Enrollment Requested, Learner Enrolled, Enrollment Status Changed, Course Started, Course Item Completed, Course Completed, Access Expiring, Learner Inactive. Each can be limited to courses and ignores changes made by a workflow unless told otherwise. |
-| Workflow tasks | Enroll User, Approve Enrollment, Reject Enrollment, Change Enrollment Status, Extend Access or Due Date, Mark Course Item Complete. Writes made earlier in the run are committed with the enrollment. |
+| Workflow events | Enrollment requested, Learner enrolled, Enrollment status changed, Course started, Course item completed, Course completed, Access expiring, Learner inactive. Each can be limited to courses and ignores changes made by a workflow unless told otherwise. |
+| Workflow tasks | Enroll user, Approve enrollment, Reject enrollment, Change enrollment status, Extend access or due date, Mark course item complete. Writes made earlier in the run are committed with the enrollment. |
 | Webhooks | `learning.enrollment.created`, `learning.course.completed`. Quiz attempts and survey answers raise the Surveys webhooks and workflow events instead (`orchardcore-surveys`); filter them by the context kind `LearningEnrollment`, or `LearningCourse` for anonymous course surveys. |
 | Reports (Reports feature) | **Course completion** (`learning-course-completion`), **Learner transcript** (`learning-transcript`), **Inactive learners** (`learning-inactive-learners`); need **View learning reports**, export needs **Export learner records**. |
 | Data Pipelines | The `Learning` data source (`LearningEnrollments`, `LearningItemProgress`, `LearningCompletions`, `LearningCourseStaff`) and the **Enroll learners** step (`LearningEnrollLearners`). |
@@ -342,7 +344,7 @@ Zero turns an upkeep notice off. For `RecentlyExpiredHours` after access ended, 
 | `AddCourseItemHandler<T>()` | `ICourseItemHandler.StartedAsync` / `CompletedAsync` |
 | `AddCohortLearningTarget<T>()` | Something a cohort can be linked to (`ICohortLearningTarget`) |
 | `services.AddScoped<ICourseCompletionLinkProvider, T>()` | Add links to the course completion panel |
-| `ICoursePrerequisiteEvaluator`, `IEnrollmentReviewActionProvider`, `ILearnerRecordExportObserver` | Prerequisites, actions on the review card, hearing exports |
+| `ICoursePrerequisiteEvaluator` (register with `TryAddEnumerable`), `IEnrollmentReviewActionProvider`, `ILearnerRecordExportObserver` | Prerequisites, actions on the review card, hearing exports |
 
 ### Release an Item on Weekdays Only
 

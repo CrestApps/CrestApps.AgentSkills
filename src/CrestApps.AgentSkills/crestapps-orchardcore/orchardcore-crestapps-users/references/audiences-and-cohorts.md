@@ -2,7 +2,7 @@
 
 ## User Audiences (`CrestApps.OrchardCore.Users.Audiences`)
 
-Depends on `OrchardCore.Users`, `OrchardCore.Roles` and `CrestApps.OrchardCore.Users`. **Content > User Audiences** (permission `ManageUserAudiences`, granted to Administrator) lists the audiences modules register in code (`IUserAudienceProvider`, such as `Staff`) beside the ones administrators define, shows the people in each one, and edits the defined ones.
+Depends on `OrchardCore.Users`, `OrchardCore.Roles` and `CrestApps.OrchardCore.Users`. **Content > User audiences** (permission `ManageUserAudiences`, granted to Administrator) lists the audiences modules register in code (`IUserAudienceProvider`, such as `Staff`) beside the ones administrators define, shows the people in each one, and edits the defined ones.
 
 A defined audience (`UserAudienceDefinition`) has a technical `Name` (letters, digits, dots, dashes and underscores; never the name of a module audience), `DisplayName`, `Description`, `Join` (`All` or `Any`, `UserAudienceJoin`) and at least one rule. A rule (`UserAudienceRule`) is a `Source`, the `Values` chosen (a person matches any of them) and, for some sources, a `Number`. Definitions are kept in one `UserAudiencesDocument`; membership is worked out when it is read, so it is always current.
 

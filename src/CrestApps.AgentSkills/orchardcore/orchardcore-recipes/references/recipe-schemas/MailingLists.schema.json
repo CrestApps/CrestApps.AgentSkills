@@ -69,6 +69,10 @@
             ],
             "description": "The consent text shown on the sign-up form and kept on each member as evidence."
           },
+          "ConsentTextVersion": {
+            "type": "integer",
+            "description": "The version of the consent text, raised each time the text changes. Leave it out for a new list."
+          },
           "SendWelcomeEmail": {
             "type": "boolean",
             "default": true,

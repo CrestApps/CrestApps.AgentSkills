@@ -126,7 +126,7 @@ After enabling it:
 | Telnyx inbound SMS | `POST ~/api/telnyx/webhook/sms` | Telnyx SMS (`orchardcore-telephony-telnyx`) |
 | Inbound email (`sendgrid`, `mailgun`, `postmark`, `ses`, `mime`, `json`) | `POST ~/api/omnichannel/email/inbound/{provider}?key=...` | `CrestApps.OrchardCore.Omnichannel.Messaging.Email`; 404 until the site's webhook key exists |
 | Email bounces and complaints | `POST ~/api/omnichannel/email/events/{provider}?key=...` | `CrestApps.OrchardCore.Omnichannel.Messaging.Email` |
-| Email unsubscribe and one-click `List-Unsubscribe` | `GET`/`POST ~/email-preferences?token=...` (the site's e-mail preferences page; the channel adds its `AllEmail` scope) | E-mail Preferences (`CrestApps.OrchardCore.Consent`, see `orchardcore-email-preferences`), a dependency of the Email Messaging Channel |
+| Email unsubscribe and one-click `List-Unsubscribe` | `GET`/`POST ~/email-preferences?token=...` (the site's e-mail preferences page; the channel adds its `AllEmail` scope) | E-mail Preferences (`CrestApps.OrchardCore.Consent`, see `orchardcore-consent`), a dependency of the Email Messaging Channel |
 
 Every SMS receiver raises the same `OmnichannelConstants.Events.SmsReceived`
 event on the `SMS` channel, so SMS Automation and the SMS Messaging Channel act
@@ -142,7 +142,7 @@ loses nothing and redeliveries are absorbed on every node.
 Whether a person may be contacted on a channel is answered by the shared
 `IConsentService` (`CrestApps.OrchardCore.Consent`); see
 `orchardcore-omnichannel-management`. Consent purposes, the e-mail preferences
-page and its signed unsubscribe links are in `orchardcore-email-preferences`.
+page and its signed unsubscribe links are in `orchardcore-consent`.
 
 ## Shared Contracts
 

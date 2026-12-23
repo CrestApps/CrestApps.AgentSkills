@@ -64,7 +64,7 @@ They are optional processors and not dependencies of this index provider.
 4. Select the embedding deployment. It is stored in
    `DataSourceIndexProfileMetadata.EmbeddingDeploymentName` and locked once the index exists.
 5. Select the profile as the **Index profile** on the **Documents** card of
-   **Settings > Artificial Intelligence**.
+   **Settings > Artificial intelligence**.
 6. Upload a document and verify chunks appear in the Azure AI Search index.
 
 The embedding deployment determines vector dimensions: the handler embeds a sample text

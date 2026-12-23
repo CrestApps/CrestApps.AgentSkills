@@ -3,8 +3,11 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "settings",
-      "description": "Recipe step discriminator. Must be \u0027settings\u0027."
+      "enum": [
+        "Settings",
+        "settings"
+      ],
+      "description": "Recipe step discriminator. Use \u0027Settings\u0027; Orchard Core ignores its case."
     },
     "BaseUrl": {
       "anyOf": [
@@ -202,6 +205,108 @@
       },
       "additionalProperties": true
     },
+    "AICrawlerSettings": {
+      "type": "object",
+      "description": "What robots.txt tells the crawlers of AI companies. NoRule writes nothing; Allow lets them read the site except the disallowed paths; Disallow asks them not to read it.",
+      "properties": {
+        "SearchPolicy": {
+          "type": "string",
+          "enum": [
+            "NoRule",
+            "Allow",
+            "Disallow"
+          ],
+          "default": "NoRule",
+          "description": "The policy of the crawlers that cite pages in AI search answers, such as OAI-SearchBot and Claude-SearchBot."
+        },
+        "UserFetchPolicy": {
+          "type": "string",
+          "enum": [
+            "NoRule",
+            "Allow",
+            "Disallow"
+          ],
+          "default": "NoRule",
+          "description": "The policy of the assistants that open a page for a person, such as ChatGPT-User and Claude-User."
+        },
+        "TrainingPolicy": {
+          "type": "string",
+          "enum": [
+            "NoRule",
+            "Allow",
+            "Disallow"
+          ],
+          "default": "NoRule",
+          "description": "The policy of the crawlers that collect pages to train AI models, such as GPTBot and ClaudeBot."
+        },
+        "UseTokenPolicy": {
+          "type": "string",
+          "enum": [
+            "NoRule",
+            "Allow",
+            "Disallow"
+          ],
+          "default": "NoRule",
+          "description": "The policy of the AI use tokens, such as Google-Extended and Applebot-Extended."
+        },
+        "Overrides": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "enum": [
+              "NoRule",
+              "Allow",
+              "Disallow"
+            ],
+            "default": "NoRule",
+            "description": "The policy of the crawler."
+          },
+          "description": "The policy of single crawlers, keyed by user agent, which replaces the policy of their kind."
+        },
+        "CustomCrawlers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "UserAgent": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._-]\u002B$",
+                "description": "The user agent token written after User-agent:, such as ExampleBot."
+              },
+              "Owner": {
+                "type": "string",
+                "description": "The company that runs the crawler."
+              },
+              "Purpose": {
+                "type": "string",
+                "enum": [
+                  "Search",
+                  "UserFetch",
+                  "Training",
+                  "UseToken"
+                ],
+                "description": "What the crawler fetches pages for; it follows the policy of this kind."
+              },
+              "DocumentationUrl": {
+                "type": "string",
+                "description": "The URL of the owner\u0027s page about the crawler."
+              }
+            },
+            "required": [
+              "UserAgent",
+              "Purpose"
+            ]
+          },
+          "description": "Crawlers added to the ones the site knows. A user agent the site already knows is ignored."
+        },
+        "WriteContentSignals": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether robots.txt carries a Content-Signal line (ai-input and ai-train) that states the same choices."
+        }
+      },
+      "additionalProperties": true
+    },
     "AIDataSourceSettings": {
       "type": "object",
       "description": "Default configuration for AI data source retrieval behavior.",
@@ -282,6 +387,13 @@
           "default": "ApiKey",
           "description": "How the provider authenticates: with the API key, or with a user name and password."
         },
+        "ApiKeySecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the AbstractApi API key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
+        },
         "ProtectedApiKey": {
           "type": [
             "null",
@@ -302,6 +414,24 @@
             "string"
           ],
           "description": "The password, used with Basic authentication. The Settings step stores it exactly as given, so it must already be encrypted by the destination tenant with the \u0027PhoneNumberVerifications.AbstractApi\u0027 data protection purpose; a clear-text value cannot be read. Prefer entering it on the settings screen."
+        }
+      },
+      "additionalProperties": true
+    },
+    "AchOriginationSettings": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "description": "The limits of the ACH network the site keeps to. The network changes them from time to time: check them with the bank.",
+      "properties": {
+        "SameDayEntryLimit": {
+          "type": "number",
+          "description": "The most one same-day entry may carry, in United States dollars."
+        },
+        "NoticeWindowDays": {
+          "type": "integer",
+          "description": "The banking days within which a notice of change is applied."
         }
       },
       "additionalProperties": true
@@ -330,7 +460,8 @@
         },
         "DisplayTitlesInTopbar": {
           "type": "boolean",
-          "description": "Whether to display page titles in the top bar."
+          "description": "Whether to display page titles in the top bar.",
+          "default": true
         },
         "ShowBreadcrumb": {
           "type": "boolean",
@@ -358,13 +489,23 @@
           "type": "string",
           "enum": [
             "Buttons",
-            "Menu"
+            "Menu",
+            "SplitButton"
           ],
-          "description": "The layout of the row actions of admin lists and of the secondary actions of the bottom action bar of edit pages. When omitted, AdminListOptions.DefaultActionsLayout is used."
+          "description": "The layout of the row actions of admin lists: a button per action, one menu, or the primary action beside a menu. \u0027Menu\u0027 and \u0027SplitButton\u0027 also put the secondary actions of the bottom action bar of edit pages in a menu. When omitted, AdminListOptions.DefaultActionsLayout is used."
         },
         "AllowUserListLayoutSelection": {
           "type": "boolean",
-          "description": "Whether each admin list shows a layout selector whose choice is kept per user, per list, in a cookie."
+          "description": "Whether each admin list shows a layout selector whose choice is kept per user, per list, in a cookie.",
+          "default": true
+        },
+        "SuccessNotificationDismissalSeconds": {
+          "type": [
+            "null",
+            "integer"
+          ],
+          "minimum": 0,
+          "description": "The number of seconds after which success notifications close on their own. 0 keeps them until the user closes them. When omitted, the \u0027SuccessDismissalSeconds\u0027 value of the notifier configuration is used."
         }
       },
       "additionalProperties": false
@@ -408,6 +549,20 @@
                 "string"
               ],
               "description": "The user name to sign in with."
+            },
+            "PasswordSecretName": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "description": "The name of the secret (OrchardCore.Secrets feature) that holds the SFTP password. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
+            },
+            "PrivateKeyPassphraseSecretName": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "description": "The name of the secret (OrchardCore.Secrets feature) that holds the private key passphrase. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
             },
             "HostKeyFingerprint": {
               "type": [
@@ -462,6 +617,13 @@
                 "format": "uri",
                 "description": "The https base address of the platform\u0027s feed API."
               },
+              "BearerTokenSecretName": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The name of the secret (OrchardCore.Secrets feature) that holds the feed API\u0027s key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
+              },
               "FeedId": {
                 "type": [
                   "null",
@@ -495,6 +657,139 @@
       },
       "additionalProperties": true
     },
+    "AgenticCommerceSettings": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "description": "How the store sells through AI agents.",
+      "properties": {
+        "CheckoutLifetimeHours": {
+          "type": "integer",
+          "description": "How long an agent checkout lasts unless completed, in hours."
+        },
+        "MaxOpenCheckoutsPerPlatform": {
+          "type": "integer",
+          "description": "How many open checkouts one agent platform may have at once."
+        },
+        "AllowUnregisteredUcpPlatforms": {
+          "type": "boolean",
+          "description": "Whether a UCP platform the store doesn\u0027t know may buy, when its request is signed with a key from its own profile."
+        },
+        "AllowEmbeddedCheckout": {
+          "type": "boolean",
+          "description": "Whether a UCP platform may show the store\u0027s checkout inside its own page (UCP embedded checkout), when the platform lists the origins that frame it."
+        },
+        "StripeBusinessProfileId": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The store\u0027s Stripe business profile ID (profile_\u2026), which agents issue shared payment tokens to."
+        },
+        "EnableGooglePay": {
+          "type": "boolean",
+          "description": "Whether Google Pay is offered to UCP agents."
+        },
+        "GooglePayMerchantId": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The store\u0027s Google Pay merchant ID."
+        },
+        "GooglePayMerchantName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name Google Pay shows the buyer; the store\u0027s name when empty."
+        },
+        "GooglePayTestEnvironment": {
+          "type": "boolean",
+          "description": "Whether Google Pay runs in its test environment."
+        },
+        "EnableDelegatedAuthentication": {
+          "type": "boolean",
+          "description": "Whether an agent that can run 3-D Secure itself is asked to, when the buyer\u0027s bank wants to approve a payment, instead of handing the buyer to the store\u0027s checkout. It needs the acquirer details below and a payment provider that accepts an outside 3-D Secure result."
+        },
+        "AcquirerBin": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The acquirer\u0027s BIN (up to 11 characters), from the payment provider."
+        },
+        "AcquirerCountry": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The acquirer\u0027s country, as an ISO 3166-1 alpha-2 code."
+        },
+        "AcquirerMerchantId": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The store\u0027s merchant ID at the acquirer (up to 35 characters)."
+        },
+        "AuthenticationMerchantName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The merchant name the buyer\u0027s bank shows during 3-D Secure (up to 40 characters)."
+        },
+        "ThreeDSecureRequestorId": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The 3-D Secure requestor ID (up to 35 characters), when the store has one."
+        }
+      },
+      "additionalProperties": true
+    },
+    "AgreementBillingSettings": {
+      "type": "object",
+      "description": "How agreements are billed.",
+      "properties": {
+        "DefaultCollectionMode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "Manual",
+                "AutoPay"
+              ]
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "How an agreement that doesn\u0027t say is collected when its billing starts: Manual (0) issues its invoices, AutoPay (1) also charges the account\u0027s default payment method."
+        },
+        "PaymentTermId": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The payment term of agreement invoices. Empty means the one of Invoicing."
+        },
+        "SendInvoices": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether the invoices of agreements collected by hand are sent to the account when they are issued."
+        },
+        "CreditUnusedDays": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether days that were billed and no longer run, such as after a cancellation, are put on a draft credit note."
+        }
+      },
+      "additionalProperties": true
+    },
     "AsteriskSettings": {
       "type": "object",
       "description": "Asterisk provider settings for the tenant-configured ARI connection.",
@@ -523,6 +818,13 @@
             "string"
           ],
           "description": "ARI password. Secret: stored exactly as given, so it must already be data-protected by the destination tenant. Prefer the provider\u0027s own recipe step, which takes the value in clear text and protects it."
+        },
+        "PasswordSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the ARI password. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "ApplicationName": {
           "type": [
@@ -599,6 +901,13 @@
           ],
           "description": "coturn REST shared secret used to issue time-limited TURN credentials. Secret: stored exactly as given, so it must already be data-protected by the destination tenant. Prefer the provider\u0027s own recipe step, which takes the value in clear text and protects it."
         },
+        "TurnSharedSecretSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the coturn REST shared secret. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
+        },
         "IceTransportPolicy": {
           "type": [
             "null",
@@ -638,6 +947,13 @@
             "string"
           ],
           "description": "PJSIP Realtime database connection string. Secret: stored exactly as given, so it must already be data-protected by the destination tenant. Prefer the provider\u0027s own recipe step, which takes the value in clear text and protects it."
+        },
+        "PjsipRealtimeConnectionStringSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the PJSIP Realtime database connection string. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "PjsipRealtimeTablePrefix": {
           "type": [
@@ -705,12 +1021,36 @@
           "description": "The number of days to retain audit trail entries before trimming.",
           "default": 10
         },
+        "LastRunUtc": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "Runtime state: the UTC date and time of the last trimming. Omit it from recipes."
+        },
         "Disabled": {
           "type": "boolean",
           "description": "Whether automatic trimming is disabled."
         }
       },
       "additionalProperties": false
+    },
+    "AuditTrailUserEventSettings": {
+      "type": "object",
+      "properties": {
+        "UserSnapshotRedactors": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "The redactors of the recorded properties: an object of property names of the user to the names of registered redactors, for example \u0027NullRedactor\u0027 to record the value as it is or \u0027ErasingRedactor\u0027 to erase it. A property that isn\u0027t listed is not recorded."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Controls which user properties the audit trail records in the snapshots of users."
     },
     "AuthenticatorAppLoginSettings": {
       "type": "object",
@@ -786,7 +1126,10 @@
           "description": "The Azure AI Search API key, protected with the tenant\u0027s ASP.NET Core Data Protection keys. A clear value does not work. In recipes, set \u0027ApiKeySecretName\u0027 instead."
         },
         "ApiKeySecretName": {
-          "type": "string",
+          "type": [
+            "null",
+            "string"
+          ],
           "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Azure AI Search API key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "IdentityClientId": {
@@ -813,7 +1156,10 @@
           "description": "The Azure Communication Services connection string, protected with the tenant\u0027s ASP.NET Core Data Protection keys. A clear value does not work. In recipes, set \u0027ConnectionStringSecretName\u0027 instead."
         },
         "ConnectionStringSecretName": {
-          "type": "string",
+          "type": [
+            "null",
+            "string"
+          ],
           "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Azure Communication Services connection string. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         }
       },
@@ -828,7 +1174,14 @@
             "null",
             "string"
           ],
-          "description": "The API key, stored encrypted with this tenant\u0027s data protection keys. A plain key written by the Settings step can\u0027t be read back, so enter the key in the admin under Settings \u003E Maps and Geocoding instead."
+          "description": "The API key, stored encrypted with this tenant\u0027s data protection keys. A plain key written by the Settings step can\u0027t be read back, so name a secret in \u0027KeySecretName\u0027 or enter the key in the admin under Settings \u003E Maps and Geocoding instead."
+        },
+        "KeySecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Azure Maps subscription key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         }
       },
       "additionalProperties": true
@@ -846,7 +1199,10 @@
           "description": "The Azure Communication Services connection string, protected with the tenant\u0027s ASP.NET Core Data Protection keys. A clear value does not work. In recipes, set \u0027ConnectionStringSecretName\u0027 instead."
         },
         "ConnectionStringSecretName": {
-          "type": "string",
+          "type": [
+            "null",
+            "string"
+          ],
           "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Azure Communication Services connection string. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "PhoneNumber": {
@@ -886,6 +1242,13 @@
       "type": "object",
       "description": "Configuration for the Canada LNNTE-DNCL Registry provider.",
       "properties": {
+        "ApiKeySecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Canada LNNTE-DNCL Registry API key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
+        },
         "ProtectedApiKey": {
           "type": "string",
           "description": "The encrypted API key used to authenticate with the Canada LNNTE-DNCL Registry."
@@ -1005,6 +1368,20 @@
         }
       },
       "additionalProperties": true
+    },
+    "ClaudeSecretSettings": {
+      "type": "object",
+      "description": "The secrets the Claude AI chat integration uses instead of the credentials ClaudeSettings holds.",
+      "properties": {
+        "ApiKeySecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Claude API key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
+        }
+      },
+      "additionalProperties": false
     },
     "ClaudeSettings": {
       "type": "object",
@@ -1171,6 +1548,36 @@
       },
       "additionalProperties": false
     },
+    "ContactCenterTimeStages": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "description": "The Time Tracker stage of each agent state and break reason. The stages are named by id.",
+      "properties": {
+        "States": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "The stage of each agent state, by the state\u0027s name; a state with no stage isn\u0027t tracked."
+        },
+        "Reasons": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "The stage of a state\u0027s reason, by the reason\u0027s name, such as Lunch for a break; it comes before the state\u0027s stage."
+        }
+      },
+      "additionalProperties": true
+    },
     "ContentAuditTrailSettings": {
       "type": "object",
       "description": "Configuration for content-specific audit trail tracking.",
@@ -1201,6 +1608,19 @@
       },
       "additionalProperties": false
     },
+    "ContentQuickNavigationSettings": {
+      "type": "object",
+      "properties": {
+        "MaxItems": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50,
+          "description": "The maximum number of recently modified content items to consider. The limit applies before the edit permissions of the user are checked."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Configuration for the recent content items listed in the quick navigation palette."
+    },
     "ContentRequestCultureProviderSettings": {
       "type": "object",
       "description": "Configuration for the content request culture provider.",
@@ -1208,6 +1628,55 @@
         "SetCookie": {
           "type": "boolean",
           "description": "Whether to set a cookie with the determined culture."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ContentVersionPruningSettings": {
+      "type": "object",
+      "properties": {
+        "RetentionDays": {
+          "type": "integer",
+          "default": 30,
+          "description": "The number of days after which versions that are neither the latest nor the published one are deleted."
+        },
+        "VersionsToKeep": {
+          "type": "integer",
+          "default": 1,
+          "description": "The number of the most recent archived versions to keep per content item, whatever their age."
+        },
+        "ContentTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The content types to prune. When it is empty, no content type is pruned."
+        },
+        "Disabled": {
+          "type": "boolean",
+          "description": "Whether the background task is disabled."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Configuration for the background task that deletes old versions of content items."
+    },
+    "CopilotSecretSettings": {
+      "type": "object",
+      "description": "The secrets the GitHub Copilot-style chat experience uses instead of the credentials CopilotSettings holds.",
+      "properties": {
+        "ClientSecretSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the GitHub app client secret. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
+        },
+        "ApiKeySecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the provider API key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         }
       },
       "additionalProperties": false
@@ -1267,6 +1736,78 @@
       },
       "additionalProperties": false
     },
+    "CorsSettings": {
+      "type": "object",
+      "properties": {
+        "Policies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "Name": {
+                "type": "string",
+                "description": "The unique name of the policy."
+              },
+              "IsDefaultPolicy": {
+                "type": "boolean",
+                "description": "Whether the policy applies to every request that names no policy."
+              },
+              "AllowAnyOrigin": {
+                "type": "boolean",
+                "description": "Whether any origin is allowed. It can\u0027t be combined with AllowCredentials."
+              },
+              "AllowedOrigins": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The allowed origins when AllowAnyOrigin is false, for example \u0027https://www.example.com\u0027."
+              },
+              "AllowAnyHeader": {
+                "type": "boolean",
+                "description": "Whether any request header is allowed."
+              },
+              "AllowedHeaders": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The allowed request headers when AllowAnyHeader is false."
+              },
+              "AllowAnyMethod": {
+                "type": "boolean",
+                "description": "Whether any HTTP method is allowed."
+              },
+              "AllowedMethods": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The allowed HTTP methods when AllowAnyMethod is false."
+              },
+              "AllowCredentials": {
+                "type": "boolean",
+                "description": "Whether cookies and other credentials are allowed."
+              },
+              "ExposedHeaders": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The response headers that scripts of the origin can read."
+              }
+            },
+            "required": [
+              "Name"
+            ],
+            "additionalProperties": false
+          },
+          "description": "The CORS policies of the tenant."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Configuration for cross-origin resource sharing (CORS)."
+    },
     "CustomerCheckoutSettings": {
       "type": "object",
       "description": "What an order\u0027s checkout asks the buyer, under Settings \u203A Commerce \u203A Customers.",
@@ -1307,6 +1848,17 @@
         }
       },
       "additionalProperties": true
+    },
+    "DebugSettings": {
+      "type": "object",
+      "properties": {
+        "WriteShapeDebugInformation": {
+          "type": "boolean",
+          "description": "Whether the pages include debug information about the shapes they render."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Configuration for debugging the tenant."
     },
     "DefaultAIDeploymentSettings": {
       "type": "object",
@@ -1419,6 +1971,16 @@
         "StrictTerritory": {
           "type": "boolean",
           "description": "Whether a worker must belong to the visit\u0027s territory."
+        },
+        "TechnicianCapabilities": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "The staff capabilities that make a person a technician who can be sent on visits; Technician when empty."
         },
         "TimeZoneId": {
           "type": [
@@ -1625,7 +2187,14 @@
             "null",
             "string"
           ],
-          "description": "The EasyPost API key. It is stored encrypted with this tenant\u0027s data protection keys, so a plain value set by the Settings step can\u0027t be read: set it in the admin."
+          "description": "The EasyPost API key. It is stored encrypted with this tenant\u0027s data protection keys, so a plain value set by the Settings step can\u0027t be read: name a secret in \u0027ApiKeySecretName\u0027 or set it in the admin."
+        },
+        "ApiKeySecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the EasyPost API key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "WebhookSecret": {
           "type": [
@@ -1682,7 +2251,14 @@
             "null",
             "string"
           ],
-          "description": "The Mailgun HTTP webhook signing key, protected with the tenant\u0027s data protection keys. A clear value does not work, so set it in the admin instead of a recipe."
+          "description": "The Mailgun HTTP webhook signing key, protected with the tenant\u0027s data protection keys. A clear value does not work, so name a secret in \u0027MailgunSigningKeySecretName\u0027 or set it in the admin instead of a recipe."
+        },
+        "MailgunSigningKeySecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Mailgun signing key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "AmazonSnsTopicArns": {
           "type": "array",
@@ -1844,7 +2420,10 @@
           "description": "The Facebook application secret, protected with the tenant\u0027s ASP.NET Core Data Protection keys. A clear value does not work. In recipes, set \u0027AppSecretSecretName\u0027 instead."
         },
         "AppSecretSecretName": {
-          "type": "string",
+          "type": [
+            "null",
+            "string"
+          ],
           "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Facebook application secret. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "FBInit": {
@@ -1872,6 +2451,72 @@
         "SdkJs"
       ],
       "additionalProperties": false
+    },
+    "FollowUpSettings": {
+      "type": "object",
+      "description": "The settings of each kind of follow-up (whether it is on, its schedule and its send window; a kind left out uses its defaults) and how long ended follow-ups are kept.",
+      "properties": {
+        "RetentionDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3650,
+          "description": "How many days a follow-up is kept after it was completed or canceled; 0 keeps it forever. Defaults to 365."
+        },
+        "Kinds": {
+          "type": "object",
+          "description": "The settings by the kind\u0027s technical name, such as ProposalFollowUp.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "Enabled": {
+                "type": "boolean",
+                "description": "Whether follow-ups of the kind are scheduled and sent. Defaults to true."
+              },
+              "Offsets": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "A time after the start, as days.hours:minutes:seconds, such as 2.00:00:00 for two days."
+                },
+                "description": "When each step is due, after the start. At most 20 steps of up to a year."
+              },
+              "SendWindow": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "description": "When steps may be sent. The times of day are in the site\u0027s time zone.",
+                "properties": {
+                  "From": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "The time of day sending starts, such as 09:00:00; midnight when empty."
+                  },
+                  "To": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "The time of day sending stops, such as 17:00:00; the end of the day when empty."
+                  },
+                  "HoursScheduleId": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "The id of a Business Hours schedule steps are only sent in, read in its own time zone; none when empty."
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
     },
     "FulfillmentSettings": {
       "type": "object",
@@ -1959,6 +2604,14 @@
         "EnableOpenTelemetry": {
           "type": "boolean",
           "description": "Whether to enable OpenTelemetry tracing for AI operations."
+        },
+        "OverrideEnableSensitiveData": {
+          "type": "boolean",
+          "description": "Whether EnableSensitiveData overrides the configured value."
+        },
+        "EnableSensitiveData": {
+          "type": "boolean",
+          "description": "Whether prompts, completions and tool arguments are written to the telemetry. They can hold personal data."
         }
       },
       "additionalProperties": false
@@ -2057,7 +2710,10 @@
           "description": "The GitHub OAuth client secret, protected with the tenant\u0027s ASP.NET Core Data Protection keys. A clear value does not work. In recipes, set \u0027ClientSecretSecretName\u0027 instead."
         },
         "ClientSecretSecretName": {
-          "type": "string",
+          "type": [
+            "null",
+            "string"
+          ],
           "description": "The name of the secret (OrchardCore.Secrets feature) that holds the GitHub OAuth client secret. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "CallbackPath": {
@@ -2101,7 +2757,10 @@
           "description": "The Google client secret, protected with the tenant\u0027s ASP.NET Core Data Protection keys. A clear value does not work. In recipes, set \u0027ClientSecretSecretName\u0027 instead."
         },
         "ClientSecretSecretName": {
-          "type": "string",
+          "type": [
+            "null",
+            "string"
+          ],
           "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Google client secret. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "CallbackPath": {
@@ -2127,7 +2786,14 @@
             "null",
             "string"
           ],
-          "description": "The API key, stored encrypted with this tenant\u0027s data protection keys. A plain key written by the Settings step can\u0027t be read back, so enter the key in the admin under Settings \u003E Maps and Geocoding instead."
+          "description": "The API key, stored encrypted with this tenant\u0027s data protection keys. A plain key written by the Settings step can\u0027t be read back, so name a secret in \u0027KeySecretName\u0027 or enter the key in the admin under Settings \u003E Maps and Geocoding instead."
+        },
+        "KeySecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Google Maps API key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         }
       },
       "additionalProperties": true
@@ -2141,7 +2807,14 @@
             "null",
             "string"
           ],
-          "description": "The Google Places API key, encrypted with the site\u0027s data protection keys. A clear-text key set by a recipe can\u0027t be read, so enter the key under Settings in the admin instead; a value exported from another site only works where the same data protection keys are used."
+          "description": "The Google Places API key, encrypted with the site\u0027s data protection keys. A clear-text key set by a recipe can\u0027t be read, so name a secret in \u0027ApiKeySecretName\u0027 or enter the key under Settings in the admin instead; a value exported from another site only works where the same data protection keys are used."
+        },
+        "ApiKeySecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Google Places API key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         }
       },
       "additionalProperties": true
@@ -2188,6 +2861,29 @@
         }
       },
       "additionalProperties": false
+    },
+    "IndexNowSettings": {
+      "type": "object",
+      "description": "Whether the addresses of pages that are published, unpublished or removed are sent to the IndexNow search engines.",
+      "properties": {
+        "Enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether changed pages are sent."
+        },
+        "Key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{8,128}$",
+          "description": "The site\u0027s key, served at /{key}.txt. Public by design."
+        },
+        "Endpoint": {
+          "type": "string",
+          "format": "uri",
+          "default": "https://api.indexnow.org/indexnow",
+          "description": "The HTTPS endpoint the addresses are sent to."
+        }
+      },
+      "additionalProperties": true
     },
     "InstallmentPlanSettings": {
       "type": "object",
@@ -2421,9 +3117,23 @@
           "description": "Whether a new invoice\u0027s line prices include tax."
         },
         "DefaultTaxTreatment": {
-          "type": "integer",
-          "default": 0,
-          "description": "The tax treatment of a new invoice\u0027s bill-to: 0 taxable, 1 exempt, 2 zero-rated, 3 reverse charge, 4 out of scope."
+          "type": [
+            "string",
+            "integer"
+          ],
+          "enum": [
+            "Taxable",
+            "Exempt",
+            "ZeroRated",
+            "ReverseCharge",
+            "OutOfScope",
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "description": "The tax treatment of a new invoice\u0027s bill-to. Defaults to Taxable."
         },
         "AllowPartialPayment": {
           "type": "boolean",
@@ -2501,6 +3211,110 @@
             "string"
           ],
           "description": "The base URL of the package content host, such as https://packages.example.com: http or https, a host and an optional port, nothing after it. Empty serves package files from the site\u0027s own host in strict mode."
+        }
+      },
+      "additionalProperties": true
+    },
+    "LlmsTxtSettings": {
+      "type": "object",
+      "description": "The llms.txt and llms-full.txt files and the Markdown versions of pages offered to AI agents.",
+      "properties": {
+        "Enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether the site serves /llms.txt."
+        },
+        "FullEnabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether the site serves /llms-full.txt, with the full Markdown of each listed page."
+        },
+        "MarkdownPagesEnabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether pages are served as Markdown at their URL with .md added and to requests that accept text/markdown."
+        },
+        "AdvertiseMarkdown": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether pages point to their Markdown version with a link element and a Link header."
+        },
+        "Title": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The title of the file. The site name is used when it is empty."
+        },
+        "Summary": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "A short summary of the site, written as a block quote."
+        },
+        "Details": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "Markdown written after the summary."
+        },
+        "KeyLinksTitle": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The heading of the key links section."
+        },
+        "KeyLinks": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The key links, one per line, as [Title](/path) or [Title](/path): notes."
+        },
+        "ContentTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The content types listed, one section each."
+        },
+        "OptionalContentTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The content types listed in the Optional section."
+        },
+        "ItemsPerType": {
+          "type": "integer",
+          "default": 25,
+          "minimum": 1,
+          "maximum": 500,
+          "description": "How many items, most recently changed first, each content type lists."
+        },
+        "FullMaxItems": {
+          "type": "integer",
+          "default": 200,
+          "minimum": 1,
+          "maximum": 5000,
+          "description": "The most pages llms-full.txt writes in full."
+        },
+        "FullMaxKilobytes": {
+          "type": "integer",
+          "default": 2048,
+          "minimum": 16,
+          "maximum": 20480,
+          "description": "The largest size of llms-full.txt, in kilobytes."
+        },
+        "CacheMinutes": {
+          "type": "integer",
+          "default": 60,
+          "minimum": 1,
+          "maximum": 1440,
+          "description": "How long the files are cached, in minutes."
         }
       },
       "additionalProperties": true
@@ -2615,6 +3429,85 @@
       },
       "additionalProperties": true
     },
+    "MailingListConsentSettings": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "description": "How mailing lists keep the proof of consent.",
+      "properties": {
+        "RemoteAddressMode": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "enum": [
+            "Disabled",
+            "Hashed",
+            "PlainText",
+            "Encrypted",
+            0,
+            1,
+            2,
+            3
+          ],
+          "description": "How the addresses of the sign-up and confirming requests are kept. Hashed by default."
+        }
+      },
+      "additionalProperties": true
+    },
+    "MailingListEmailSettings": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "description": "The site\u0027s own templates of the mailing list e-mails (confirm, welcome, claim) and a layout around them.",
+      "properties": {
+        "Layout": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The HTML around every mailing list e-mail, with {{ Content }} where the e-mail goes."
+        },
+        "Templates": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "additionalProperties": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "description": "A site\u0027s template of one email: a subject and a body with Liquid, used when it\u0027s on.",
+            "properties": {
+              "IsEnabled": {
+                "type": "boolean",
+                "description": "Whether the template is used."
+              },
+              "Subject": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The subject, with Liquid; the email\u0027s own when empty."
+              },
+              "Body": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The body, as HTML with Liquid; {{ Content }} is the email as the site would send it."
+              }
+            },
+            "additionalProperties": true
+          },
+          "description": "The templates, by kind: mailing-list-confirm, mailing-list-welcome or mailing-list-claim."
+        }
+      },
+      "additionalProperties": true
+    },
     "MarketplaceSettings": {
       "type": "object",
       "description": "How the marketplace takes its commission and when it releases what vendors earn.",
@@ -2674,7 +3567,14 @@
             "null",
             "string"
           ],
-          "description": "The API key clients send when AuthenticationType is ApiKey. It is stored and compared as given (not encrypted), so a recipe should not carry a production key."
+          "description": "The API key clients send when AuthenticationType is ApiKey. It is used as given (not encrypted), so a recipe should not carry a production key: name a secret in \u0027ApiKeySecretName\u0027 instead."
+        },
+        "ApiKeySecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the API key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "RequireAccessPermission": {
           "type": "boolean",
@@ -2695,6 +3595,33 @@
         }
       },
       "additionalProperties": true
+    },
+    "MediaApiSettings": {
+      "type": "object",
+      "properties": {
+        "AuthenticationScheme": {
+          "type": "string",
+          "enum": [
+            "Cookie",
+            "Bearer"
+          ],
+          "default": "Cookie",
+          "description": "How requests are authenticated: \u0027Cookie\u0027 uses the admin cookie, \u0027Bearer\u0027 uses OAuth 2 tokens and requires the OpenID token validation feature."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Configuration for the Media API and the upload endpoint."
+    },
+    "MediaTokenSettings": {
+      "type": "object",
+      "properties": {
+        "HashKey": {
+          "type": "string",
+          "description": "The key that signs the media tokens, as a Base64 string. The site generates it, so omit it from recipes: a new value invalidates the media URLs already rendered."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Holds the key that signs the resizing tokens of media URLs."
     },
     "MemoryMetadata": {
       "type": "object",
@@ -2737,7 +3664,10 @@
           "description": "The Microsoft application (client) secret, protected with the tenant\u0027s ASP.NET Core Data Protection keys. A clear value does not work. In recipes, set \u0027AppSecretSecretName\u0027 instead."
         },
         "AppSecretSecretName": {
-          "type": "string",
+          "type": [
+            "null",
+            "string"
+          ],
           "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Microsoft application (client) secret. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "CallbackPath": {
@@ -2869,6 +3799,17 @@
       },
       "additionalProperties": true
     },
+    "OpenApiSettings": {
+      "type": "object",
+      "properties": {
+        "AllowAnonymousSchemaAccess": {
+          "type": "boolean",
+          "description": "Whether the OpenAPI schema endpoints can be read without signing in. When false, they require the \u0027ViewOpenApiContent\u0027 permission."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Configuration for the OpenAPI endpoints."
+    },
     "OpenIdClientSettings": {
       "type": "object",
       "description": "Configuration for OpenID Connect client authentication.",
@@ -2890,7 +3831,10 @@
           "description": "The OpenID Connect client secret, protected with the tenant\u0027s ASP.NET Core Data Protection keys. A clear value does not work. In recipes, set \u0027ClientSecretSecretName\u0027 instead."
         },
         "ClientSecretSecretName": {
-          "type": "string",
+          "type": [
+            "null",
+            "string"
+          ],
           "description": "The name of the secret (OrchardCore.Secrets feature) that holds the OpenID Connect client secret. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "CallbackPath": {
@@ -2928,6 +3872,16 @@
         "StoreExternalTokens": {
           "type": "boolean",
           "description": "Whether to store external tokens for later retrieval."
+        },
+        "PushedAuthorizationBehavior": {
+          "type": "string",
+          "enum": [
+            "UseIfAvailable",
+            "Disable",
+            "Require"
+          ],
+          "default": "UseIfAvailable",
+          "description": "When the client sends a pushed authorization request (PAR): when the identity provider advertises a PAR endpoint, never, or always. With \u0027Require\u0027, the sign-in fails when the provider has no PAR endpoint."
         },
         "Parameters": {
           "type": "array",
@@ -3009,6 +3963,16 @@
         },
         "EncryptionCertificateStoreName": {
           "type": "string",
+          "enum": [
+            "AddressBook",
+            "AuthRoot",
+            "CertificateAuthority",
+            "Disallowed",
+            "My",
+            "Root",
+            "TrustedPeople",
+            "TrustedPublisher"
+          ],
           "description": "The X.509 certificate store name for the encryption certificate."
         },
         "EncryptionCertificateThumbprint": {
@@ -3025,6 +3989,16 @@
         },
         "SigningCertificateStoreName": {
           "type": "string",
+          "enum": [
+            "AddressBook",
+            "AuthRoot",
+            "CertificateAuthority",
+            "Disallowed",
+            "My",
+            "Root",
+            "TrustedPeople",
+            "TrustedPublisher"
+          ],
           "description": "The X.509 certificate store name for the signing certificate."
         },
         "SigningCertificateThumbprint": {
@@ -3708,6 +4682,25 @@
       },
       "additionalProperties": false
     },
+    "ProposalSettings": {
+      "type": "object",
+      "description": "How proposals are signed and renewed.",
+      "properties": {
+        "MasterAgreementDocumentId": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The ID of the waiver document every client signs with their first proposal. Empty asks for none."
+        },
+        "SendRenewalProposals": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether a renewal proposal is sent as soon as it is made. Otherwise it stays a draft for someone to check and send."
+        }
+      },
+      "additionalProperties": true
+    },
     "ReCaptchaSettings": {
       "type": "object",
       "description": "Configuration for Google reCAPTCHA.",
@@ -3918,12 +4911,15 @@
       "properties": {
         "ForwardedHeaders": {
           "type": "string",
-          "description": "The forwarded headers to process.",
-          "enum": [
+          "description": "The forwarded headers to process: \u0027None\u0027, \u0027All\u0027, or a comma-separated list of \u0027XForwardedFor\u0027, \u0027XForwardedHost\u0027, \u0027XForwardedProto\u0027 and \u0027XForwardedPrefix\u0027, for example \u0027XForwardedFor, XForwardedProto\u0027.",
+          "pattern": "^(None|All|XForwarded(For|Host|Proto|Prefix)(, *XForwarded(For|Host|Proto|Prefix))*)$",
+          "examples": [
             "None",
             "XForwardedFor",
             "XForwardedHost",
             "XForwardedProto",
+            "XForwardedPrefix",
+            "XForwardedFor, XForwardedProto",
             "All"
           ]
         },
@@ -3976,17 +4972,17 @@
       "properties": {
         "AllowAllAgents": {
           "type": "boolean",
-          "description": "Whether to allow all user agents.",
+          "description": "Whether the generated robots.txt file has a group for all user agents (\u0027User-agent: *\u0027).",
           "default": true
         },
         "DisallowAdmin": {
           "type": "boolean",
-          "description": "Whether to disallow crawling the admin area.",
+          "description": "Whether the group for all user agents disallows the admin area.",
           "default": true
         },
         "AdditionalRules": {
           "type": "string",
-          "description": "Additional custom rules appended to the robots.txt file."
+          "description": "Additional rules, written as in a robots.txt file. The rules of a user agent are merged into its group, for example \u0027User-agent: GPTBot\\nDisallow: /\u0027."
         }
       },
       "additionalProperties": false
@@ -4070,9 +5066,78 @@
         "ReferrerPolicy": {
           "type": "string",
           "description": "The Referrer-Policy header value."
+        },
+        "FromConfiguration": {
+          "type": "boolean",
+          "description": "Set by the site when the headers come from the configuration (appsettings.json) instead of the site settings. Omit it from recipes."
         }
       },
       "additionalProperties": false
+    },
+    "SeoAuditSettings": {
+      "type": "object",
+      "description": "When pages are audited for search engines and AI answers, which checks run, and the thresholds of the content checks.",
+      "properties": {
+        "AuditOnPublish": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether a page is audited a few minutes after it is published."
+        },
+        "ReauditDays": {
+          "type": "integer",
+          "default": 7,
+          "minimum": 1,
+          "maximum": 365,
+          "description": "How many days an audit stays current."
+        },
+        "PagesPerRun": {
+          "type": "integer",
+          "default": 20,
+          "minimum": 1,
+          "maximum": 200,
+          "description": "The most pages the background task audits each time it runs, every five minutes."
+        },
+        "ContentTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The content types audited; empty audits every content type whose items have pages."
+        },
+        "DisabledChecks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The ids of the checks turned off, such as content.readability."
+        },
+        "MinimumWords": {
+          "type": "integer",
+          "default": 300,
+          "minimum": 0,
+          "description": "The fewest words of a page."
+        },
+        "MinimumCornerstoneWords": {
+          "type": "integer",
+          "default": 900,
+          "minimum": 0,
+          "description": "The fewest words of a cornerstone page."
+        },
+        "MaximumSectionWords": {
+          "type": "integer",
+          "default": 300,
+          "minimum": 50,
+          "description": "The most words of a section without a subheading."
+        },
+        "MinimumReadingEase": {
+          "type": "integer",
+          "default": 60,
+          "minimum": 0,
+          "maximum": 100,
+          "description": "The lowest Flesch Reading Ease of English text."
+        }
+      },
+      "additionalProperties": true
     },
     "ShippingSettings": {
       "type": "object",
@@ -4100,6 +5165,136 @@
             "type": "string"
           },
           "description": "The shipping classes products can be in, such as Bulky, which methods can charge extra for."
+        },
+        "ShipFrom": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "description": "Where parcels ship from; the store profile\u0027s address when empty.",
+          "properties": {
+            "Name": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "description": "The person or attention line the address is addressed to."
+            },
+            "Company": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "description": "The company, when the address belongs to a business."
+            },
+            "AddressLine1": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "description": "The first street line: street number and name, or PO box."
+            },
+            "AddressLine2": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "description": "The second street line, such as an apartment, suite or building."
+            },
+            "DependentLocality": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "description": "The part of the city, for the countries whose post uses one."
+            },
+            "City": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "description": "The city."
+            },
+            "SortingCode": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "description": "The sorting code a few countries add after the city, such as the French CEDEX."
+            },
+            "Region": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "description": "The state, province or region, by its code when the country has a list of them, such as CA."
+            },
+            "PostalCode": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "description": "The postal or ZIP code."
+            },
+            "Country": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "description": "The ISO 3166-1 alpha-2 country code, such as US."
+            },
+            "County": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "description": "The county, by name or code."
+            },
+            "District": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "description": "The special or tax district."
+            },
+            "Phone": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "description": "The phone number for deliveries."
+            },
+            "Latitude": {
+              "type": [
+                "null",
+                "number"
+              ],
+              "description": "The latitude, when the address was geocoded or pinned on a map."
+            },
+            "Longitude": {
+              "type": [
+                "null",
+                "number"
+              ],
+              "description": "The longitude, when the address was geocoded or pinned on a map."
+            },
+            "GeocodedUtc": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "description": "When the address was geocoded, in UTC.",
+              "format": "date-time"
+            },
+            "GeocodeSource": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "description": "Where the coordinates came from: a geocoding provider\u0027s name, or Manual."
+            }
+          },
+          "additionalProperties": true
         },
         "Carriers": {
           "type": "array",
@@ -4235,6 +5430,48 @@
       },
       "additionalProperties": true
     },
+    "SignatureSettings": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "description": "How the evidence of a signature keeps network addresses, the consent text shown above every signature and its version, and how long a signing link works.",
+      "properties": {
+        "RemoteAddressMode": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "enum": [
+            "Disabled",
+            "Hashed",
+            "PlainText",
+            "Encrypted",
+            0,
+            1,
+            2,
+            3
+          ],
+          "description": "How the evidence keeps the network address a person signed from. Hashed by default."
+        },
+        "ConsentText": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The consent text shown above every signature, or empty for the built-in text."
+        },
+        "ConsentTextVersion": {
+          "type": "integer",
+          "description": "The version of the consent text. Raise it when the text changes: the evidence keeps the version shown."
+        },
+        "LinkLifetimeDays": {
+          "type": "integer",
+          "description": "How many days a signing link works when its request does not say."
+        }
+      },
+      "additionalProperties": true
+    },
     "SitemapsRobotsSettings": {
       "type": "object",
       "description": "Configuration for including sitemaps in the robots.txt file.",
@@ -4320,7 +5557,10 @@
           "description": "The SMTP password, protected with the tenant\u0027s ASP.NET Core Data Protection keys. A clear value does not work. In recipes, set \u0027PasswordSecretName\u0027 instead."
         },
         "PasswordSecretName": {
-          "type": "string",
+          "type": [
+            "null",
+            "string"
+          ],
           "description": "The name of the secret (OrchardCore.Secrets feature) that holds the SMTP password. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "ProxyHost": {
@@ -4669,12 +5909,26 @@
           ],
           "description": "The live Stripe secret key. Use the StripeSettings recipe step to set it from a recipe. It is stored encrypted with this tenant\u0027s data protection keys, so a plain value set by the Settings step can\u0027t be read: set it in the admin."
         },
+        "LivePrivateSecretSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the live Stripe secret key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
+        },
         "LiveWebhookSecret": {
           "type": [
             "null",
             "string"
           ],
           "description": "The live Stripe webhook signing secret. Use the StripeSettings recipe step to set it from a recipe. It is stored encrypted with this tenant\u0027s data protection keys, so a plain value set by the Settings step can\u0027t be read: set it in the admin."
+        },
+        "LiveWebhookSecretSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the live Stripe webhook signing secret. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "LiveAccountId": {
           "type": [
@@ -4704,12 +5958,26 @@
           ],
           "description": "The test Stripe secret key. Use the StripeSettings recipe step to set it from a recipe. It is stored encrypted with this tenant\u0027s data protection keys, so a plain value set by the Settings step can\u0027t be read: set it in the admin."
         },
+        "TestPrivateSecretSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the test Stripe secret key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
+        },
         "TestWebhookSecret": {
           "type": [
             "null",
             "string"
           ],
           "description": "The test Stripe webhook signing secret. Use the StripeSettings recipe step to set it from a recipe. It is stored encrypted with this tenant\u0027s data protection keys, so a plain value set by the Settings step can\u0027t be read: set it in the admin."
+        },
+        "TestWebhookSecretSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the test Stripe webhook signing secret. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "TestAccountId": {
           "type": [
@@ -4777,6 +6045,11 @@
           "type": "boolean",
           "default": true,
           "description": "Whether the WebSite entry carries a search action."
+        },
+        "IncludeBreadcrumbs": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether each page carries a BreadcrumbList written from its URL."
         }
       },
       "additionalProperties": true
@@ -4797,7 +6070,14 @@
             "null",
             "string"
           ],
-          "description": "The connection string provisioned sites are created with. It is stored encrypted with this tenant\u0027s data protection keys, so a plain value set by the Settings step can\u0027t be read: set it in the admin."
+          "description": "The connection string provisioned sites are created with. It is stored encrypted with this tenant\u0027s data protection keys, so a plain value set by the Settings step can\u0027t be read: name a secret in \u0027ConnectionStringSecretName\u0027 or set it in the admin."
+        },
+        "ConnectionStringSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the connection string. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "Schema": {
           "type": [
@@ -4931,7 +6211,14 @@
             "null",
             "string"
           ],
-          "description": "The TaxJar API token. It is stored encrypted with this tenant\u0027s data protection keys, so a plain value set by the Settings step can\u0027t be read: set it in the admin."
+          "description": "The TaxJar API token. It is stored encrypted with this tenant\u0027s data protection keys, so a plain value set by the Settings step can\u0027t be read: name a secret in \u0027ApiKeySecretName\u0027 or set it in the admin."
+        },
+        "ApiKeySecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the TaxJar API token. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "UseSandbox": {
           "type": "boolean",
@@ -5157,6 +6444,13 @@
           ],
           "description": "Telnyx API key (v2), presented as a bearer token on every REST call. Secret: stored exactly as given, so it must already be data-protected by the destination tenant. Prefer the provider\u0027s own recipe step, which takes the value in clear text and protects it."
         },
+        "ApiKeySecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Telnyx API key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
+        },
         "ConnectionId": {
           "type": [
             "null",
@@ -5254,6 +6548,13 @@
           ],
           "description": "Optional TURN credential advertised alongside \u0027IceUrls\u0027. Secret: stored exactly as given, so it must already be data-protected by the destination tenant. Prefer the provider\u0027s own recipe step, which takes the value in clear text and protects it."
         },
+        "TurnCredentialSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the TURN credential. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
+        },
         "IceTransportPolicy": {
           "type": [
             "null",
@@ -5345,6 +6646,13 @@
           ],
           "description": "Telnyx API key (v2) presented as a bearer token on the Messaging API. Secret: stored exactly as given, so it must already be data-protected by the destination tenant. Prefer the provider\u0027s own recipe step, which takes the value in clear text and protects it."
         },
+        "ApiKeySecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Telnyx API key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
+        },
         "MessagingProfileId": {
           "type": [
             "null",
@@ -5368,6 +6676,75 @@
         }
       },
       "additionalProperties": false
+    },
+    "TicketAISettings": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "description": "The service desk\u0027s AI settings, used when AI is on.",
+      "properties": {
+        "ReplyProfileId": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The chat AI profile that suggests replies to agents and triages tickets on every desk that names no profile of its own; null leaves those desks without an assistant."
+        }
+      },
+      "additionalProperties": true
+    },
+    "TicketEmailSettings": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "description": "The site\u0027s own templates of the e-mails sent to ticket requesters (received, reply, solved, rating) and a layout around them.",
+      "properties": {
+        "Layout": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The HTML around every ticket e-mail, with {{ Content }} where the e-mail goes."
+        },
+        "Templates": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "additionalProperties": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "description": "A site\u0027s template of one email: a subject and a body with Liquid, used when it\u0027s on.",
+            "properties": {
+              "IsEnabled": {
+                "type": "boolean",
+                "description": "Whether the template is used."
+              },
+              "Subject": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The subject, with Liquid; the email\u0027s own when empty."
+              },
+              "Body": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The body, as HTML with Liquid; {{ Content }} is the email as the site would send it."
+              }
+            },
+            "additionalProperties": true
+          },
+          "description": "The templates, by kind: ticket-received, ticket-reply, ticket-solved or ticket-rating."
+        }
+      },
+      "additionalProperties": true
     },
     "TransactionReminderSettings": {
       "type": "object",
@@ -5419,7 +6796,7 @@
           "items": {
             "type": "integer"
           },
-          "description": "How many days after a declined charge of a saved card each retry is made, in order. Defaults to [1, 3, 5]."
+          "description": "How many days after a declined charge of a saved payment method each retry is made, in order. Defaults to [1, 3, 5]."
         }
       },
       "additionalProperties": true
@@ -5449,6 +6826,13 @@
           ],
           "description": "The API key SID, used with ApiKey authentication."
         },
+        "ApiKeySecretSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Twilio API key secret. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
+        },
         "ProtectedApiKeySecret": {
           "type": [
             "null",
@@ -5462,6 +6846,13 @@
             "string"
           ],
           "description": "The account SID, used with AccountCredentials authentication."
+        },
+        "AuthTokenSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Twilio auth token. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "ProtectedAuthToken": {
           "type": [
@@ -5508,7 +6899,10 @@
           "description": "The Twilio auth token, protected with the tenant\u0027s ASP.NET Core Data Protection keys. A clear value does not work. In recipes, set \u0027AuthTokenSecretName\u0027 instead."
         },
         "AuthTokenSecretName": {
-          "type": "string",
+          "type": [
+            "null",
+            "string"
+          ],
           "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Twilio auth token. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         }
       },
@@ -5531,7 +6925,10 @@
           "description": "The Twitter API secret key (consumer secret), protected with the tenant\u0027s ASP.NET Core Data Protection keys. A clear value does not work. In recipes, set \u0027ConsumerSecretSecretName\u0027 instead."
         },
         "ConsumerSecretSecretName": {
-          "type": "string",
+          "type": [
+            "null",
+            "string"
+          ],
           "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Twitter API secret key (consumer secret). When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "AccessToken": {
@@ -5543,7 +6940,10 @@
           "description": "The Twitter access token secret, protected with the tenant\u0027s ASP.NET Core Data Protection keys. A clear value does not work. In recipes, set \u0027AccessTokenSecretSecretName\u0027 instead."
         },
         "AccessTokenSecretSecretName": {
-          "type": "string",
+          "type": [
+            "null",
+            "string"
+          ],
           "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Twitter access token secret. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         }
       },
@@ -5584,10 +6984,6 @@
           "type": "integer",
           "description": "The number of recovery codes to generate.",
           "default": 5
-        },
-        "UseSiteTheme": {
-          "type": "boolean",
-          "description": "Whether to use the site theme for the two-factor authentication pages."
         }
       },
       "additionalProperties": false
@@ -5596,6 +6992,13 @@
       "type": "object",
       "description": "Configuration for the USA FTC Do Not Call Registry provider.",
       "properties": {
+        "ApiKeySecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the USA FTC Do Not Call Registry API key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
+        },
         "ProtectedApiKey": {
           "type": "string",
           "description": "The encrypted API key used to authenticate with the USA FTC Do Not Call Registry."
@@ -5627,6 +7030,17 @@
       },
       "additionalProperties": false
     },
+    "UserSecuritySettings": {
+      "type": "object",
+      "properties": {
+        "UseSiteTheme": {
+          "type": "boolean",
+          "description": "Whether the security pages, such as the setup of an authenticator app and the recovery codes, use the site theme instead of the admin theme."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Configuration for the pages where users manage their security."
+    },
     "VeriphonePhoneNumberVerificationSettings": {
       "type": "object",
       "description": "The Veriphone phone number verification provider.",
@@ -5635,6 +7049,13 @@
           "type": "boolean",
           "default": false,
           "description": "Whether the provider is enabled and can be selected to verify phone numbers."
+        },
+        "ApiKeySecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Veriphone API key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "ProtectedApiKey": {
           "type": [
@@ -5675,7 +7096,7 @@
         "EnablePageTools": {
           "type": "boolean",
           "default": true,
-          "description": "Whether the pages that get WebMCP also get the page tools, which read the page, list its links, open another page of the site, and read and fill its forms."
+          "description": "Whether the pages that get WebMCP also get the page tools, which read the page, point at what it shows, list its links, open another page of the site, and read, fill and submit its forms."
         },
         "EnableStorefrontTools": {
           "type": "boolean",
@@ -5714,6 +7135,11 @@
               "Aborted"
             ]
           }
+        },
+        "Properties": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Extension data of modules. Omit it from recipes."
         }
       },
       "additionalProperties": false

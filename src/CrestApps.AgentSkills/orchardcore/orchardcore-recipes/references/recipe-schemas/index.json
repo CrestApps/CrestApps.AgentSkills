@@ -1,5 +1,5 @@
 {
-  "GeneratedUtc": "2026-12-07T16:28:11.8396172+00:00",
+  "GeneratedUtc": "2026-12-23T08:22:51.3493841+00:00",
   "RootSchema": "recipe.schema.json",
   "Steps": [
     {
@@ -11,8 +11,16 @@
       "File": "Accounts.schema.json"
     },
     {
+      "Name": "AchOriginatorProfiles",
+      "File": "AchOriginatorProfiles.schema.json"
+    },
+    {
       "Name": "AdminMenu",
       "File": "AdminMenu.schema.json"
+    },
+    {
+      "Name": "AdminSchemes",
+      "File": "AdminSchemes.schema.json"
     },
     {
       "Name": "AdminTemplates",
@@ -27,8 +35,16 @@
       "File": "AgentStateReasonCode.schema.json"
     },
     {
+      "Name": "AgreementAmendments",
+      "File": "AgreementAmendments.schema.json"
+    },
+    {
       "Name": "Agreements",
       "File": "Agreements.schema.json"
+    },
+    {
+      "Name": "AgreementTypes",
+      "File": "AgreementTypes.schema.json"
     },
     {
       "Name": "AIDataSource",
@@ -95,6 +111,10 @@
       "File": "BankAccounts.schema.json"
     },
     {
+      "Name": "BankDebitSettings",
+      "File": "BankDebitSettings.schema.json"
+    },
+    {
       "Name": "BookingDates",
       "File": "BookingDates.schema.json"
     },
@@ -119,8 +139,8 @@
       "File": "CheckRegister.schema.json"
     },
     {
-      "Name": "command",
-      "File": "command.schema.json"
+      "Name": "Command",
+      "File": "Command.schema.json"
     },
     {
       "Name": "ConnectedDataSet",
@@ -163,8 +183,8 @@
       "File": "ContactCenterVoiceMedia.schema.json"
     },
     {
-      "Name": "content",
-      "File": "content.schema.json"
+      "Name": "Content",
+      "File": "Content.schema.json"
     },
     {
       "Name": "ContentDefinition",
@@ -279,8 +299,8 @@
       "File": "FacebookLoginSettings.schema.json"
     },
     {
-      "Name": "feature",
-      "File": "feature.schema.json"
+      "Name": "Feature",
+      "File": "Feature.schema.json"
     },
     {
       "Name": "FeatureProfiles",
@@ -507,6 +527,10 @@
       "File": "PayCodes.schema.json"
     },
     {
+      "Name": "PaymentAuthorizationSettings",
+      "File": "PaymentAuthorizationSettings.schema.json"
+    },
+    {
       "Name": "PaymentTerms",
       "File": "PaymentTerms.schema.json"
     },
@@ -563,8 +587,8 @@
       "File": "RebuildIndex.schema.json"
     },
     {
-      "Name": "recipes",
-      "File": "recipes.schema.json"
+      "Name": "Recipes",
+      "File": "Recipes.schema.json"
     },
     {
       "Name": "RecurringPlans",
@@ -611,8 +635,8 @@
       "File": "ServiceLevelPolicies.schema.json"
     },
     {
-      "Name": "settings",
-      "File": "settings.schema.json"
+      "Name": "Settings",
+      "File": "Settings.schema.json"
     },
     {
       "Name": "ShippingZones",
@@ -727,8 +751,12 @@
       "File": "TenantHierarchyAccessGrants.schema.json"
     },
     {
-      "Name": "themes",
-      "File": "themes.schema.json"
+      "Name": "TenantHierarchyChildOwners",
+      "File": "TenantHierarchyChildOwners.schema.json"
+    },
+    {
+      "Name": "Themes",
+      "File": "Themes.schema.json"
     },
     {
       "Name": "TicketBoards",
@@ -797,6 +825,14 @@
     {
       "Name": "Vendors",
       "File": "Vendors.schema.json"
+    },
+    {
+      "Name": "WaiverDocuments",
+      "File": "WaiverDocuments.schema.json"
+    },
+    {
+      "Name": "WaiverSignatures",
+      "File": "WaiverSignatures.schema.json"
     },
     {
       "Name": "WebCrawlers",

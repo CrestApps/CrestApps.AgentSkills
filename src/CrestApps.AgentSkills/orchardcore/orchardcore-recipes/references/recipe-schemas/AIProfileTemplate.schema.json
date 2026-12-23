@@ -1233,7 +1233,6 @@
         ],
         "additionalProperties": true
       },
-      "minItems": 1,
       "description": "The AI profile templates to create or update."
     }
   },

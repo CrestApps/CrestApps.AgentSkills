@@ -1,0 +1,79 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "const": "AgreementAmendments",
+      "description": "Recipe step discriminator. Must be \u0027AgreementAmendments\u0027."
+    },
+    "AgreementAmendments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ItemId": {
+            "type": "string",
+            "description": "The amendment id."
+          },
+          "AgreementId": {
+            "type": "string",
+            "description": "The agreement."
+          },
+          "AgreementNumber": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The agreement\u0027s number."
+          },
+          "Sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The amendment\u0027s number within the agreement."
+          },
+          "EffectiveDate": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it takes effect."
+          },
+          "Reason": {
+            "type": "string",
+            "description": "Why it was made."
+          },
+          "Changes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What changed."
+          },
+          "Before": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The terms before, as JSON."
+          },
+          "After": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The terms after, as JSON."
+          }
+        },
+        "required": [
+          "AgreementId",
+          "Reason"
+        ],
+        "additionalProperties": true
+      },
+      "description": "The agreement amendments to create or update by id."
+    }
+  },
+  "required": [
+    "name",
+    "AgreementAmendments"
+  ],
+  "additionalProperties": true
+}

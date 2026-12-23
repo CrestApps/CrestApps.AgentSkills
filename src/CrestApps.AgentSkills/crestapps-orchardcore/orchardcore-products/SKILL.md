@@ -127,7 +127,7 @@ The same type in a recipe, with a product item:
       "ContentParts": []
     },
     {
-      "name": "content",
+      "name": "Content",
       "data": [
         {
           "ContentItemId": "mug00000000000000000000001",
@@ -211,7 +211,7 @@ Register with `services.AddScoped<IBuyerPriceProvider, MemberPriceProvider>();`.
 
 ## Product Listing
 
-Create a **Product Listing** content item (`ProductListing` type) from **Commerce > Product Listings**. Fields on a product type gain **Product listing** settings (Filterable, Sortable, Searchable, Show on product cards, Show in specifications, labels, units, swatch colors). Filters are GET query values, so every state is a bookmarkable URL; `q`, `sort`, `view`, `page` and `page-size` are reserved. Each published product has one search record in the tenant database; a listing can instead search a Lucene, Elasticsearch or Azure AI Search index of the `ProductSearch` type, with database fallback.
+Create a **Product Listing** content item (`ProductListing` type) from **Commerce > Product listings**. Fields on a product type gain **Product listing** settings (Filterable, Sortable, Searchable, Show on product cards, Show in specifications, labels, units, swatch colors). Filters are GET query values, so every state is a bookmarkable URL; `q`, `sort`, `view`, `page` and `page-size` are reserved. Each published product has one search record in the tenant database; a listing can instead search a Lucene, Elasticsearch or Azure AI Search index of the `ProductSearch` type, with database fallback.
 
 Extension points:
 
@@ -253,7 +253,7 @@ The samples need a Bootstrap 5 front-end theme such as TheTheme.
 
 ## Permissions
 
-Products use Orchard Core content permissions. `ManageProductFeeds` (Product Feeds) opens **Settings > Commerce > Product Feeds**.
+Products use Orchard Core content permissions. `ManageProductFeeds` (Product Feeds) opens **Settings > Commerce > Product feeds**.
 
 For other modules' line editors (such as an invoice's product picker), `GET {admin}/api/crestapps/products/{contentItemId}/line` (route `CrestApps.Products.ProductLine`, needs **Edit content**) returns the product as a document line: `id`, `name`, `sku`, `price`, `currency` and `taxCategoryCode` (when the Taxation part is taxable).
 
@@ -268,3 +268,14 @@ For other modules' line editors (such as an invoice's product picker), `GET {adm
 - `ProductFeedItem` and the feed contracts moved to `CrestApps.OrchardCore.Products.Core.Feeds` (`IProductFeedService`, `IProductFeedItemContributor`, `ProductFeedItemIds`, `IProductItemIdResolver`), so other modules read the feed without referencing the Products module. See [references/merchandising-and-feeds.md](references/merchandising-and-feeds.md).
 - The `ProductPricePart` editor shows and takes offer dates (`EffectiveFrom`, `EffectiveTo`) in the site's time zone; they are stored in UTC as before.
 - A product page without images no longer shows an empty picture frame.
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- Product and currency (`CrestApps.OrchardCore.Products`): `listProducts`, `updateProductPricing`, `saveProductVariants`
+- Product feed (`CrestApps.OrchardCore.Products.Feeds`): `getProductFeedStatus`, `regenerateProductFeedKey`*
+
+The ready-made `catalog-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.

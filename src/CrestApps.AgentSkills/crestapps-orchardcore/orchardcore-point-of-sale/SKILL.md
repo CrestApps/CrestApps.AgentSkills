@@ -41,7 +41,7 @@ You are an Orchard Core expert. Generate accurate setup, API and extension guida
 | Order channel | `OrderChannels.PointOfSale` (`pos`); `OrderChannels.IsCounterSale(order)` |
 | API | `api/commerce/v1/pos/...`, tag **Point of Sale** (`PosApiEndpoints`, `StripeTerminalApiEndpoints`) |
 | Permissions | `SellAtRegister`, `ManageRegisters` (Administrator and Store manager have both) |
-| Admin | **Commerce > Point of Sale > Registers** (`point-of-sale/registers`), **Shifts** (`point-of-sale/shifts`) and **Departments** (`pos-departments`), all for **Manage registers and shifts**, on the `AdminList` standard; **Commerce > Point of Sale > Web Register** (`pos-register`, Web Register feature, **Sell at a register**) |
+| Admin | **Commerce > Point of sale > Registers** (`point-of-sale/registers`), **Shifts** (`point-of-sale/shifts`) and **Departments** (`pos-departments`), all for **Manage registers and shifts**, on the `AdminList` standard; **Commerce > Point of sale > Web register** (`pos-register`, Web Register feature, **Sell at a register**) |
 
 ### Enable the Feature
 
@@ -97,7 +97,7 @@ Downstream nothing needs a content item: Inventory holds no stock for it, refund
 
 ## Web Register
 
-`CrestApps.OrchardCore.PointOfSale.WebRegister` adds **Commerce > Point of Sale > Web Register** (`pos-register`, `WebRegisterController`), for users with **Sell at a register** and **Access admin panel**. It lists the registers the user may sell at, or opens the only one at `pos-register/Till/{registerId}`. The page calls the controller's JSON actions with the admin cookie and an antiforgery token (`RequestVerificationToken` header); they call the same services as the API, so its sales are the same orders and checkouts.
+`CrestApps.OrchardCore.PointOfSale.WebRegister` adds **Commerce > Point of sale > Web register** (`pos-register`, `WebRegisterController`), for users with **Sell at a register** and **Access admin panel**. It lists the registers the user may sell at, or opens the only one at `pos-register/Till/{registerId}`. The page calls the controller's JSON actions with the admin cookie and an antiforgery token (`RequestVerificationToken` header); they call the same services as the API, so its sales are the same orders and checkouts.
 
 | Action | Does |
 |---|---|
@@ -193,6 +193,16 @@ See [references/pos-api-examples.md](references/pos-api-examples.md) for a full 
 |---|---|
 | `SellAtRegister` ("Sell at a register") | The POS API and the web register at registers whose `Roles` include the user's role (or have none): shifts, sales, payments, receipts and returns. Web register users also need **Access admin panel** |
 | `ManageRegisters` ("Manage registers and shifts") | Registers, shifts and departments admin, selling at every register, and pairing Stripe readers |
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `listRegisterShifts`, `declareShiftTips`*
+
+The ready-made `orders-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
 
 ## Troubleshooting
 

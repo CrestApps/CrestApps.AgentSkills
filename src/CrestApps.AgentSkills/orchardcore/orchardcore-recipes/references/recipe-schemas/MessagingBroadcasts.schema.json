@@ -51,11 +51,17 @@
             "description": "The addresses the message goes to, unless it goes to an audience."
           },
           "AudienceProvider": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The audience the message goes to instead of recipients, such as MailingList."
           },
           "AudienceId": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The id of the audience, such as the mailing list\u0027s."
           },
           "OwnerAgentId": {

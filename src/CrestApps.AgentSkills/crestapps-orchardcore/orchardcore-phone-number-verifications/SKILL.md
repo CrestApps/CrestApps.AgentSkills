@@ -15,6 +15,7 @@ You are an Orchard Core expert. Generate accurate code, settings, recipes, and i
 
 ### Guidelines
 
+- The credentials of the provider settings can reference an Orchard Core secret by name; see `orchardcore-credentials-and-secrets` for the property names, precedence and recipes.
 - Install `CrestApps.OrchardCore.PhoneNumbers.Verifications` in the web/startup project.
 - Enable a provider feature; the core feature is `EnabledByDependencyOnly` and is turned on by the provider's dependency.
 - The core feature depends on `OrchardCore.Contents`, `CrestApps.OrchardCore.Resources`, and `CrestApps.OrchardCore.PhoneNumbers`.
@@ -76,15 +77,15 @@ Provider keys identify a provider independently of its display name. The built-i
 
 | Permission | Grants |
 |---|---|
-| `ManagePhoneNumberVerificationSettings` | **Settings > Phone Number Verifications** and provider tabs. The settings group registers it with `AddSiteSettingsPermission`, so a role holding only this permission can open the page. |
-| `RunPhoneNumberVerificationsReport` | **Tools > Phone Verifications Queue** and the report under **Reports**. Granted to the built-in **Supervisor** role on new tenants; grant it manually on existing tenants. |
+| `ManagePhoneNumberVerificationSettings` | **Settings > Phone number verifications** and provider tabs. The settings group registers it with `AddSiteSettingsPermission`, so a role holding only this permission can open the page. |
+| `RunPhoneNumberVerificationsReport` | **Tools > Phone verifications queue** and the report under **Reports**. Granted to the built-in **Supervisor** role on new tenants; grant it manually on existing tenants. |
 | `VerifyPhoneNumbers` | Re-queuing records (**Retry now**, **Retry selected**, **Retry all failed**). |
 
 All three are granted to **Administrator** by default.
 
 ## Configure Settings
 
-Open **Settings > Phone Number Verifications**:
+Open **Settings > Phone number verifications**:
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -95,11 +96,11 @@ Open **Settings > Phone Number Verifications**:
 
 Each enabled provider feature adds a tab to the same settings screen. Enable the provider on that tab and enter the provider credentials. A provider appears in the default-provider list only when its enable switch is on.
 
-Secrets saved by a provider settings driver must be protected. Do not put API keys in recipes, source code, client-side configuration, or reports.
+Secrets saved by a provider settings driver must be protected. Do not put API keys in recipes, source code, client-side configuration, or reports. With `OrchardCore.Secrets` on, each provider's credential can use a text secret instead: the settings keep only its name (`ApiKeySecretName` for AbstractAPI and Veriphone, `ApiKeySecretSecretName` and `AuthTokenSecretName` for Twilio), which a recipe may set. Choosing a secret needs the **View secrets** permission.
 
 ## Attach the Content Part
 
-Attach **Phone Number Verification Part** to a contact content type through **Design > Content Definition > Content Types**. The migration creates an attachable `PhoneNumberVerificationPart` definition.
+Attach **Phone Number Verification Part** to a contact content type through **Design > Content definition > Content types**. The migration creates an attachable `PhoneNumberVerificationPart` definition.
 
 The part stores:
 
@@ -176,7 +177,7 @@ The raw provider response can be retained in `VerificationResultJson`, but UI an
 
 `PhoneNumberRevalidationBackgroundTask` runs every five minutes. It locates due records, processes bounded throttled batches, and uses distributed locking so multiple instances do not duplicate work.
 
-After the configured maximum consecutive failures, a record is shown as **Needs attention** and stops automatic retries. Administrators with the appropriate permission can requeue a single item, selected items, or all matching failed records from the **Tools > Phone Verifications Queue**.
+After the configured maximum consecutive failures, a record is shown as **Needs attention** and stops automatic retries. Administrators with the appropriate permission can requeue a single item, selected items, or all matching failed records from the **Tools > Phone verifications queue**.
 
 Queue retry actions set records pending and defer actual provider requests until after state is saved. Do not build a synchronous bulk web action that calls every external provider immediately.
 
@@ -184,7 +185,7 @@ The queue renders through Orchard Core's `AdminList` shape (list name `PhoneNumb
 
 ## Reporting
 
-With `CrestApps.OrchardCore.Reports` enabled, the **Phone Number Verifications** report appears under **Reports > General** for users with `RunPhoneNumberVerificationsReport`. It reads `PhoneNumberVerificationPartIndex` and uses the shared report renderer and CSV and Excel exports. See `orchardcore-reports`.
+With `CrestApps.OrchardCore.Reports` enabled, the **Phone number verifications** report appears under **Reports > General** for users with `RunPhoneNumberVerificationsReport`. It reads `PhoneNumberVerificationPartIndex` and uses the shared report renderer and CSV and Excel exports. See `orchardcore-reports`.
 
 ### Report Builder data source
 
@@ -248,6 +249,17 @@ provider has tenant settings. It adds the keyed provider and an
 `IPhoneNumberVerificationProviderConfiguration` that determines whether that
 provider is selectable. Keep the provider key and keyed-service registration
 identical.
+
+## AI tools
+
+With `CrestApps.OrchardCore.AI.Agent` on, these tools can be ticked on an AI profile. The rule in the last column is checked before every call, and ticking a tool gives nobody its permission. Destructive, External and Security tools, and those marked "asks", wait for the person to allow the call. See `orchardcore-ai-tools`.
+
+| Tool | What it does | Kind | Who may call it |
+| --- | --- | --- | --- |
+| `listPhoneNumberVerifications` | Lists the phone numbers queued for or checked by verification, with status, provider, attempts, last error and next due date, and the count per status; filter by number, status and sort. | Read | `RunPhoneNumberVerificationsReport` |
+| `retryPhoneNumberVerifications` | Re-queues phone verifications for the given content item ids, or for all failed ones, for the enabled lookup provider. | External | `VerifyPhoneNumbers` |
+
+Retried numbers are checked by the revalidation task at its next run, and each lookup is billed by the provider. Provider keys are never returned.
 
 ## Monitoring
 

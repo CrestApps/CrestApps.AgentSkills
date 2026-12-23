@@ -189,10 +189,11 @@ FLAC); without it requests fail with `SPXERR_GSTREAMER_NOT_FOUND_ERROR` (`0x29`)
 ## ElevenLabs and Cartesia
 
 Both modules depend only on `CrestApps.OrchardCore.AI` and wrap CrestApps.Core's `AddCoreAIElevenLabs()` and
-`AddCoreAICartesia()`. Their deployments carry their own connection: under **Artificial Intelligence >
+`AddCoreAICartesia()`. Their deployments carry their own connection: under **Artificial intelligence >
 Deployments**, choose **Add deployment**, pick **ElevenLabs** or **Cartesia**, enter the model name (for example
 `eleven_flash_v2_5` or `sonic-2`) and the **API key**, which is stored encrypted in the deployment's
-`Properties.ApiKey` (leaving it blank later keeps it). The optional **Endpoint** (`Properties.Endpoint`) is only
+`Properties.ApiKey` (leaving it blank later keeps it), or comes from an Orchard Core secret named in
+`Properties.SecretReferences.Names.ApiKey` (see `orchardcore-credentials-and-secrets`). The optional **Endpoint** (`Properties.Endpoint`) is only
 for a regional endpoint such as ElevenLabs' `https://api.eu.residency.elevenlabs.io`; the defaults are
 `https://api.elevenlabs.io` and `https://api.cartesia.ai`. A recipe sets the same keys:
 
@@ -221,7 +222,7 @@ for a regional endpoint such as ElevenLabs' `https://api.eu.residency.elevenlabs
 ```
 
 - These providers have no default voice: pick one on the profile, the persona or
-  `DefaultTextToSpeechVoiceId`. **Artificial Intelligence > Voice Library** (`ManageAIDeployments`) searches a
+  `DefaultTextToSpeechVoiceId`. **Artificial intelligence > Voice library** (`ManageAIDeployments`) searches a
   deployment's voices by name and language, plays samples, copies a voice id and clones voices.
 - Use them as the text-to-speech (or, for Cartesia `ink-2`, speech-to-text) leg of a **Cascaded Realtime**
   deployment; they have no chat, embedding, image or speech-to-speech client. See `orchardcore-ai-realtime-voice`.
@@ -309,7 +310,7 @@ In a recipe, put the Ollama endpoint in `Properties.Endpoint` (see `orchardcore-
 
 `CrestApps.OrchardCore.AI.Chat.Claude` and `CrestApps.OrchardCore.AI.Chat.Copilot` replace the chat
 orchestrator instead of adding a connection. They are configured under **Settings > Artificial
-Intelligence** or `OrchardCore:CrestApps:AI:Claude` / `OrchardCore:CrestApps:AI:Copilot`, choose their own
+intelligence** or `OrchardCore:CrestApps:AI:Claude` / `OrchardCore:CrestApps:AI:Copilot`, choose their own
 models, and hide the deployment fields on a profile. See `orchardcore-ai-chat-claude` and
 `orchardcore-ai-chat-copilot`.
 
@@ -388,6 +389,9 @@ public sealed class Startup : StartupBase
 }
 ```
 
+- When the provider keeps SDK clients or sends through a named `HttpClient`, register what the built-in modules do:
+  `services.AddCoreAIProviderHttpClient(name)` and `services.TryAddSingleton<AIProviderClientCache>()`. Without the
+  cache, resolving a client provider that needs it fails for every request.
 - `AcmeChatClient` stands for your `IChatClient` implementation.
 - The connection entry is a dictionary of the connection's `Properties` plus values added by
   `IAIProviderConnectionHandler.Initializing` (use a handler to decrypt a stored API key with the

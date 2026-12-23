@@ -49,7 +49,7 @@ User tasks (`UserTaskEvent`) are available when Workflows, Contents and Roles ar
 - **Layout.** Activities pane (left, searchable, drag or click to add), canvas (pan, zoom, connect by dragging from an outcome port, click a dangling `+` port to add the next activity already connected), workflow panel (right, tabs **Variables**, **Workflow** settings, **Issues**), activity panel (bottom, opened by double-click, the settings button or Enter; tabs **Settings**, **Outputs**, **Available data**, and **Runs** on instance pages).
 - **Validation in the panel.** An apply rejected by the activity driver shows its validation messages in the **Settings** tab; the next valid apply reloads the form so the stale messages disappear, keeping anything typed while the apply was posted.
 - **Issues.** Unreachable activities, missing start activity, broken connections, unused extra transitions, and activity settings that the activity's driver rejects (for example a required expression left empty). Errors block publishing; warnings are confirmed.
-- **Workflows list.** **Edit** opens the designer; **Clone** (formerly Duplicate), **Export** and **Delete** are in each row's **Actions** menu. The old **Properties** page is gone; settings are edited in the designer's **Workflow** tab as part of the draft. **Create Workflow** only asks for a name.
+- **Workflows list.** **Edit** opens the designer; **Clone** (formerly Duplicate), **Export** and **Delete** are in each row's **Actions** menu. The old **Properties** page is gone; settings are edited in the designer's **Workflow** tab as part of the draft. **Create workflow** only asks for a name.
 - **Instances at a time** replaces the **Single instance** checkbox: **Any number**, **One at a time** (`IsSingleton`), or **One per correlated item** (`IsSingletonPerCorrelation`, an event does not start a new instance while an instance with the same correlation id waits).
 - **Run…** runs the *published* version of a workflow that starts with **Started By Workflow** (asks for its input variables) or with an **HTTP Request** event (sends a request to its URL with the query or form values the workflow reads). Requires **Execute workflows** and an enabled workflow.
 - **Instances.** The designer's **Instances** button and the workflows list's **Instances** button (every workflow) show counts per status (Halted, Running, Faulted, Finished, Aborted), filters by status, creation date and workflow, and bulk **Retry**, **Cancel** and **Delete**. An instance page shows the instance in a read-only designer with its blocking activities, executed path, variables, journal and state.
@@ -188,10 +188,11 @@ Activity class names (stored in `ActivityRecord.Name`), not UI labels:
 - `UserRegisteredEvent` does not exist; use `UserCreatedEvent` or `RegisterUserTask`.
 - `ContentCreatedEvent` and `ContentUpdatedEvent` also start for taxonomy terms and menu items added or edited in their admin editors (#20232); filter them out with the event's content types.
 - `ForEachTask` over a `null` enumerable follows `Done` (it used to throw).
+- `ForLoopTask` repeats `Iterate` from **From** to **To** by **Step** (positive or negative), then follows `Done`. **Include end value** (`UpperBoundInclusive`) is checked for new tasks, so `0` to `10` runs 11 times; a task saved without the property excludes the end value. Set it explicitly in recipes.
 - `CreateTenantTask` validates with `ITenantValidator`; invalid input takes `Failed` with the errors as `LastResult`. Always connect `Failed`.
 - The **Create Tenant** and **Setup Tenant** task editors render their expressions as textareas with the Liquid (CodeMirror) editor attached. Before 4.0 final the **Create Tenant** editor saved the Name expression as the description and the Description expression as the tenant name; re-check tasks saved with the old editor.
-- `HttpRequestTask` URL-encodes Liquid values in **URL**, **Headers** and **Content type** (use `| raw` only for trusted values); **Body** is not encoded.
-- `SmsTask` has an optional sender number, **Optionally, from phone number** (`FromNumber`, Liquid). `UserTaskEvent` action names are HTML-encoded on the editor buttons.
+- `HttpRequestTask` URL-encodes Liquid values in **URL**, **Headers** and **Content type** (use `| raw` only for trusted values); **Body** is not encoded. The task doesn't restrict destinations: keep the scheme and host literal, or compare a visitor's value with a list of allowed ones first, and give **Manage workflows** only to trusted users.
+- `SmsTask` has an optional sender number, **Optionally, from phone number** (`FromNumber`, Liquid). `UserTaskEvent` action names are HTML-encoded on the editor buttons (**Approve and save**) and translated with Data Localization, in the `User Task Actions` context, not with PO keys.
 - `RunDataPipelineTask` queues a run of a published pipeline (outcomes `Succeeded`/`Failed` when waiting, else `Queued`/`Failed`, plus `Skipped`); see `orchardcore-data-pipelines`.
 
 ## Expressions and syntaxes
@@ -342,7 +343,7 @@ Lifecycle: `GetPossibleOutcomes`/`GetPossibleOutcomesAsync` declares ports; `Can
 Rules for 4.0 activities:
 
 - Implement `IActivityDescription` with static `LocalizationSource DisplayName` and `CategoryName`, and return `_localizerFactory.Localize(...)` from `DisplayText`/`Category` (inject `IStringLocalizerFactory`). Reuse `ActivityCategoryLocalizationSources` (`Content`, `User`, `Http`, `Messaging`, `Validation`, `Primitives`, `ControlFlow`, `UI`, ...) for shared categories.
-- Declare outcomes with `Outcome(S["Done"], S["Failed"])` and return `Outcome("Done")`. `Outcomes(...)` is obsolete.
+- Declare outcomes with `Outcome(S["Done"], S["Failed"])` and return `Outcome("Done")`. `Outcomes(...)` is obsolete. For a generic completion outcome, reuse `ActivityOutcomeLocalizationSources.Done` (`OrchardCore.Workflows.Abstractions`): list `Outcome(_localizerFactory.Localize(ActivityOutcomeLocalizationSources.Done))` and return `Outcome(ActivityOutcomeLocalizationSources.Done.Value)`.
 - Store settings with `GetProperty(() => default)`/`SetProperty(value)`; keep values serializable.
 - Evaluate expressions with `IWorkflowExpressionManager.EvaluateAsync(expression, workflowContext, defaultSyntax, context)` so each expression uses its own syntax; pass `new WorkflowExpressionEvaluationContext { Encoder = ... }` when Liquid output goes into HTML or a URL. `IWorkflowExpressionEvaluator` (Liquid) and `IWorkflowScriptEvaluator` (JavaScript) still exist for fixed-syntax fields.
 - Give the designer outputs with `IActivityOutputs` + `workflowContext.SetActivityOutput(activityContext, name, value)`, and document values with `IActivityProvidedValues` (or `ActivityRegistration.Provides(...)`), including `ActivityProvidedValue.LastResult(...)`.
@@ -440,13 +441,13 @@ if (!await _authorizationService.AuthorizeAsync(User, WorkflowsPermissions.Manag
 
 ## Trimming
 
-Trimming deletes old instances (and their journal). Configure it in **Settings → Workflow Trimming** or with the `settings` step; it runs daily and removes at most 5000 instances per run.
+Trimming deletes old instances (and their journal). Configure it in **Settings → Workflow trimming** or with the `settings` step; it runs daily and removes at most 5000 instances per run.
 
 ```json
 {
   "steps": [
     {
-      "name": "settings",
+      "name": "Settings",
       "WorkflowTrimmingSettings": {
         "RetentionDays": 90,
         "Disabled": false,
@@ -495,3 +496,6 @@ Official Orchard Core videos shown on the documentation page:
 - [Timer Workflows: Run Tasks on a Schedule](https://www.youtube.com/watch?v=afsRRLc6MW0)
 - [HTTP Workflows: Handle Requests and Call Web APIs](https://www.youtube.com/watch?v=iJ1bmOI-bvg)
 - [Workflows in Depth: Expressions, Variables, Branches and Loops](https://www.youtube.com/watch?v=jcUHIQeiUR0)
+- [Workflows for Tenants: Create and Set Up Tenants Automatically](https://www.youtube.com/watch?v=TkNsVJq5Hh8)
+- [Forms and Workflows: Process Each Submission](https://www.youtube.com/watch?v=BC-geQqktG8)
+- [Write a Workflow Activity](https://www.youtube.com/watch?v=f3JLgx_ru8E)
