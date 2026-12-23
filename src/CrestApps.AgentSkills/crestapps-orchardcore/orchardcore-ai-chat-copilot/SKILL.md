@@ -20,7 +20,7 @@ You are an Orchard Core expert. Generate configuration, recipes, and extension c
 - Use `GitHubOAuth` for user or profile GitHub credentials and `ApiKey` for a directly configured model provider.
 - `NotConfigured` intentionally disables the Copilot orchestrator for a tenant.
 - OAuth mode requires a GitHub app (the settings card walks through creating one), a Copilot-entitled identity, and the callback URL `/copilot/OAuthCallback`.
-- OAuth settings protect the client secret; API-key settings protect the provider API key with ASP.NET Core Data Protection.
+- OAuth settings protect the client secret; API-key settings protect the provider API key with ASP.NET Core Data Protection. With `OrchardCore.Secrets` on, both can come from Orchard Core secrets, named in `CopilotSecretSettings.ClientSecretSecretName` and `ApiKeySecretName`. Save the settings page after a secret changes (see `orchardcore-credentials-and-secrets`).
 - API-key mode supports `openai`, `azure`, and `anthropic` provider types.
 - Azure API-key mode requires an Azure API version and API key. Keep the base URL at the Azure resource URL.
 - Select a model, effort `Default`, `Low`, `Medium`, or `High`, and whether to allow all tool executions per profile, template, or interaction.

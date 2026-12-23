@@ -184,6 +184,7 @@ calls from JavaScript and C#.
 - Incomplete uploads expire after `Media:TemporaryFileLifetime` (sliding).
 - Partial data goes through `ITusTempStore`. The default `DiskTusTempStore` writes to the `TusUploads` sub-directory of `OrchardCore:TempDirectory:Path` (tenant-scoped; see `orchardcore-temp-file-storage`).
 - With Azure Media Storage or Amazon S3 Media Storage enabled, TUS automatically uses `AzureBlobTusTempStore` (staged block blobs) or `S3TusTempStore` (S3 multipart uploads) under a `_tus-uploads` prefix of the media container or bucket, so any instance can continue an upload.
+- Upload ids are GUIDs in the `N` format created by the server; any other id in the URL is treated as an upload that doesn't exist. A custom `ITusTempStore` that writes to disk must still check that the resolved path stays in its folder.
 - Upload metadata uses `IDistributedCache` and chunk locks use `IDistributedLock`, so enable `OrchardCore.Redis.Cache` and `OrchardCore.Redis.Lock` when several instances serve TUS requests.
 
 Replace the store in your own module:

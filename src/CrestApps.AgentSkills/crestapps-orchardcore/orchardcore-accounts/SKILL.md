@@ -145,7 +145,9 @@ internal sealed class AccountProjectsDisplayDriver : ContentDisplayDriver
 
 **Account Members** (`AccountMembersPart.Members`, each `AccountMember` with `UserId`, `UserName`, `Email`, `Role` `Member` or `Admin`, `ContactContentItemId`):
 
-- The **Members** editor card needs `ManageAccountMembers`; it takes a user name or email and refuses a missing user or one who is already a member of another account (a user belongs to one account at most).
+- Members are managed on Orchard Core's user editor (**Access control > Users**): the **Account membership** card has an **Account** picker and a **Role** (Member or Admin). Choosing another account moves the user; choosing none takes them out. The change goes to the account's published version and its draft once the user is saved. The card needs `ManageAccountMembers`, and `EditContent` on both accounts.
+- The account editor's **Members** tab only lists the members. The `Accounts` recipe step and the `setAccountMembers` AI tool still set an account's whole list. A user belongs to one account at most.
+- **A site role for account admins.** `AccountMembersOptions.AdministratorRoleName` (configuration `CrestApps:Accounts:Members`, empty by default) names a role every admin of a published account is put in, through `IRoleGrantService` with the account as source, so Orchard Core's **Require two-factor authentication for specific roles** reaches them. The role must exist and hold no permissions; otherwise a warning is logged and nobody is put in it.
 - `AccountMemberIndex` (`AccountContentItemId`, `UserId`, `Published`, `Latest`; one row per member of each version, so the provider declares `.ExclusiveToDocumentType()` but not `.SingleRecordPerDocument()`) backs `IAccountMemberService`:
 
 | Method | Returns |
@@ -155,6 +157,20 @@ internal sealed class AccountProjectsDisplayDriver : ContentDisplayDriver
 | `FindOtherAccountIdAsync(userId, exceptAccountId)` | Another account the user already belongs to (editor check). |
 | `GetMemberUserIdsAsync(accountId)` | The user ids of the published account's members, each once. |
 | `GetMembersAsync(accountId)` | The published account's `AccountMember` entries with their roles. |
+
+```json
+{
+  "OrchardCore": {
+    "CrestApps": {
+      "Accounts": {
+        "Members": {
+          "AdministratorRoleName": "Account administrator"
+        }
+      }
+    }
+  }
+}
+```
 
 - On save, each member is linked to the account's contact with the same email through the registered `IAccountContactFinder`s (the CRM registers one). No match, or more than one, leaves `ContactContentItemId` empty.
 - Keep your own per-member settings by user id in a part of your own; read them with `account.Get<AccountMembersPart>()?.FindMember(userId)`.
@@ -168,7 +184,7 @@ Full `IAccountContactFinder` and member lookup examples are in [references/accou
 With Account Members on, an account admin invites people by e-mail. `IAccountInvitationService` (default `DefaultAccountInvitationService`) keeps each invitation as an `AccountInvitation` (`CatalogItem`, collection `AccountInvitations`, `AccountInvitationIndex`) with `State` `Pending`, `Accepted`, `Revoked` or `Expired`.
 
 - `InviteAsync(AccountInvitationRequest)` (`AccountId`, `Email`, `Role`, `InvitedBy`, `Message`, `Source`/`SourceId` for what the seat is for, `Lifetime`, default 14 days) returns `AccountInvitationResult` with the link `Token` once; only its SHA-256 hash is stored. `AcceptAsync(token, userId)` adds the member with the invited role, and refuses an expired, revoked or used link, another e-mail than the invited one, an unconfirmed e-mail (`NeedsEmailConfirmation`) and a user already in another account. `RevokeAsync`, `FindByTokenAsync`, `FindByIdAsync`, `ListForAccountAsync`, `ListForPeopleAsync` and `ExpireDueAsync` (run hourly by `AccountInvitationExpiryBackgroundTask`) complete it.
-- Storefront: **Account members** in the account menu (`account-members`, `~/account/members`, shown only to members of an account) lists members; an admin also invites and takes back pending invitations there. The invitation link is `/account/invitations/{token}` (route `AccountInvitation`).
+- Storefront: **Account members** in the account menu (`account-members`, `~/account/members`, shown only to members of an account) lists members; an admin also invites (at most 30 an hour per user with Rate Limits on, group `account-invitations`), takes back pending invitations, changes a member's role and removes members there. An account always keeps at least one admin through these changes. The invitation link is `/account/invitations/{token}` (route `AccountInvitation`).
 - `IAccountInvitationObserver` (`InvitedAsync`, `AcceptedAsync`, `RevokedAsync`, `ExpiredAsync`), registered with `services.AddAccountInvitationObserver<T>()`. With Email on, an observer e-mails the link; with Workflows on, the **Account Invitation Sent** and **Account Invitation Accepted** events and the **Invite to Account** task (outcomes `Done`, `Failed`) are added. Learning's license pools invite through the same service.
 - The personal-data contributor exports and erases a person's invitations.
 
@@ -176,7 +192,7 @@ Code samples, the workflow inputs and a custom observer are in [references/invit
 
 ## Account Team
 
-The **Account Team** feature adds `AccountTeamPart`: `OwnerStaffId` (the account manager or sales rep who answers for it) and `TeamStaffIds` (the rest of the account team), both staff member ids picked with the staff picker. The owner is removed from the team list on save. The Overview tab shows both with links to their staff pages (names from `IStaffDirectory`). Staff, the staff picker and the staff page are covered by `orchardcore-staff`.
+The **Account Team** feature adds `AccountTeamPart`: `OwnerStaffId` (the account manager or sales rep who answers for it) and `TeamStaffIds` (the rest of the account team), both staff member ids picked with the staff picker. The owner is removed from the team list on save. Only a user with `ManageAccountTeams` sees and saves the team editor: other modules may open an account's records to its team, so `EditContent` isn't enough. A save through the content API or an import by anyone else keeps the stored owner and team. The Overview tab shows both with links to their staff pages (names from `IStaffDirectory`). Staff, the staff picker and the staff page are covered by `orchardcore-staff`.
 
 ## Account E-mail Domains
 
@@ -195,6 +211,7 @@ The **Account E-mail Domains** feature adds `AccountEmailDomainsPart.Domains` (l
 | Permission | Display name | Feature | Default role |
 |---|---|---|---|
 | `ManageAccountMembers` | Manage the users who sign in for accounts | Account Members | Administrator |
+| `ManageAccountTeams` | Choose the owner and team of accounts (security critical) | Account Team | Administrator |
 
 ```csharp
 services.Configure<AccountsAdminMenuOptions>(options => options.ShowAccountsMenu = false);
@@ -233,6 +250,23 @@ services.Configure<AccountsAdminMenuOptions>(options => options.ShowAccountsMenu
 
 A full step with members, locations and records, and a deployment plan, are in [references/accounts-examples.md](references/accounts-examples.md).
 
+## AI tools
+
+With `CrestApps.OrchardCore.AI.Agent` on, these tools can be ticked on an AI profile. The rule in the last column is checked before every call, and ticking a tool gives nobody its permission. Destructive, External and Security tools, and those marked "asks", wait for the person to allow the call. See `orchardcore-ai-tools`.
+
+The **Account agent** (`account-agent`) carries them with the business buying tools (`orchardcore-accounts-b2b`) and `getAgreementBalance`.
+
+| Tool | What it does | Kind | Who may call it |
+| --- | --- | --- | --- |
+| `deleteAccountLocation` | Removes a location from an account by its location id. | Destructive | `EditContent` on the account, and `PublishContent` when published |
+| `getAccount` | Returns one account by id: name, type, whether it is published or has unpublished changes, and when it was created and changed. | Read | admin access, `ListContent` and `ViewContent` on the account |
+| `listAccounts` | Finds accounts by name across every account content type and returns id, name, type, status, member count, locations and owner. | Read | `ListContent` and `ViewContent` for every account type |
+| `saveAccountLocation` | Adds a named location to an account or updates one by its location id, after checking the address against its country's rules. | Write | `EditContent` on the account, and `PublishContent` when published |
+| `setAccountMembers` | Replaces the users who sign in for an account and their role (Member or Admin), by user name or email. | Security | `ManageAccountMembers` and editing the account |
+| `setAccountTeam` | Sets the staff member who owns an account and the other staff on its account team, by staff member id. | Security | `ManageAccountTeams` and editing the account |
+
+A tool comes with its feature: `setAccountMembers` with Account Members, the location tools with Account Locations, `setAccountTeam` with Account Team. A change to a published account publishes it again unless `saveAsDraft` is set.
+
 ## Moving from the Omnichannel CRM
 
 | Before | Now |
@@ -263,6 +297,9 @@ When an account's last version is removed, `AccountPartHandler` detaches its rec
 | **Accounts** menu missing | `ShowAccountsMenu` is false (CRM on) or no type has `AccountPart`. |
 | A new account page tab has no title or icon | Register it with `services.AddPageSection(AccountPageTabs.PageName, ...)`. |
 | **Invoices** tab empty or missing | It comes from Invoicing now, not Accounts B2B. |
+| Can't add members on the account's **Members** tab | It only lists them. Use the **Account membership** card on the user's page. |
+| Account admins aren't put in the configured role | The role is missing, is Administrator or holds a permission (see the log), or the account or user wasn't saved since the setting changed. |
+| Owner and team can't be edited | It needs `ManageAccountTeams`. |
 | Invitation refused | Expired, revoked or used link, a different or unconfirmed e-mail, or the user is in another account. |
 | No invitation e-mail | `OrchardCore.Email` is off or not configured. The token is returned only once, so without Email deliver the link from your own `IAccountInvitationObserver.InvitedAsync`. |
 | **Account members** missing from the storefront menu | The user is not a member of a published account. |

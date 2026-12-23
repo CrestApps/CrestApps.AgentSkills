@@ -293,7 +293,7 @@ With CrestApps Recipes enabled, both fields have a content-definition settings s
       ]
     },
     {
-      "name": "content",
+      "name": "Content",
       "data": [
         {
           "ContentType": "Contact",

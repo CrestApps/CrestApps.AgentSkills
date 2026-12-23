@@ -133,6 +133,8 @@ public class IntakeFormViewModel
 
 public sealed class IntakeFormDisplayDriver : DisplayDriver<AppointmentType>
 {
+    private static readonly LocalizationSource _intakeFormSource = LocalizationSource.Create<IntakeFormDisplayDriver>("Intake form");
+
     internal readonly IStringLocalizer S;
 
     public IntakeFormDisplayDriver(IStringLocalizer<IntakeFormDisplayDriver> stringLocalizer)
@@ -144,7 +146,7 @@ public sealed class IntakeFormDisplayDriver : DisplayDriver<AppointmentType>
         => Initialize<IntakeFormViewModel>("AppointmentTypeIntakeForm_Edit", model =>
         {
             model.FormId = type.GetOrCreate<IntakeFormSettings>().FormId;
-        }).Location(l => l.Zone("Content", "5").Card(S["Intake form"], "50"));
+        }).Location(l => l.Zone("Content", "5").Card(_intakeFormSource, "50"));
 
     public override async Task<IDisplayResult> UpdateAsync(AppointmentType type, UpdateEditorContext context)
     {

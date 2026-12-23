@@ -33,7 +33,7 @@ You are an Orchard Core expert. Generate security and authorization configuratio
 {
   "steps": [
     {
-      "name": "feature",
+      "name": "Feature",
       "enable": [
         "OrchardCore.Security",
         "OrchardCore.Https",
@@ -52,7 +52,7 @@ You are an Orchard Core expert. Generate security and authorization configuratio
 {
   "steps": [
     {
-      "name": "settings",
+      "name": "Settings",
       "SecuritySettings": {
         "ContentTypeOptions": "nosniff",
         "ReferrerPolicy": "strict-origin-when-cross-origin",

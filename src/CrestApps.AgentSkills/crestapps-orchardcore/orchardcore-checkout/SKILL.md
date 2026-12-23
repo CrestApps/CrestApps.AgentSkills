@@ -300,6 +300,7 @@ Built-in step keys: `CheckoutConstants.PaymentStepKey` (`Payment`), `CustomersCo
 | `02` | Declined at begin; the attempt fails |
 | `05` | Pending for two minutes (`PendingSettlementDelay`), then the sweep completes it |
 | `03` | An off-session charge of a kept card is refused as needing the cardholder's approval (`PaymentBeginResult.AuthenticationRequired`); a payment the payer makes themselves succeeds |
+| `06`, `07`, `08`, `09` | Off-session charges only: processing for two minutes, then clears; clears, then is returned two minutes later (`R01`); is never answered; processing, then fails with `MethodInvalid` |
 | anything else | Succeeds |
 
 Pay a checkout in an automated test with two requests (carry the auth or `checkout_owner` cookie; a client that sends no `Origin` header passes the same-origin check):
@@ -319,49 +320,14 @@ The second returns `{ "status": "Completed", "completed": true, ... }` once the 
 
 ## Kept payment methods
 
-`ISavedPaymentMethodStore` (Checkout.Abstractions, registered by the Checkout feature) holds the cards each customer kept for charges made without them present, whatever provider holds them. When a checkout with `CheckoutSession.SavePaymentMethod` completes, `SavedPaymentMethodCheckoutHandler` reads back the kept card (`ICheckoutSavedPaymentMethodProvider.GetSavedPaymentMethodAsync`) and saves a `CustomerPaymentMethod` for `CheckoutSession.OwnerId` (installment plan down payments and booking deposits included; guests keep nothing). The card itself stays with the provider; the same card kept again updates the record. The owner's first card is the default.
+`ISavedPaymentMethodStore` (Checkout.Abstractions, registered by the Checkout feature) holds the payment methods (cards, bank accounts) each party kept for charges made without them present, whatever provider holds them. A party is a `PartyRef`: a user, an account or another party kind. When a checkout with `CheckoutSession.SavePaymentMethod` completes, `SavedPaymentMethodCheckoutHandler` keeps the payment method for the signed-in owner; guests keep nothing.
 
-| Member | Use |
-| --- | --- |
-| `ListAsync(ownerId)`, `FindAsync(ownerId, id)`, `GetDefaultAsync(ownerId)` | Owner-scoped lookups; an id from a browser never reaches someone else's card |
-| `FindByIdAsync(id)` | Any owner's card; server code must check `OwnerId` itself |
-| `SaveAsync`, `SetDefaultAsync`, `MarkChargedAsync`, `RemoveAsync`, `RemoveAllAsync` | Keep, change and forget cards (erasing a customer calls `RemoveAllAsync`) |
+- Charge one with `ITransactionCommandService.ChargeSavedPaymentMethodAsync` (see `orchardcore-transactions`).
+- A charge without the payer uses the payer's default payment method. A buyer who orders for an account is never charged on their own card for what the account owes.
+- A suspended payment method (`SavedPaymentMethod.IsSuspended`) can't be charged; a scheduled charge waits.
+- A payment can settle, fail or be returned days later. Its attempt stays open meanwhile, and nothing else is charged for the same debt.
 
-Charge a kept card for a new transaction with `ITransactionCommandService.ChargeSavedPaymentMethodAsync` (see `orchardcore-transactions`). A provider that supports it reports `SupportsSavedPaymentMethods`, implements `ICheckoutSavedPaymentMethodProvider`, honors `CheckoutPaymentDataKeys.OffSession`, and returns `PaymentBeginResult.AuthenticationRequired(...)` when the bank asks the cardholder to approve; the engine then sets `PaymentBeginOutcome.RequiresAuthentication` alongside `Declined`, so the caller asks the customer to pay instead of retrying the card. With Stripe, the storefront **Payment methods** page lists these cards under **Cards for automatic payments** with **Make default** and **Remove**.
-
-## Discounts and coupons
-
-Coupons are part of the Checkout feature (not Marketing): `Coupon` is in Checkout.Abstractions, managed under **Commerce > Coupons** (`ManageCoupons`), and moved with the `Coupons` recipe and deployment steps. The full rules, a custom `ICheckoutDiscountProvider`, tenders and payment gates are in [references/coupons-and-tenders.md](references/coupons-and-tenders.md).
-
-- **Discounts run before tax.** `ICheckoutDiscountService` applies every `ICheckoutDiscountProvider` to the untaxed invoice, spreads each discount over the lines it applies to (`CheckoutLineItem.DiscountAmount`), and tax sees each line's share (`TaxableItem.DiscountAmount`). A one-time coupon never touches shipping; free shipping touches only shipping; a first-cycle coupon reduces only the first recurring charge. Totals never go below zero, and a fixed amount applies only in its own currency.
-- **Kinds and limits.** `CouponKind` is `Percentage`, `FixedAmount`, `FreeShipping` or `BuyXGetY`; `Method` is `Code` or `Automatic`. Limits: validity window, minimum and maximum amount, minimum quantity, total and per-customer uses, products and categories, combining rules, up to five codes per checkout.
-- **Who and what it is for.** `Coupon.Sources`, `ReferenceTypes`, `CustomerId` and `CustomerEmail` limit a code to transaction sources, reference types or one customer. They are matched against the session and the `CheckoutDiscountScope` the module that knows what is paid stores on it (Transactions stores the transaction's source, reference type, owner and guest email). A scoped coupon is refused when the checkout cannot answer (fail closed).
-- **On a transaction payment.** A checkout that settles an existing balance accepts codes only when `AcceptsDiscountsOnBalance` is set (Transactions sets it). Each one-time discount becomes a `Discount` adjustment on the transaction, and the code is redeemed only once nothing is owed, so a 100% code settles the balance with no payment.
-- **Uses are held, then consumed on purchase.** `CouponHoldPaymentGate` holds a use before payment begins; the redemption is recorded on completion and released when the checkout ends unpaid, so an abandoned checkout never burns a single-use code and the last use cannot be taken twice.
-
-## Tenders and payment gates
-
-Tenders (gift cards, store credit, points, business account terms) pay after tax through `ICheckoutTenderProvider` and `ICheckoutTenderLedger`; they never pay a recurring obligation or an existing balance. A tender that puts the amount on an invoice owed later derives from `DeferredBalanceTenderProviderBase` (Checkout.Core), which opens one outstanding transaction per checkout and obligation. `ICheckoutPaymentGate` runs inside the session lock before a payment begins and can `Refuse` it or flag `InvoiceChanged` so the page reloads with the new total.
-
-Balances (gift cards `GiftCard`, store credit `StoreCredit`) keep their documents small through `IBalanceLedgerArchive` (`BalanceLedgerArchive`, Checkout.Core): the balance store's save keeps the latest `BalanceLedger.RecentEntryCount` (50) changes on the balance and moves older ones to `BalanceLedgerEntryRecord`s indexed by balance kind, balance and reference (`BalanceLedgerEntryIndex`), so finding a change by reference is a keyed lookup.
-
-```json
-{
-  "steps": [
-    {
-      "name": "Coupons",
-      "Coupons": [
-        { "Code": "SPRING10", "Description": "Spring sale", "Kind": "Percentage", "Percentage": 10, "MaxRedemptions": 500, "MaxRedemptionsPerCustomer": 1, "EndsUtc": "2027-06-01T00:00:00Z", "IsEnabled": true },
-        { "Code": "SHIPFREE", "Kind": "FreeShipping", "MinimumAmount": 75, "IsEnabled": true }
-      ]
-    }
-  ]
-}
-```
-
-## Checkout API
-
-`CrestApps.OrchardCore.Checkout.Api` maps into `api/commerce/v1`: `GET checkout/{id}`, `POST checkout/{id}/codes`, `DELETE checkout/{id}/codes/{code}`, `GET checkout/{id}/payment-methods` (each with the `client` dictionary from `ICheckoutPaymentClientConfigurationProvider`), `POST checkout/{id}/payment`, `POST checkout/{id}/complete`, `DELETE checkout/{id}`, plus staff `coupons` endpoints. A guest's checkout travels in `X-Checkout-Token`. Conventions (auth, idempotency, problem codes) are in `orchardcore-commerce`. `ApiProblems`, `WithIdempotency`, `IdempotencyPolicy`, `IdempotentOperation` and `MapModuleApi` moved from Commerce.Api.Core to `CrestApps.OrchardCore.Api` (in `CrestApps.OrchardCore.Core`) so every module's API shares them; `MapCommerceApi` now builds on `MapModuleApi`, and commerce conflict codes are in `CommerceProblemCodes`.
+The store's members, who pays, the payment methods page of an account and late payments are in [references/payment-methods-and-late-payments.md](references/payment-methods-and-late-payments.md). A provider's side is in `orchardcore-payments`; signed permission to charge is in `orchardcore-payment-authorizations`, and bank accounts in `orchardcore-bank-debits`.
 
 ## Report Builder data source
 
@@ -382,6 +348,7 @@ Payments and refunds are in the Transactions data source.
 | --- | --- |
 | `ManageCheckoutSettings` | **Settings > Commerce > Checkout** |
 | `ManageCoupons` | **Commerce > Coupons** and the coupon API (security critical) |
+| `ManageOwnPaymentMethods` | The payment methods page of the parties a person pays for (Authenticated, only on a site where Checkout is first enabled) |
 
 Payments and refunds screens use `ManageRefunds` from Transactions.
 
@@ -392,6 +359,16 @@ Payments and refunds screens use `ManageRefunds` from Transactions.
 - Money is `decimal` everywhere; the `double` overloads were removed.
 - The default payment method moved to the Checkout settings.
 - Guest sessions are owned by the `checkout_owner` token, not by IP and user agent.
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `listCoupons`, `getCoupon`, `saveCoupon`*, `deleteCoupon`*, `generateCouponCodes`*
+
+The ready-made `marketing-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
 
 ## Troubleshooting
 
@@ -406,4 +383,4 @@ Payments and refunds screens use `ManageRefunds` from Transactions.
 | Begin endpoint returns 403 | Cross-site request (`Origin` host or `Sec-Fetch-Site` mismatch) |
 | Charged twice concern | Begin is idempotent per obligation; a refreshed page resumes the same attempts |
 | `CheckoutRejectedException` from `StartAsync` | A handler called `context.Reject`; show `Errors` to the buyer (for example transactions of different customers or currencies) |
-| 500 when saving a deployment plan with the **Coupons** step | Fixed in 3.0 (#1228); a custom deployment step that overrides `Category` or `Title` with a `LocalizationSource` must mark them `[JsonIgnore]` |
+| 500 when saving a deployment plan with the **Coupons** step | Fixed in 3.0 (#1228); a custom deployment step that overrides `Category` or `Title` with a `LocalizationSource` must mark them `[JsonIgnore]` on Orchard Core `4.0.0-preview-19272`, which CrestApps.OrchardCore uses. Later Orchard Core declares them as static members of `IDeploymentStepDescriptor`, which are never serialized (see `orchardcore-deployments`) |

@@ -16,7 +16,7 @@ The MCP client features let AI profiles, chat interactions, and workflow tasks c
 - `CrestApps.OrchardCore.AI.Mcp` adds the client runtime and the remote **Server-Sent Events** transport (source `sse`). It depends on `CrestApps.OrchardCore.AI` and `CrestApps.OrchardCore.Resources`.
 - `CrestApps.OrchardCore.AI.Mcp.Stdio` adds the local process transport (source `stdIo`, matched case-insensitively). Enable it only on hosts that may start local processes.
 - Install `CrestApps.OrchardCore.AI.Mcp` in the web/startup project.
-- Connections are managed under **Artificial intelligence > Model Context Protocol > MCP hosts** (permission `ManageMcpConnections`).
+- Connections are managed under **Artificial intelligence > Model context protocol > MCP hosts** (permission `ManageMcpConnections`).
 - Credentials are encrypted at rest with ASP.NET Core Data Protection and cleared from deployment exports. Never commit plaintext secrets in recipes.
 
 ## Enable the features
@@ -41,7 +41,7 @@ Drop `CrestApps.OrchardCore.AI.Mcp.Stdio` when you only connect to remote server
 
 ## Add a remote connection
 
-1. Open **Artificial intelligence > Model Context Protocol > MCP hosts**.
+1. Open **Artificial intelligence > Model context protocol > MCP hosts**.
 2. Click **Add connection** and choose **Server-Sent Events**.
 3. Enter a **Title**, the server **Endpoint** (for example `https://mcp.example.com/`), and an **Authentication** method.
 4. Save.
@@ -108,7 +108,7 @@ The `McpConnection` step creates or updates connections. `Source` is required fo
 }
 ```
 
-Sensitive values supplied in a recipe (`ApiKey`, `BasicPassword`, `OAuth2ClientSecret`, `OAuth2PrivateKey`, `OAuth2ClientCertificate`, `OAuth2ClientCertificatePassword`) are encrypted on import. Do not paste already-encrypted values.
+Sensitive values supplied in a recipe (`ApiKey`, `BasicPassword`, `OAuth2ClientSecret`, `OAuth2PrivateKey`, `OAuth2ClientCertificate`, `OAuth2ClientCertificatePassword`) are encrypted on import. Do not paste already-encrypted values. Better, keep them in Orchard Core secrets and send only their names: `"SecretReferences": { "Names": { "ApiKey": "McpConnection.ApiKey" } }` in `Properties` (see `orchardcore-credentials-and-secrets`). A PEM private key can't use a secret.
 
 With `OrchardCore.Deployment` enabled, the **MCP connections** deployment step exports all or selected connections, with those secret fields blanked. Re-enter them on the target tenant. With **CrestApps Recipes** (`CrestApps.OrchardCore.Recipes`) enabled, the `McpConnection` step has a JSON schema.
 

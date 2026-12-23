@@ -346,6 +346,16 @@ Other limits: designer payloads 1 MB, formulas nested 64 levels, views reading v
 
 Large data in short: keep a date filter on the data set's main date, let sources apply conditions and join keys, group in the source (`IDataAggregateSource`, `ReportIndexAggregator`, whose decimal sums are exact on every database, SQLite included), page with `ReportIndexPages`, and schedule heavy views (`RefreshIntervalMinutes` 15, 60, 360 or 1440; the **Report view refresh** task runs every 5 minutes and locks each view). Spans and metrics come from the `CrestApps.OrchardCore.Reports` source and meter; metrics carry only bounded tags (`crestapps.report.source`, `crestapps.report.data_source`, `outcome`, and `crestapps.report.level` on `crestapps.report.run.failures`), while report, query and data set ids are span tags only. Details, every span, metric and log id: [references/large-data-and-telemetry.md](references/large-data-and-telemetry.md); the shared rules and helpers are in `orchardcore-observability`.
 
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `listReportDataSets`, `getReportDataSetSchema`, `queryReportData`, `saveReportDesign`, `shareReportDesign`*, `restoreReportDesignVersion`, `deleteReportDesign`*, `setReportShareLink`*, `listReportViews`, `saveReportView`, `deleteReportView`*, `listReportGroups`, `saveReportGroup`, `deleteReportGroup`*
+
+The ready-made `report-builder-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
+
 ## Troubleshooting
 
 - **A data source or data set is missing in the builder**: its feature or Data Pipelines Core is off, its startup lacks `[RequireFeatures("OrchardCore.DataPipelines.Core")]`, or the designer lacks the source's permission.

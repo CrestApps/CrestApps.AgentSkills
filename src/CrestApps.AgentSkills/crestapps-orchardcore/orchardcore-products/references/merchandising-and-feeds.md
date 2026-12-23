@@ -76,7 +76,7 @@ With `orchardcore-content-transfer`:
 
 ## Taxation
 
-With Taxation on, attach `TaxationPart` to the product type. `ProductTaxableItemProvider` exposes products as `ITaxableItem` with the price, the kind from `ProductType` (`Good` Physical, `Service` Service, `Digital` Digital, `Undefined` Physical) and the tax codes. See `orchardcore-taxation`.
+With Taxation on, attach `TaxationPart` to the product type. `ProductTaxableItemProvider` exposes products as `ITaxableItem` with the price, the kind from `ProductType` (`Good` Physical, `Service` Service, `Digital` Digital, `Undefined` Physical) and the tax codes. A product whose **Taxable** box is unticked is sold with no tax whatever its category (`ISellableProduct.Taxable`, `OrderLine.ExcludeFromTax`). See `orchardcore-taxation`.
 
 ## Catalog API
 

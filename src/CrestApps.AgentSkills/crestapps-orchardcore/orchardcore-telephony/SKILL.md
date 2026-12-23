@@ -285,6 +285,14 @@ Spans: `crestapps.telephony.command`, `crestapps.telephony.recording.ingest`. No
 - Admin edit forms render their buttons in Orchard Core's sticky bottom action bar (`<div class="action-bar-bottom">`): **Cancel** first, secondary actions next, the primary **Save** last. Theme overrides or UI tests that look for the old `ocat-wrapper` button row must update.
 - `AICostSettings` was removed from the AI module; read the carrier price from `TelephonyCostSettings` (`site.GetOrCreate<TelephonyCostSettings>()`). `AICallMetrics.EstimateCost` takes the per-minute price and its currency instead of a settings object.
 
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `dialFromSoftPhone`*
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
+
 ## Troubleshooting
 
 | Symptom | Check |

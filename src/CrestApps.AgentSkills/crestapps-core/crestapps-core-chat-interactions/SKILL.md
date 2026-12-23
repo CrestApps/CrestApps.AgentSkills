@@ -1,6 +1,6 @@
 ---
 name: crestapps-core-chat-interactions
-description: Skill for Chat Interactions and the shared chat hubs and chat UI in CrestApps.Core 2.0. Covers AddChatInteractions with AddEntityCoreStores or AddYesSqlStores, ConfigureVisitorIdentity, ConfigureChatRateLimiting and ConfigureChatHubOptions, subclassing ChatInteractionHubBase and AIChatHubCore with AuthorizeAsync, AuthorizeProfileAsync, owner-only AuthorizeSessionAsync, EvaluateMessageRateLimitAsync and the other hooks, the ChatInteraction model and IChatInteractionSettingsHandler, send-time tool access checks, speech limits, document endpoints with antiforgery, ownership and MaxDocumentsPerSession, the IChatInteractionHubClient contract, the @crestapps/ai-chat-ui scripts with chat-markers, allowedImageHosts, the answer sanitizer and CoreAIChatSurface, assistant name and avatar, and upgrading from 1.x. Use it to stand up a chat playground for a provider, build a chat page or widget, extend interaction settings, or troubleshoot chat hubs and chat UI.
+description: Skill for Chat Interactions and the shared chat hubs and chat UI in CrestApps.Core 2.0. Covers AddChatInteractions with AddEntityCoreStores or AddYesSqlStores, ConfigureVisitorIdentity, ConfigureChatRateLimiting and ConfigureChatHubOptions, subclassing ChatInteractionHubBase and AIChatHubCore with AuthorizeAsync, AuthorizeProfileAsync, owner-only AuthorizeSessionAsync, and the other hooks, the ChatInteraction model and IChatInteractionSettingsHandler, saving tool and connection selections, IAIConnectionSelectionFilter, loading a long history in pages, the floating or offcanvas widget, document endpoints with antiforgery, ownership and MaxDocumentsPerSession, the IChatInteractionHubClient contract, the @crestapps/ai-chat-ui scripts with chat-markers, allowedImageHosts, the answer sanitizer, and assistant name and avatar. Use it to stand up a chat playground for a provider, build a chat page or widget, extend interaction settings, or troubleshoot chat hubs and chat UI.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -17,7 +17,7 @@ A **Chat Interaction** is an operator-controlled conversation that needs no AI P
 - Register stores for `ChatInteraction` and `IChatInteractionPromptStore` on the chat interactions builder.
 - The framework does not ship a mapped hub. Subclass `ChatInteractionHubBase` (and `AIChatHubCore<TClient>` for sessions), map it, and call `ConfigureChatHubOptions<THub>()` for each concrete hub.
 - The hubs' authorization hooks return `true` by default, except `AuthorizeSessionAsync` on `AIChatHubCore<TClient>`, which only lets a session's owner in. Override them or put `[Authorize]` on the hub.
-- Chat Interactions do not get the AI Profile prompt-security preamble or injection blocking (the operator controls the prompt), but they do get input-boundary delimiters and a per-user tool access check at send time.
+- Chat Interactions do not get the AI Profile prompt-security preamble or injection blocking (the operator controls the prompt), but they do get input-boundary delimiters. The access gate limits their tools to what the caller may use, as in every chat.
 - Use `crestapps-core-chat` for server-side completion code, `crestapps-core-signalr` for hub routes and authentication, `crestapps-core-realtime-voice` for voice sessions, and `crestapps-core-ag-ui` for the AG-UI runs (`RunAgent`, tool cards, approvals, shared state) the session chat uses by default.
 - Cookie-authenticated hosts put the antiforgery token on the chat page, or document uploads and removals answer `400`.
 
@@ -28,6 +28,7 @@ using CrestApps.Core.AI.Chat;
 using CrestApps.Core.AI.OpenAI;
 using CrestApps.Core.AI.Security;
 using CrestApps.Core.Data.EntityCore;
+using CrestApps.Core.Security;
 using CrestApps.Core.SignalR;
 using MyApp.Hubs;
 
@@ -41,7 +42,7 @@ builder.Services.AddCrestAppsCore(crestApps => crestApps
             .ConfigureChatHubOptions<ChatInteractionHub>()
             .ConfigureVisitorIdentity(options =>
             {
-                options.RemoteAddressMode = AIVisitorRemoteAddressMode.Hashed;
+                options.RemoteAddressMode = RemoteAddressStorageMode.Hashed;
             })
             .ConfigureChatRateLimiting(options =>
             {
@@ -138,6 +139,7 @@ Hub methods called by the client (interaction hub; the session hub takes `profil
 | `SendMessage(itemId, prompt)` | Streams `CompletionPartialMessage` items through a `ChannelReader` |
 | `RunAgent(input)` | Session hub only: an AG-UI run that streams AG-UI events (see `crestapps-core-ag-ui`) |
 | `LoadInteraction(itemId)` / `SaveSettings(itemId, settings)` / `ClearHistory(itemId)` | Load, update and reset an interaction |
+| `LoadRecentMessages(sessionId, messageCount)` / `LoadEarlierMessages(sessionId, beforeMessageId, messageCount)` / `GetToolCallDetails(sessionId, messageId, callId)` / `JoinSession(sessionId)` | Session hub only: load the history in pages (`AIChatSessionMessagePage`) |
 | `StartConversation`, `SendAudioStream`, `SynthesizeSpeech` | Speech-to-text and text-to-speech conversation mode |
 | `StartRealtimeConversation`, `StartRealtimeWebRtc`, `AddRealtimeIceCandidate`, `GetRealtimeIceServers`, `UpdateRealtimeSettings`, `UpdateRealtimeSpeechSpeed`, `StopConversation` | Realtime voice (see `crestapps-core-realtime-voice`) |
 | `HandleNotificationAction(sessionId, notificationType, actionName)` | Chat notification buttons |
@@ -161,6 +163,10 @@ A commit detaches what was read before it (a YesSql session clears its identity 
 - A handler that changes the turn's `ChatInteraction` sets the `AICompletionContextKeys.SaveInteractionAfterTurn` item in `AIInvocationScope.Current.Items` to `true` (when the item is present) instead of saving it; the hub reads the interaction again after the answer and saves the change. `ConversationMemoryOrchestrationHandler` works this way.
 - `ValidateOutputAsync` gets the caller's cancellation token: a check waiting on a throttled guardrail model stops when the caller leaves, and the unchecked answer is not saved. A **Stop** click after the check still saves the answer.
 
+### Change What Is Sent of a Message
+
+`LoadSession` and the paged methods find and authorize the session in `FindAccessibleSessionAsync` and build each message in `CreateSessionMessage(AIChatSessionPrompt)`. Override `CreateSessionMessage`, not `CreateSessionPayload`, to hide something such as tool calls: a client can call the paged methods whether or not the page loads in pages.
+
 ## The Interaction and Its Settings
 
 `SaveSettings` reads camelCase keys from the settings JSON: `title`, `orchestratorName`, `connectionName`, `deploymentName` (stored as `ChatDeploymentName`), `utilityDeploymentName`, `conversationDeploymentName`, `realtimeVoiceName`, `systemMessage`, `temperature`, `topP`, `frequencyPenalty`, `presencePenalty`, `maxTokens`, `pastMessagesCount`, `toolNames`, `agentNames`, `mcpConnectionIds`, plus whatever the registered `IChatInteractionSettingsHandler` implementations read (for example `filter`, `personaId`).
@@ -171,7 +177,32 @@ A commit detaches what was read before it (a YesSql session clears its identity 
 
 ## Security Behavior
 
-- **Tool access at send time.** An interaction stores its own tool names, which are client-controllable, so every listable tool is re-checked with `IAIToolAccessEvaluator.IsAuthorizedAsync(user, toolName)` and unauthorized tools are dropped with one warning. System and hidden tools are not checked; a `null` caller (trusted server code) skips the check. AI Profile sessions do not apply this gate; the profile is their authorization boundary.
+- **Tool access.** The access gate offers a tool only to a caller its rule allows, and checks each call, whatever the interaction stores (see `crestapps-core-tool-access`).
+- **Saved selections.** `SaveSettings` applies posted tools, agents and connections with `AIToolPickerSelection`: a value the user may not pick is never added, and keeps its saved state when it was there. MCP and A2A connection ids also pass every `IAIConnectionSelectionFilter` of their kind (namespace `CrestApps.Core.AI.Connections`), on save and each time a completion context is built. The built-in filters keep connections that exist and that the gate offers the caller. A host that registers connections without `AddCoreAIMcpClient()` or `AddCoreAIA2AClient()` registers its own filter, or interactions lose them:
+
+```csharp
+using CrestApps.Core.AI.Connections;
+
+public sealed class TeamMcpConnectionFilter : IAIConnectionSelectionFilter
+{
+    private readonly ITeamConnections _teamConnections;
+
+    public TeamMcpConnectionFilter(ITeamConnections teamConnections)
+    {
+        _teamConnections = teamConnections;
+    }
+
+    public string ConnectionType => AIConnectionSelectionTypes.Mcp;
+
+    public async ValueTask<IReadOnlyCollection<string>> FilterAsync(
+        IReadOnlyCollection<string> connectionIds,
+        CancellationToken cancellationToken = default)
+        => await _teamConnections.KeepAllowedAsync(connectionIds, cancellationToken);
+}
+
+builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IAIConnectionSelectionFilter, TeamMcpConnectionFilter>());
+```
+
 - **Input delimiters.** The user's message is wrapped in input-boundary delimiters, controlled by `PromptSecurityOptions.EnableChatInteractionInputDelimiters` (default `true`).
 - **Anonymous visitors.** `AIVisitorIdentityOptions.AllowCrossSiteEmbedding` (off by default) writes the visitor cookie `SameSite=None; Secure; Partitioned` so a chat embedded in another site's frame keeps its visitor. Rate limiting for anonymous traffic uses tiers on `PromptSecurityOptions` (see `crestapps-core-prompt-security`).
 
@@ -228,6 +259,30 @@ The browser scripts are published as `@crestapps/ai-chat-ui` (npm or jsDelivr). 
 - Pin package versions in production (`@crestapps/ai-chat-ui@<version>`), and pin SignalR with an `integrity` hash.
 - AG-UI options in the chat config: `protocol` (`'agui'` by default, `'legacy'` for the text-only stream) and `sendPageContext` (default `true`). See `crestapps-core-ag-ui`.
 
+### Widget Display Mode and State
+
+On the widget's shell element:
+
+| Attribute | Values |
+|---|---|
+| `data-coreai-chat-widget-display-mode` | `floating` (default) or `offcanvas`, a full-height panel docked to the edge |
+| `data-coreai-chat-widget-offcanvas-placement` | `end` (default) or `start` |
+| `data-coreai-chat-message-count` | 1 to 100: loads that many messages at a time, the newest first. Without it the whole session loads |
+
+- The offcanvas panel is `420px` wide (`--ai-widget-offcanvas-width`), can be widened when resizing is on, and takes the full width on screens under `576px`.
+- Load `ai-chat-widget.js` in the `<head>` so the widget returns open, sized and placed as it was before the page is painted. Loaded later, keep `visibility:hidden` on the shell; the script shows it.
+- While an offcanvas panel is open, `<html>` has `data-ai-chat-widget-offcanvas` (`end` or `start`) and `--ai-chat-widget-offcanvas-inset`, so the page can make room:
+
+```css
+@media (min-width: 768px) {
+  html[data-ai-chat-widget-offcanvas="end"] body { padding-inline-end: var(--ai-chat-widget-offcanvas-inset, 0px); }
+  html[data-ai-chat-widget-offcanvas="start"] body { padding-inline-start: var(--ai-chat-widget-offcanvas-inset, 0px); }
+}
+```
+
+- With a message count, a closed widget loads no messages until opened, older ones load as the user scrolls up, and a finished tool call's input and result load when its card is opened. Your own message template keys messages with `:key="messageKey(message)"`.
+- A custom `IAIChatSessionPromptStore` can implement `GetPromptsBeforeAsync` to read a page in the database; the default reads the whole session.
+
 ### What an Answer May Render
 
 `CoreAIImages.sanitize` (in `chat-markers.js`, used by both chat scripts and the MVC chat-interaction view) cleans every answer:
@@ -246,6 +301,9 @@ window.coreAIChatManager().initialize({
 ## Upgrading Within 2.0 Previews
 
 - **The session hub only opens a session for its owner.** Hubs whose staff review other users' conversations through the hub override `AuthorizeSessionAsync`, as the sample hosts do for the `Admin` policy. Sessions with no `UserId` and no `ClientId` (for example ones started by another channel) are no longer opened by anyone unless the override allows them.
+- `AIVisitorIdentityOptions.RemoteAddressMode` is a `RemoteAddressStorageMode` (`CrestApps.Core.Security`); code using `AIVisitorRemoteAddressMode` no longer compiles.
+- A run whose page was gone sends its newest messages in the `LoadSession` event, not the whole session. A client of your own keeps its older messages when the data has `hasEarlierMessages`.
+- A hub that hid tool calls in `CreateSessionPayload` overrides `CreateSessionMessage` instead.
 - A Stop click after the answer streamed no longer loses the turn; remove any client workaround that re-sent the message.
 - The session chat runs over AG-UI (`RunAgent`) by default; set `protocol: 'legacy'` to keep `SendMessage`.
 - Document `Add*Endpoint()` methods return `RouteHandlerBuilder`; split chained calls into separate statements.
@@ -261,6 +319,6 @@ window.coreAIChatManager().initialize({
 
 - The chat scripts are built with Vite for current browsers (Chrome/Edge 111, Firefox 114, Safari 16.4). URLs and globals are unchanged, but ES5 browsers no longer run them, the `*.css.map` files are gone, and Babel helpers are no longer page globals.
 - `ChatMode.Realtime` and `AIProfile.RealtimeDeploymentName` are removed. Use `ConversationDeploymentName` on the interaction (or `ChatModeProfileSettings.ConversationDeploymentName` on a profile).
-- AI Profile sessions no longer apply `IAIToolAccessEvaluator`; Chat Interactions now do, at send time. Keep a custom evaluator if you enforce per-user tool permissions.
+- `IAIToolAccessEvaluator` only decides what a user may pick in an editor. Enforce per-user tool permissions with access rules (see `crestapps-core-tool-access`).
 - Load `chat-markers.js` before the chat scripts if you host them yourself.
 - Configure hub options per concrete hub with `ConfigureChatHubOptions<THub>()` / `ConfigureCrestAppsChatHubOptions<THub>()`; a hub mapped without it runs on SignalR defaults.

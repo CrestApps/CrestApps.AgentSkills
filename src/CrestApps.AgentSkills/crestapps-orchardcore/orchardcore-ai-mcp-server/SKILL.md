@@ -15,9 +15,10 @@ The MCP Server feature exposes Orchard Core AI tools, tool instances, prompts, a
 
 - Feature ID `CrestApps.OrchardCore.AI.Mcp.Server`, from the `CrestApps.OrchardCore.AI.Mcp` package. It depends only on `CrestApps.OrchardCore.AI`. Install the package in the web/startup project.
 - **Tool exposure is opt-in.** Nothing is listed or callable until you select tools and tool instances on the **Exposed tools** card, list them in `McpServerOptions.Tools`, or set `ExposeAllTools` to `true`. Prompts and resources are not affected by this switch.
+- Don't select or name a tool that asks for approval (`.RequireApproval()`, or a Destructive, External or Security kind): an MCP client can't approve a call. `ExposeAllTools` leaves these out. CrestApps.Core `2.0.0-preview.422` still lists one that is named in `Tools`; later versions never expose it, named or not (see `crestapps-core-mcp`). To offer such a tool on purpose, register it with `.RequireApproval(false)`.
 - System tools and hidden tools are never exposed, even with `ExposeAllTools`. Only *selectable* tools (registered with `.Selectable()`) can be exposed.
 - Agent profiles are gated separately through `ExposeAllAgents` and `Agents` (configuration only).
-- Exposed tools still run Orchard Core permission checks for the calling identity.
+- Every exposed tool's own access rule is checked for the calling identity (see `orchardcore-ai-tools`). With `OpenId` the client has the roles of its user or application. With `ApiKey` or `None` it has none, so it can't call a tool that needs a manage permission. Never grant such a permission to Anonymous or Authenticated to work around it. Tool instances have no rule.
 - Use `OpenId` in production. `None` is for local development only.
 - The settings are read through `IOptionsMonitor<McpServerOptions>`, so saving the card takes effect without a tenant reload.
 
@@ -83,7 +84,7 @@ The deprecated HTTP+SSE transport (`GET /mcp/sse` plus `POST /mcp/message`) is n
 Configure exposure under **Settings > Artificial intelligence** (permission `ManageMcpServerSettings`, granted to Administrator by default). The MCP server fields sit in the shared **Authentication** card and the **Exposed tools** card, which the WebMCP settings also use:
 
 - **Authentication** card: **Authentication type**, **API key**, and **Require access permission**.
-- **Exposed tools** card: **Expose all tools** - exposes every selectable tool and every tool instance, and hides the selectors.
+- **Exposed tools** card: **Expose all tools** - exposes every tool instance and every selectable tool that neither asks for approval nor is Destructive or Security, and hides the selectors.
 - **Tools** and **Tool instances** selectors - list only what the current admin user may access (same selector as the AI Profile editor). Only the checked entries are exposed.
 
 The allow-list is enforced by both the list and the call handlers, so a tool that is not exposed can neither be discovered nor invoked. Each `Tools` entry matches a code-registered tool name, a tool instance's function name, or a tool instance's technical name (case-insensitive).
@@ -114,9 +115,9 @@ These fields are stored as `McpServerSettings` site settings and projected into 
 | Option | Default | Description |
 |---|---|---|
 | `AuthenticationType` | `OpenId` | `OpenId`, `ApiKey`, or `None`. |
-| `ApiKey` | `null` | Key required in `ApiKey` mode. |
+| `ApiKey` | `null` | Key required in `ApiKey` mode. In the admin settings it is encrypted, or kept in an Orchard Core secret (`McpServerSettings.ApiKeySecretName`) that is read again every 5 seconds. |
 | `RequireAccessPermission` | `true` | In `OpenId` mode, also require the `AccessMcpServer` permission. |
-| `ExposeAllTools` | `false` | Expose every selectable tool and tool instance; `Tools` is ignored. |
+| `ExposeAllTools` | `false` | Expose every tool instance and selectable tool, except tools that ask for approval and Destructive or Security ones. |
 | `Tools` | `[]` | Allow-list of tool and tool instance names. |
 | `ExposeAllAgents` | `false` | Expose every Agent profile as a callable tool. Not on the admin card. |
 | `Agents` | `[]` | Allow-list of Agent profile `Name`s. Not on the admin card. |
@@ -164,7 +165,7 @@ Send `Accept: application/json, text/event-stream` on `POST /mcp`.
 
 ## MCP prompts
 
-Managed under **Artificial intelligence > Model Context Protocol > Prompts** (permission `ManageMcpPrompts`). A prompt has a **Title**, unique **Name**, optional **Description**, optional **Arguments** (name, title, description, required) referenced in content as `{{argName}}`, and one or more **Messages** with role `user` or `assistant`. Clients call `ListPrompts` and `GetPrompt`.
+Managed under **Artificial intelligence > Model context protocol > Prompts** (permission `ManageMcpPrompts`). A prompt has a **Title**, unique **Name**, optional **Description**, optional **Arguments** (name, title, description, required) referenced in content as `{{argName}}`, and one or more **Messages** with role `user` or `assistant`. Clients call `ListPrompts` and `GetPrompt`.
 
 ```json
 {
@@ -193,7 +194,7 @@ Managed under **Artificial intelligence > Model Context Protocol > Prompts** (pe
 
 ## MCP resources
 
-Managed under **Artificial intelligence > Model Context Protocol > Resources** (permission `ManageMcpResources`). **Add resource** lists the registered resource types. The editor takes **Display text**, **Name**, **Path**, **Description**, **MIME type**, and type-specific fields. The URI is built as `{source}://{itemId}/{path}`, and a path with `{variable}` placeholders becomes a templated resource listed by `ListResourceTemplates`.
+Managed under **Artificial intelligence > Model context protocol > Resources** (permission `ManageMcpResources`). **Add resource** lists the registered resource types. The editor takes **Display text**, **Name**, **Path**, **Description**, **MIME type**, and type-specific fields. The URI is built as `{source}://{itemId}/{path}`, and a path with `{variable}` placeholders becomes a templated resource listed by `ListResourceTemplates`.
 
 | Type | Variables | Registered when |
 |---|---|---|
@@ -305,7 +306,7 @@ With `OrchardCore.Deployment` enabled, the **MCP prompts** and **MCP resources**
 
 ## Related features
 
-- **WebMCP** (`orchardcore-ai-webmcp`) gives the same selectable tool catalog to AI agents in the signed-in user's browser through `document.modelContext`, with its own **WebMCP** selection card and a per-user **Access AI tool** check. Use it instead of the MCP Server when the agent runs in the browser.
+- **WebMCP** (`orchardcore-ai-webmcp`) gives the same selectable tool catalog to AI agents in the signed-in user's browser through `document.modelContext`, with its own **WebMCP** selection card and lists only the tools the user may pick. Use it instead of the MCP Server when the agent runs in the browser.
 - **NLWeb** (`orchardcore-nlweb`) adds the `ask` tool, which can be selected on the **Exposed tools** card to let MCP clients ask the site natural-language questions.
 
 ## Admin lists
@@ -324,8 +325,8 @@ The Prompts and Resources pages use Orchard Core's `AdminList` shape (list names
 | Symptom | Check |
 |---|---|
 | Client connects but lists no tools | Tools are opt-in. Select them on the **Exposed tools** card or set `ExposeAllTools`. |
-| A tool is missing even with `ExposeAllTools` | It is a system or hidden tool, or its providing feature is disabled. |
-| Tool listed but the call fails or is skipped | The calling identity lacks `AccessAITool_{name}` or `AccessAnyAITool`. |
+| A tool is missing even with `ExposeAllTools` | It is a system or hidden tool, it asks for approval, or its providing feature is disabled. |
+| Tool listed but the call fails or is skipped | The calling identity doesn't meet the tool's own access rule, or the tool asks for approval, which an MCP client can't give. With `ApiKey` or `None` the client has no roles. |
 | 401 or 403 | Authentication type and credentials do not match, or `AccessMcpServer` is missing in `OpenId` mode. |
 | Legacy SSE client cannot connect | Point it at `/mcp` with a Streamable HTTP transport. |
 | `GET /mcp` or `DELETE /mcp` answers `405` | The client uses no session (`2026-07-28` revision or later, or `SessionMode` is `Stateless`). Only session clients can use them. |

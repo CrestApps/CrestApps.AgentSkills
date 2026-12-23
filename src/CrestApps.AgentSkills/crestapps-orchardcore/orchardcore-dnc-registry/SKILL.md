@@ -68,7 +68,7 @@ Global enforcement lives in `DncRegistrySettings` (`EnforceGlobally`, `EnforcedR
 {
   "steps": [
     {
-      "name": "settings",
+      "name": "Settings",
       "DncRegistrySettings": {
         "EnforceGlobally": true,
         "EnforcedRegistryKeys": [
@@ -85,7 +85,7 @@ Global enforcement lives in `DncRegistrySettings` (`EnforceGlobally`, `EnforcedR
 }
 ```
 
-Saved API keys are protected and never redisplayed; entering a new value replaces the key. `BaseUrl` is required when saving from the admin screen.
+Saved API keys are protected and never redisplayed; entering a new value replaces the key. With `OrchardCore.Secrets` on, a registry can use a secret instead (`ApiKeySecretName`, see `orchardcore-credentials-and-secrets`). `BaseUrl` is required when saving from the admin screen.
 
 ## Where Screening Happens
 
@@ -265,6 +265,14 @@ Spans: `crestapps.dnc.screening`, `crestapps.dnc.import.run`, `crestapps.deferre
 - Custom registries must throw `DoNotCallScreeningException` on lookup failure instead of returning an empty set.
 - The Local DNC admin page uses Orchard Core's `AdminList`; overrides of the old list markup must move to `LocalDncList_SummaryAdmin` and `SummaryAdminGrid` placement.
 - The Azure section is shell configuration, so in the root `appsettings.json` it belongs under `OrchardCore` (`OrchardCore:CrestApps:DncRegistry:AzureBlobStorage`), not at the root.
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `listLocalDncLists`, `importLocalDncList`*, `setLocalDncListImportState`*, `deleteLocalDncList`*
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
 
 ## Troubleshooting
 

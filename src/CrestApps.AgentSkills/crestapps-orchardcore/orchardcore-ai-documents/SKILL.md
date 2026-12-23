@@ -129,7 +129,7 @@ AI Documents for Chat Sessions adds attachment to admin and front-end chat sessi
   "steps": [
     {
       "name": "AIProfile",
-      "profiles": [
+      "Profiles": [
         {
           "Name": "support-chat",
           "DisplayText": "Support Chat",

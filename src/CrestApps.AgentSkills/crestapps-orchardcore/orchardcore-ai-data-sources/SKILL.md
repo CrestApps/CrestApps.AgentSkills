@@ -22,7 +22,7 @@ You are an Orchard Core expert. Generate configuration, recipes, and code for Cr
 - The source type is chosen in the **Add data source** dialog and stays fixed. The destination index and field mapping lock once the data source is configured.
 - Field mapping (key, title, content) is shown and required only for `SearchIndexProfile`, `Elasticsearch`, `AzureAISearch`, and `PostgreSQL`. `Web` and `File` sources shape their own documents.
 - Read data source defaults through `IOptionsMonitor<AIDataSourceOptions>.CurrentValue`. Saving the **Data sources** card no longer releases the tenant.
-- Install provider packages in the web/startup project and keep connection strings and keys in user secrets, environment variables, or a key vault.
+- Install provider packages in the web/startup project and keep connection strings and keys in user secrets, environment variables, or a key vault. With `OrchardCore.Secrets` on, a source's API key, password or connection string can use an Orchard Core secret, named in `Properties.SecretReferences`. A recipe that sends `Properties` replaces all of them, so repeat the names (see `orchardcore-credentials-and-secrets`).
 
 ### Features
 
@@ -136,7 +136,7 @@ The profile stores the selection in `DataSourceMetadata` and the retrieval setti
   "steps": [
     {
       "name": "AIProfile",
-      "profiles": [
+      "Profiles": [
         {
           "Name": "knowledge-assistant",
           "DisplayText": "Knowledge Assistant",

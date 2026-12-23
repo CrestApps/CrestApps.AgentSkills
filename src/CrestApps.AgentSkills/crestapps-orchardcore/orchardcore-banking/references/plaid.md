@@ -53,7 +53,33 @@ Banks that give Plaid a tokenized account number (such as Chase, PNC, US Bank) k
 1. The `Plaid-Verification` JWT is checked (`ES256`, key by `kid` from `/webhook_verification_key/get` cached a day, `iat` within five minutes, `request_body_sha256` equal to the body hash). Otherwise 400. Bodies over 64 KB are refused.
 2. The body is stored in the provider webhook inbox (`IProviderWebhookInbox`, provider `Plaid`, handler `plaid-webhook`); delivery id is the body's SHA-256, so resends are stored once. See `orchardcore-webhooks`.
 3. `PlaidWebhookInboxHandler` hands every webhook to every registered `IPlaidWebhookHandler` (the signature was checked once, in step 1). Every handler runs even when another throws; a failure is then rethrown so the inbox dispatches the webhook again, so handlers must be idempotent.
-4. The module's own `PlaidBankAccountWebhookHandler` acts on `ITEM: USER_PERMISSION_REVOKED`, and `ITEM: USER_ACCOUNT_REVOKED` for a linked account, by moving a Plaid-verified account back to `Unverified` and dropping its item.
+4. The module's own `PlaidBankAccountWebhookHandler` acts on `ITEM: USER_PERMISSION_REVOKED`, and `ITEM: USER_ACCOUNT_REVOKED` for a linked account, by setting each account that still has the number the bank made for Plaid to `Failed` and dropping its item. An account whose numbers are newer keeps its status. Linking the bank again verifies it again.
+
+## Plaid Transfer
+
+The feature **Plaid Transfer** (`CrestApps.OrchardCore.Plaid.Transfer`) sends ACH disbursements, such as net pay, straight through Plaid instead of a bank file. It is the disbursement provider `PlaidTransfer`: on **Banking > Disbursements** choose **Batch to send by Plaid Transfer (ACH)**, then release the batch.
+
+- Every payee account must be a verified US dollar checking or savings account, or nothing is sent. Each disbursement is one credit from the Plaid Ledger, with its id as the idempotency key, so a second release never pays twice.
+- Settlements and returns come back on the `TRANSFER: TRANSFER_EVENTS_UPDATE` webhook and every 30 minutes from the **Plaid transfer events** task. Set the Transfer webhook in the Plaid dashboard to the URL shown on **Settings > Plaid**.
+
+```json
+{
+  "steps": [
+    { "name": "Feature", "enable": [ "CrestApps.OrchardCore.Plaid.Transfer" ], "disable": [] },
+    {
+      "name": "Settings",
+      "PlaidTransferSettings": {
+        "SameDayAch": false,
+        "SendToAccountsEnteredByNumber": false,
+        "MaxDaysEarly": 3,
+        "LedgerId": null
+      }
+    }
+  ]
+}
+```
+
+`SendToAccountsEnteredByNumber` pays accounts typed in rather than linked, through account migration that Plaid enables on request. `MaxDaysEarly` (0 to 10) is how early before its arrival date a batch may be released.
 
 ## HTTP
 

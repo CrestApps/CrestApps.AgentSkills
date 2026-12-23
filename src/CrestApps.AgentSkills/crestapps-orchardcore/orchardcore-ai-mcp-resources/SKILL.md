@@ -23,11 +23,11 @@ connection metadata, deployment-safe credential handling, and URI patterns.
 - The FTP module registers the source through `AddCoreAIFtpMcpResources`; the SFTP module uses `AddCoreAISftpMcpResources`.
 - `FtpConnectionMetadata` and `SftpConnectionMetadata` now come from CrestApps.Core (`CrestApps.Core.AI.Ftp.Models` and `CrestApps.Core.AI.Sftp.Models`), not from the modules' own `Models` namespaces. The resource editors derive from the shared `FtpConnectionDisplayDriverBase<T>` and `SftpConnectionDisplayDriverBase<T>` in `CrestApps.OrchardCore.AI.FileTransfer.Core`, the same connection editors the AI File Sources connectors use. Stored property names are unchanged.
 - Both sources support one URI variable named `path`, which is the remote file path.
-- Configure resources under **Artificial intelligence > Model Context Protocol > Resources** (permission `ManageMcpResources`). The `McpResource` recipe step can create the resource entry, but connection metadata is entered in the editor (see below).
+- Configure resources under **Artificial intelligence > Model context protocol > Resources** (permission `ManageMcpResources`). The `McpResource` recipe step can create the resource entry, but connection metadata is entered in the editor (see below).
 - The modules expose remote file content as resources. They do not provide arbitrary command execution on remote hosts.
 - Install the selected package or packages in the web or startup project.
 - These modules expose single remote files to MCP clients. To ingest a whole FTP or SFTP folder into an AI knowledge base, use the AI File Sources connectors instead (`orchardcore-ai-file-sources`).
-- Save credentials only in protected resource metadata, use deployment-safe secrets for imports, and do not commit private keys or passwords.
+- Save credentials only in protected resource metadata or, with `OrchardCore.Secrets` on, in an Orchard Core secret named in `Properties.SecretReferences` (see `orchardcore-credentials-and-secrets`), use deployment-safe secrets for imports, and do not commit private keys or passwords.
 
 ### Protocol comparison
 

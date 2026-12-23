@@ -28,7 +28,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension c
 
 | Feature | ID | Depends on |
 |---|---|---|
-| Tickets | `CrestApps.OrchardCore.Tickets` | `CrestApps.OrchardCore.Timeline`, `CrestApps.OrchardCore.ServiceLevels`, `CrestApps.OrchardCore.Teams`, `CrestApps.OrchardCore.Resources`, `CrestApps.OrchardCore.Users`, `OrchardCore.Contents`, `OrchardCore.Title`, `CrestApps.OrchardCore.ContentFields.ConditionalFields`, `OrchardCore.Notifications.Email` |
+| Tickets | `CrestApps.OrchardCore.Tickets` | `CrestApps.OrchardCore.Timeline`, `CrestApps.OrchardCore.ServiceLevels`, `CrestApps.OrchardCore.Teams`, `CrestApps.OrchardCore.Resources`, `CrestApps.OrchardCore.Users`, `OrchardCore.Contents`, `OrchardCore.Title`, `CrestApps.OrchardCore.ContentFields.ConditionalFields`, `OrchardCore.Notifications.Email`, `CrestApps.OrchardCore.EmailOutbox` |
 | Tickets Portal | `CrestApps.OrchardCore.Tickets.Portal` | Tickets, `CrestApps.OrchardCore.Users.Account` (My account), `OrchardCore.RateLimits` |
 | Ticket Web Form | `CrestApps.OrchardCore.Tickets.WebForm` | Tickets, `OrchardCore.RateLimits` |
 | Ticket Approvals | `CrestApps.OrchardCore.Tickets.Approvals` | Tickets |
@@ -58,7 +58,7 @@ All in category **Service desk**. Service Levels brings Business Hours. Enable `
 }
 ```
 
-Integrations switch on with other features (no feature of their own): Workflows, Webhooks, Audit Trail, SignalR (live boards), Notifications, AI (`CrestApps.OrchardCore.AI`), Data Pipelines Core and Reports, Accounts, Agreements, Staff, Time Tracker, Work Orders, Omnichannel messaging workspace, Skills, Knowledge Base suggestions. See [references/integrations.md](references/integrations.md).
+Integrations switch on with other features (no feature of their own): Workflows, Webhooks, Audit Trail, SignalR (live boards), Notifications, AI (`CrestApps.OrchardCore.AI`, and `CrestApps.OrchardCore.AI.Agent` for the tools), Data Pipelines Core and Reports, Accounts, Agreements, Staff, Time Tracker, Work Orders, Omnichannel messaging workspace, Skills, Knowledge Base suggestions. See [references/integrations.md](references/integrations.md).
 
 | Project | Holds |
 |---|---|
@@ -165,7 +165,7 @@ Tickets registers the `Tickets` scope (metrics **First response** `FirstResponse
 
 ## Notifications and E-mails
 
-- Requester messages `ticket-received`, `ticket-reply` (public replies only), `ticket-solved`, `ticket-rating` are templated under **Settings > Service desk** and go through an outbox (retries at 5 min, 15 min, 1 h, 4 h, 12 h). A requester with a site account gets them as notifications (`TicketRequestReceived`, `TicketReplied`, `TicketRequestSolved`, `TicketRatingRequested`); others by e-mail. Links need the site's **Base URL**.
+- Requester messages `ticket-received`, `ticket-reply` (public replies only), `ticket-solved`, `ticket-rating` are templated under **Settings > Service desk** and go through the shared E-mail Outbox (`ITemplatedEmailOutbox`, retries at 5 min, 15 min, 1 h, 4 h, 12 h). A requester with a site account gets them as notifications (`TicketRequestReceived`, `TicketReplied`, `TicketRequestSolved`, `TicketRatingRequested`); others by e-mail. Links need the site's **Base URL**.
 - Agents get notification types `TicketAssigned`, `TicketTeamAssigned`, `TicketRequesterReplied`, `TicketNoteAdded`, `TicketStatusChanged`, `TicketServiceLevel`, `TicketMerged`, `TicketWorkflow` and, with Approvals, `TicketApprovalRequested`. The person who made the change is never told.
 
 ## Workflows, Webhooks and Audit Trail
@@ -174,13 +174,13 @@ With `OrchardCore.Workflows` on (category **Tickets**):
 
 | Events | Tasks |
 |---|---|
-| Ticket Created, Updated (changed-field filter), Status Changed (category filter), Assigned, Customer Replied, Agent Replied, Note Added, Service Level Warning, Service Level Breached, Solved, Reopened, Closed, Merged, Rated, Action Requested, Time Elapsed | Create Ticket, Update Ticket, Assign Ticket, Add Ticket Reply, Add Ticket Note, Escalate Ticket, Get Ticket, Find Tickets, Check Ticket Service Level, Link Tickets, Notify About Ticket; Create Work Order From Ticket (Work Orders); Triage Ticket With AI (AI) |
+| Ticket Created, Updated (changed-field filter), Status Changed (category filter), Assigned, Customer Replied, Agent Replied, Note Added, Service Level Warning, Service Level Breached, Solved, Reopened, Closed, Merged, Rated, Action Requested, Time Elapsed | Create Ticket, Update Ticket, Assign Ticket, Add Ticket Reply, Add Ticket Note, Escalate Ticket, Get Ticket, Find Tickets, Check Ticket Service Level, Link Tickets, Notify About Ticket; Create work order from ticket (Work Orders); Triage ticket with AI (AI) |
 
 Events can be narrowed to desks, ticket types and categories. Workflow-caused changes stop starting workflows at depth 3. Webhook events (Webhooks feature, category Tickets): `ticket.created`, `ticket.updated`, `ticket.assigned`, `ticket.reply_added` (public only), `ticket.solved`, `ticket.closed`. Audit Trail records desk moves, merges and deletes with ids only. Details and a workflow JSON sample in [references/automation-and-ai.md](references/automation-and-ai.md).
 
 ## AI
 
-With `CrestApps.OrchardCore.AI` on, selectable AI tools (category **Tickets**, acting as the signed-in user): `listTicketOptions`, `searchTickets`, `getTicket`, `createTicket`, `addTicketReply`, `updateTicket`. **Settings > Service desk** gets **AI profile for replies** (`TicketAISettings.ReplyProfileId`); each desk can use it, another profile or none (`TicketDeskAISettings`), and the ticket page gets an **AI assistant** panel with **Suggest a reply** and **Triage**. See [references/automation-and-ai.md](references/automation-and-ai.md).
+With `CrestApps.OrchardCore.AI.Agent` on, selectable AI tools (category **Tickets**, with the caller's ticket permissions on the desk): `listTicketOptions`, `searchTickets`, `getTicket`, `createTicket`, `addTicketReply`, `updateTicket`. With `CrestApps.OrchardCore.AI` on, **Settings > Service desk** gets **AI profile for replies** (`TicketAISettings.ReplyProfileId`); each desk can use it, another profile or none (`TicketDeskAISettings`), and the ticket page gets an **AI assistant** panel with **Suggest a reply** and **Triage**. See [references/automation-and-ai.md](references/automation-and-ai.md).
 
 ## Background Tasks
 
@@ -189,7 +189,7 @@ With `CrestApps.OrchardCore.AI` on, selectable AI tools (category **Tickets**, a
 | Close solved tickets | every 15 min | Tickets |
 | Solve incidents of solved problems | every 5 min | Tickets |
 | Record the ticket backlog | hourly at :05 | Tickets |
-| Send ticket e-mails | every minute | Tickets |
+| Send templated e-mails | every minute | E-mail Outbox |
 | Ask requesters to rate solved tickets | hourly at :20 | Tickets Portal |
 | Ticket time elapsed | every 15 min | Workflows integration |
 | Service levels | every minute | Service Levels |
@@ -253,7 +253,7 @@ Observers run after the change commits and the ticket's lock is released. More s
 | Agent can't see a ticket | Their scope on the ticket's desk: Assigned sees only their tickets, My teams their teams' tickets. |
 | New tickets stay unassigned | Desk strategy empty, no `DefaultTeamId`/team, nobody available by the desk's availability sources, or no member with the type's required skills; the timeline says why. |
 | Recipe record refused with its id | `ItemId` isn't a valid 26-character id, or a board breaks column rules (no column, a status in two columns, unknown status, default outside its column). |
-| Requesters get no e-mails | Desk `NotifyRequester` off, no **Base URL** for links, e-mail not configured; check **Send ticket e-mails** and the "not delivered" notice on the reply. |
+| Requesters get no e-mails | Desk `NotifyRequester` off, no **Base URL** for links, e-mail not configured; check the **Send templated e-mails** task and the "not delivered" notice on the reply. |
 | Status change refused | The ticket waits for approval; only approvers decide or `CancelTicketApprovals` calls it off. |
 | Portal shows no ticket types | The type's Ticket part needs **Customers can submit it** and a desk with `Audience` `Customers` that takes the type. |
 | Web form posts do nothing | Widget not published, the trap field was filled, rate limit hit, or ReCaptcha failed. |

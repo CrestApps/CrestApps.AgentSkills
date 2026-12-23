@@ -89,7 +89,7 @@ The list renders through Orchard Core's `AdminList` shape as `AIChatInteractions
 3. In **Settings > Artificial intelligence**, select that index on the **Documents** card, choose a retrieval mode, and enable **Allow document uploads in chat interactions** (and image uploads, which also need a vision deployment).
 4. Open an interaction, go to **Knowledge**, and upload a file.
 
-Uploads pass through Orchard Core's file creation pipeline first, so enabling `OrchardCore.Antivirus` scans them. Extraction, tabular data and the PowerPoint, Word and PDF agents belong to `orchardcore-ai-documents` and `orchardcore-ai-documents-extractors`.
+The upload and remove requests need the antiforgery token (`RequestVerificationToken` header or `__RequestVerificationToken` form field), so a theme that overrides `ChatInteractionDocuments.Edit.cshtml` must send it. Uploads pass through Orchard Core's file creation pipeline first, so enabling `OrchardCore.Antivirus` scans them. Extraction, tabular data and the PowerPoint, Word and PDF agents belong to `orchardcore-ai-documents` and `orchardcore-ai-documents-extractors`.
 
 ### Image and Chart Generation
 

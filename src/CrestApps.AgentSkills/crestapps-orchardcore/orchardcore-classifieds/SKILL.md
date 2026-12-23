@@ -123,6 +123,17 @@ An upgrade product item then carries `"ClassifiedUpgradePart": { "Kind": 0, "Day
 
 The owner's page is added to the storefront account menu as **My listings** (see `orchardcore-commerce` for the `commerce-account` menu).
 
+## AI tools
+
+With `CrestApps.OrchardCore.AI.Agent` on, these tools can be ticked on an AI profile. The rule in the last column is checked before every call, and ticking a tool gives nobody its permission. Destructive, External and Security tools, and those marked "asks", wait for the person to allow the call. See `orchardcore-ai-tools`.
+
+| Tool | What it does | Kind | Who may call it |
+| --- | --- | --- | --- |
+| `listClassifieds` | Lists posted listings, newest first, waiting for approval by default. | Read | `ModerateClassifieds` |
+| `moderateClassified` | Approves a posted listing (publishes it and starts its term from now) or rejects it with an optional reason (takes it down and emails the poster the reason). | External | `ModerateClassifieds` |
+
+Don't approve or reject by editing `ClassifiedPart` with the content tools: that skips the term, the publishing and the email.
+
 ## Troubleshooting
 
 | Symptom | Check |

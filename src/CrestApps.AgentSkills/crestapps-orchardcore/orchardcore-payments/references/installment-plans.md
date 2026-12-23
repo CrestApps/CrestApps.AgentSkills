@@ -109,7 +109,7 @@ Validation: down payment zero or more and below the total; 1 to 120 later paymen
 
 ## A schedule set by staff
 
-`IInstallmentPlanService.CreateScheduleAsync(CreateInstallmentScheduleRequest)` splits an outstanding transaction into payments with amounts and due dates of their own (`Payments`, each an `InstallmentScheduleEntry` with `DueUtc` and `Amount`, adding up to what is owed), with `TransactionId`, `Title` (the transaction's when empty), `Notes` and `CollectionMethod` (`InstallmentCollectionMethod.Invoice`, the default, or `AutoCharge` to the owner's default saved card). The plan starts at once with no down payment, each payment is a transaction of its own, the original transaction is replaced, and the plan names the transaction's record as its reference. A guest's debt can be split too, but only invoiced; a card schedule needs a signed-up owner with a kept card (kept as `InstallmentPlan.SavedPaymentMethodId`). An invoiced payment is owed from now, due on its date, so the customer can pay early and is reminded before it falls due. Invoicing uses it for invoice payment schedules (`InvoiceScheduleStarter`).
+`IInstallmentPlanService.CreateScheduleAsync(CreateInstallmentScheduleRequest)` splits an outstanding transaction into payments with amounts and due dates of their own (`Payments`, each an `InstallmentScheduleEntry` with `DueUtc` and `Amount`, adding up to what is owed), with `TransactionId`, `Title` (the transaction's when empty), `Notes` and `CollectionMethod` (`InstallmentCollectionMethod.Invoice`, the default, or `AutoCharge` to the payer's default saved payment method on each date, such as the account's for an invoice billed to an account). The plan starts at once with no down payment, each payment is a transaction of its own, the original transaction is replaced, and the plan names the transaction's record as its reference. A guest's debt can be split too, but only invoiced; a card schedule is refused when the payer keeps no payment method that can be charged now. An invoiced payment is owed from now, due on its date, so the customer can pay early and is reminded before it falls due. Invoicing uses it for invoice payment schedules (`InvoiceScheduleStarter`).
 
 ## Lifecycle
 
@@ -118,11 +118,13 @@ Validation: down payment zero or more and below the total; 1 to 120 later paymen
 - On each due date: auto-charge plans charge the card off-session through a new checkout session (`CheckoutPaymentDataKeys.ForOffSessionCharge(plan.PaymentMethod)`); invoice plans make the transaction `Outstanding` (invoice number, pay link reminders).
 - Card payments are now charged by Transactions' shared saved-card charge (the same for invoices, payment plans and booking balances); `InstallmentPlanAutoChargeHandler` (`TransactionEventHandlerBase.AutoChargeDeclinedAsync` and `AutoChargeAbandonedAsync`) records a decline and its retry on the plan and tells the customer, or hands the payment to the customer once no retry is left. A **Charge now** on a payment already due counts as one of its tries.
 - Declines: an unreachable gateway retries an hour later without using a retry; a declined card marks the payment and its transaction `Failed` and schedules the next `RetryDays` try; after the last retry the transaction becomes `Outstanding` with no automatic collection. An early **Charge now** that is declined leaves the payment `Scheduled`.
+- A payment being processed, or a charge the gateway never answered, stays `Scheduled`: nothing new is charged, **Charge now** is refused and the plan can't be canceled. A payment the bank returns is `Failed` and owed again, and a completed plan is `PastDue` again; it isn't charged again on its own.
+- When someone else than the customer owes the payments, requests go to that party's billing contacts.
 - Double-charge protection: succeeded attempts not yet applied are applied through `ITransactionSettlementService` before any new charge; a session still `AwaitingProvider` or `PaymentPending` is completed instead of replaced.
 
 ## Installments at checkout
 
-A checkout with `ReferenceType` `Transaction` offers the `ChooseHowToPay` step (`SubscriptionConstants.InstallmentPlans.CheckoutStepKey`, order 10, `CollectData = true`) when options exist and the transaction can be split (`Outstanding`, nothing paid, authenticated owner, has a currency, not already a plan payment or auto-collected). Options come from `IInstallmentOptionProvider` implementations matched on `Transaction.Source` (the built-in `SiteSettingsInstallmentOptionProvider` reads the settings):
+A checkout with `ReferenceType` `Transaction` offers the `ChooseHowToPay` step (`SubscriptionConstants.InstallmentPlans.CheckoutStepKey`, order 10, `CollectData = true`) when options exist and the transaction can be split (`Outstanding`, nothing paid, authenticated owner who owes it themselves, not an account they ordered for, has a currency, not already a plan payment or auto-collected). Options come from `IInstallmentOptionProvider` implementations matched on `Transaction.Source` (the built-in `SiteSettingsInstallmentOptionProvider` reads the settings):
 
 ```csharp
 using CrestApps.OrchardCore.Subscriptions.Models;
@@ -165,6 +167,6 @@ Only the option id is posted (never `full`, at most 64 characters) and it is mat
 | Symptom | Check |
 | --- | --- |
 | Plan stuck in `Draft` | The first payment was never completed; take it again or cancel. Checkout-created drafts close when their checkout ends |
-| Nothing is charged | Background tasks running, `InstallmentPlanBackgroundTask` enabled under **Tools > Background tasks**, plan history for declines |
+| Nothing is charged | Background tasks running, **Installment plans** and Transactions' **Saved card charges** (Transaction Reminders) enabled under **Tools > Background tasks**, plan history for declines |
 | Reminders without a pay link | Set **Base URL** |
 | Auto-charge plan switched to invoicing | The provider did not keep the card |

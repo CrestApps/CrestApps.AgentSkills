@@ -21,6 +21,7 @@
           },
           "Enabled": {
             "type": "boolean",
+            "default": true,
             "description": "Whether the admin menu is active. Defaults to true."
           },
           "MenuItems": {
@@ -44,6 +45,7 @@
                 },
                 "Enabled": {
                   "type": "boolean",
+                  "default": true,
                   "description": "Whether the node is active. Defaults to true."
                 },
                 "MenuName": {
@@ -107,6 +109,7 @@
                       },
                       "Enabled": {
                         "type": "boolean",
+                        "default": true,
                         "description": "Whether the node is active. Defaults to true."
                       },
                       "MenuName": {
@@ -170,6 +173,7 @@
                             },
                             "Enabled": {
                               "type": "boolean",
+                              "default": true,
                               "description": "Whether the node is active. Defaults to true."
                             },
                             "MenuName": {
@@ -435,6 +439,7 @@
                                   },
                                   "AddContentTypeAsParent": {
                                     "type": "boolean",
+                                    "default": true,
                                     "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                   },
                                   "IconForParentLink": {
@@ -639,6 +644,7 @@
                                   },
                                   "Enabled": {
                                     "type": "boolean",
+                                    "default": true,
                                     "description": "Whether the node is active. Defaults to true."
                                   },
                                   "MenuName": {
@@ -904,6 +910,7 @@
                                         },
                                         "AddContentTypeAsParent": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                         },
                                         "IconForParentLink": {
@@ -1079,6 +1086,7 @@
                                   },
                                   "Enabled": {
                                     "type": "boolean",
+                                    "default": true,
                                     "description": "Whether the node is active. Defaults to true."
                                   },
                                   "MenuName": {
@@ -1344,6 +1352,7 @@
                                         },
                                         "AddContentTypeAsParent": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                         },
                                         "IconForParentLink": {
@@ -1494,6 +1503,7 @@
                             },
                             "AddContentTypeAsParent": {
                               "type": "boolean",
+                              "default": true,
                               "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                             },
                             "IconForParentLink": {
@@ -1531,6 +1541,7 @@
                                   },
                                   "Enabled": {
                                     "type": "boolean",
+                                    "default": true,
                                     "description": "Whether the node is active. Defaults to true."
                                   },
                                   "MenuName": {
@@ -1796,6 +1807,7 @@
                                         },
                                         "AddContentTypeAsParent": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                         },
                                         "IconForParentLink": {
@@ -1967,6 +1979,7 @@
                                   },
                                   "Enabled": {
                                     "type": "boolean",
+                                    "default": true,
                                     "description": "Whether the node is active. Defaults to true."
                                   },
                                   "MenuName": {
@@ -2232,6 +2245,7 @@
                                         },
                                         "AddContentTypeAsParent": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                         },
                                         "IconForParentLink": {
@@ -2446,6 +2460,7 @@
                             },
                             "Enabled": {
                               "type": "boolean",
+                              "default": true,
                               "description": "Whether the node is active. Defaults to true."
                             },
                             "MenuName": {
@@ -2509,6 +2524,7 @@
                                   },
                                   "Enabled": {
                                     "type": "boolean",
+                                    "default": true,
                                     "description": "Whether the node is active. Defaults to true."
                                   },
                                   "MenuName": {
@@ -2774,6 +2790,7 @@
                                         },
                                         "AddContentTypeAsParent": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                         },
                                         "IconForParentLink": {
@@ -2978,6 +2995,7 @@
                                         },
                                         "Enabled": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether the node is active. Defaults to true."
                                         },
                                         "MenuName": {
@@ -3243,6 +3261,7 @@
                                               },
                                               "AddContentTypeAsParent": {
                                                 "type": "boolean",
+                                                "default": true,
                                                 "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                               },
                                               "IconForParentLink": {
@@ -3418,6 +3437,7 @@
                                         },
                                         "Enabled": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether the node is active. Defaults to true."
                                         },
                                         "MenuName": {
@@ -3683,6 +3703,7 @@
                                               },
                                               "AddContentTypeAsParent": {
                                                 "type": "boolean",
+                                                "default": true,
                                                 "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                               },
                                               "IconForParentLink": {
@@ -3833,6 +3854,7 @@
                                   },
                                   "AddContentTypeAsParent": {
                                     "type": "boolean",
+                                    "default": true,
                                     "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                   },
                                   "IconForParentLink": {
@@ -3870,6 +3892,7 @@
                                         },
                                         "Enabled": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether the node is active. Defaults to true."
                                         },
                                         "MenuName": {
@@ -4135,6 +4158,7 @@
                                               },
                                               "AddContentTypeAsParent": {
                                                 "type": "boolean",
+                                                "default": true,
                                                 "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                               },
                                               "IconForParentLink": {
@@ -4306,6 +4330,7 @@
                                         },
                                         "Enabled": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether the node is active. Defaults to true."
                                         },
                                         "MenuName": {
@@ -4571,6 +4596,7 @@
                                               },
                                               "AddContentTypeAsParent": {
                                                 "type": "boolean",
+                                                "default": true,
                                                 "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                               },
                                               "IconForParentLink": {
@@ -4756,6 +4782,7 @@
                             },
                             "Enabled": {
                               "type": "boolean",
+                              "default": true,
                               "description": "Whether the node is active. Defaults to true."
                             },
                             "MenuName": {
@@ -4819,6 +4846,7 @@
                                   },
                                   "Enabled": {
                                     "type": "boolean",
+                                    "default": true,
                                     "description": "Whether the node is active. Defaults to true."
                                   },
                                   "MenuName": {
@@ -5084,6 +5112,7 @@
                                         },
                                         "AddContentTypeAsParent": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                         },
                                         "IconForParentLink": {
@@ -5288,6 +5317,7 @@
                                         },
                                         "Enabled": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether the node is active. Defaults to true."
                                         },
                                         "MenuName": {
@@ -5553,6 +5583,7 @@
                                               },
                                               "AddContentTypeAsParent": {
                                                 "type": "boolean",
+                                                "default": true,
                                                 "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                               },
                                               "IconForParentLink": {
@@ -5728,6 +5759,7 @@
                                         },
                                         "Enabled": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether the node is active. Defaults to true."
                                         },
                                         "MenuName": {
@@ -5993,6 +6025,7 @@
                                               },
                                               "AddContentTypeAsParent": {
                                                 "type": "boolean",
+                                                "default": true,
                                                 "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                               },
                                               "IconForParentLink": {
@@ -6143,6 +6176,7 @@
                                   },
                                   "AddContentTypeAsParent": {
                                     "type": "boolean",
+                                    "default": true,
                                     "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                   },
                                   "IconForParentLink": {
@@ -6180,6 +6214,7 @@
                                         },
                                         "Enabled": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether the node is active. Defaults to true."
                                         },
                                         "MenuName": {
@@ -6445,6 +6480,7 @@
                                               },
                                               "AddContentTypeAsParent": {
                                                 "type": "boolean",
+                                                "default": true,
                                                 "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                               },
                                               "IconForParentLink": {
@@ -6616,6 +6652,7 @@
                                         },
                                         "Enabled": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether the node is active. Defaults to true."
                                         },
                                         "MenuName": {
@@ -6881,6 +6918,7 @@
                                               },
                                               "AddContentTypeAsParent": {
                                                 "type": "boolean",
+                                                "default": true,
                                                 "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                               },
                                               "IconForParentLink": {
@@ -7041,6 +7079,7 @@
                       },
                       "AddContentTypeAsParent": {
                         "type": "boolean",
+                        "default": true,
                         "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                       },
                       "IconForParentLink": {
@@ -7078,6 +7117,7 @@
                             },
                             "Enabled": {
                               "type": "boolean",
+                              "default": true,
                               "description": "Whether the node is active. Defaults to true."
                             },
                             "MenuName": {
@@ -7141,6 +7181,7 @@
                                   },
                                   "Enabled": {
                                     "type": "boolean",
+                                    "default": true,
                                     "description": "Whether the node is active. Defaults to true."
                                   },
                                   "MenuName": {
@@ -7406,6 +7447,7 @@
                                         },
                                         "AddContentTypeAsParent": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                         },
                                         "IconForParentLink": {
@@ -7610,6 +7652,7 @@
                                         },
                                         "Enabled": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether the node is active. Defaults to true."
                                         },
                                         "MenuName": {
@@ -7875,6 +7918,7 @@
                                               },
                                               "AddContentTypeAsParent": {
                                                 "type": "boolean",
+                                                "default": true,
                                                 "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                               },
                                               "IconForParentLink": {
@@ -8050,6 +8094,7 @@
                                         },
                                         "Enabled": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether the node is active. Defaults to true."
                                         },
                                         "MenuName": {
@@ -8315,6 +8360,7 @@
                                               },
                                               "AddContentTypeAsParent": {
                                                 "type": "boolean",
+                                                "default": true,
                                                 "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                               },
                                               "IconForParentLink": {
@@ -8465,6 +8511,7 @@
                                   },
                                   "AddContentTypeAsParent": {
                                     "type": "boolean",
+                                    "default": true,
                                     "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                   },
                                   "IconForParentLink": {
@@ -8502,6 +8549,7 @@
                                         },
                                         "Enabled": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether the node is active. Defaults to true."
                                         },
                                         "MenuName": {
@@ -8767,6 +8815,7 @@
                                               },
                                               "AddContentTypeAsParent": {
                                                 "type": "boolean",
+                                                "default": true,
                                                 "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                               },
                                               "IconForParentLink": {
@@ -8938,6 +8987,7 @@
                                         },
                                         "Enabled": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether the node is active. Defaults to true."
                                         },
                                         "MenuName": {
@@ -9203,6 +9253,7 @@
                                               },
                                               "AddContentTypeAsParent": {
                                                 "type": "boolean",
+                                                "default": true,
                                                 "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                               },
                                               "IconForParentLink": {
@@ -9384,6 +9435,7 @@
                             },
                             "Enabled": {
                               "type": "boolean",
+                              "default": true,
                               "description": "Whether the node is active. Defaults to true."
                             },
                             "MenuName": {
@@ -9447,6 +9499,7 @@
                                   },
                                   "Enabled": {
                                     "type": "boolean",
+                                    "default": true,
                                     "description": "Whether the node is active. Defaults to true."
                                   },
                                   "MenuName": {
@@ -9712,6 +9765,7 @@
                                         },
                                         "AddContentTypeAsParent": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                         },
                                         "IconForParentLink": {
@@ -9916,6 +9970,7 @@
                                         },
                                         "Enabled": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether the node is active. Defaults to true."
                                         },
                                         "MenuName": {
@@ -10181,6 +10236,7 @@
                                               },
                                               "AddContentTypeAsParent": {
                                                 "type": "boolean",
+                                                "default": true,
                                                 "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                               },
                                               "IconForParentLink": {
@@ -10356,6 +10412,7 @@
                                         },
                                         "Enabled": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether the node is active. Defaults to true."
                                         },
                                         "MenuName": {
@@ -10621,6 +10678,7 @@
                                               },
                                               "AddContentTypeAsParent": {
                                                 "type": "boolean",
+                                                "default": true,
                                                 "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                               },
                                               "IconForParentLink": {
@@ -10771,6 +10829,7 @@
                                   },
                                   "AddContentTypeAsParent": {
                                     "type": "boolean",
+                                    "default": true,
                                     "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                   },
                                   "IconForParentLink": {
@@ -10808,6 +10867,7 @@
                                         },
                                         "Enabled": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether the node is active. Defaults to true."
                                         },
                                         "MenuName": {
@@ -11073,6 +11133,7 @@
                                               },
                                               "AddContentTypeAsParent": {
                                                 "type": "boolean",
+                                                "default": true,
                                                 "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                               },
                                               "IconForParentLink": {
@@ -11244,6 +11305,7 @@
                                         },
                                         "Enabled": {
                                           "type": "boolean",
+                                          "default": true,
                                           "description": "Whether the node is active. Defaults to true."
                                         },
                                         "MenuName": {
@@ -11509,6 +11571,7 @@
                                               },
                                               "AddContentTypeAsParent": {
                                                 "type": "boolean",
+                                                "default": true,
                                                 "description": "Whether a parent node is added for the content type, with the list items nested under it. Defaults to true."
                                               },
                                               "IconForParentLink": {

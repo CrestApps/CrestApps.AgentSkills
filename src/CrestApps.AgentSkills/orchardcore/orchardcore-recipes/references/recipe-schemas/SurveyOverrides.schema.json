@@ -14,6 +14,73 @@
           "object"
         ],
         "properties": {
+          "AudienceId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "Context": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A reference written as Kind:Id."
+          },
+          "ExtraMinutes": {
+            "type": "integer"
+          },
+          "ExtraAttempts": {
+            "type": "integer"
+          },
+          "OpensUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "An ISO 8601 date and time in UTC."
+          },
+          "ClosesUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "An ISO 8601 date and time in UTC."
+          },
+          "Reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "CreatedUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "An ISO 8601 date and time in UTC."
+          },
+          "ItemId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "Properties": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          },
           "SurveyName": {
             "type": "string",
             "minLength": 1,

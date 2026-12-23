@@ -86,7 +86,10 @@ Workforce's `WorkforceTimeClock` step still reads its older `PayPeriods` and `Pa
           "ContactPhone": "+1 512 555 0100",
           "Registrations": [
             { "Jurisdiction": "US", "Agency": "Internal Revenue Service", "AccountId": "12-3456789", "DepositFrequency": "Monthly" },
-            { "Jurisdiction": "US-TX", "Agency": "Texas Workforce Commission", "AccountId": "99-999999-9", "DepositFrequency": "Quarterly", "Categories": [ "Unemployment" ], "Rates": [ { "EffectiveFrom": "2026-01-01", "Rate": 2.7 } ] }
+            { "Jurisdiction": "US-TX", "Agency": "Texas Workforce Commission", "AccountId": "99-999999-9", "DepositFrequency": "Quarterly", "Categories": [ "Unemployment" ] }
+          ],
+          "TaxValues": [
+            { "TaxCode": "US-TX-SUI", "Rates": [ { "EffectiveFrom": "2026-01-01", "Rate": 2.7 } ] }
           ],
           "WorkJurisdictions": [ "US", "US-TX" ],
           "Status": "Active"

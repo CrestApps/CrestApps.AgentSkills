@@ -55,11 +55,11 @@ public class WeatherSettingsViewModel
 
 ```csharp
 using Microsoft.AspNetCore.DataProtection;
-using Microsoft.Extensions.Localization;
 using MyModule.ViewModels;
 using OrchardCore.DisplayManagement.Entities;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
+using OrchardCore.Localization;
 using OrchardCore.Secrets;
 using OrchardCore.Settings;
 
@@ -67,19 +67,19 @@ namespace MyModule.Drivers;
 
 public sealed class WeatherSettingsDisplayDriver : SiteDisplayDriver<WeatherSettings>
 {
+    // Names the card. Tab() and Card() don't accept a localized string such as S["..."].
+    private static readonly LocalizationSource s_weatherService =
+        LocalizationSource.Create<WeatherSettingsDisplayDriver>("Weather service");
+
     private readonly IDataProtectionProvider _dataProtectionProvider;
     private readonly IServiceProvider _serviceProvider;
 
-    internal readonly IStringLocalizer S;
-
     public WeatherSettingsDisplayDriver(
         IDataProtectionProvider dataProtectionProvider,
-        IServiceProvider serviceProvider,
-        IStringLocalizer<WeatherSettingsDisplayDriver> stringLocalizer)
+        IServiceProvider serviceProvider)
     {
         _dataProtectionProvider = dataProtectionProvider;
         _serviceProvider = serviceProvider;
-        S = stringLocalizer;
     }
 
     protected override string SettingsGroupId => WeatherConstants.GroupId;
@@ -89,7 +89,7 @@ public sealed class WeatherSettingsDisplayDriver : SiteDisplayDriver<WeatherSett
         {
             model.Endpoint = settings.Endpoint;
             model.ApiKey = SecretInputViewModel.Create(settings.ApiKey, settings.ApiKeySecretName);
-        }).Location(l => l.Zone("Content", "5").Card(S["Weather service"], "10"))
+        }).Location(l => l.Zone("Content", "5").Card(s_weatherService, "10"))
         .OnGroup(SettingsGroupId);
 
     public override async Task<IDisplayResult> UpdateAsync(ISite site, WeatherSettings settings, UpdateEditorContext context)

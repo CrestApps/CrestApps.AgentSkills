@@ -20,7 +20,10 @@
             "description": "The name of the tax type (for example \u0027SalesTax\u0027 or \u0027VAT\u0027). Stored on tax lines."
           },
           "Description": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "An optional description of the tax type."
           }
         },
@@ -29,7 +32,6 @@
         ],
         "additionalProperties": true
       },
-      "minItems": 1,
       "description": "The tax types to create or update."
     }
   },

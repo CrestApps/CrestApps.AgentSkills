@@ -31,6 +31,9 @@ type with `OmnichannelContactPart` is a contact.
   (`AccountCrmTabsDisplayDriver`, 25 rows each).
 - `LeadIndex` (with `IDX_LeadIndex_ContentType_Converted`) and `OpportunityIndex`;
   `ContentType` and `IsConverted` columns on `OmnichannelContactIndex`.
+- With **Invoicing Estimates** on, an opportunity's editor has a **Quotes** card with its estimates and **Create quote**
+  (needs **Manage estimates**). `OpportunityPart` keeps the primary quote's `PrimaryQuoteId`, `OneTimeAmount`,
+  `RecurringAmount` and `QuoteCurrency`. See `orchardcore-invoicing` and `orchardcore-proposals`.
 - Seeded **Lead Status** and **Opportunity Stage** catalogs.
 - `LeadPart` settings: **Converts into** (`TargetContactContentType`) and
   **Opportunity type** (`DefaultOpportunityContentType`). `OpportunityPart`

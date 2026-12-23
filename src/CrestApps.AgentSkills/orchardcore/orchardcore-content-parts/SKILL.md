@@ -53,6 +53,8 @@ Provides a title/display text for a content item. Feature: `OrchardCore.Title`.
 | `RenderTitle` | bool | `true` | Whether to render the title in the content shape. |
 | `Placeholder` | string | `""` | Placeholder for the title editor. |
 
+The editor's label is **Title** unless the part is renamed: the display name given to the part on the content type (or to the part itself) becomes the label, translated with Data Localization in the `Content Types` context. For example, `.WithDisplayName("Headline")` on the `TitlePart` of an article type labels the input **Headline**.
+
 ### TitlePart Migration
 
 ```csharp
@@ -461,7 +463,7 @@ When defining a content type, these options control the content type behavior:
 
 ```csharp
 await _contentDefinitionManager.AlterTypeDefinitionAsync("{{ContentType}}", type => type
-    .DisplayedAs("{{DisplayName}}")
+    .WithDisplayName("{{DisplayName}}")
     .Creatable()        // Can be created from the admin
     .Listable()         // Appears in content listings
     .Draftable()        // Supports draft versions
@@ -481,7 +483,7 @@ Modules that provide custom parts from external sources (community or third-part
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
     <!-- Orchard Core base -->
-    <PackageReference Include="OrchardCore.Application.Cms.Targets" Version="3.*" />
+    <PackageReference Include="OrchardCore.Application.Cms.Targets" Version="4.0.0-*" />
 
     <!-- Third-party modules must be added to the web project -->
     <PackageReference Include="Lombiq.HelpfulExtensions.OrchardCore" Version="1.*" />

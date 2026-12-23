@@ -15,6 +15,7 @@ You are an Orchard Core expert. Generate accurate code, settings, recipes, and i
 
 ### Guidelines
 
+- The credentials of the provider settings can reference an Orchard Core secret by name; see `orchardcore-credentials-and-secrets` for the property names, precedence and recipes.
 - Install `CrestApps.OrchardCore.PhoneNumbers.Verifications` in the web/startup project.
 - Enable a provider feature; the core feature is `EnabledByDependencyOnly` and is turned on by the provider's dependency.
 - The core feature depends on `OrchardCore.Contents`, `CrestApps.OrchardCore.Resources`, and `CrestApps.OrchardCore.PhoneNumbers`.
@@ -95,7 +96,7 @@ Open **Settings > Phone number verifications**:
 
 Each enabled provider feature adds a tab to the same settings screen. Enable the provider on that tab and enter the provider credentials. A provider appears in the default-provider list only when its enable switch is on.
 
-Secrets saved by a provider settings driver must be protected. Do not put API keys in recipes, source code, client-side configuration, or reports.
+Secrets saved by a provider settings driver must be protected. Do not put API keys in recipes, source code, client-side configuration, or reports. With `OrchardCore.Secrets` on, each provider's credential can use a text secret instead: the settings keep only its name (`ApiKeySecretName` for AbstractAPI and Veriphone, `ApiKeySecretSecretName` and `AuthTokenSecretName` for Twilio), which a recipe may set. Choosing a secret needs the **View secrets** permission.
 
 ## Attach the Content Part
 
@@ -248,6 +249,17 @@ provider has tenant settings. It adds the keyed provider and an
 `IPhoneNumberVerificationProviderConfiguration` that determines whether that
 provider is selectable. Keep the provider key and keyed-service registration
 identical.
+
+## AI tools
+
+With `CrestApps.OrchardCore.AI.Agent` on, these tools can be ticked on an AI profile. The rule in the last column is checked before every call, and ticking a tool gives nobody its permission. Destructive, External and Security tools, and those marked "asks", wait for the person to allow the call. See `orchardcore-ai-tools`.
+
+| Tool | What it does | Kind | Who may call it |
+| --- | --- | --- | --- |
+| `listPhoneNumberVerifications` | Lists the phone numbers queued for or checked by verification, with status, provider, attempts, last error and next due date, and the count per status; filter by number, status and sort. | Read | `RunPhoneNumberVerificationsReport` |
+| `retryPhoneNumberVerifications` | Re-queues phone verifications for the given content item ids, or for all failed ones, for the enabled lookup provider. | External | `VerifyPhoneNumbers` |
+
+Retried numbers are checked by the revalidation task at its next run, and each lookup is billed by the provider. Provider keys are never returned.
 
 ## Monitoring
 

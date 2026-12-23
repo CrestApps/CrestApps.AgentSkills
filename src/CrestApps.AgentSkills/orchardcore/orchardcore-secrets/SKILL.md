@@ -159,6 +159,7 @@ Secrets feature:
    `<secret-input asp-for="ApiKey" secret-name="MyService.ApiKey" />`.
    Without the Secrets feature it is a password box; with it, the user picks
    **User-specified value** or **Use a secret** (with **New secret** and a reload button).
+   A referenced secret that was deleted stays selected as *(not found)* with a warning.
 4. Read the clear value with
    `await serviceProvider.GetSecretValueAsync(secretName, protectedValue, protector, logger)`.
    It reads the secret when the feature is enabled, otherwise decrypts the

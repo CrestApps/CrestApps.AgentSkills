@@ -127,27 +127,25 @@ For a provider that is always available, `services.AddTelephonyProvider<TProvide
 
 ```csharp
 using CrestApps.OrchardCore.Telephony;
-using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement.Entities;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
 using OrchardCore.Environment.Options;
+using OrchardCore.Localization;
 using OrchardCore.Settings;
 
 namespace MyCompany.OrchardCore.MyPbx;
 
 public sealed class MyPbxSettingsDisplayDriver : SiteDisplayDriver<MyPbxSettings>
 {
+    private static readonly LocalizationSource _myPbxSource = LocalizationSource.Create<MyPbxSettingsDisplayDriver>("My PBX");
+    private static readonly LocalizationSource _connectionSource = LocalizationSource.Create<MyPbxSettingsDisplayDriver>("Connection");
+
     private readonly IOptionsUpdateNotifier _optionsUpdateNotifier;
 
-    internal readonly IStringLocalizer S;
-
-    public MyPbxSettingsDisplayDriver(
-        IOptionsUpdateNotifier optionsUpdateNotifier,
-        IStringLocalizer<MyPbxSettingsDisplayDriver> stringLocalizer)
+    public MyPbxSettingsDisplayDriver(IOptionsUpdateNotifier optionsUpdateNotifier)
     {
         _optionsUpdateNotifier = optionsUpdateNotifier;
-        S = stringLocalizer;
     }
 
     protected override string SettingsGroupId
@@ -158,7 +156,7 @@ public sealed class MyPbxSettingsDisplayDriver : SiteDisplayDriver<MyPbxSettings
         {
             model.IsEnabled = settings.IsEnabled;
             model.BaseUrl = settings.BaseUrl;
-        }).Location(l => l.Zone("Content", "10").Tab(S["My PBX"]).Card(S["Connection"], "10"))
+        }).Location(l => l.Zone("Content", "10").Tab(_myPbxSource).Card(_connectionSource, "10"))
         .OnGroup(SettingsGroupId);
 
     public override async Task<IDisplayResult> UpdateAsync(ISite site, MyPbxSettings settings, UpdateEditorContext context)

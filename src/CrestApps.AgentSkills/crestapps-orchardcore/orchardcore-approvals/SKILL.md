@@ -188,12 +188,16 @@ The requester may withdraw their own pending request. Anyone else gets "not foun
 
 | Activity | Kind | Notes |
 |---|---|---|
-| Approval Requested, Approval Partly Approved, Approval Stage Approved, Approval Approved, Approval Rejected, Approval Canceled | Events | Optional **Approval type** (`ApprovalType`) filter. Correlation id is the request id. Input `RequestId`, `SubjectKind`, `SubjectId`, `Title`, `PolicyId`, `PolicyTitle`, `Status`, `Change`, `RequesterName`, `ApproverUserNames`, `Decider`, `Note`, `DueUtc`, `Stage`, `Amount`, `Currency`. |
-| Request Approval | Task | `SubjectKind`, `Policy`, `SubjectId`, `AccessScope`, `Title`, `SubjectUrl`, `Amount`, `Currency` (Liquid). Outcomes `Done`, `Failed`; writes `ApprovalRequestId`. |
-| Approve Request, Reject Request | Tasks | Decide as the user the workflow runs for. Outcomes `Done`, `NotAllowed`, `NotFound`. |
-| Get Approval Request | Task | Outcomes `Pending`, `Approved`, `Rejected`, `Canceled`, `NotFound`. |
+| Approval requested, Approval partly approved, Approval stage approved, Approval approved, Approval rejected, Approval canceled | Events | Optional **Approval type** (`ApprovalType`) filter. Correlation id is the request id. Input `RequestId`, `SubjectKind`, `SubjectId`, `Title`, `PolicyId`, `PolicyTitle`, `Status`, `Change`, `RequesterName`, `ApproverUserNames`, `Decider`, `Note`, `DueUtc`, `Stage`, `Amount`, `Currency`. |
+| Request approval | Task | `SubjectKind`, `Policy`, `SubjectId`, `AccessScope`, `Title`, `SubjectUrl`, `Amount`, `Currency` (Liquid). Outcomes `Done`, `Failed`; writes `ApprovalRequestId`. |
+| Approve request, Reject request | Tasks | Decide as the user the workflow runs for. Outcomes `Done`, `NotAllowed`, `NotFound`. |
+| Get approval request | Task | Outcomes `Pending`, `Approved`, `Rejected`, `Canceled`, `NotFound`. |
 
-The recipe **Automation: remind approvers** (`ApprovalsReminder`) adds a disabled workflow (**Remind approvers of pending requests**: Approval Requested Event, a Timer Event on `0 9 * * 1-5`, Get Approval Request Task and Notify User Task). Run it from **Tools > Recipes**, adjust the time in the workflow and enable it. There is no background task of its own.
+The recipe **Automation: remind approvers** (`ApprovalsReminder`) adds a disabled workflow (**Remind approvers of pending requests**: the Approval requested event, a Timer Event on `0 9 * * 1-5`, Get approval request and Notify User Task). Run it from **Tools > Recipes**, adjust the time in the workflow and enable it. There is no background task of its own.
+
+## AI tools
+
+With the AI Agent feature on, `listApprovalRequests`, `getApprovalRequest` and `decideApprovalRequest` work on the requests the user may open. All three declare a policy that needs **Access admin panel** and the user's reach over the type; listing every request also needs **View approval requests**. Deciding asks the user first and records the decision as theirs, under the policy's own rules. Policies are the read-only record kind `approvalPolicy`. See `orchardcore-ai-tools`.
 
 ## Troubleshooting
 

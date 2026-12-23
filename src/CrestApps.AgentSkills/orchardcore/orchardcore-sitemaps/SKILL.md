@@ -26,6 +26,7 @@ You are an Orchard Core expert. Generate sitemap configurations, sitemap index s
 - Enable `OrchardCore.ContentLocalization.Sitemaps` (**Localized Content Item Sitemaps**) for `hreflang` alternates of localized items.
 - Enable `OrchardCore.Sitemaps.RazorPages` (**Sitemaps for Decoupled Razor Pages**) for Razor Page routes.
 - Sitemaps are cached per tenant in `wwwroot/{tenant}/sm-cache` and auto-cleared on publish. `OrchardCore.Sitemaps.Cleanup` adds the **Sitemap Cache Cleaner** background task (every 5 minutes) that removes stale cache files.
+- A sitemap or sitemap index name can't contain `..`, control characters, or any of `/ \ : * ? " < > |`, because it is part of the cache file name. The editor rejects it, and the `Sitemaps` recipe step reports an error and skips that sitemap (`SitemapHelperService.IsValidName`).
 - When both `OrchardCore.Seo` and `OrchardCore.Sitemaps` are enabled, sitemap and sitemap index URLs are added to `robots.txt`.
 - Sitemaps are served through a dynamic controller route (`/{**sitemap}`). In Orchard Core 4.0 dynamic routes no longer break named link generation for `[EndpointName]` API actions.
 - Always seal classes.
@@ -367,7 +368,7 @@ When both `OrchardCore.Seo` and `OrchardCore.Sitemaps` are enabled and no static
 {
   "steps": [
     {
-      "name": "settings",
+      "name": "Settings",
       "SitemapsRobotsSettings": {
         "IncludeSitemaps": true
       }

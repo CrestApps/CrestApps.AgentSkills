@@ -1,0 +1,68 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "const": "ConsentAddressOptOuts",
+      "description": "Recipe step discriminator. Must be \u0027ConsentAddressOptOuts\u0027."
+    },
+    "OptOuts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "description": "An opt-out for one purpose recorded against an address. It is matched by Channel, Address and Purpose.",
+        "properties": {
+          "Channel": {
+            "type": "string",
+            "examples": [
+              "Email",
+              "SMS",
+              "Phone"
+            ],
+            "description": "The channel the person stopped, such as \u0027Email\u0027."
+          },
+          "Address": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The address: an e-mail address, or a phone number in E.164 form. It is stored trimmed, and an e-mail address in lower case."
+          },
+          "Purpose": {
+            "type": "string",
+            "examples": [
+              "Marketing"
+            ],
+            "minLength": 1,
+            "description": "The purpose the person stopped, such as \u0027Marketing\u0027. Opt-outs of every purpose are not kept by this step."
+          },
+          "Source": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What recorded the opt-out, such as \u0027unsubscribe-link\u0027."
+          },
+          "OptedOutUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "When the opt-out was recorded, in UTC. The time of the import when empty."
+          }
+        },
+        "required": [
+          "Channel",
+          "Address",
+          "Purpose"
+        ],
+        "additionalProperties": true
+      },
+      "description": "The opt-outs to add or update."
+    }
+  },
+  "required": [
+    "name",
+    "OptOuts"
+  ],
+  "additionalProperties": true
+}

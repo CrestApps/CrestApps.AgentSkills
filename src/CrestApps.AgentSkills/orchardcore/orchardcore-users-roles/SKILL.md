@@ -143,6 +143,19 @@ public sealed class MyController : Controller
 
 Role-specific user permissions are created from `UsersPermissions`, for example `UsersPermissions.CreateAssignRoleToUsersPermission("Editor")`, `CreateEditUsersInRolePermission`, `CreateDeleteUsersInRolePermission`, `CreateListUsersInRolePermission`, and `CreatePermissionForManageUsersInRole`. They are built from internal `PermissionTemplate`s, so their descriptions ("Edit users in Editor role") are context-free and translated through Data Localization.
 
+#### Delegating the management of some users
+
+Grant role-scoped permissions, without the global ones, to let a role manage only the users of other roles:
+
+| Permission name | Scope |
+|---|---|
+| `ListUsersInRole_{Role}` | The users list only shows the users of the roles granted this way; without any it is empty. |
+| `EditUsersInRole_{Role}`, `DeleteUsersInRole_{Role}`, `AssignRoleToUsers_{Role}` | Edit, delete, or assign the role to users. |
+| `ManageUsersInRole_{Role}` | Checks of `ManageUsers` itself on users of the role. It doesn't imply the permissions above; grant those too. |
+
+- For a user who is in an admin role, only the permissions scoped to that admin role count: a permission on another role of the same user doesn't allow managing an administrator.
+- Deleting an administrator and assigning an admin role always need the global `DeleteUsers` and `AssignRoleToUsers` permissions. No role-scoped permission allows them.
+
 ### Checking Permissions in Liquid
 
 ```liquid
@@ -250,7 +263,7 @@ services.AddScoped<IRegistrationFormEvents, MyRegistrationEvents>();
 ```
 
 - `ILoginFormEvent` includes `Task<IActionResult> ValidatingLoginAsync(IUser user)`.
-- `IRegistrationFormEvents` includes `Task RegisteringAsync(UserRegisteringContext context)`; derive from `RegistrationFormEventsBase` to override only what you need.
+- `IRegistrationFormEvents` includes `Task RegisteringAsync(UserRegisteringContext context)`; derive from `RegistrationFormEventsBase` to override only what you need. When `RegistrationValidationAsync(Action<string, string> reportError)` reports an error, `IUserService.RegisterAsync` returns `null` and no user is created or signed in, so a handler can reject a registration.
 - With `OrchardCore.Workflows`, the **User Loggedout Event** (`UserLoggedOutEvent`) complements **User Loggedin Event**.
 - External-login forms post to `ExternalAuthenticationsController`, not `AccountController`.
 
@@ -311,6 +324,35 @@ See `orchardcore-rate-limits` to tune them.
 }
 ```
 
+#### Cookie names
+
+The cookie names of the Users module come from `OrchardCore:Cookies:Users` (`IOptions<UsersCookieOptions>`):
+
+| Setting | Default name |
+|---|---|
+| `Authentication` | `orchauth_{TenantName}` |
+| `EmailConfirmation` | `orchemail_{TenantName}` |
+| `Passkey` | `orchpasskey_{TenantName}` |
+| `ExternalAuthentication` | `Identity.External` |
+| `TwoFactorUserId` | `Identity.TwoFactorUserId` |
+| `TwoFactorRememberMe` | `Identity.TwoFactorRememberMe` |
+
+```json
+{
+  "OrchardCore": {
+    "Default": {
+      "Cookies": {
+        "Users": {
+          "Authentication": "myapp_auth"
+        }
+      }
+    }
+  }
+}
+```
+
+Set names in the tenant's own section: a name in `OrchardCore:Cookies` applies to every tenant, and tenants sharing a host would overwrite each other's cookie. A configured name is used as is, without placeholders. Renaming `Authentication` signs out every user. The framework's `Antiforgery`, `TempData` and `Consent` names are under `Cookies:Core` (`CoreCookieOptions`).
+
 ### Creating Roles via Recipe
 
 ```json
@@ -360,7 +402,7 @@ await _userService.DisableAsync(user);
 {
   "steps": [
     {
-      "name": "command",
+      "name": "Command",
       "Commands": [
         "createUser /UserName:admin /Password:{{Password}} /Email:admin@example.com /Roles:Administrator"
       ]

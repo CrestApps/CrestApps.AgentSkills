@@ -35,7 +35,9 @@ touched.
 Conditions narrow a rule; an empty list takes every value: `Channels`
 (case-insensitive channel names such as `SMS` or `Email`), `ServiceAddresses`
 (**Business numbers and addresses**), `QueueIds` (the conversation's queue, or
-for a new one its entry point's queue) and `CampaignIds`.
+for a new one its entry point's queue) and `CampaignIds`. When a rule names campaigns and the conversation has
+none, the campaign of the contact's latest campaign activity on any channel is
+used and kept on it.
 
 ## Who Gets It (`CandidateSource`)
 

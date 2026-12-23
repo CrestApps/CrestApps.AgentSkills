@@ -53,7 +53,7 @@ Every label, button, title and message follows the Orchard Core UI text standard
 | Content part editor | `ContentPartDisplayDriver<TPart>.Edit` with `GetEditorShapeType(context)` | `Views/{Part}.Edit.cshtml` |
 | Content field editor | `ContentFieldDisplayDriver<TField>.Edit` with `GetEditorShapeType(context)` | `Views/{Field}.Edit.cshtml` |
 | Field editor variant | The field's **Editor** setting | `Views/{Field}-{Editor}.Edit.cshtml` plus `Views/{Field}-{Editor}.Option.cshtml` (the `<option>` shown in the editor dropdown) |
-| Part settings (per content type) | `ContentTypePartDefinitionDisplayDriver<TPart>` returning `"{Part}Settings_Edit"` at `Content` in a card (`.Card(S["Settings"], "20")`) | `Views/{Part}Settings.Edit.cshtml` |
+| Part settings (per content type) | `ContentTypePartDefinitionDisplayDriver<TPart>` returning `"{Part}Settings_Edit"` at `Content` in a card (`.Card(CommonLocalizationSources.Settings, "20")`) | `Views/{Part}Settings.Edit.cshtml` |
 | Field settings | `ContentPartFieldDefinitionDisplayDriver<TField>` returning `"{Field}Settings_Edit"` at `Content` in a card | `Views/{Field}Settings.Edit.cshtml` |
 | Site settings group | `SiteDisplayDriver<TSettings>` with `.OnGroup(...)` and a card per editor shape | `Views/{Name}Settings.Edit.cshtml` |
 | Workflow activity, deployment step | `ActivityDisplayDriver` / `DeploymentStepDisplayDriver` (`{Name}_Fields_Edit`) | `Views/Items/{Name}.Fields.Edit.cshtml` |
@@ -344,29 +344,25 @@ Shipped field editors localize the display name with `IDataLocalizer` (`D[Model.
 
 Every admin form (site settings, users, roles, content type, part and field settings, workflow activities, deployment steps, a module's own pages) groups its fields in cards, each a logical section with a short sentence case title such as **Server**, **Authentication** and **Sender** in the SMTP settings. Content item editors (parts and fields of a content item) are **not** grouped in cards.
 
-- An editor shape declares its card in its placement location, with a name localized by the driver: `.Location(l => l.Zone("Content", "1").Card(S["Server"], "10"))`. The card name is its title; the second argument orders the cards.
+- An editor shape declares its card in its placement location, named with a `LocalizationSource`: `.Location(l => l.Zone("Content", "1").Card(CommonLocalizationSources.General, "10"))`. Its value identifies the card in every culture, its translation is the title, and the second argument orders the cards. `S["..."]` doesn't compile there: use `CommonLocalizationSources` or declare a source (see "Tab and card names" in `orchardcore-placement`).
 - Shapes placed in the same card share it. To give a form several cards, return one editor shape per card with `Combine(...)` (split shapes such as `Settings_Edit__Site`, `Settings_Edit__TimeZone` and `Settings_Edit__Pagination` for the general settings), each with its own template.
-- A placement file can move a shape to another card: `"place": "Content:5%Server;10"`. Card names written in placement files aren't localized.
-- Combine with a tab: `.Location(l => l.Zone("Content", "1").Tab(S["Providers"], "10").Card(S["Default provider"], "10"))`.
+- A placement file can move a shape to another card: `"place": "Content:5%Server;10"`. Card names written in placement files are translated with Data Localization (**Tabs and Cards** category).
+- Combine with a tab: `.Location(l => l.Zone("Content", "1").Tab(SmsLocalizationSources.Providers, "10").Card(SmsLocalizationSources.DefaultProvider, "10"))`.
 - A content zone renders a card even when all its shapes are in a single card; shapes placed in no card render as they are (the default `Content` group).
 
 ```csharp
-using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement.Entities;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
+using OrchardCore.Localization;
 using OrchardCore.Settings;
 
 public sealed class SmsGatewaySettingsDisplayDriver : SiteDisplayDriver<SmsGatewaySettings>
 {
     public const string GroupId = "sms-gateway";
 
-    internal readonly IStringLocalizer S;
-
-    public SmsGatewaySettingsDisplayDriver(IStringLocalizer<SmsGatewaySettingsDisplayDriver> stringLocalizer)
-    {
-        S = stringLocalizer;
-    }
+    private static readonly LocalizationSource s_serverCard = LocalizationSource.Create<SmsGatewaySettingsDisplayDriver>("Server");
+    private static readonly LocalizationSource s_senderCard = LocalizationSource.Create<SmsGatewaySettingsDisplayDriver>("Sender");
 
     protected override string SettingsGroupId => GroupId;
 
@@ -374,10 +370,10 @@ public sealed class SmsGatewaySettingsDisplayDriver : SiteDisplayDriver<SmsGatew
     {
         return Combine(
             Initialize<SmsGatewaySettingsViewModel>("SmsGatewaySettings_Edit", model => model.Endpoint = settings.Endpoint)
-                .Location(l => l.Zone("Content", "1").Card(S["Server"], "10"))
+                .Location(l => l.Zone("Content", "1").Card(s_serverCard, "10"))
                 .OnGroup(SettingsGroupId),
             Initialize<SmsGatewaySettingsViewModel>("SmsGatewaySettings_Edit__Sender", model => model.SenderNumber = settings.SenderNumber)
-                .Location(l => l.Zone("Content", "2").Card(S["Sender"], "20"))
+                .Location(l => l.Zone("Content", "2").Card(s_senderCard, "20"))
                 .OnGroup(SettingsGroupId));
     }
 
@@ -480,9 +476,10 @@ Since Orchard Core 4.0 the submit buttons of admin edit pages (**Publish**, **Sa
 - Order the buttons from the least to the most important, the same on every page: **Cancel** (or **Back**) first, a `btn-secondary` link with the `cancel` class; then the secondary actions; and the main action (**Save**, **Create**, **Publish**, or its `btn-group` with a **Save and continue** dropdown) last. Keep this order in the markup, not with CSS, so keyboard focus follows the visual order.
 - Use the same styles everywhere: `btn-secondary` for **Cancel** and alternative actions (**Save and configure**, **Create and setup**), `btn-danger` for destructive actions, `btn-primary` for the main action. Only the content item **Publish** button uses `btn-success`, to stand apart from **Save draft**.
 - Mark every action other than the main ones (for example **Delete**, **Preview**, **Publish later**, links to sub-pages) with `action-bar-secondary`. A secondary action can be one button or a whole control group (for example a `btn-group` or an input plus a button).
-- When **Settings → Admin → Appearance → Actions layout** (`AdminSettings.ActionsLayout`) resolves to `Menu`, secondary actions move into one ellipsis menu at the end of the bar, listing destructive actions (`btn-danger`, `btn-outline-danger`) last below a divider; on small screens they always do.
+- When **Settings → Admin → Appearance → Actions layout** (`AdminSettings.ActionsLayout`) resolves to `Menu` or `SplitButton`, secondary actions move into one ellipsis menu at the end of the bar, listing destructive actions (`btn-danger`, `btn-outline-danger`) last below a divider; on small screens they always do.
 - Shape-based editors (parts, fields, settings) never render their own bar: the host page owns it. Site settings get it from the `SiteSettings.SaveButton` shape (optional **Cancel** to `returnUrl`, then **Save**). Content action shapes placed in the content editor's `Actions` zone render inside `Content.Edit`'s `action-bar-bottom`, after its **Cancel** link, so give secondary buttons `action-bar-secondary` and a position that follows the order below.
 - Modal dialog footers (`.modal-footer`, and the dialog opened by TheAdmin's `confirmDialog()`) use the same order: **Cancel** or **Close** first, any secondary action (for example **Reset anchor**) next, the confirming action (**OK**, **Save**, **Delete**) last.
+- `confirmDialog()` renders its title, message and button texts as text, never as HTML: separate lines with `\n`, not `<br>` or `<ul>`.
 
 ```html
 <div class="modal-footer">
@@ -503,6 +500,8 @@ Positions of the built-in content editor action shapes (`Actions` zone of `Conte
 | `Content_UserTaskButton` | workflow user task actions | `Actions:28` |
 | `Content_SaveDraftButton` | **Save draft** | `Actions:30` |
 | `Content_PublishButton` | **Publish** | `Actions:40` |
+
+The user task buttons read **{action} and save** and **{action} and publish**; the action names typed in the workflow are translated with Data Localization (`User Task Actions` category), not PO files.
 
 Before Orchard Core 4.0 final, **Publish** was at `Actions:10`, **Delete** at `Actions:40`, **Preview** at `Actions:after`, **Archive later** at `Actions:10.5`, **Publish later** at `Actions:10` and the user task buttons at `Actions:30`; placement rules that position a custom shape relative to these buttons need new positions (for example `Actions:35` to sit between **Save draft** and **Publish**).
 
@@ -580,7 +579,7 @@ This works only because views follow the rules above: a row that skips `ocat-end
 | `TheAdminThemeOptions`, `TheAdminTheme:StyleSettings` | CSS overrides of the `ocat-*` classes in an admin theme |
 | Hint directly in the row | Hint inside `ocat-end` / `ocat-end-offset` |
 | Buttons in `ocat-wrapper` > `ocat-end-offset`, or a top `card ... position-sticky action-bar` | `<div class="action-bar-bottom">`, secondary actions with `action-bar-secondary` |
-| `<div class="card">`, `<fieldset>`/`<legend>` or `<h5>` section headings in an editor view | One editor shape per section, placed with `.Card(S["..."], "position")` |
+| `<div class="card">`, `<fieldset>`/`<legend>` or `<h5>` section headings in an editor view | One editor shape per section, placed with `.Card(localizationSource, "position")` |
 | Fields written directly in a page view (`Create.cshtml`, `Edit.cshtml`) | `@await DisplayAsync(Model.Editor)` built with `IDisplayManager<TViewModel>`, fields in the templates of the driver's shapes |
 | `<label class="ocat-label">` captioning several controls or a value | `<span id="..._Label" class="ocat-label">` + `role="group"` and `aria-labelledby` (or a plain `<span class="ocat-label">` for a value) |
 

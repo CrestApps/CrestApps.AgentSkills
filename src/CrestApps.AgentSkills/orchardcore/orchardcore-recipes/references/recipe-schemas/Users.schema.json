@@ -37,6 +37,7 @@
           },
           "IsEnabled": {
             "type": "boolean",
+            "default": true,
             "description": "Whether the user account is enabled."
           },
           "NormalizedEmail": {

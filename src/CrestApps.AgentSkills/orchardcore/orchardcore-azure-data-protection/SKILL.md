@@ -60,7 +60,7 @@ Orchard Core uses Data Protection for:
 
 One container, one folder per tenant:
 
-```
+```text
 dataprotection/Sites/{tenant}/DataProtectionKeys.xml
 ```
 

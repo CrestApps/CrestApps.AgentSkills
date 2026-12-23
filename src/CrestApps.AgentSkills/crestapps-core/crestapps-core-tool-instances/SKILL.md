@@ -1,6 +1,6 @@
 ---
 name: crestapps-core-tool-instances
-description: Skill for user-configured AI tool instances in CrestApps.Core 2.0. Covers AddToolInstances with YesSql or EntityCore stores, authoring an IAIToolInstanceSource and registering it with AddSource, AIToolInstance names, descriptions and the tool_instance_ function prefix, attaching instances with AIToolInstanceMetadata, declared parameters with AIToolInstanceParameterCapabilities, AIToolParameterBindingOption, Model, Fixed and Context fills, AIToolParameterBinder, AIToolParameterSchemaBuilder and IAIToolParameterContextResolver, the HTTP API request source with OAuth 2.0 tokens bound to their addresses, documentation search sources with DocumentationSearchOptions, the data source search source with multi-phrase Reciprocal Rank Fusion, and per-instance authorization by subclassing ToolInstanceRegistryProvider. Use it when letting users configure callable tools, exposing several knowledge bases or documentation sites to the model, or gating instances per user.
+description: Skill for user-configured AI tool instances in CrestApps.Core 2.0. Covers AddToolInstances with YesSql or EntityCore stores, authoring an IAIToolInstanceSource and registering it with AddSource, AIToolInstance names, descriptions and the tool_instance_ function prefix, attaching instances with AIToolInstanceMetadata, declared parameters with AIToolInstanceParameterCapabilities, AIToolParameterBindingOption, Model, Fixed and Context fills, AIToolParameterBinder, AIToolParameterSchemaBuilder and IAIToolParameterContextResolver, the HTTP API request source with OAuth 2.0 tokens bound to their addresses, documentation search sources with DocumentationSearchOptions and its UserAgent, the data source search source, who may call an instance with AIToolInstanceAccessMetadata, and what a source requires with AIToolInstanceSourceAccess. Use it when letting users configure callable tools, exposing several knowledge bases or documentation sites to the model, or limiting an instance to some users.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -17,6 +17,8 @@ A developer writes a **source** (`IAIToolInstanceSource`) once; users create man
 - Register a store on the tool-instances builder (`AddYesSqlStores()` or `AddEntityCoreStores()`); the feature does not pick one. YesSql hosts create the table with `schemaBuilder.CreateAIToolInstanceIndexSchemaAsync(yesSqlStoreOptions)`.
 - An instance's `Name` is its stable lookup key and is fixed after creation. Its function name is `instance.GetFunctionName()`: `tool_instance_` plus a provider-safe version of the name, capped at 64 characters, with a deterministic hash when normalization is lossy, so it never collides with an `AddCoreAITool` name.
 - Write a specific `Description`; it is the model's main signal for choosing between instances.
+- Every instance needs an access rule that lets its callers in. One saved without a rule needs the application's default permission, which nobody holds until `AIToolPermissionOptions.DefaultPolicyName` is set (see [Who May Call an Instance](#who-may-call-an-instance)).
+- Declare `entry.Access` on your source, or its instances are `Write` and can't be opened to anyone.
 - Protect secrets in settings with ASP.NET Core Data Protection and never expose them as model arguments. Use `Fixed` or `Context` parameter fills for values the model must not choose.
 
 ## Registration
@@ -35,10 +37,15 @@ builder.Services.AddCrestAppsCore(crestApps => crestApps
                 entry.DisplayName = new LocalizedString("order-status", "Order status");
                 entry.Description = new LocalizedString("order-status", "Looks up orders in a configured order system.");
                 entry.Category = new LocalizedString("Integrations", "Integrations");
+                entry.Access = new AIToolInstanceSourceAccess
+                {
+                    MinimumKind = AIToolKind.Read,
+                    AllowsAnyone = true,
+                };
             }))));
 ```
 
-`AddSource<TSource>(name, configure)` registers a keyed scoped `IAIToolInstanceSource` under `name` (the value stored in each instance's `Source`) and records `AIToolInstanceSourceEntry` metadata (`DisplayName`, `Description`, `Category`, `Parameters`). An empty display name defaults to the source name.
+`AddSource<TSource>(name, configure)` registers a keyed scoped `IAIToolInstanceSource` under `name` (the value stored in each instance's `Source`) and records `AIToolInstanceSourceEntry` metadata (`DisplayName`, `Description`, `Category`, `Parameters`, `Access`). An empty display name defaults to the source name.
 
 ## Implement a Source
 
@@ -126,6 +133,8 @@ Register an `IAIToolParameterContextResolver` (`SupportedKeys` plus `TryResolve(
 
 ## Built-in Sources
 
+`AddHttpApiRequestSource()` instances are `External` (`Destructive` for `DELETE`), so each call needs an approval and they do not run where nobody can be asked; pass `entry => entry.Access.AllowsAnyone = true` to let instances be opened to anyone. The search sources are `Read` and may be opened to anyone.
+
 | Registration | Source name | What an instance does |
 |---|---|---|
 | `AddHttpApiRequestSource()` | `http-api-request` | Calls one HTTP API with stored auth (`None`, `ApiKey`, `Bearer`, `Basic`, `OAuth2` with cached tokens), headers, `PathTemplate` and parameter bindings `Query:<key>`, `Path`, `Body:<dotted.path>`, `Header:<name>` (model fills refused for headers) |
@@ -141,58 +150,49 @@ With `AuthenticationType = OAuth2`, the tool caches its tokens on the instance a
 
 - A cached state is used only when its `BaseUrl` and `TokenEndpoint` match the instance's current settings, so an access token never goes to another host and a refresh token is never posted to another endpoint. A state saved by an older version has no addresses and is ignored once (a new token is requested).
 - A new token is requested with `refresh_token`, else `password` when `Username` is set, else `client_credentials`. When every token request fails, the call goes out without a token; an expired cached token is never sent.
-- Before saving, the tool re-reads the stored instance and saves nothing when it was deleted or a token-relevant setting (`AuthenticationType`, `BaseUrl`, `TokenEndpoint`, `ClientId`, `ClientSecret`, `Username`, `Password`, `Scope`) changed during the call; otherwise the state is written onto the stored copy, keeping concurrent edits.
+- Before saving, the tool re-reads the stored instance and saves nothing when it was deleted or a token-relevant setting (`AuthenticationType`, `BaseUrl`, `TokenEndpoint`, `ClientId`, `ClientSecret`, `Username`, `Password`, `Scope`) changed during the call (or a secret an `ICredentialReader` supplies did); otherwise the state is written onto the stored copy, keeping concurrent edits.
+- Secrets are read through `ICredentialReader` (see `crestapps-core-foundations`), as the Algolia source's API key is. When a user picks another secret that leaves the settings unchanged, drop the cached token with `instance.Remove<HttpApiRequestTokenState>()`.
 - Response bodies are read through `BoundedHttpContent` and cut to 16,000 characters, so the tool never buffers more than it returns.
 
-`AddDocumentationSearchSources()` adds all four documentation sources. `DocumentationSearchOptions` sets `MaxResultsPerSite` (5), `MaxPagesPerSite` (200), `MaxConcurrentRequests` (4), `CacheDuration` (1 hour) and `FirstSearchWaitBudget` (8 seconds): the first search on an unindexed site builds the corpus in the background and answers "still indexing" after the budget instead of blocking. Empty crawls are cached for only 5 minutes, and empty results tell the model rewording will not help.
+`AddDocumentationSearchSources()` adds all four documentation sources. `DocumentationSearchOptions` sets `MaxResultsPerSite` (5), `MaxPagesPerSite` (200), `MaxConcurrentRequests` (4), `CacheDuration` (1 hour) and `FirstSearchWaitBudget` (8 seconds): the first search on an unindexed site builds the corpus in the background and answers "still indexing" after the budget instead of blocking. Empty crawls are cached for only 5 minutes, and empty results tell the model rewording will not help. Its `UserAgent` (default `CrestApps-DocumentationBot/1.0`) is sent with every download; set your own, because firewalls refuse requests without a recognizable one:
+
+```csharp
+builder.Services.Configure<DocumentationSearchOptions>(options =>
+{
+    options.UserAgent = "MySite-DocsSearch/1.0 (+https://example.com)";
+});
+```
 
 `DataSourceSearchToolSettings` holds `DataSourceId`, `RetrievalMode` (`DataSourceRetrievalMode.Chunk` or `Hierarchical`), `TopNDocuments`, `Strictness` and an OData `Filter`. Queries use the embedding deployment the index was built with. One call may carry up to three phrases; they are embedded in one batch, searched in parallel and merged with Reciprocal Rank Fusion under shared `[doc:N]` citations. `Hierarchical` returns whole source documents and degrades to chunks when they cannot be read.
 
-## Gate Instances Per User
-
-`ToolInstanceRegistryProvider` is public. Subclass it and override `ShouldIncludeInstanceAsync`:
+## Who May Call an Instance
 
 ```csharp
-using CrestApps.Core.AI.Models;
-using CrestApps.Core.AI.Tooling;
-using CrestApps.Core.Security;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.Extensions.Logging;
-
-public sealed class PermissionAwareToolInstanceRegistryProvider : ToolInstanceRegistryProvider
+instance.Put(new AIToolInstanceAccessMetadata
 {
-    private readonly IAuthorizationService _authorizationService;
-    private readonly IUserAccessor _userAccessor;
-
-    public PermissionAwareToolInstanceRegistryProvider(
-        IServiceProvider serviceProvider,
-        ILogger<ToolInstanceRegistryProvider> logger,
-        IAuthorizationService authorizationService,
-        IUserAccessor userAccessor)
-        : base(serviceProvider, logger)
-    {
-        _authorizationService = authorizationService;
-        _userAccessor = userAccessor;
-    }
-
-    protected override async ValueTask<bool> ShouldIncludeInstanceAsync(
-        AIToolInstance instance,
-        AICompletionContext context,
-        CancellationToken cancellationToken)
-    {
-        var user = _userAccessor.User;
-
-        if (user is null)
-        {
-            return true;
-        }
-
-        var result = await _authorizationService.AuthorizeAsync(user, instance, "UseToolInstance");
-
-        return result.Succeeded;
-    }
-}
+    Callers = AIToolCallers.Permissions,
+    Permissions = ["ManageOrders"],
+    Kind = AIToolKind.Write,
+    RequiresApproval = true,
+});
 ```
+
+| Field | Values | Default |
+|---|---|---|
+| `Callers` | `Default`, `Anyone`, `SignedInUsers`, `Permissions` | `Default`: the application's default permission |
+| `Permissions` | Permission names, any of which is enough | none |
+| `Kind` | Raised to the source's minimum, never lowered | the source's minimum |
+| `RequiresApproval` | Adds an approval before every call, which no profile policy lifts | from the kind |
+
+- The access gate reads these on every path, so a caller who may not use an instance never sees it. A call is checked against the instance's current rule and settings, also in a long voice session.
+- Saving refuses `Anyone` where the source or the kind (`Destructive`, `Security`) does not allow it, and `Permissions` without a name.
+- `AIOptions.GetEffectiveAccess(instance)` returns the values that apply, and `CreateToolInstanceSubject(instance)` the gate's subject.
+- A source declares its rules in `AIToolInstanceSourceEntry.Access` (`MinimumKind`, `MinimumKindResolver` per instance, `AllowsAnyone`).
+- The MCP server and WebMCP expose an instance only when their settings do, it needs no approval, and the gate offers it to the client.
+
+Permission names and the default permission are resolved by `IAIToolPermissionResolver`; see `crestapps-core-tool-access`.
+
+For a condition a rule can't express, subclass the public `ToolInstanceRegistryProvider`, override `ShouldIncludeInstanceAsync(instance, context, cancellationToken)`, and register it with `useDefaultRegistry: false`:
 
 ```csharp
 ai.AddToolInstances(toolInstances => toolInstances
@@ -200,13 +200,15 @@ ai.AddToolInstances(toolInstances => toolInstances
     .AddHttpApiRequestSource(),
     useDefaultRegistry: false);
 
-builder.Services.AddScoped<IToolRegistryProvider, PermissionAwareToolInstanceRegistryProvider>();
+builder.Services.AddScoped<IToolRegistryProvider, BusinessHoursToolInstanceRegistryProvider>();
 ```
 
-Keep `useDefaultRegistry: true` only when a custom provider is additive. The provider skips unknown sources with a warning and catches exceptions from `CreateTool`.
+The override only narrows what is offered; the gate still checks the rule. The provider skips unknown sources with a warning and catches exceptions from `CreateTool`.
 
 ## Upgrading Within 2.0 Previews
 
+- **Existing instances need a rule or a default permission.** HTTP API request instances now need an approval, and instances of a source without `Access` are `Write`.
+- `ToolInstanceRegistryProvider` entries carry an `AccessSubject`; a custom provider sets one too, or its entries are dropped.
 - HTTP API OAuth 2.0 tokens are bound to the base URL and token endpoint they came from; every OAuth 2.0 instance requests a fresh token once after the upgrade.
 - The documentation sitemap and search index sources read through size limits (`DocumentationToolConstants.MaxPageBytes`, `MaxSearchIndexBytes`); oversized pages are skipped.
 

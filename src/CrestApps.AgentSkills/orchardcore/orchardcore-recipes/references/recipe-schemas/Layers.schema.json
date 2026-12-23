@@ -3,8 +3,11 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "Layers",
-      "description": "Recipe step discriminator. Must be \u0027Layers\u0027."
+      "enum": [
+        "Layers",
+        "layers"
+      ],
+      "description": "Recipe step discriminator. Use \u0027Layers\u0027; Orchard Core ignores its case."
     },
     "Layers": {
       "type": "array",
@@ -338,7 +341,8 @@
                                       },
                                       "Value": {
                                         "type": "boolean",
-                                        "description": "Whether the condition evaluates to true or false. Defaults to true."
+                                        "description": "Whether the condition evaluates to true or false. Defaults to true.",
+                                        "default": true
                                       }
                                     }
                                   }
@@ -857,7 +861,8 @@
                                       },
                                       "Value": {
                                         "type": "boolean",
-                                        "description": "When true, matches the homepage. When false, matches any page that is not the homepage. Defaults to true."
+                                        "description": "When true, matches the homepage. When false, matches any page that is not the homepage. Defaults to true.",
+                                        "default": true
                                       }
                                     }
                                   }
@@ -1671,7 +1676,8 @@
                                       },
                                       "Value": {
                                         "type": "boolean",
-                                        "description": "Whether the condition evaluates to true or false. Defaults to true."
+                                        "description": "Whether the condition evaluates to true or false. Defaults to true.",
+                                        "default": true
                                       }
                                     }
                                   }
@@ -2190,7 +2196,8 @@
                                       },
                                       "Value": {
                                         "type": "boolean",
-                                        "description": "When true, matches the homepage. When false, matches any page that is not the homepage. Defaults to true."
+                                        "description": "When true, matches the homepage. When false, matches any page that is not the homepage. Defaults to true.",
+                                        "default": true
                                       }
                                     }
                                   }
@@ -2778,7 +2785,8 @@
                           },
                           "Value": {
                             "type": "boolean",
-                            "description": "Whether the condition evaluates to true or false. Defaults to true."
+                            "description": "Whether the condition evaluates to true or false. Defaults to true.",
+                            "default": true
                           }
                         }
                       }
@@ -3297,7 +3305,8 @@
                           },
                           "Value": {
                             "type": "boolean",
-                            "description": "When true, matches the homepage. When false, matches any page that is not the homepage. Defaults to true."
+                            "description": "When true, matches the homepage. When false, matches any page that is not the homepage. Defaults to true.",
+                            "default": true
                           }
                         }
                       }

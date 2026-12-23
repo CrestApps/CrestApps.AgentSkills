@@ -204,10 +204,10 @@ public sealed class AdminController : Controller
 ### ViewModels/YourViewModel.cs and Drivers/YourViewModelDisplayDriver.cs
 ```csharp
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
+using OrchardCore.Localization;
 
 public class YourViewModel
 {
@@ -219,16 +219,9 @@ public class YourViewModel
 
 public sealed class YourViewModelDisplayDriver : DisplayDriver<YourViewModel>
 {
-    internal readonly IStringLocalizer S;
-
-    public YourViewModelDisplayDriver(IStringLocalizer<YourViewModelDisplayDriver> stringLocalizer)
-    {
-        S = stringLocalizer;
-    }
-
     public override IDisplayResult Edit(YourViewModel model, BuildEditorContext context)
         => Initialize<YourViewModel>("YourItemGeneral_Edit", m => m.Name = model.Name)
-            .Location(l => l.Zone("Content", "1").Card(S["General"], "10"));
+            .Location(l => l.Zone("Content", "1").Card(CommonLocalizationSources.General, "10"));
 
     public override async Task<IDisplayResult> UpdateAsync(YourViewModel model, UpdateEditorContext context)
     {

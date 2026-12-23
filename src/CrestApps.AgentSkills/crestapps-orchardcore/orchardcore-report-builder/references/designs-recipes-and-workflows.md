@@ -284,7 +284,7 @@ Clicking an agent in the table filters the trend chart, which reads another quer
 {
   "steps": [
     {
-      "name": "DeploymentPlans",
+      "name": "deployment",
       "Plans": [
         {
           "Name": "Reports",

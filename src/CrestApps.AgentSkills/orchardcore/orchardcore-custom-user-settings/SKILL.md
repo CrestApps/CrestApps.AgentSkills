@@ -65,7 +65,7 @@ public sealed class Migrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("UserProfile", type => type
-            .DisplayedAs("User Profile")
+            .WithDisplayName("User Profile")
             .Stereotype("CustomUserSettings")
             .WithPart("UserProfile", part => part
                 .WithPosition("0")
@@ -293,6 +293,8 @@ By default, each custom user settings section is placed in its own tab in the us
 
 The `differentiator` format is `CustomUserSettings-{ContentTypeName}`.
 
+With `OrchardCore.DataLocalization` enabled, the captions of these tabs are translated in the `Tabs and Cards` category.
+
 ### Placement Examples
 
 #### Move section to main content area (no tab)
@@ -355,12 +357,7 @@ public sealed class UserProfile
 ```csharp
 public sealed class UserProfileDisplayDriver : SectionDisplayDriver<User, UserProfile>
 {
-    internal readonly IStringLocalizer S;
-
-    public UserProfileDisplayDriver(IStringLocalizer<UserProfileDisplayDriver> stringLocalizer)
-    {
-        S = stringLocalizer;
-    }
+    private static readonly LocalizationSource s_profileCard = LocalizationSource.Create<UserProfileDisplayDriver>("Profile");
 
     public override IDisplayResult Edit(User model, UserProfile section, BuildEditorContext context)
     {
@@ -368,7 +365,7 @@ public sealed class UserProfileDisplayDriver : SectionDisplayDriver<User, UserPr
         {
             viewModel.DisplayName = section.DisplayName;
             viewModel.Location = section.Location;
-        }, section).Location(l => l.Zone("Content", "5").Card(S["Profile"], "50"));
+        }, section).Location(l => l.Zone("Content", "5").Card(s_profileCard, "50"));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(User model, UserProfile section, UpdateEditorContext context)

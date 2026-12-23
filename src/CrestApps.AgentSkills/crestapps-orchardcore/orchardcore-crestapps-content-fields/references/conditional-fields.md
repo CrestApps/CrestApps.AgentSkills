@@ -32,15 +32,17 @@ The rule is a field setting, so it travels with `ContentDefinition`. With `Crest
           "Name": "Ticket",
           "ContentPartFieldDefinitionRecords": [
             {
+              "FieldName": "BooleanField",
               "Name": "Outage",
-              "DisplayName": "Is this an outage?",
-              "ContentFieldDefinition": { "Name": "BooleanField" }
+              "Settings": {
+                "ContentPartFieldSettings": { "DisplayName": "Is this an outage?" }
+              }
             },
             {
+              "FieldName": "TextField",
               "Name": "AffectedUsers",
-              "DisplayName": "Who else is affected?",
-              "ContentFieldDefinition": { "Name": "TextField" },
               "Settings": {
+                "ContentPartFieldSettings": { "DisplayName": "Who else is affected?" },
                 "ConditionalFieldSettings": {
                   "ShowWhen": {
                     "Match": "All",

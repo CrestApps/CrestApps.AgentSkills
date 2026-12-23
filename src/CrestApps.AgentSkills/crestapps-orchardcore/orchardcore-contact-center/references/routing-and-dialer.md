@@ -18,7 +18,7 @@
 - An agent whose accepted leg is refused (SIP 480) is released through `IActivityReservationService.ReleaseUnreachableAgentAsync`; the queue's unanswered-offer action applies to the caller and the agent goes `Away` with *Phone unreachable* (`AgentReleaseReasons.Unreachable`).
 - A ringing offer whose pre-dialed leg is refused as unavailable (SIP 480 or 404) with no other credential to ring is reported through `IAgentPreDialCoordinator.OnAgentPhoneUnreachableAsync` and released at once by `IActivityReservationService.ReleaseUnreachableOfferAsync`, as an offer that rang out, with the agent set `Away` (*Phone unreachable*). A busy or declining phone (486, 603), a direct line and a campaign offer still ring out.
 - A disposition recorded on an earlier activity while the agent is on another call, or wrapping up a later one, ends only that activity's wrap-up; the agent's presence is left alone and no queued work is offered to them.
-- The agent bar's state carries `phoneOpen` from `IAgentPhoneStatusProvider` (Telnyx answers from its credentials; `null` when no provider can tell), and warns a signed-in agent with no open phone.
+- The agent bar's state carries `phoneOpen` from `IAgentPhoneStatusProvider` (Telnyx answers from its credentials; `null` when no provider can tell), and warns a signed-in agent with no open phone. Routing reads the same answer (`IAgentPhoneStatusService`): while a provider says no phone is open, queues, campaigns, direct calls and transfers pass the agent over, a warning naming the agent is logged at most every five minutes, and the **Agent availability and wait time** report says *No phone open*. When no provider can tell, agents are routed as usual.
 - Background tasks recover orphaned state each minute: session cleanup (`AgentSessionCleanupBackgroundTask`), wrap-up deadline and orphaned `Busy` (`OrphanedBusyGracePeriod`) recovery (`AgentAvailabilityRecoveryBackgroundTask`).
 - Reason codes (`AgentStateReasonCode`: `Name`, `AppliesTo`, `SortOrder`, `Enabled`) replace the built-in not-ready list in the presence menu. A code that applies to `Break` submits a break request.
 - With **Agent Entitlements** disabled, entitlements are permissive and sign-in grants the chosen queues onto the profile. With it enabled, only granted queues and campaigns are offered, and revoking one prunes live membership immediately.
@@ -114,6 +114,7 @@ await _activityWriter.ScheduleUpdateAsync(activityItemId, activity =>
 | `MaxAttempts`, `RetryDelayMinutes` | Fallback limits; a subject flow **Try Again** with its own maximum takes precedence |
 | `RingTimeoutSeconds` | Default 30, clamped 15 to 120 for automated modes |
 | `AnsweringMachineDetection` | `Disabled`, `Standard`, `Premium` |
+| `AnsweringMachineDetectionSeconds` | **Longest screening time**, 2 to 30, default 4. The person who answers hears silence until the provider decides; when time is up and it is unsure, the agent is connected. Shorter means less silence and more voicemail greetings reaching agents |
 | `CallerId`, `AlwaysUseCallerId` | Caller ID fallback, or forced |
 | `DefaultRegionCode` | Region for national-format destinations (E.164 canonicalization) |
 | `RespectDoNotCall`, `EnforceCallingWindow`, `CallingCalendarId` | Compliance gates; `CallingCalendarId` and its per-region overrides are Business Hours schedule ids |

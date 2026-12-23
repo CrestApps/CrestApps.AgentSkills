@@ -223,11 +223,15 @@ public sealed class EmailProviderInfo
 
 ## Custom Email Providers
 
-Implement `IEmailProvider` (`DisplayName` plus `SendAsync`). Register a provider
+Implement `IEmailProvider` (`SendAsync`) and `IEmailProviderDescriptor`, whose
+static `DisplayName` is a `LocalizationSource` translated when the providers are
+listed: `public static LocalizationSource DisplayName { get; } =
+LocalizationSource.Create<MyProvider>("My provider");`. Register a provider
 without settings with `services.AddEmailProvider<T>("TechnicalName")`. For a
 provider whose availability depends on settings, implement
 `IConfigureOptions<EmailProviderOptions>` and register it with
-`services.AddEmailProviderOptionsConfiguration<T>()`. Read provider settings
+`services.AddEmailProviderOptionsConfiguration<T>()`; build its entry with
+`EmailProviderTypeOptions.Create<TProvider>()`. Read provider settings
 through `IOptionsMonitor<TOptions>`, register
 `services.AddSignalOptionsChangeTokenSource<TOptions>()`, and request a refresh
 from the settings display driver after a successful save:
@@ -327,6 +331,11 @@ or `Html`. Keep provider configuration outside the workflow definition.
   `IOptionsMonitor<TOptions>`; `AzureEmailProviderBase` →
   `AzureEmailProviderBase<TOptions>` taking `IOptionsMonitor<TOptions>`
   instead of `Func<AzureEmailOptions>`.
+- `IEmailProvider.DisplayName` (`LocalizedString`) → the static
+  `LocalizationSource DisplayName` of `IEmailProviderDescriptor`, which
+  `AddEmailProvider<T>()` requires. `new EmailProviderTypeOptions(type)` →
+  `EmailProviderTypeOptions.Create<TProvider>()`.
+- The email providers no longer log the recipients of the messages they send.
 - `OrchardCore.Email.Permissions.ManageEmailSettings` was removed; use
   `OrchardCore.Email.EmailPermissions.ManageEmailSettings`.
 - The `OrchardCore.Email` feature now depends on `OrchardCore.Settings`, so
@@ -340,3 +349,5 @@ or `Html`. Keep provider configuration outside the workflow definition.
 Official Orchard Core videos shown on the documentation page:
 
 - [Workflows: Send an Email When Content Is Published](https://www.youtube.com/watch?v=1VGSI2vwPqg)
+- [Email: Configure SMTP and Send a Test Email](https://www.youtube.com/watch?v=OquGRm3GiMA)
+- [Send Email, SMS and Notifications From Your Module](https://www.youtube.com/watch?v=WFYZg9GzPcE)

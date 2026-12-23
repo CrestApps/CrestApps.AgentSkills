@@ -1,0 +1,177 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "const": "AchOriginatorProfiles",
+      "description": "Recipe step discriminator. Must be \u0027AchOriginatorProfiles\u0027."
+    },
+    "Originators": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ItemId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The originator\u0027s 26-character id; omit it to match by name or create one."
+          },
+          "Name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The originator\u0027s name."
+          },
+          "IsEnabled": {
+            "type": "boolean",
+            "description": "Whether files are sent with it. One originator per bank account can be on."
+          },
+          "BankAccountId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The id of the business\u0027s own checking or savings account the files are sent from."
+          },
+          "CompanyName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name on the payee\u0027s bank statement, 16 characters at most."
+          },
+          "CompanyIdentification": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The company identification the bank gave, 10 characters at most."
+          },
+          "CompanyEntryDescription": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the entries are, such as PAYROLL, 10 characters at most."
+          },
+          "CompanyDiscretionaryData": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Text for the business\u0027s or the bank\u0027s own use, 20 characters at most."
+          },
+          "ImmediateOrigin": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The origin the bank gave, 10 characters at most."
+          },
+          "ImmediateOriginName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The origin\u0027s name, 23 characters at most."
+          },
+          "ImmediateDestination": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The routing number of the bank that receives the file; empty for the account\u0027s own bank."
+          },
+          "ImmediateDestinationName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the bank that receives the file, 23 characters at most."
+          },
+          "OriginatingRoutingNumber": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The routing number of the bank that sends the entries (ODFI), when it is not the account\u0027s own bank."
+          },
+          "IncludeOffset": {
+            "type": "boolean",
+            "description": "Whether each batch ends with an entry on the account for its total."
+          },
+          "AllowSameDay": {
+            "type": "boolean",
+            "description": "Whether entries may settle the day they are sent. Off unless the bank agreed to it."
+          },
+          "TransportName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The way files are sent; empty by hand."
+          },
+          "MaxFileCredits": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "The most one file may send out; empty for no limit."
+          },
+          "MaxDayCredits": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "The most a day\u0027s files may send out; empty for no limit."
+          },
+          "MaxFileDebits": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "The most one file may collect; empty for no limit."
+          },
+          "MaxDayDebits": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "The most a day\u0027s files may collect; empty for no limit."
+          },
+          "UnauthorizedReturnRateLimit": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "The unauthorized return rate that raises an alert, in percent."
+          },
+          "AdministrativeReturnRateLimit": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "The administrative return rate that raises an alert, in percent."
+          },
+          "OverallReturnRateLimit": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "The overall return rate that raises an alert, in percent."
+          }
+        },
+        "required": [
+          "Name"
+        ],
+        "additionalProperties": true
+      },
+      "description": "The ACH originators to create, or update by id or name. Import their bank accounts first."
+    }
+  },
+  "required": [
+    "name",
+    "Originators"
+  ],
+  "additionalProperties": true
+}

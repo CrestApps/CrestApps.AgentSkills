@@ -1,6 +1,6 @@
 ---
 name: orchardcore-localization-source
-description: Skill for deferred localization with LocalizationSource in Orchard Core 4.0. Covers Create(value, type), Create of T, translator notes, the IStringLocalizerFactory and IHtmlLocalizerFactory Localize and Plural extensions with Arg names, why deferred sources exist, CommonLocalizationSources and per-module LocalizationSources classes, the OCLOC101 to OCLOC104 analyzers, PO entries with msgctxt, the APIs that use it (Permission Description, PermissionTemplate, DeploymentStep Category and Title, data pipeline descriptors), the Data Localization interaction, and migrating 3.x code. Use this skill when requests mention LocalizationSource, deferring localization, localizing static labels, translating permission descriptions or deployment step titles, or upgrading such code to Orchard Core 4. Strong matches include OrchardCore.Localization, LocalizationSource, CommonLocalizationSources, StringLocalizerFactoryExtensions, SkipLocalizationExtraction, OCLOC101, Permission.Description, and DeploymentStep.Title.
+description: Skill for deferred localization with LocalizationSource in Orchard Core 4.0. Covers Create(value, type), Create of T, translator notes, the IStringLocalizerFactory and IHtmlLocalizerFactory Localize and Plural extensions with Arg names, CommonLocalizationSources and per-module LocalizationSources classes, the OCLOC101 to OCLOC104 analyzers, PO entries with msgctxt, the APIs that use it (permissions, static metadata of deployment steps, email providers, rewrite rule sources, rate limiter sources and background tasks, tab and card names), the Data Localization interaction, and migrating 3.x code. Use this skill when requests mention LocalizationSource, localizing static labels, translating permission descriptions or deployment step titles, or upgrading such code to Orchard Core 4. Strong matches include OrchardCore.Localization, LocalizationSource, CommonLocalizationSources, SkipLocalizationExtraction, OCLOC101, Permission.Description, IDeploymentStepDescriptor, and IEmailProviderDescriptor.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -120,15 +120,25 @@ The singular `Value` is the `msgid`; the `plural` argument is the `msgid_plural`
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizerFactory StringLocalizerFactory
 
-<span class="badge text-bg-secondary">@StringLocalizerFactory.Localize(Model.Step.Category)</span>
-<strong>@(StringLocalizerFactory.Localize(Model.Step.Title)?.Value ?? Model.Step.Name)</strong>
+<span class="badge text-bg-secondary">@StringLocalizerFactory.Localize(Model.Factory.Category)</span>
+<strong>@(StringLocalizerFactory.Localize(Model.Factory.Title)?.Value ?? Model.Factory.Name)</strong>
+```
+
+Views inheriting Orchard Core's Razor page also have a `Localize(source, arguments)` helper, which keeps trusted markup like `T`:
+
+```cshtml
+@using OrchardCore.Localization
+
+<button type="submit" class="btn btn-primary">@Localize(CommonLocalizationSources.Save)</button>
 ```
 
 ### Sharing Sources
 
 A source is immutable and culture-independent, so declare it once and reuse it wherever the text has the same meaning; it is then translated with a single PO entry.
 
-- `CommonLocalizationSources` (`OrchardCore.Abstractions`, namespace `OrchardCore.Localization`) declares text shared by several modules or general to all of them: `Configuration`, `Content`, `ContentManagement`, `Development`, `Infrastructure`, `Search`, `Security`, `Settings`. Its PO context is `OrchardCore.Localization.CommonLocalizationSources`.
+- `CommonLocalizationSources` (`OrchardCore.Abstractions`, namespace `OrchardCore.Localization`) declares categories (`Configuration`, `Content`, `ContentManagement`, `Development`, `Infrastructure`, `Search`, `Security`, `Seo`, `Settings`), editor headings (`General`, `Name`, `Status`, `Actions`), commands (`Save`, `SaveAndContinue`, `Cancel`, `Edit`, `Delete`, `Remove`, `Ok`, `Yes`, `No`) and labels (`EnabledState`, `DisabledState`, `ContentItem`, `ContentTypes`, `StandardEditor`, `SeeDocumentation`). Its PO context is `OrchardCore.Localization.CommonLocalizationSources`.
+- Choose a member by meaning, not by spelling. Nested classes give the same English text its own context: `Commands.Search` (command or search box) versus `Search` (category), `RunningOperations.Cancel` (stop an execution) versus `Cancel` (close an editor), `Commands.Remove` (delete a record) versus `Remove` (drop a selection), `BooleanFields.Enabled` (checkbox caption) versus `EnabledState`, `BooleanValues.Yes`/`No`, `TechnicalNames.Name`, `DisplayModes.Standard`.
+- Replacing a class-local string with a shared source changes its PO context: copy the existing translations to the new context.
 - Declare the module's other sources in an `internal static class` at the module root named after the module, for example `LuceneLocalizationSources` in `OrchardCore.Lucene`. Its PO context is the class's full name.
 - Keep permission descriptions in their `*Permissions` class, and text shown by a single view in the view with `T`.
 
@@ -145,7 +155,7 @@ internal static class MyModuleLocalizationSources
 
 ```po
 msgctxt "OrchardCore.Localization.CommonLocalizationSources"
-msgid "Content Management"
+msgid "Content management"
 msgstr "Gestion du contenu"
 
 msgctxt "MyModule.MyModuleLocalizationSources"
@@ -198,7 +208,12 @@ Members and types marked `[SkipLocalizationExtraction]` (namespace `OrchardCore.
 | API | Declared as | Translated by |
 |---|---|---|
 | `Permission.Description` | Constructor argument; built-in permissions use `LocalizationSource.Create(description, typeof(DeclaringType))` | Roles editor, admin menu link and placeholder node permission pickers, menu item permission picker |
-| `DeploymentStep.Category`, `DeploymentStep.Title` | Read-only virtual properties overridden to return shared sources (`CommonLocalizationSources` or the module's `*LocalizationSources` class); `[JsonIgnore]` on each override, never persisted | Deployment plan page (step picker groups) and the step add and edit screens |
+| `IDeploymentStepDescriptor.Category`, `Title` | Static members returning shared sources (`CommonLocalizationSources` or the module's `*LocalizationSources` class); `Title` is optional | Deployment plan page (step picker groups) and the step add and edit screens |
+| `IEmailProviderDescriptor.DisplayName` | `static abstract` member of the provider | Email settings and **Email test** |
+| `IUrlRewriteRuleSource.DisplayName`, `Description` | `static abstract` members | **Tools → URL rewriting** |
+| `IRateLimiterSourceDescriptor.DisplayName`, `Description` | `static abstract` members | Limiter types of **Tools → Rate limits** |
+| `IBackgroundTask.Title` | Optional `static virtual` member | **Tools → Background tasks** |
+| `PlacementLocationBuilder.Tab(source)`, `Card(source)` | Argument; the source `Value` identifies the group in every culture. `S["..."]` is a compile error | Tabs and cards of admin editors |
 | `PermissionTemplate.Description` | A source with `{0}`, formatted into a context-free description by `CreateDynamicPermission(...)` | Roles editor (through Data Localization) |
 | `NotificationTypeDescriptor`, workflow `ActivityOutputDescriptor`, `ActivityProvidedValue`, `WorkflowGlobalValue`, expression provider and variable type descriptors | Instance properties marked `[JsonIgnore]` | Notification preferences, Workflows designer |
 | `IDataSource.DisplayName`, `Description` (and `DataSourceDescriptor`) | `static abstract` interface properties, for example `public static LocalizationSource DisplayName { get; } = LocalizationSource.Create<MyDataSource>("Orders");` | Data source pickers |
@@ -234,28 +249,34 @@ msgstr "Gérer les widgets"
 ### Deployment Step Labels
 
 ```csharp
-using System.Text.Json.Serialization;
 using OrchardCore.Deployment;
 using OrchardCore.Localization;
 
 namespace MyModule.Deployment;
 
-public sealed class WidgetsDeploymentStep : DeploymentStep
+public sealed class WidgetsDeploymentStep : DeploymentStep, IDeploymentStepDescriptor
 {
-    public override string Name => "Widgets";
+    public static string Name => "Widgets";
 
-    // [JsonIgnore] is not inherited by overrides, and a LocalizationSource must never be serialized.
-    [JsonIgnore]
-    public override LocalizationSource Category => CommonLocalizationSources.Content;
+    public static LocalizationSource Category => CommonLocalizationSources.Content;
 
-    [JsonIgnore]
-    public override LocalizationSource Title => MyModuleLocalizationSources.Widgets;
+    public static LocalizationSource Title => MyModuleLocalizationSources.Widgets;
 }
 ```
 
 `MyModuleLocalizationSources.Widgets` is declared like `ExportMyData` in **Sharing Sources** above.
 
 The category is translated with `msgctxt "OrchardCore.Localization.CommonLocalizationSources"` and the title with `msgctxt "MyModule.MyModuleLocalizationSources"`. Translations keyed by the old step-type context (`MyModule.Deployment.WidgetsDeploymentStep`) must be moved to the new contexts.
+
+### Type Metadata as Static Members
+
+What describes a type (its name, its labels) is a static member, so types are listed without being created and the labels are never serialized:
+
+```csharp
+public static LocalizationSource DisplayName { get; } = LocalizationSource.Create<MyEmailProvider>("My provider");
+```
+
+An interface with static abstract members can't be a type argument in C# (`GetService<IUrlRewriteRuleSource>()` doesn't compile), which is why most of them are separate `*Descriptor` interfaces next to the service interface. Full samples are in `orchardcore-deployments`, `orchardcore-email`, `orchardcore-url-rewriting`, `orchardcore-rate-limits` and `orchardcore-background-tasks`.
 
 ### Data Localization Interaction
 
@@ -272,9 +293,10 @@ The category is translated with `msgctxt "OrchardCore.Localization.CommonLocaliz
   - The `Permission` constructors taking a `string` description are `[Obsolete]`.
   - Before: a template `Permission` formatted with `string.Format(template.Description, typeName)`. After: declare a `PermissionTemplate` and call `template.CreateDynamicPermission(name, displayName)` (see `orchardcore-permission-providers`).
 - Deployment steps:
-  - Before: a constructor taking `IStringLocalizer<TStep>` assigned `Name`, `Category = S["Content"]` and `Title = S["Widgets"]`. After: override `Name`, `Category` and `Title` (read-only virtual) to return shared sources, with `[JsonIgnore]` on the two labels; the constructors that took a localizer were removed from the built-in steps.
+  - Before: a constructor taking `IStringLocalizer<TStep>` assigned `Name`, `Category = S["Content"]` and `Title = S["Widgets"]`. After: implement `IDeploymentStepDescriptor` with static `Name`, `Category` and `Title` members returning shared sources (static members are never serialized, so they need no `[JsonIgnore]`); the constructors that took a localizer were removed from the built-in steps.
   - The built-in step labels changed PO context: shared categories use `OrchardCore.Localization.CommonLocalizationSources`, titles the module's `*LocalizationSources` class (for example `OrchardCore.Lucene.LuceneLocalizationSources`) instead of the step type. Workflow activity categories moved the same way to `OrchardCore.Workflows.Activities.ActivityCategoryLocalizationSources`. Update the `msgctxt` of affected PO entries; entries without `msgctxt` still apply.
-  - Before: views rendered `step.Title` directly. After: render `StringLocalizerFactory.Localize(step.Title)`.
+  - Before: views rendered `step.Title` directly. After: read `Title` from the step's `IDeploymentStepFactory` and render `StringLocalizerFactory.Localize(factory.Title)`.
+- Email providers, rewrite rule sources, rate limiter sources and background tasks: see [Type Metadata as Static Members](#type-metadata-as-static-members).
 - Static labels: replace `LocalizedString` values cached in static fields or singletons (which captured one culture) with `LocalizationSource` values translated per request.
 - Replace `PoExtractor` runs with `OrchardCore.Localization.Build` checked-in templates (see `orchardcore-localization`), and fix the `OCLOC1xx` warnings it surfaces.
 - Modules compiled against 3.x must be recompiled; the property types changed.
@@ -287,7 +309,7 @@ The category is translated with `msgctxt "OrchardCore.Localization.CommonLocaliz
 | A permission translation from Data Localization stopped working | The built-in description now has a `Type`; translate it with a PO file. |
 | Placeholders appear unformatted | Pass the arguments to `Localize()`/`Plural()`, not to `Create()`. |
 | An older saved document still holds label text such as `"Content"` | Written by an earlier 4.0 preview, whose converter wrote a source as its `Value`. Orchard Core's serializers now ignore it on read and drop it on the next save; the label is always read from code. |
-| A custom serializer (your own `JsonSerializerOptions`, a cache, an API response) throws on or writes a `LocalizationSource` | Add `[JsonIgnore]` to every instance `LocalizationSource` property (and each override), or call `options.IgnoreLocalizationSources()` on those options. |
+| A custom serializer (your own `JsonSerializerOptions`, a cache, an API response) throws on or writes a `LocalizationSource` | Add `[JsonIgnore]` to every instance `LocalizationSource` property (static members are never serialized), or call `options.IgnoreLocalizationSources()` on those options. |
 | A deployment step category or title lost its translation after upgrading | Its PO entry still uses the step-type `msgctxt`; use `OrchardCore.Localization.CommonLocalizationSources` or the module's `*LocalizationSources` class. |
 | `OCLOC101` on a declaration | Add the context: `Create<T>(value)` or `Create(value, typeof(T))`. |
 | Plural form is wrong in a language with several forms | The source has no `Type`, so the English rule applied. |

@@ -64,7 +64,7 @@ When you do not want to vendor the tool, run any bundler directly (for example `
    export const assetsLookupGlob = "src/{Modules,Themes}/**/Assets.json";
    ```
 
-5. Optionally pin Node.js with a root `.node-version` file (Orchard Core uses Node.js 24.x LTS).
+5. Optionally pin Node.js with a root `.node-version` file (Orchard Core uses Node.js 26.x).
 6. Run `corepack enable`, then `yarn` from the repository root. If Corepack is missing (some Node.js distributions), run `npm install -g corepack` first.
 7. Commit the generated `wwwroot` files with their sources, or run `yarn build` in CI before `dotnet publish`; Orchard Core serves only what is in `wwwroot`.
 

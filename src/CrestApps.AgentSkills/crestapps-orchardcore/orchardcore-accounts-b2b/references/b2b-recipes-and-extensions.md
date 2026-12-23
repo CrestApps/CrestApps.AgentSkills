@@ -88,7 +88,7 @@ The account is an ordinary `Account` content item, so it travels in the `Account
 {
   "steps": [
     {
-      "name": "DeploymentPlans",
+      "name": "deployment",
       "Plans": [
         {
           "Name": "B2B setup",

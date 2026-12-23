@@ -73,7 +73,7 @@ public sealed class Migrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("{{SettingsTypeName}}", type => type
-            .DisplayedAs("{{Settings Display Name}}")
+            .WithDisplayName("{{Settings Display Name}}")
             .Stereotype("CustomSettings")
             .WithPart("{{SettingsPartName}}", part => part
                 .WithPosition("0")
@@ -243,7 +243,7 @@ public sealed class Migrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("BrandingSettings", type => type
-            .DisplayedAs("Branding Settings")
+            .WithDisplayName("Branding Settings")
             .Stereotype("CustomSettings")
             .WithPart("BrandingSettings", part => part
                 .WithPosition("0")

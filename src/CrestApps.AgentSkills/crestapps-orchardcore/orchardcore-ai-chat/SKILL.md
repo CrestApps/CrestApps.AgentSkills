@@ -244,7 +244,7 @@ The history page renders through Orchard Core's `AdminList` shape (`AIChatSessio
 
 ### Admin Widget
 
-Enable `CrestApps.OrchardCore.AI.Chat.AdminWidget`, then pick the profile, the history size (1 to 50, default 10), the primary color (default `#41b670`) and **Tell the AI which page the user is on** (`SendPageContext`, on by default) on the **Admin widget** card of **Settings > Artificial intelligence** (permission `ManageAIProfiles`). It renders for signed-in users allowed to query that profile and keeps its position, size and session in browser local storage.
+Enable `CrestApps.OrchardCore.AI.Chat.AdminWidget`, then pick the profile, the history size (1 to 50, default 10), the **Display style** (**Floating window**, the default, or **Side panel (offcanvas)**, a full-height panel docked to the end edge), the primary color (default `#41b670`) and **Tell the AI which page the user is on** (`SendPageContext`, on by default) on the **Admin widget** card of **Settings > Artificial intelligence** (permission `ManageAIProfiles`). It renders for signed-in users allowed to query that profile and keeps its position, size and session in browser local storage.
 
 ```json
 {
@@ -254,6 +254,7 @@ Enable `CrestApps.OrchardCore.AI.Chat.AdminWidget`, then pick the profile, the h
       "AIChatAdminWidgetSettings": {
         "ProfileId": "<chat-profile-id>",
         "MaxSessions": 10,
+        "DisplayMode": "Offcanvas",
         "PrimaryColor": "#41b670",
         "SendPageContext": true
       }
@@ -267,14 +268,15 @@ Enable `CrestApps.OrchardCore.AI.Chat.AdminWidget`, then pick the profile, the h
 The chat page, the admin widget, the frontend widget and the profile test page run the chat as an [AG-UI](https://docs.ag-ui.com) agent over the AI chat hub (`RunAgent`, from CrestApps.Core; see `crestapps-core-ag-ui`). Nothing needs to be enabled.
 
 - **Tool cards.** Each tool call shows as a card in the message with the tool's title (`.WithTitle(...)`), input and result, also after the chat reloads. The UI texts are localized by `AIChatUIConfiguration`.
-- **Tool approvals.** A tool registered with `.RequireApproval()` waits for the user: the run ends with an interrupt, the card shows **Allow** and **Deny**, and the answer starts a new run. The tool's own permission checks still run. Chats that cannot ask (SMS, voice) run such tools as before. The **Orchard Core AI Agent** tools that delete, disable, import, set up tenants or send email/SMS ask first.
+- **Tool approvals.** A tool whose kind is Destructive, External or Security, or that is registered with `.RequireApproval()`, waits for the user: the run ends with an interrupt, the card shows **Allow** and **Deny**, and the answer starts a new run. The tool's access rule is still checked. Where nobody can answer (SMS, voice, workflows, MCP clients), such a tool does not run. The **Orchard Core AI Agent** tools that delete, disable, import, set up tenants or send email/SMS ask first.
 - **Page context.** The admin widget sends the page title and address, the selected text and what the page is about (at most 10 entries of 1,000 characters, read by the model as data). Built-in providers: `ContentItemPageContextProvider` (content item being edited or viewed, or the type being created; needs `OrchardCore.Contents`) and `SitePageContextProvider` (site name and tenant). `SendPageContext = false` turns all of it off.
-- **Page tools.** With WebMCP and a profile that has **Allow page tools**, the assistant reads the page (`page_read_content`), fills forms without submitting them and opens other site pages; a `page_navigate` run continues on the next page (up to five pages in a row). See `orchardcore-ai-webmcp`.
+- **Page tools.** With WebMCP and a profile that has **Allow page tools**, the assistant reads the page (`page_read_content`), outlines the field, button or record it means, fills in forms, saves a form once the user allows it, and opens other site pages; a `page_navigate` run continues on the next page (up to five pages in a row, then a **Keep going** button). See `orchardcore-ai-webmcp`.
 
 ```csharp
 services.AddCoreAITool<ArchiveOrdersTool>(ArchiveOrdersTool.TheName)
     .WithTitle(S["Archive orders"])
-    .RequireApproval()
+    .AsDestructive()
+    .RequirePermission(OrderPermissions.ManageOrders)
     .Selectable();
 ```
 

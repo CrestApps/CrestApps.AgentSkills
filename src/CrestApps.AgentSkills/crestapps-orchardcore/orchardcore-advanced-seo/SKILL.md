@@ -1,20 +1,22 @@
 ---
 name: orchardcore-advanced-seo
-description: Skill for the CrestApps Orchard Core Advanced SEO module (CrestApps.OrchardCore.Seo), which publishes schema.org structured data as one JSON-LD graph per page and for NLWeb answers. Covers the Schema.org part (SchemaOrgPart, SchemaOrgPartSettings with SchemaType and property mappings from Content, Fixed, Editor or Liquid sources), the StructuredDataSettings site settings and their deployment step, the ManageAdvancedSeoSettings permission, Orchard Core SEO, Search, Products and Reviews integration, the getSchemaOrgOptions, configureContentTypeSchemaOrg and configureSiteStructuredData AI tools, describing pages in code with IPageStructuredData, the structured-data tag helper and the structured_data Liquid filter, and extending with IStructuredDataProvider, ContentPartStructuredDataProvider and SelfDescribingParts. Use this skill when requests mention schema.org, JSON-LD, structured data, rich results, Google required properties, product or article markup, or Advanced SEO in Orchard Core.
+description: Skill for the CrestApps Orchard Core Advanced SEO module (CrestApps.OrchardCore.Seo). Covers schema.org structured data as JSON-LD (SchemaOrgPart, SchemaOrgPartSettings, StructuredDataSettings, IPageStructuredData, IStructuredDataProvider), llms.txt, llms-full.txt and Markdown pages, AI crawler rules on Orchard Core's Robots page, breadcrumbs, IndexNow, page audits and scores for SEO, AEO, GEO, AIO and LLMO, the Search Optimization part, the SEO Expert template and SEO agents with their tools, settings recipes and deployment steps, permissions, and extending with ISeoCheck, ILlmsTxtSectionProvider, IContentMarkdownProvider and AICrawlerOptions. Use this skill when requests mention schema.org, JSON-LD, rich results, llms.txt, GPTBot or other AI crawlers, generative engine optimization, SEO scores or audits, focus keyphrases, IndexNow, or Advanced SEO in Orchard Core.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
   version: "1.0"
 ---
 
-# Orchard Core Advanced SEO (schema.org JSON-LD)
+# Orchard Core Advanced SEO
 
-The Advanced SEO module describes the site and its content items with the [schema.org](https://schema.org) vocabulary in JSON-LD. One engine, `IStructuredDataManager`, has two outputs:
+The Advanced SEO module publishes structured data, offers the site to AI agents (llms.txt, Markdown pages, AI crawler rules), scores every published page, and notifies search engines through IndexNow. Structured data is below; the rest is in [AI visibility, audits and IndexNow](references/ai-visibility-and-audits.md).
+
+For structured data, the module describes the site and its content items with the [schema.org](https://schema.org) vocabulary in JSON-LD. One engine, `IStructuredDataManager`, has two outputs:
 
 - **Pages.** Every front-end page gets a single `<script type="application/ld+json">` holding one `@graph`: the publisher (`Organization` or `Person`), the `WebSite`, and the content item the page displays (or what code said about the page).
 - **Agents.** The same engine builds a content item's schema.org object for an answer (`StructuredDataPurpose.Answer`). `orchardcore-nlweb` returns these objects.
 
-It builds on Orchard Core's SEO module (`orchardcore-seo` keeps meta tags, Open Graph, Twitter cards and `robots.txt`) and takes over only the JSON-LD.
+It builds on Orchard Core's SEO module (`orchardcore-seo` keeps meta tags, Open Graph, Twitter cards and `robots.txt`), takes over the JSON-LD, and adds AI crawler rules to Orchard Core's Robots page.
 
 ## Guidelines
 
@@ -25,10 +27,12 @@ It builds on Orchard Core's SEO module (`orchardcore-seo` keeps meta tags, Open 
 |---|---|
 | `OrchardCore.Seo` | Uses the SEO part's meta description and social image; merges the JSON-LD typed in the part's **Google schema** field into the graph and stops Orchard Core writing it twice |
 | `OrchardCore.Search` | A `SearchAction` on the `WebSite` node pointing at `/search?terms={search_term_string}` |
-| `CrestApps.OrchardCore.AI` | The three AI tools below |
+| `CrestApps.OrchardCore.AI.Agent` | The AI tools below, the **SEO Expert** profile template and the SEO agents |
+| `OrchardCore.Autoroute` | Markdown versions of pages and the `BreadcrumbList` of pages with parent paths |
 | Products | `Product` nodes with their `Offer` or `AggregateOffer` |
 | Reviews | `aggregateRating` from approved reviews |
 
+- Reports are under **Content > SEO** (**Overview**, **Pages**) and need **View the SEO scores and reports of pages** (`ViewSeoReports`); auditing on demand needs `RunSeoAudits`. Editors hold both by default.
 - Settings live under **Settings > Search > Search engine optimization > Advanced SEO** and need **Manage the advanced SEO settings** (`ManageAdvancedSeoSettings`, Administrator by default).
 - A content item is described on its page only when its type has the **Schema.org** part (and the item's **Publish no structured data about this item** is off), or has a self-describing part such as `ProductPart`. Other pages still describe the site. NLWeb answers describe every item.
 - URLs are absolute, built from the site's **Base URL** setting or the request. The script is built when the theme's `Layout` shape renders, so views and Liquid templates can still describe the page. Values are HTML-escaped so they cannot close the script element.
@@ -114,7 +118,8 @@ Afterwards `IPageStructuredData.MainEntity` is merged in, an untyped node become
         "PublisherLogoUrl": "/media/logo.png",
         "SameAs": [ "https://www.linkedin.com/company/contoso" ],
         "IncludeWebSite": true,
-        "IncludeSearchAction": true
+        "IncludeSearchAction": true,
+        "IncludeBreadcrumbs": true
       }
     }
   ]
@@ -123,13 +128,18 @@ Afterwards `IPageStructuredData.MainEntity` is merged in, an untyped node become
 
 ## AI tools
 
-With AI enabled, three selectable tools in the **Search engine optimization** category let an agent (such as the admin AI chat) set up structured data. Each also needs **Access AI tool**.
+With `CrestApps.OrchardCore.AI.Agent` on, these tools are in the **Search engine optimization** category. Each declares who may call it.
 
-| Tool | Arguments | Permission checked |
+| Tools | For | Caller needs |
 |---|---|---|
-| `getSchemaOrgOptions` | optional `contentType`, `schemaType` | None (read-only) |
-| `configureContentTypeSchemaOrg` | `contentType`, `schemaType`, `properties` (`name`, `source`, `value`), `replace`, `addSuggested` | Edit content types |
-| `configureSiteStructuredData` | `publisherType`, `publisherName`, `publisherLogoUrl`, `sameAs`, `renderOnPages`, `includeWebSite`, `includeSearchAction` | `ManageAdvancedSeoSettings` |
+| `getSchemaOrgOptions`, `configureContentTypeSchemaOrg` | A type's schema.org type and mappings (`addSuggested`, `replace`) | View content types; Edit content types |
+| `configureSiteStructuredData`, `configureLlmsTxt`, `configureAICrawlers`, `configureIndexNow`, `configureSeoAudits`, `submitToIndexNow` (asks for approval) | Site-wide settings | `ManageAdvancedSeoSettings` |
+| `getContentItemStructuredData` | The JSON-LD a published item's page publishes | View the item |
+| `getSiteSeoOverview`, `findSeoPages`, `getPageSeoReport`, `getPageMarkdown` | Reading scores and reports | `ViewSeoReports` |
+| `auditSeoPage`, `queueSeoAudits` | Auditing now, or in the background | `RunSeoAudits` (and `ViewSeoReports` for `auditSeoPage`) |
+| `updateSeoMetadata`, `updateSearchOptimization`, `setContentItemSchemaOrg`, `proposeContentEdit` | Fixing a page, as a **draft** only | Edit the item |
+
+The **SEO Expert** profile template and the `seo-page-agent` hold the page tools; `seo-agent` holds the site-wide ones. Ask for *"an SEO scan of this page"* (`auditSeoPage` returns scores, findings and a fix plan), then *"fix all findings"*: the assistant saves drafts and asks for the facts it lacks. It never publishes or invents sources.
 
 ## Describe a page in code
 

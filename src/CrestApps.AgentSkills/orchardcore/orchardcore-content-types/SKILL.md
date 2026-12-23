@@ -40,7 +40,7 @@ public sealed class Migrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("{{ContentTypeName}}", type => type
-            .DisplayedAs("{{DisplayName}}")
+            .WithDisplayName("{{DisplayName}}")
             .Creatable()
             .Listable()
             .Draftable()

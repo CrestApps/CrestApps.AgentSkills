@@ -194,22 +194,17 @@ To restrict a node by permissions, store permission names on the node and resolv
 ### Custom Admin Node Display Driver
 
 ```csharp
-using Microsoft.Extensions.Localization;
 using OrchardCore.AdminMenu.Models;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
+using OrchardCore.Localization;
 using OrchardCore.Navigation;
 
 namespace MyModule.AdminNodes;
 
 public sealed class CustomAdminNodeDriver : DisplayDriver<MenuItem, CustomAdminNode>
 {
-    internal readonly IStringLocalizer S;
-
-    public CustomAdminNodeDriver(IStringLocalizer<CustomAdminNodeDriver> stringLocalizer)
-    {
-        S = stringLocalizer;
-    }
+    private static readonly LocalizationSource s_customLinkCard = LocalizationSource.Create<CustomAdminNodeDriver>("Custom link");
 
     public override IDisplayResult Display(CustomAdminNode model, BuildDisplayContext context)
     {
@@ -228,7 +223,7 @@ public sealed class CustomAdminNodeDriver : DisplayDriver<MenuItem, CustomAdminN
             viewModel.LinkText = model.LinkText;
             viewModel.LinkUrl = model.LinkUrl;
             viewModel.IconClass = model.IconClass;
-        }).Location(l => l.Zone("Content").Card(S["Custom link"], "10"));
+        }).Location(l => l.Zone("Content").Card(s_customLinkCard, "10"));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(CustomAdminNode model, UpdateEditorContext context)
@@ -280,6 +275,8 @@ public sealed class Startup : StartupBase
 
 ### Translating Node Text
 
+`GetNodes<TNode>(menu)` returns the nodes at every level, so nested items are listed too. Renaming an admin menu moves the site's translations of its items to the new name; translate the new menu name itself again. The **Content types** and **Lists** nodes list the display names of the content types they show.
+
 With `OrchardCore.DataLocalization` enabled, admin menu names and the texts of Link and Placeholder nodes are listed in **Data Localization** under the context returned by `DataLocalizationContext.AdminMenu(menuName)` (`Admin Menus` plus the menu name). For a custom node, derive from `AdminNodeDataLocalizationProvider` and register it as an `ILocalizationDataProvider`:
 
 ```csharp
@@ -298,7 +295,7 @@ public sealed class CustomAdminNodeDataLocalizationProvider : AdminNodeDataLocal
     {
         var menus = await GetAdminMenusAsync();
 
-        return menus.SelectMany(menu => menu.MenuItems.OfType<CustomAdminNode>()
+        return menus.SelectMany(menu => GetNodes<CustomAdminNode>(menu)
             .Select(node => new DataLocalizedString(DataLocalizationContext.AdminMenu(menu.Name), node.LinkText, string.Empty)));
     }
 }

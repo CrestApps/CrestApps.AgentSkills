@@ -33,6 +33,7 @@ Addresses depends on nothing and can be used outside commerce.
 
 ### Guidelines
 
+- The credentials of `GooglePlacesSettings` can reference an Orchard Core secret by name; see `orchardcore-credentials-and-secrets` for the property names, precedence and recipes.
 - Install `CrestApps.OrchardCore.Addresses` in the web/startup project.
 - Store `Address` values, never free-text address strings, and keep a copy (`Clone()`) on records that must not change.
 - Store regions by code (`CA`, `13`, `D`) so tax jurisdictions match; `IAddressValidator` tidies names into codes.
@@ -176,7 +177,7 @@ Both answer `404` with no provider and `429` over the limit. They are in the `ad
 
 ### Google Places
 
-`GooglePlacesAddressAutocompleteProvider` calls the Places API (New) with the named `HttpClient` `GooglePlaces` (5-second timeout). The key is set under **Settings > Address suggestions** (group `address-suggestions`, permission `ManageAddressSuggestions`) and kept protected in `GooglePlacesSettings.ApiKey` (purpose `CrestApps.OrchardCore.Addresses.GooglePlaces.ApiKey`); it is never shown again, a blank field keeps it, and **Remove the key** clears it. Restrict the key to the Places API (New). Errors and timeouts are logged and give no suggestions.
+`GooglePlacesAddressAutocompleteProvider` calls the Places API (New) with the named `HttpClient` `GooglePlaces` (5-second timeout). The key is set under **Settings > Address suggestions** (group `address-suggestions`, permission `ManageAddressSuggestions`) and kept protected in `GooglePlacesSettings.ApiKey`, or as the name of an Orchard Core secret in `ApiKeySecretName` when `OrchardCore.Secrets` is on, (purpose `CrestApps.OrchardCore.Addresses.GooglePlaces.ApiKey`); it is never shown again, a blank field keeps it, and **Remove the key** clears it. Restrict the key to the Places API (New). Errors and timeouts are logged and give no suggestions.
 
 ## Permissions
 

@@ -154,7 +154,7 @@ Paced calls connect to the agent without an **Answer** click: the agent stays `R
 
 An entry point picks omnichannel addresses (`AddressIds`) and routes them to a queue, a specific agent (personal line) or an AI voice agent (`TargetType` `Queue`, `Agent`, `AIAgent`), with priority, business hours, closed action (`HoldInQueue`, `Voicemail`, `Overflow`, `Reject`), welcome and closed messages, and an optional IVR menu. Inbound calls flow provider webhook → durable inbox → `IVoiceContactCenterCallRouter` → activity and interaction → queue → reservation → offer → `POST Admin/contact-center/voice/offer/accept`.
 
-Entry points are per channel (`Channel` `Phone`, `SMS` or `Email`; channels are offered by features through `services.AddEntryPointChannel(...)`). A **Text messages** or **Email** entry point routes a number's or address's conversations in the messaging workspace with **Shared pool** or **Routed** distribution and auto-replies; an email entry point's **General** card names its **Addresses** instead of **Numbers**. With SMS or Email Omnichannel Automation, `services.AddEntryPointAIAgentChannel(channel)` adds **AI agent** to **Route to**, so the AI answers the first text or email (see `orchardcore-omnichannel-sms` and `orchardcore-omnichannel-messaging`). The editor groups its fields in the **General**, **Routing**, **Hours**, **Welcome and IVR menu** and **Voicemail** cards; a driver adding to it declares its card, for example `.Location(l => l.Zone("Content", "2").Card(S["Routing"], "2"))`.
+Entry points are per channel (`Channel` `Phone`, `SMS` or `Email`; channels are offered by features through `services.AddEntryPointChannel(...)`). A **Text messages** or **Email** entry point routes a number's or address's conversations in the messaging workspace with **Shared pool** or **Routed** distribution and auto-replies; an email entry point's **General** card names its **Addresses** instead of **Numbers**. With SMS or Email Omnichannel Automation, `services.AddEntryPointAIAgentChannel(channel)` adds **AI agent** to **Route to**, so the AI answers the first text or email (see `orchardcore-omnichannel-sms` and `orchardcore-omnichannel-messaging`). The editor groups its fields in the **General**, **Routing**, **Hours**, **Welcome and IVR menu** and **Voicemail** cards; a driver adding to it declares its card, for example `.Location(l => l.Zone("Content", "2").Card(_routingSource, "2"))` with `private static readonly LocalizationSource _routingSource = LocalizationSource.Create<MyEntryPointDisplayDriver>("Routing");`.
 
 ### AI voice agent
 
@@ -225,7 +225,7 @@ Supervisors see only the queues and campaigns on their own agent entitlement rec
 | `INationalDoNotCallRegistry` | Add a national DNC registry (see `orchardcore-dnc-registry`) |
 | `IContactCenterVoiceProvider` plus `IContactCenterVoiceCallControlProvider`, `...TransferProvider`, `...RecordingProvider`, `...MonitoringProvider`, `IContactCenterVoiceMediaProvider` | Write a provider adapter. Reference only `CrestApps.OrchardCore.ContactCenter.Abstractions` |
 | `IProviderWebhookInboxHandler` (namespace `CrestApps.OrchardCore.Webhooks`, package `CrestApps.OrchardCore.Webhooks.Abstractions`) | Process durable provider webhook deliveries; declare `TechnicalName` and a `WebhookHandlerReplaySafety` |
-| `IAgentPhoneStatusProvider` | Tell the agent bar whether a user has a phone open (`HasOpenPhoneAsync`; `null` when the provider cannot tell) |
+| `IAgentPhoneStatusProvider` | Tell the agent bar and routing whether a user has a phone open (`HasOpenPhoneAsync`; `null` when the provider cannot tell). An agent without one gets no calls |
 | `IAgentProfileReader`, `IAgentQueueMembershipReader`, `services.AddEntryPointChannel(...)` | Let a channel module read the agent directory and offer a channel to entry points without referencing Contact Center Core |
 | `ISecureCaptureTokenSink` | Forward captured values to a PCI-DSS vault (required outside Development) |
 | `IRecordingDisclosureProvider` | Supply the disclosure text per call type |
@@ -291,6 +291,27 @@ Contact Center is new in 3.0. Code from 3.0 previews or neighboring modules must
 - Contact Center skills are the shared Skills catalog (`CrestApps.OrchardCore.Skills`, enabled by Agents); existing skills are copied once with their ids. The `ContactCenterSkill` recipe step still imports them.
 - Feature consolidation: there is no Administration feature, Voice and Real-Time are dependency-only, and the Agent Workspace and provider adapters are glue. Remove those IDs from recipes.
 - Custom reports use the 3.0 Reports API (`services.AddReport<T>()`, `ReportFilter.GetDateRange()`); see `orchardcore-reports`.
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- Contact Center queue (`CrestApps.OrchardCore.ContactCenter.Queues`): `saveContactCenterQueue`, `deleteContactCenterRecord`*
+- Contact Center entry point (`CrestApps.OrchardCore.ContactCenter.EntryPoints`): `saveContactCenterEntryPoint`
+- Contact Center business hours (`CrestApps.OrchardCore.ContactCenter.BusinessHours`): `saveBusinessHoursCalendar`*, `checkBusinessHours`
+- Contact Center agent (`CrestApps.OrchardCore.ContactCenter.Agents`): `listContactCenterAgents`, `saveContactCenterAgent`*
+- Contact Center callback (`CrestApps.OrchardCore.ContactCenter.Dialer`): `listCallbackRequests`
+- Contact Center voice media (`CrestApps.OrchardCore.ContactCenter`): `listVoiceMedia`, `saveVoiceMedia`, `resyncVoiceMedia`*
+- Contact Center call recording (`CrestApps.OrchardCore.ContactCenter.Recording`): `listCallRecordings`, `getCallRecording`, `shareCallRecording`*, `eraseCallRecording`*
+- Contact Center shared voicemail (`CrestApps.OrchardCore.ContactCenter.InboundVoice`): `listSharedVoicemails`, `updateSharedVoicemail`, `callBackSharedVoicemail`*, `deleteSharedVoicemail`*
+- Contact Center supervision (`CrestApps.OrchardCore.ContactCenter.Supervision`): `listLiveAIVoiceCalls`, `getLiveAIVoiceCallTranscript`, `sendNoteToLiveAIVoiceCall`*, `freeContactCenterAgent`*, `sendMessageToContactCenterAgent`
+- Contact Center agent workspace (`CrestApps.OrchardCore.ContactCenter.Agents`): `getMyAgentWorkState`, `setContactCenterAgentState`
+- Contact Center interval statistics (`CrestApps.OrchardCore.ContactCenter.IntervalStatistics`): `getIntervalStatisticsStatus`, `rebuildIntervalStatistics`
+- Contact Center health (`CrestApps.OrchardCore.ContactCenter`): `getContactCenterHealth`
+
+The ready-made `contact-center-setup-agent`, `contact-center-supervisor-agent` and `contact-center-workspace-agent` agents use them, and a role needs **Access AI agent - *agent name*** to reach them in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
 
 ## Troubleshooting Pointers
 

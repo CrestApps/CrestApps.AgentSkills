@@ -15,7 +15,7 @@ Enable `OrchardCore.Apis.GraphQL` for `/api/graphql` (GET with `query`/`variable
 {
   "steps": [
     {
-      "name": "feature",
+      "name": "Feature",
       "enable": [
         "OrchardCore.Apis.GraphQL"
       ]
@@ -34,7 +34,7 @@ Permissions are on `OrchardCore.Apis.GraphQL.GraphQLPermissions`:
 | `ExecuteGraphQLMutations` | Run mutations. |
 | `ApiViewContent` | Access view content endpoints. |
 
-- Content queries are also filtered by `ViewContent` / `ViewOwnContent`, per content type and per returned item, so a caller only sees items it may view.
+- Content queries are also filtered by `ViewContent` / `ViewOwnContent`, per content type and per returned item, so a caller only sees items it may view. The nested fields of content pickers, lists (`contentItems`, contained parts), taxonomy fields and localizations are filtered the same way.
 - Named queries (SQL, Lucene, Elasticsearch) exposed as GraphQL fields require `ExecuteApi_{QueryName}`, `ExecuteApiAll`, or `ManageQueries` (`OrchardCore.Queries.QueryPermissions.CreatePermissionForQuery(name)`), the same as `api/queries/{name}`.
 - The endpoint accepts cookie sessions and bearer tokens from `OrchardCore.OpenId.Validation`. A token must carry roles (the `roles` scope or client `RoleEntries`) that grant these permissions.
 
@@ -58,6 +58,17 @@ public sealed class InvoiceQueryObjectType : ObjectGraphType<Invoice>
     }
 }
 ```
+
+A resolver of your own that returns content items must filter them too. Apply the extensions of `OrchardCore.ContentManagement.GraphQL` to the result of a data loader, not inside it, since its cache is not per user:
+
+```csharp
+// In a field resolver, with an IResolveFieldContext named context.
+var contentItems = await contentManager.GetAsync(source.RelatedContentItemIds);
+
+return await context.FilterViewableContentItemsAsync(contentItems);
+```
+
+`context.GetViewableContentItemAsync(contentItem)` returns `null` when the user can't view a single item.
 
 ## Configuration
 
@@ -181,4 +192,5 @@ services.AddScoped<IIndexAliasProvider, ProductIndexAliasProvider>();
 - `OrchardCore.Apis.GraphQL.CommonPermissions` was removed; use `OrchardCore.Apis.GraphQL.GraphQLPermissions.ExecuteGraphQL` and `ExecuteGraphQLMutations`.
 - `OrchardCore.ContentManagement.GraphQL.Permissions.ApiViewContent` was removed; use `OrchardCore.Apis.GraphQL.GraphQLPermissions.ApiViewContent`.
 - Rename the `OrchardCore_Apis_GraphQL` section to `OrchardCore:Apis:GraphQL` (environment variables `OrchardCore__Apis__GraphQL__MaxDepth`, ...). The old name still works but is deprecated.
+- Nested content fields no longer return items the caller can't view; grant `ViewContent` for their types to the roles of existing API clients.
 - Grant `ExecuteApi_{QueryName}` (or `ExecuteApiAll`) to roles that run named queries through GraphQL; `ExecuteGraphQL` alone is no longer enough.

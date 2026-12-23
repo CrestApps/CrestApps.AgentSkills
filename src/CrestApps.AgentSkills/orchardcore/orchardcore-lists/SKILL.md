@@ -313,3 +313,4 @@ Official Orchard Core videos shown on the documentation page:
 - [Lists: Group Content Items in a Container](https://www.youtube.com/watch?v=vkE32ZCRHXE)
 - [Lists: Ordering, Paging and Contained Types](https://www.youtube.com/watch?v=qOUnxBy9_Tw)
 - [Lists in Templates: Liquid Filters for Containers and Their Items](https://www.youtube.com/watch?v=IXGsED-FvrA)
+- [Build a Blog: Posts, Categories, Tags and a Menu](https://www.youtube.com/watch?v=Wu3KvCqOhkQ)

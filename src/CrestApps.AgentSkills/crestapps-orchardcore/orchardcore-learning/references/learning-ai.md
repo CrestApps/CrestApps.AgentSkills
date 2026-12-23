@@ -39,17 +39,17 @@ public sealed class TutorKindsStartup : StartupBase
 
 ## Learning AI Tools
 
-Registered with `AddCoreAITool`, category **Learning**, selectable on any AI profile. Each acts as the signed-in person and refuses anonymous callers.
+Registered with `AddCoreAITool`, category **Learning**, selectable on any AI profile while `CrestApps.OrchardCore.AI.Agent` is on. The **Learning tutor agent** (`learning-tutor-agent`) carries the three learner tools.
 
-| Tool | Scope | Returns |
+| Tool | Permission and scope | Returns |
 |---|---|---|
-| `getMyLearningProgress` | Access learning; own enrollments | Status, progress, required items done, due date, access end, grade. Optional `courseId`. |
-| `getMyNextLesson` | Access learning; own enrollments | First open, uncompleted item of an active course with its player link. Optional `courseId`. |
-| `explainMyQuizResult` | Access learning; own quiz survey responses (registered only with Learning Assessments) | Score and review details only as the review settings of the attempt's survey version allow. `quiz`, optional `attempt`. |
-| `listOverdueLearners` | Staff scope | Active enrollments past due. `take` 1 to 50. |
-| `listLearnersExpiringSoon` | Staff scope | Active enrollments whose access ends within `days` (1 to 90, default 14). `take`. |
+| `getMyLearningProgress` | `AccessLearning`; own enrollments | Status, progress, required items done, due date, access end, grade. Optional `courseId`. |
+| `getMyNextLesson` | `AccessLearning`; own enrollments | First open, uncompleted item of an active course with its player link. Optional `courseId`. |
+| `explainMyQuizResult` | `AccessLearning`; own quiz survey responses (registered only with Learning Assessments) | Score and review details only as the review settings of the attempt's survey version allow. `quiz`, optional `attempt`. |
+| `listOverdueLearners` | `ViewLearnerRecords`; every course | Active enrollments past due. `take` 1 to 50. |
+| `listLearnersExpiringSoon` | `ViewLearnerRecords`; every course | Active enrollments whose access ends within `days` (1 to 90, default 14). `take`. |
 
-Staff scope: everyone for **View learner records**; otherwise learners of the person's courses (with **Manage the courses you teach**) and, with Staff on, the people they manage. At most 1,000 enrollments are read.
+The two staff tools don't narrow the list to the learners of the person asking, so course staff without `ViewLearnerRecords` can't use them.
 
 ## Author Prompts
 

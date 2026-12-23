@@ -100,6 +100,8 @@ Lessons are contained in the course through Orchard's List part; `CourseOutlineP
 | `CourseOutlinePart` | `Sections` of `{ Id, Title, Summary, ReleaseRules, Items: [{ ContentItemId, Required }] }` |
 | `CourseItemPart` | `Kind`, `CompletionMode`, `MinimumMinutes`, `EstimatedMinutes`, `Gradable`, `Weight`, `GradeCategoryId`, `PassMark` (not used for a kind that decides its own pass, such as a quiz), `FreePreview`, `AllowSelfReported`, `ReleaseRules`, `SourceIdentifier` |
 
+A prerequisite is a `CoursePrerequisite` with a `Kind` (`CoursePrerequisiteKinds`) and an `Id`. `Course` needs that course completed once. With Skills on, `Certification` needs a certificate of it valid today and `Skill` the skill held today, at any level. A kind nobody answers is never met, so with Skills off those two stay on the course and close it. The course editor keeps the kinds it doesn't edit.
+
 Completion modes (`CompletionModes`): `Viewed`, `MarkedDone`, `MinimumTime`, `Watched`, `Acknowledged`, `Submitted`, `Graded`, `Passed`, `Attended`, `PackageReported`, `MinimumScore`. Each kind lists the modes it supports.
 
 Rules are `LearningRuleSettings { Name, Values }` with string values:
@@ -289,8 +291,8 @@ The `LearningEnrollments` step imports enrollments with progress. Users are matc
 
 | Area | What Learning adds |
 |---|---|
-| Workflow events | Enrollment Requested, Learner Enrolled, Enrollment Status Changed, Course Started, Course Item Completed, Course Completed, Access Expiring, Learner Inactive. Each can be limited to courses and ignores changes made by a workflow unless told otherwise. |
-| Workflow tasks | Enroll User, Approve Enrollment, Reject Enrollment, Change Enrollment Status, Extend Access or Due Date, Mark Course Item Complete. Writes made earlier in the run are committed with the enrollment. |
+| Workflow events | Enrollment requested, Learner enrolled, Enrollment status changed, Course started, Course item completed, Course completed, Access expiring, Learner inactive. Each can be limited to courses and ignores changes made by a workflow unless told otherwise. |
+| Workflow tasks | Enroll user, Approve enrollment, Reject enrollment, Change enrollment status, Extend access or due date, Mark course item complete. Writes made earlier in the run are committed with the enrollment. |
 | Webhooks | `learning.enrollment.created`, `learning.course.completed`. Quiz attempts and survey answers raise the Surveys webhooks and workflow events instead (`orchardcore-surveys`); filter them by the context kind `LearningEnrollment`, or `LearningCourse` for anonymous course surveys. |
 | Reports (Reports feature) | **Course completion** (`learning-course-completion`), **Learner transcript** (`learning-transcript`), **Inactive learners** (`learning-inactive-learners`); need **View learning reports**, export needs **Export learner records**. |
 | Data Pipelines | The `Learning` data source (`LearningEnrollments`, `LearningItemProgress`, `LearningCompletions`, `LearningCourseStaff`) and the **Enroll learners** step (`LearningEnrollLearners`). |
@@ -342,7 +344,7 @@ Zero turns an upkeep notice off. For `RecentlyExpiredHours` after access ended, 
 | `AddCourseItemHandler<T>()` | `ICourseItemHandler.StartedAsync` / `CompletedAsync` |
 | `AddCohortLearningTarget<T>()` | Something a cohort can be linked to (`ICohortLearningTarget`) |
 | `services.AddScoped<ICourseCompletionLinkProvider, T>()` | Add links to the course completion panel |
-| `ICoursePrerequisiteEvaluator`, `IEnrollmentReviewActionProvider`, `ILearnerRecordExportObserver` | Prerequisites, actions on the review card, hearing exports |
+| `ICoursePrerequisiteEvaluator` (register with `TryAddEnumerable`), `IEnrollmentReviewActionProvider`, `ILearnerRecordExportObserver` | Prerequisites, actions on the review card, hearing exports |
 
 ### Release an Item on Weekdays Only
 

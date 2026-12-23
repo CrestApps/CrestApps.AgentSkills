@@ -53,6 +53,12 @@ public sealed class AcmeCheckoutPaymentProvider : ICheckoutPaymentProvider, IChe
             return PaymentBeginResult.Decline(intent.Message, intent.Id);
         }
 
+        // A time-out, a server error or a lost connection: nobody knows whether the money was taken.
+        if (intent.IsUnanswered)
+        {
+            return PaymentBeginResult.Unresolved(S["The payment provider did not answer."]);
+        }
+
         if (intent.Id is null)
         {
             return PaymentBeginResult.Failure(S["The payment could not be started."]);
@@ -99,6 +105,12 @@ public sealed class AcmeCheckoutPaymentProvider : ICheckoutPaymentProvider, IChe
         if (string.IsNullOrEmpty(context.Attempt.ProviderReference))
         {
             return PaymentCancelResult.Success();
+        }
+
+        // VoidOnly must never give money back: a payment that was taken, or can't be checked, stays pending.
+        if (context.VoidOnly && !await _client.IsOpenAsync(context.Attempt.ProviderReference, cancellationToken))
+        {
+            return PaymentCancelResult.Pending();
         }
 
         return await _client.CancelIntentAsync(context.Attempt.ProviderReference, cancellationToken)
@@ -174,4 +186,6 @@ Map an endpoint that verifies the gateway signature, then calls `ICheckoutEngine
 
 - Recurring: implement `ICheckoutRecurringPaymentProvider` (`BeginRecurringAsync`, `CancelRecurringAsync`, `PauseRecurringAsync`, `UpdateRecurringAsync`) under the same key and set `SupportsRecurringPayments`. Be idempotent on the attempt's idempotency key so a retried begin resumes the same agreement.
 - Saved cards: set `SupportsSavedPaymentMethods` (and `SupportsEmbeddedElements` for installment plans), keep the method when `CheckoutPaymentDataKeys.IsSet(context.ProviderData, CheckoutPaymentDataKeys.SavePaymentMethod)`, charge without the payer when `OffSession` is set using `SavedCustomerReference` and `SavedPaymentMethodReference`, and register an `ICheckoutSavedPaymentMethodProvider` with the same key that returns a `SavedPaymentMethod` (`ProviderKey`, `CustomerReference`, `PaymentMethodReference`, `Brand`, `Last4`, `ExpirationMonth`, `ExpirationYear`) from a settled `PaymentAttempt`. When the bank asks the cardholder to approve an off-session charge, return `PaymentBeginResult.AuthenticationRequired(errorMessage, providerReference)` rather than a plain decline, so callers such as `ChargeSavedPaymentMethodAsync` report `RequiresAuthentication` and fall back to the invoice. A checkout that keeps the card also adds it to the owner's kept payment methods (`ISavedPaymentMethodStore`).
+- Adding a method without a payment: implement `ICheckoutPaymentMethodSetupProvider` (`Key`, `BeginSetupAsync`, `CompleteSetupAsync`). `BeginSetupAsync` returns `PaymentMethodSetupResult.Kept(method)` or `Redirect(url)`; `CompleteSetupAsync` gets a query from the browser, so ask the gateway which owner and user the setup was begun for and keep nothing when they differ from `context.Owner` and `context.UserId`.
+- A provider with test and live modes registers an `ICheckoutGatewayModeProvider`.
 - An offline method (records a promise, collects nothing) sets `DefersPayment`; it is then never offered on a checkout that settles an existing balance. See `orchardcore-pay-later` for `OfflineCheckoutPaymentProvider`.

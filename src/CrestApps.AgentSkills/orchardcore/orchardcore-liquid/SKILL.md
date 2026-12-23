@@ -156,6 +156,8 @@ The parser options live in the `OrchardCore:Liquid` section (the old
 
 Enable `AllowLiquidTag` only when the tenant needs the `{% liquid %}` tag.
 
+A template that can't be parsed renders its parser error as encoded text in place of the output, so look for the message on the page.
+
 ## Slugs and Transliteration
 
 `slugify` lowercases text, strips diacritics, and replaces separators with `-`;

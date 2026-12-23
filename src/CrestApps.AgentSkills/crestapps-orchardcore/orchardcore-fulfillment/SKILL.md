@@ -134,6 +134,16 @@ Register it scoped, add a `SiteDisplayDriver<TSettings>` on `FulfillmentConstant
 | `ManageFulfillmentPartners` ("Manage fulfillment partners and their credentials", security critical) | **Settings > Commerce > Fulfillment partners** and partner credentials | Administrator |
 | `FulfillOrders` (Shipping, "Ship orders and update their shipments") | The order card, sending, **Send again**, **Commerce > Fulfillment requests**, and typing tracking numbers on the reserved shipment | Administrator, Store manager, Warehouse |
 
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `listFulfillmentRequests`, `sendOrderToFulfillmentPartners`*
+
+The ready-made `fulfillment-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
+
 ## Troubleshooting
 
 | Symptom | Check |

@@ -215,7 +215,8 @@ playwright-cli snapshot
 ```bash
 playwright-cli open http://localhost:$port/Admin/Features
 playwright-cli snapshot
-# Search for feature, click Enable
+# Search for the feature, turn its switch on (input[data-feature-id="My.Module"]),
+# click Apply (#features-save), then 'Apply and restart' in the dialog
 ```
 
 See `references/common-features.md` for detailed workflows.

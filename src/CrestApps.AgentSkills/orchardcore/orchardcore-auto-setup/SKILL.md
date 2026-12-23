@@ -144,7 +144,7 @@ Configure the default tenant and additional tenants:
 
 Use environment variables to avoid committing credentials. Variables use `__` as the hierarchy separator and array indices for tenant entries:
 
-```
+```text
 OrchardCore__AutoSetup__AutoSetupPath=
 
 OrchardCore__AutoSetup__Tenants__0__ShellName=Default
@@ -161,7 +161,7 @@ OrchardCore__AutoSetup__Tenants__0__RecipeName=Blog
 
 For additional tenants, increment the index:
 
-```
+```text
 OrchardCore__AutoSetup__Tenants__1__ShellName=SecondTenant
 OrchardCore__AutoSetup__Tenants__1__SiteName=Second Site
 OrchardCore__AutoSetup__Tenants__1__RequestUrlPrefix=second
@@ -214,7 +214,7 @@ Configure the Redis connection string:
 
 Or via environment variable:
 
-```
+```text
 OrchardCore__Redis__Configuration=redis-server:6379,allowAdmin=true
 ```
 
@@ -227,7 +227,7 @@ OrchardCore__Redis__Configuration=redis-server:6379,allowAdmin=true
 
 Configure via environment variables or `appsettings.json`:
 
-```
+```text
 OrchardCore__AutoSetup__LockOptions__LockTimeout=10000
 OrchardCore__AutoSetup__LockOptions__LockExpiration=10000
 ```

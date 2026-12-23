@@ -12,15 +12,24 @@
         "type": "object",
         "properties": {
           "ItemId": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The policy id; omit to match by scope and name."
           },
           "Name": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The policy name, unique within its scope."
           },
           "Description": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "A description for administrators."
           },
           "Scope": {
@@ -32,7 +41,10 @@
             "description": "The kind of work the policy is for: the name of a registered scope. It names the metrics and priorities."
           },
           "HoursScheduleId": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The business hours schedule the targets are counted in. Empty counts around the clock."
           },
           "WarningPercent": {
@@ -56,7 +68,10 @@
                   "description": "The metric."
                 },
                 "Priority": {
-                  "type": "string",
+                  "type": [
+                    "null",
+                    "string"
+                  ],
                   "description": "The priority key the target is for, as the scope keys its priorities. Empty for every priority without a target of its own."
                 },
                 "Minutes": {

@@ -180,7 +180,7 @@ With CrestApps Recipes enabled, the content-definition schema recognizes `RolePi
 {
   "steps": [
     {
-      "name": "content",
+      "name": "Content",
       "data": [
         {
           "ContentType": "Product",

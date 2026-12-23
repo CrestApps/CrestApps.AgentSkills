@@ -22,7 +22,7 @@ public sealed class BlogPostSeoMigrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("BlogPost", type => type
-            .DisplayedAs("Blog Post")
+            .WithDisplayName("Blog Post")
             .Creatable()
             .Listable()
             .Draftable()
@@ -160,7 +160,7 @@ The `Sitemaps` step takes a `data` array, and every sitemap and source carries a
 {
   "steps": [
     {
-      "name": "settings",
+      "name": "Settings",
       "RobotsSettings": {
         "AllowAllAgents": true,
         "DisallowAdmin": true,
@@ -177,15 +177,15 @@ The `Sitemaps` step takes a `data` array, and every sitemap and source carries a
 ## Example 5: Built-In Robots Settings
 
 Use the built-in editor at **Settings → Search → Search engine optimization →
-Robots** (or an `IRobotsProvider`) rather than registering custom middleware. The editor configures:
+Robots** (or an `IRobotsHandler`) rather than registering custom middleware. The editor configures:
 
-- `AllowAllAgents` to emit `User-agent: *`.
+- `AllowAllAgents` to emit the `User-agent: *` group.
 - `DisallowAdmin` to add the current admin path as a disallow rule.
-- `AdditionalRules` to append custom directives.
+- `AdditionalRules` to merge custom rules into the groups of their user agents.
 
 A physical `robots.txt` file overrides the generated response. With
 `OrchardCore.Sitemaps` enabled, sitemap URLs are added through the built-in
-robots provider.
+robots handler. The **Preview** card shows the file as it is served.
 
 ## Example 6: Organization JSON-LD Structured Data
 

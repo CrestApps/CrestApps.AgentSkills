@@ -3,8 +3,11 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "recipes",
-      "description": "Recipe step discriminator. Must be \u0027recipes\u0027."
+      "enum": [
+        "Recipes",
+        "recipes"
+      ],
+      "description": "Recipe step discriminator. Use \u0027Recipes\u0027; Orchard Core ignores its case."
     },
     "Values": {
       "type": "array",
@@ -13,7 +16,7 @@
         "properties": {
           "executionid": {
             "type": "string",
-            "description": "Unique execution identifier used to track the nested recipe execution."
+            "description": "An identifier of the nested recipe execution. It can be omitted: Orchard Core doesn\u0027t read it."
           },
           "name": {
             "type": "string",
@@ -21,9 +24,17 @@
             "description": "Name of the non-startup recipe to execute."
           }
         },
-        "required": [
-          "executionid",
-          "name"
+        "anyOf": [
+          {
+            "required": [
+              "name"
+            ]
+          },
+          {
+            "required": [
+              "Name"
+            ]
+          }
         ],
         "additionalProperties": true
       },

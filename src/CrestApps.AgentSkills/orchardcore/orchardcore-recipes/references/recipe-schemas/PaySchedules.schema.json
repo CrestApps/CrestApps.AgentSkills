@@ -25,6 +25,13 @@
             ],
             "description": "The schedule\u0027s name."
           },
+          "HoursScheduleId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The business hours schedule whose closed days are days off, or null for weekends."
+          },
           "Frequency": {
             "type": "string",
             "enum": [

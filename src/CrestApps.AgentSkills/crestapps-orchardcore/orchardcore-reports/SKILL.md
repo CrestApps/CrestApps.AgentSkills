@@ -480,6 +480,17 @@ Orders, Inventory, Reviews, Shipping, Downloads and Subscriptions ship ready-mad
 - The Supervisor role now defaults to `ViewOmnichannelReports` and `RunPhoneNumberVerificationsReport`; on existing tenants grant them under **Access control → Roles**.
 - Report metrics dropped the `crestapps.report.id`, `crestapps.report.query.id` and `crestapps.report.data_set` tags (still on spans) and the `crestapps.report.outcome` tag; use `outcome` (`ok`, `error`, `cancelled`) and, on `crestapps.report.run.failures`, `crestapps.report.level` (`run`, `query`).
 
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- Report (`CrestApps.OrchardCore.Reports`): `listReports`, `getReport`, `runReport`, `exportReport`
+- Report subscription (`CrestApps.OrchardCore.Reports.Subscriptions`): `listReportSubscriptions`, `saveReportSubscription`*, `sendReportSubscription`*, `deleteReportSubscription`*
+
+The ready-made `reports-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
+
 ## Troubleshooting
 
 - **Report missing from the menu**: the startup that calls `AddReport` lacks `[RequireFeatures(ReportsConstants.Feature)]` or its feature is off, or the user lacks the report's permission.

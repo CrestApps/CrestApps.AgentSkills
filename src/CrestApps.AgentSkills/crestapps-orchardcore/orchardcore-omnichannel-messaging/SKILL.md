@@ -205,8 +205,8 @@ step, AI email automation, extension points and troubleshooting are in
   viewer may already see, carry through links, live refresh and the open
   conversation, and show as removable chips. The campaign filter reads
   `MessagingConversation.CampaignId`, recorded from the activity a conversation
-  was handed off from (indexed by messaging migration 7; step 8 adds the column
-  and index where they are missing); older conversations have none.
+  was handed off from, from **Send Text Message**, or by a routing rule that names
+  campaigns; other conversations have none.
 - The thread header shows the customer and their number; when the conversation
   is linked to a contact or a lead, the name opens it with a **Contact** or
   **Lead** badge, and **Our number** shows the service address. The **Customer**
@@ -299,7 +299,10 @@ if (!await _authorizationService.AuthorizeConversationAsync(User, conversation, 
   opted-out recipients are skipped (`SkippedCount`), a refused send counts as
   failed (it is not retried), a batch that throws is retried with back-off from
   1 minute doubling to 30 (five attempts) and then stops the run, and a number
-  listed twice gets one message. They cannot be cancelled once queued.
+  listed twice gets one message. They cannot be cancelled once queued. **Send to**
+  can name an audience instead, such as a mailing list (`AudienceProvider`
+  `MailingList` and `AudienceId` in the recipe step; needs **Manage mailing lists**).
+  On email, bulk mail needs an address that sends through its own SMTP server.
 - A broadcast opens no conversation: a recipient who already has one gets the
   message in it (not reopened, marked read or reassigned), anyone else gets a
   conversation when they reply, with the broadcast in it. A refused send to
@@ -311,7 +314,8 @@ if (!await _authorizationService.AuthorizeConversationAsync(User, conversation, 
   exported, an import never queues a message, and a queued or sent broadcast on
   the target is left alone. Recipients are personal data.
 - With `OrchardCore.Workflows`, the SMS channel adds the **Send Text Message**
-  task (`SendTextMessageTask`: `From`, `To`, `Body`, optional `UserName`;
+  task (`SendTextMessageTask`: `From`, `To`, `Body`, optional `UserName` and
+  `Campaign`, by default the campaign of the event that started the workflow;
   outcomes **Done** and **Failed**), which sends into the customer's conversation.
 - With `OrchardCore.DataPipelines.Core`, a **Messaging** data source exposes
   conversations and messages to report builders (`orchardcore-reports`).
@@ -399,6 +403,16 @@ are `IMessagingInboundHandler`s; delivery receipts go to
 `IMessagingConversationService.ApplyDeliveryReceiptAsync`. Automate a channel
 with `IAutomatedMessagingChannel` and `services.AddAutomatedMessagingChannel<T>()`.
 See [references/adding-a-channel.md](references/adding-a-channel.md).
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `listMessagingConversations`, `getMessagingConversation`, `sendMessagingMessage`*, `updateMessagingConversation`, `transferMessagingConversation`, `setMessagingAvailability`, `listMessagingBroadcasts`, `sendMessagingBroadcast`*
+
+The ready-made `customer-service-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
 
 ## Related Skills
 

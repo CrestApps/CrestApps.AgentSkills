@@ -258,7 +258,9 @@ services.AddOmnichannelAddressCapability(OmnichannelAddressTypes.PhoneNumber, "W
   the feature. `capability.CardName` names the card its settings render in.
 - Add capability settings with a `DisplayDriver<OmnichannelChannelEndpoint>`
   whose shape root carries `data-address-capability="<capability>"`, placed on
-  a card such as `.Location(l => l.Zone("Content", "1").Card(S["WhatsApp"], "3"))`.
+  a card such as `.Location(l => l.Zone("Content", "1").Card(_whatsAppSource, "3"))`,
+  where `_whatsAppSource` is a `static readonly LocalizationSource` of the driver
+  (`LocalizationSource.Create<TDriver>("WhatsApp")`).
   Validate or complete them on save with an `IChannelEndpointRule`
   (`ValidateAsync`, optional `PrepareAsync`).
 - Check `endpoint.HasCapability("SMS")`; `IOmnichannelChannelEndpointManager.GetByServiceAddressAsync(channel, address)`
@@ -666,3 +668,18 @@ records.
 - Migration fixes: the contact index migration no longer stalls on PostgreSQL,
   and a repair step restores missing `Source` and `CreatedUtc` columns on
   `OmnichannelActivityBatchIndex`.
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- Omnichannel activity (`CrestApps.OrchardCore.Omnichannel.Managements`): `listOmnichannelActivities`, `getOmnichannelActivity`, `completeOmnichannelActivity`, `purgeOmnichannelActivities`*
+- Omnichannel activity load (`CrestApps.OrchardCore.Omnichannel.Managements`): `listActivityBatches`, `saveActivityBatch`, `previewActivityBatch`, `loadActivityBatch`*, `deleteActivityBatch`*
+- Omnichannel cadence (`CrestApps.OrchardCore.Omnichannel.Managements`): `saveOmnichannelCadence`, `deleteOmnichannelRecord`*
+- Omnichannel subject flow, not-in-service and AI call (`CrestApps.OrchardCore.Omnichannel.Managements`): `listSubjectFlows`, `saveSubjectAction`, `listNotInServiceNumbers`, `setNumberNotInService`, `startAIActivity`*, `recordContactOptOut`, `checkContactConsent`, `cancelAIActivity`
+- Omnichannel address (`CrestApps.OrchardCore.Omnichannel.ChannelEndpoints`): `saveOmnichannelAddress`
+- Omnichannel CRM (`CrestApps.OrchardCore.Omnichannel.Crm`): `convertLead`
+
+The ready-made `crm-agent` and `omnichannel-setup-agent` agents use them, and a role needs **Access AI agent - *agent name*** to reach them in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.

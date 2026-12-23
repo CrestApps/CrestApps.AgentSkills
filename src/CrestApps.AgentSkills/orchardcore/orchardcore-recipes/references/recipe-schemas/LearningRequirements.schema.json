@@ -25,11 +25,11 @@
           },
           "targetKind": {
             "type": "string",
-            "description": "Course, LearningPath or CertificationPath."
+            "description": "Course, LearningPath, CertificationPath or CertificationHeld (a certification of Skills, by id)."
           },
           "targetId": {
             "type": "string",
-            "description": "The content item id of the course or path, or the certification path id."
+            "description": "The content item id of the course or path, the certification path id, or the certification id for CertificationHeld."
           },
           "audienceName": {
             "type": [

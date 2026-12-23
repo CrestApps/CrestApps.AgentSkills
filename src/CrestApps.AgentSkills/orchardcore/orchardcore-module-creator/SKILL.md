@@ -180,9 +180,11 @@ internal static class GetWeatherEndpoint
 
 - **Display drivers**: build shapes with `Initialize<TModel>()` (prefer the typed-state overloads with `static` lambdas) or `Factory()`; `Shape()` is obsolete. Initializer delegates are `ValueTask`-based. Overrides of the 3-parameter `Factory()` must move to `Factory<TBuilderState, TInitState>()`.
 - **Permissions**: declare them in a static `*Permissions` class with `LocalizationSource.Create("Description", typeof(DeclaringType))` descriptions, and expose them through an `IPermissionProvider` registered with `AddPermissionProvider<T>()`. Use the current permission classes (`MediaPermissions`, `SettingsPermissions`, `UsersPermissions`, `DeploymentPermissions`, `GraphQLPermissions`, ...); the old `*.Permissions.*` members and `CommonPermissions` were removed, and `StandardPermissions.SiteOwner` is gone (use the Administrator role).
-- **Deployment steps**: override the read-only `Category` and `Title` with untranslated sources marked `[JsonIgnore]` (`[JsonIgnore] public override LocalizationSource Title => ...;`); every instance property of type `LocalizationSource` carries `[JsonIgnore]`. Step titles are sentence case (`All layers`), descriptions sentence case ending with a period.
+- **Deployment steps**: derive from `DeploymentStep` and implement `IDeploymentStepDescriptor`: declare the static `Name`, the static `Category` (a `CommonLocalizationSources` member) and, optionally, the static `Title`; see `orchardcore-deployments`. Every *instance* property of type `LocalizationSource` on your own types carries `[JsonIgnore]`. Step titles are sentence case (`All layers`), descriptions sentence case ending with a period.
 - **Admin views**: declare the page title with `<breadcrumb name="..." title="@T["..."]">` inside the `Title` zone instead of `<h1>`; render lists with `<admin-list>` so List/Grid layouts work (see `orchardcore-breadcrumbs` and `orchardcore-admin-lists`).
-- **Admin forms**: group every form's fields in cards declared by placement, `.Location(l => l.Zone("Content", "1").Card(S["General"], "10"))`, one editor shape per card, with views holding `ocat-*` rows only. A module page editing a view model renders `@await DisplayAsync(Model.Editor)` built with `IDisplayManager<TViewModel>.BuildEditorAsync`/`UpdateEditorAsync` and a `DisplayDriver<TViewModel>` (see `orchardcore-admin-edit-views`). Test views in TheAdmin with the scheme's **Horizontal form layout** on and off.
+- **Admin forms**: group every form's fields in cards declared by placement, `.Location(l => l.Zone("Content", "1").Card(CommonLocalizationSources.General, "10"))` (a `LocalizationSource`; `S["..."]` doesn't compile), one editor shape per card, with views holding `ocat-*` rows only. A module page editing a view model renders `@await DisplayAsync(Model.Editor)` built with `IDisplayManager<TViewModel>.BuildEditorAsync`/`UpdateEditorAsync` and a `DisplayDriver<TViewModel>` (see `orchardcore-admin-edit-views`). Test views in TheAdmin with the scheme's **Horizontal form layout** on and off.
+- **Shared strings**: reuse `CommonLocalizationSources` (`OrchardCore.Localization`) for common words instead of declaring them again: `@Localize(CommonLocalizationSources.Save)` in a Razor view, a menu, tab, card or category name in C#. Pick the member by meaning, for example `Cancel` for a dialog but `RunningOperations.Cancel` to stop a run, `Search` for the category but `Commands.Search` for a search box. Declare module-specific sources in an internal `{Area}LocalizationSources` class.
+- **Display types**: use the `OrchardCoreConstants.DisplayType` constants (`Detail`, `Summary`, `DetailAdmin`, `SummaryAdmin`, `SummaryAdminGrid`, `Thumbnail`) in C# instead of strings.
 - **UI text**: follow the casing standard below for every `S["..."]`, `T["..."]`, `H["..."]` and `LocalizationSource.Create(...)` string.
 - **Admin menu**: derive from `AdminNavigationProvider`; there is no legacy admin menu layout any more.
 - **Front-end scripts in admin**: admin pages no longer load jQuery or jQuery UI. Use native DOM APIs and Bootstrap's JS API. Field and part editor scripts that can be injected via Flow, Bag, or Widgets "Add" must use `<script at="Foot" type="module">` and must not wait for `DOMContentLoaded`. Admin Vue apps use Vue 3.
@@ -275,15 +277,15 @@ Use the `orchardcore-tester` skill to verify the feature in a browser.
 
 ```xml
 <!-- Marks the project as a module (required) -->
-<PackageReference Include="OrchardCore.Module.Targets" Version="3.*" />
+<PackageReference Include="OrchardCore.Module.Targets" Version="4.0.0-*" />
 
 <!-- Content parts, fields, drivers -->
-<PackageReference Include="OrchardCore.ContentManagement" Version="3.*" />
-<PackageReference Include="OrchardCore.ContentTypes.Abstractions" Version="3.*" />
-<PackageReference Include="OrchardCore.DisplayManagement" Version="3.*" />
+<PackageReference Include="OrchardCore.ContentManagement" Version="4.0.0-*" />
+<PackageReference Include="OrchardCore.ContentTypes.Abstractions" Version="4.0.0-*" />
+<PackageReference Include="OrchardCore.DisplayManagement" Version="4.0.0-*" />
 
 <!-- Admin UI -->
-<PackageReference Include="OrchardCore.Admin.Abstractions" Version="3.*" />
+<PackageReference Include="OrchardCore.Admin.Abstractions" Version="4.0.0-*" />
 ```
 
 ### Feature Categories

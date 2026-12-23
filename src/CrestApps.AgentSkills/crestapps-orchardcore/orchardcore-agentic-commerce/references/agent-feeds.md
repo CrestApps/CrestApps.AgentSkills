@@ -35,7 +35,7 @@ Each `AcpFeedTarget` in `AgentFeedSettings.FeedApiTargets` (`Id`, `Name`, https 
 
 ## Recipe
 
-`AgentFeedSettings` travels with the `Settings` step. Secrets (SFTP password, private key, passphrase, bearer tokens) are stored protected: enter them again on another site.
+`AgentFeedSettings` travels with the `Settings` step. Secrets (SFTP password, private key, passphrase, bearer tokens) are stored protected: enter them again on another site. All but the PEM private key can use Orchard Core secrets instead (see `orchardcore-credentials-and-secrets`), and then only the names travel.
 
 ```json
 {

@@ -394,6 +394,7 @@ With `OrchardCore.Workflows`, the **Notifications** category adds **Notify Speci
 - `NotificationMethodProviderAccessor` takes `IOptions<NotificationTypeOptions>`.
 - Bell items are built by `Notification` display drivers (`Header`); review overrides of `UserNotificationNavbar` and `Notification.Header`, and drop the stray `)` in `data-mark-as-read-url` copied from 2.x/3.x views.
 - `ManageNotifications` has a `LocalizationSource` description translated with PO files.
-- The bulk **Mark as read** records `ReadAtUtc`. Transient `INotifier` messages survive redirects in an `HttpOnly` cookie, `Secure` over HTTPS.
+- The bulk **Mark as read** records `ReadAtUtc`. Transient `INotifier` messages survive redirects in an `HttpOnly` cookie (`orch_notify`, renamed with `OrchardCore:Cookies:DisplayManagement:Notify`), `Secure` over HTTPS.
+- `INotifier.SuccessAsync` messages stay until the user closes them, unless a delay is set in **Settings → Admin** or `OrchardCore:Notifier:SuccessDismissalSeconds` (see `orchardcore-admin`).
 
 See [references/notifications-examples.md](references/notifications-examples.md) for role notifications, partial delivery, custom methods and events, workflow tasks, and the full custom type walkthrough.

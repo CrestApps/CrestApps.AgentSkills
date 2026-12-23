@@ -87,12 +87,8 @@ public sealed class MySettingsDisplayDriver : SiteDisplayDriver<MySettings>
 {
     public const string GroupId = "my-settings";
 
-    internal readonly IStringLocalizer S;
-
-    public MySettingsDisplayDriver(IStringLocalizer<MySettingsDisplayDriver> stringLocalizer)
-    {
-        S = stringLocalizer;
-    }
+    private static readonly LocalizationSource s_capabilitiesTab = LocalizationSource.Create<MySettingsDisplayDriver>("Capabilities");
+    private static readonly LocalizationSource s_toolsCard = LocalizationSource.Create<MySettingsDisplayDriver>("Tools");
 
     protected override string SettingsGroupId => GroupId;
 
@@ -104,8 +100,8 @@ public sealed class MySettingsDisplayDriver : SiteDisplayDriver<MySettings>
         })
         .Location(c => c
             .Zone("Content", "4")
-            .Tab(S["Capabilities"], "8")
-            .Card(S["Tools"], "3")
+            .Tab(s_capabilitiesTab, "8")
+            .Card(s_toolsCard, "3")
             .Column("Col", "2", "4"))
         .OnGroup(SettingsGroupId);
     }

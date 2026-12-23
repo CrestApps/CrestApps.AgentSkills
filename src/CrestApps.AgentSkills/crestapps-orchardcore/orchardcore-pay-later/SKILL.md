@@ -47,7 +47,7 @@ Install `CrestApps.OrchardCore.PayLater` in the web project. Enabling the featur
 | `BankTransferCheckoutPaymentProvider` | `bank-transfer` | `Enabled` and `Instructions` set | `Enabled`, `Instructions` (bank details), `NetTermDays` (7) |
 | `CashOnDeliveryCheckoutPaymentProvider` | `cash-on-delivery` | `Enabled` and the checkout has a `CheckoutShippingInfo` address | `Enabled`, `Instructions` |
 
-All three derive from `OfflineCheckoutPaymentProvider`, which implements `ICheckoutPaymentProvider`, `ICheckoutPaymentProviderAvailability` and `ICheckoutPaymentProviderDescription`, with capabilities one-time only and `DefersPayment = true`. Verification reports a non-authoritative amount (`ReportsAuthoritativeAmount = false`), so the checkout records the commitment on its transaction id without an amount cross-check, in `GatewayMode.Testing` outside Production. Pay Later also implements `ICheckoutRecurringPaymentProvider`.
+Labels follow sentence case (**Pay later**, **Bank transfer**, **Cash on delivery**). All three derive from `OfflineCheckoutPaymentProvider`, which implements `ICheckoutPaymentProvider`, `ICheckoutPaymentProviderAvailability` and `ICheckoutPaymentProviderDescription`, with capabilities one-time only and `DefersPayment = true`. Verification reports a non-authoritative amount (`ReportsAuthoritativeAmount = false`), so the checkout records the commitment on its transaction id without an amount cross-check, in `GatewayMode.Testing` outside Production. Pay Later also implements `ICheckoutRecurringPaymentProvider`.
 
 Settings live on **Settings > Commerce > Offline payments** (group `paylater`), guarded by `ManageTransactionSettings`.
 

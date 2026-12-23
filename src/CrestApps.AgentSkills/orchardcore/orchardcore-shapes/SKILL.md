@@ -294,20 +294,13 @@ If your driver returns nested editor shapes like `Initialize<MyViewModel>("MyTyp
 ```csharp
 public sealed class MyTypeDisplayDriver : DisplayDriver<MyType>
 {
-    internal readonly IStringLocalizer S;
-
-    public MyTypeDisplayDriver(IStringLocalizer<MyTypeDisplayDriver> stringLocalizer)
-    {
-        S = stringLocalizer;
-    }
-
     public override IDisplayResult Edit(MyType model, BuildEditorContext context)
     {
         return Initialize<MyTypeViewModel>("MyTypeFields_Edit", viewModel =>
         {
             viewModel.Name = model.Name;
         })
-        .Location(l => l.Zone("Content", "1").Card(S["General"], "10"));
+        .Location(l => l.Zone("Content", "1").Card(CommonLocalizationSources.General, "10"));
     }
 }
 ```

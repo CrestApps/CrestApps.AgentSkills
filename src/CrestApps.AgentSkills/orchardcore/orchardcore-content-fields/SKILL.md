@@ -791,6 +791,21 @@ initAll();
 new MutationObserver(initAll).observe(document.body, { childList: true, subtree: true });
 ```
 
+To give an editor or a display mode its own driver, register it with
+`ForEditor<TDriver>` or `ForDisplayMode<TDriver>` and narrow the original driver:
+every driver whose predicate matches runs. For a display mode, restrict the
+original to the default mode so modes from other modules still work:
+
+```csharp
+services.AddContentField<TextField>()
+    .ForDisplayMode<TextFieldDisplayDriver>(d => string.IsNullOrEmpty(d))
+    .ForDisplayMode<MyTextFieldDisplayDriver>(
+        d => string.Equals(d, "MyDisplayMode", StringComparison.OrdinalIgnoreCase));
+```
+
+Depend in `Manifest.cs` on the feature providing the field, so your `Startup`
+runs after its own (see `orchardcore-display-management`).
+
 Content field handler and display driver resolvers now resolve their lists
 once per scope and return the same list; copy it before adding or removing
 items.
@@ -821,7 +836,7 @@ Modules that provide custom fields from external sources (community or third-par
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
     <!-- Orchard Core base -->
-    <PackageReference Include="OrchardCore.Application.Cms.Targets" Version="3.*" />
+    <PackageReference Include="OrchardCore.Application.Cms.Targets" Version="4.0.0-*" />
 
     <!-- Third-party modules must be added to the web project -->
     <PackageReference Include="Lombiq.HelpfulExtensions.OrchardCore" Version="1.*" />

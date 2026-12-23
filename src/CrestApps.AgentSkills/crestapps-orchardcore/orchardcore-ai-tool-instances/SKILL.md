@@ -95,6 +95,8 @@ Turns one existing AI data source into a callable vector search, so the model se
 | MCP Server | **Settings > Artificial intelligence**, **Exposed tools** card, **Tool instances** | `McpServerOptions.Tools` |
 | WebMCP | **Settings > Artificial intelligence**, **Exposed tools** card, or a content item's **WebMCP tools** part | See [orchardcore-ai-webmcp](../orchardcore-ai-webmcp/SKILL.md) |
 
+Unlike tools registered in code, an instance declares no rule about who may call it, so attach it only to profiles whose least-privileged user may use it.
+
 Selectors list only the instances the editing user may access. To expose documentation sites to external AI agents, select their instances on the MCP Server card (`orchardcore-ai-mcp-server`).
 
 ## Permissions
@@ -109,7 +111,7 @@ The feature uses the default tool instance registry: access is enforced when an 
 
 ## Recipe and deployment
 
-With `OrchardCore.Deployment` enabled, the **AI tool instances** deployment step exports all or selected instances. Each source's `IAIToolInstanceHandler` blanks its secrets (HTTP API key, bearer token, password, client secret and cached OAuth tokens; the Algolia API key). Re-enter credentials after import.
+With `OrchardCore.Deployment` enabled, the **AI tool instances** deployment step exports all or selected instances. Each source's `IAIToolInstanceHandler` blanks its secrets (HTTP API key, bearer token, password, client secret and cached OAuth tokens; the Algolia API key). Re-enter credentials after import, or keep them in Orchard Core secrets: the instance then stores and exports only the names (`Properties.SecretReferences`, see `orchardcore-credentials-and-secrets`). The parameters marked as secret can't use one.
 
 The `AIToolInstances` step matches each entry by `ItemId`, then by `Name`; a match is updated, otherwise a new instance is created from `Source`, which must be registered on the target tenant.
 

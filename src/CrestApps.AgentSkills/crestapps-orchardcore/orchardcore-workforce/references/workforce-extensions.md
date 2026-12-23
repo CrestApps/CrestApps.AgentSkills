@@ -1,6 +1,6 @@
 # Workforce Extension Examples
 
-Reference `CrestApps.OrchardCore.Workforce.Abstractions` for contracts and models, and `CrestApps.OrchardCore.Workforce.Core` for base types (`WorkforceEventActivity`, `WorkforceEventActivityDisplayDriver<TActivity>`, `RecipeImport`, `WorkforceReportDataSet<TRecord, TIndex>`, `WorkforceAIToolBase`, `MyWorkPortal`, `WorkforceSetupStep`). Never reference the Workforce module project.
+Reference `CrestApps.OrchardCore.Workforce.Abstractions` for contracts and models, and `CrestApps.OrchardCore.Workforce.Core` for base types (`WorkforceEventActivity`, `WorkforceEventActivityDisplayDriver<TActivity>`, `RecipeImport`, `WorkforceReportDataSet<TRecord, TIndex>`, `WorkforceAIToolBase` (passes the signed-in user, or none; declare who may call the tool where you register it), `MyWorkPortal`, `WorkforceSetupStep`). Never reference the Workforce module project.
 
 ## Send Worker Notices by SMS
 
@@ -225,15 +225,15 @@ await _workforceEvents.RaiseAsync(
 
 ## Staff Editor Card View
 
-Workers are edited in the staff editor. The driver names the card in its placement (`.Card(S["Uniform"], "90")`), so the view renders only the fields, one a row, like Workforce's `WorkforceStaffFields_Edit`:
+Workers are edited in the staff editor. The driver names the card in its placement (`.Card(_uniformSource, "90")`), so the view renders only the fields, one a row, like Workforce's `WorkforceStaffFields_Edit`:
 
 ```cshtml
 @model WorkerUniformViewModel
 
-<div class="ocat-wrapper">
+<div class="ocat-limited-wrapper">
     <label asp-for="Size" class="ocat-label">@T["Size"]</label>
-    <div class="ocat-end">
-        <input asp-for="Size" class="form-control" style="max-width: 10rem" />
+    <div class="ocat-limited">
+        <input asp-for="Size" class="form-control" />
         <span asp-validation-for="Size" class="text-danger"></span>
     </div>
 </div>

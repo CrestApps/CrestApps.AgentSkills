@@ -203,7 +203,7 @@ The block reads `vary_by`; the `contexts` name shown in some older docs is not r
 
 ### Altering Cache Scope from Within
 
-Use these Liquid tags to alter the current cache scope from inside a cache block. These tags are safe to use even if you are not inside a cache block:
+Use these Liquid tags to alter the current cache scope from inside a cache block. These tags are safe to use even if you are not inside a cache block. The durations are `TimeSpan` values or strings such as `"01:00:00"`; a string that isn't a valid `TimeSpan` is ignored:
 
 | Tag | Description | Example |
 |-----|-------------|---------|

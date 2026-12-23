@@ -43,6 +43,7 @@ The **Commerce starter** recipe (`CommerceStarter`) enables the suite, creates a
 
 ## Guidelines
 
+- The credentials of `SubscriptionOnboardingSettings` can reference an Orchard Core secret by name; see `orchardcore-credentials-and-secrets` for the property names, precedence and recipes.
 - Ask `ISubscriptionAccessService` whether a user has access; never test `Subscription.Status`. A canceled agreement is current until its paid period ends and a past-due one through its grace window.
 - Change an agreement only through `ISubscriptionLifecycleService`; it locks the agreement, re-reads it and is idempotent.
 - Grant something other than a role with an `ISubscriptionEntitlementApplier`; failures are logged and never roll back the transition.
@@ -178,13 +179,13 @@ public sealed class SeatEntitlementApplier : ISubscriptionEntitlementApplier
 
 ## Workflow events
 
-With `OrchardCore.Workflows`: **Subscription Started** (`SubscriptionStartedEvent`), **Subscription Renewed**, **Subscription Past Due**, **Subscription Canceled**, **Subscription Expired**. Each carries the subscription id, title, owner, current and previous status, amount, access-through date and grace end, and is correlated by subscription id. Only a real status change raises one. Sites adds **Subscribed tenant setup succeeded** and **failed** events.
+With `OrchardCore.Workflows`: **Subscription started** (`SubscriptionStartedEvent`), **Subscription renewed**, **Subscription past due**, **Subscription canceled**, **Subscription expired**. Each carries the subscription id, title, owner, current and previous status, amount, access-through date and grace end, and is correlated by subscription id. Only a real status change raises one. Sites adds **Subscribed tenant setup succeeded** and **failed** events.
 
 ## Selling sites
 
 **Subscriptions - Sites** (default tenant only) sells whole Orchard Core sites. Attach `TenantOnboardingPart` (`RecipeName`, `FeatureProfile`) to the plan. The buyer names the site and its administrator on the **Site details** step; name, domain and prefix clashes are refused before payment. Completion records a `TenantProvisioningJob`; `TenantProvisioningBackgroundTask` (every minute) builds it under a lock with back-off, then marks it abandoned after repeated failures. The administrator password is data-protected, unprotected just before setup, and dropped at a terminal outcome.
 
-- **Settings > Subscriptions**, **Tenant onboarding** tab (`SubscriptionOnboardingSettings`, `ManageSubscriptionSettings`): `DatabaseProvider` (empty means `Sqlite`, one file per site), protected connection string (purpose `SubscriptionOnboardingConnectionString`, never sent back), `Schema`. Each site gets a table prefix from its name.
+- **Settings > Subscriptions**, **Tenant onboarding** tab (`SubscriptionOnboardingSettings`, `ManageSubscriptionSettings`): `DatabaseProvider` (empty means `Sqlite`, one file per site), protected connection string (purpose `SubscriptionOnboardingConnectionString`, never sent back) or, with the Secrets feature, `ConnectionStringSecretName`, which a recipe should use, `Schema`. Each site gets a table prefix from its name.
 - **Subscriptions > Site provisioning** lists jobs; retry a waiting or failed one; **Mark as created** closes an abandoned job after creating the site by hand. Customers watch **My sites**.
 - The `Tenant` entitlement disables (never deletes) the tenant when the subscription lapses and re-enables it when it resumes.
 
@@ -196,6 +197,7 @@ With `OrchardCore.Workflows`: **Subscription Started** (`SubscriptionStartedEven
 - With **Data Pipelines Core** on (Report Builder), the **Subscriptions** data source (`Subscriptions`) has `Subscriptions` and `SubscriptionLines` (`ManageSubscriptions`), and Installment Plans adds `InstallmentPlans` and `Installments` (`ManageInstallmentPlans`). Join subscriptions to customers on the user. The `SubscriptionsReportBuilderReports` recipe adds editable **New subscriptions** and **Expiring subscriptions** reports to the **Store** group. See `orchardcore-report-builder`.
 - A renewal charged to a kept card can use `ITransactionCommandService.ChargeSavedPaymentMethodAsync` with a fallback to the invoice (see `orchardcore-transactions`).
 - Subscription agreements are a record kind (`SubscriptionConstants.RecordKind`, `Subscription`; `SubscriptionRecordSource` registered with `AddRecordSource`), so other modules (Tickets, Timeline, Invoicing) can link to, pick and show a subscription without referencing Subscriptions; a subscription checkout's reference reads as the plan bought (`SubscriptionCheckoutReferenceDescriber`). The admin menu item has the id `subscriptions` (its icon template is keyed on it).
+- AI tools (with AI Agent, or the **Subscriptions agent**): `listSubscriptions`, `getSubscription`, `setSubscriptionPaused`, `cancelSubscription`, `listSiteProvisioningJobs`, `resolveSiteProvisioningJob` (`ManageSubscriptions`), and with Installment Plans `listInstallmentPlans`, `getInstallmentPlan`, `createInstallmentPlan`, `chargeInstallmentPayment`, `cancelInstallmentPlan` (`ManageInstallmentPlans`).
 - Permissions: `ManageSubscriptionSettings`, `ManageSubscriptions`, `ManageOwnSubscriptions`, `ManageInstallmentPlans`.
 - Rate-limit groups `checkout` and `checkout-payment` (owned by Checkout) cover signup and payment.
 

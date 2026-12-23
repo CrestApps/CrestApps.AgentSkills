@@ -89,7 +89,9 @@ With figures `Off` nothing is described; with no vision deployment a figure is s
 
 The local folder is resolved on canonical paths and each segment is checked for links, so `..` or a symbolic link that leaves the tenant folder is rejected (*That folder is outside the folder this tenant may read.*). The editor creates the tenant folder on demand. Remote connectors are not confined to a folder, because the credentials already scope them.
 
-Leaving a password, private key, or passphrase blank on save keeps the stored value; type a new one to replace it.
+Leaving a password, private key, or passphrase blank on save keeps the stored value; type a new one to replace it. With
+`OrchardCore.Secrets` on, passwords and passphrases can use an Orchard Core secret (`Properties.SecretReferences`);
+a PEM private key can't. See `orchardcore-credentials-and-secrets`.
 
 ### Scheduling
 

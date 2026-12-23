@@ -64,7 +64,7 @@ Forecasting, intraday and adherence live in the Workforce for Contact Center mod
 |---|---|
 | `CrestApps.OrchardCore.TimeTracker` | Time Off keeps approved time off as Time Tracker entries (the Time Clock always does for punches). |
 | `CrestApps.OrchardCore.Geo` | A team's time clock geofence point is geocoded from the team's address (`orchardcore-geo`); Staff geocodes home bases. |
-| `CrestApps.OrchardCore.AI` | The Workforce AI tools. |
+| `CrestApps.OrchardCore.AI.Agent` | The Workforce AI tools and four agents. |
 | `OrchardCore.Workflows` | The workforce events. |
 | `OrchardCore.DataPipelines.Core` | The **Workforce** report data source (`orchardcore-report-builder`), and the payroll CSV export as a data pipeline over Payroll's **Pay inputs** data set. |
 | `OrchardCore.Email` | The email notification channel of My Work. |
@@ -74,7 +74,7 @@ Forecasting, intraday and adherence live in the Workforce for Contact Center mod
 
 A worker is a `StaffMember` (Staff, `Staff` collection; see `orchardcore-staff`): the person, employment, manager, dated `TeamMemberships`, time zone, home base and contracted hours belong to Staff. Workforce keeps its scheduling values on the staff member in `WorkforceStaffSettings` (`MinHoursPerWeek`, `MaxHoursPerWeek`, `MaxHoursPerDay`, `Availability` windows of `Day`, `Start`, `End`, `Preference` `Available`/`Preferred`/`Unavailable`), read and written with the C# extension properties `staff.MinHoursPerWeek`, `staff.MaxHoursPerWeek`, `staff.MaxHoursPerDay` and `staff.Availability` (`GetWorkforceSettings()` for the whole object). Workforce's own catalog handler refuses fewest hours above most hours. Other Workforce records stay in the `Workforce` collection; the time-off ledger has its own (`WorkforceTimeOffLedger`, a shared quantity ledger).
 
-- **Editing workers.** Workers are listed and edited under **Staff > All staff**. Workforce adds a **Scheduling** card (`WorkforceStaffFields_Edit` at `Content:5`, `WorkforceStaffDisplayDriver`) to the staff editor and a **Work** section (shift rules, time clock, timesheets, time off) to the staff profile. The user editor's **Staff** card (from Staff) replaces the old Workforce card.
+- **Editing workers.** Workers are listed and edited under **Staff > All staff**. Workforce adds a **Workforce shifts** card (`WorkforceStaffFields_Edit` at `Content:5`, `WorkforceStaffDisplayDriver`) to the staff editor and a **Work** section (shift rules, time clock, timesheets, time off) to the staff profile. The user editor's **Staff** card (from Staff) replaces the old Workforce card.
 - **Managers.** Workforce registers `AddStaffScopePermissions(ManageAllWorkforce, ManageWorkers)`, so Workforce managers see and edit the staff of their teams in Staff.
 - **Leaving.** `WorkforceStaffLifecycleObserver` removes a terminated person's published shifts from the day after their last day, so planners see the gaps.
 - **Team assignment.** `WorkforceShiftAvailabilitySource` (an `ITeamMemberAvailabilitySource` of Teams) reports members who work to a schedule but are off shift or on a break right now.
@@ -102,7 +102,7 @@ Full details of time off, the time clock and the portal are in [references/workf
 
 | Menu | Routes (all under `Admin/`) | Permission |
 |---|---|---|
-| **Staff > All staff** (workers are staff members; Scheduling card) | Staff module | `ViewWorkers`/`ManageWorkers` through `AddStaffScopePermissions`, or Staff's own permissions |
+| **Staff > All staff** (workers are staff members; Workforce shifts card) | Staff module | `ViewWorkers`/`ManageWorkers` through `AddStaffScopePermissions`, or Staff's own permissions |
 | A worker's time clock page and PIN | `workforce/workers/{workerId}/time-clock`, `workforce/workers/{workerId}/time-clock/pin` | `ApproveTimesheets`; rates need `ManageStaffPay` or `ExportPayrollData` |
 | **Workforce > Activity codes** | `workforce/activity-codes` | `ManageActivityCodes` |
 | Get started checklist | `workforce/get-started` | `ManageWorkforceTeams` |
@@ -175,7 +175,7 @@ A team's Workforce calendar shows **Shift schedules** in its actions on Manage C
 ```
 
 - Properties are camelCase, enums are names, records are matched by id or name so a rerun updates them; a missing name is reported and that record skipped.
-- `Workers` entries are read as `StaffMember`: use Staff's field names (`managerId`, not `managerWorkerId`). Scheduling hours and availability aren't `StaffMember` properties, so set them on the staff editor's Scheduling card. New recipes create people with the `Staff` step (`orchardcore-staff`).
+- `Workers` entries are read as `StaffMember`: use Staff's field names (`managerId`; an old `managerWorkerId` is still read). Scheduling values (`minHoursPerWeek`, `maxHoursPerWeek`, `maxHoursPerDay`, `availability`) go on the entry, or in `properties.WorkforceStaffSettings`; the ones on the entry win. New recipes create people with the `Staff` step (`orchardcore-staff`).
 - New recipes put pay schedules and pay codes in Payroll's `PaySchedules` and `PayCodes` steps; a pay code's shift differential window goes in its `WorkforcePayCodeSettings`.
 - Deployment steps (category **Workforce**): **Workforce teams and workers** (step `Workforce`, `IncludeWorkers`, never the date of birth) and **Workforce settings** (writes the settings steps of the features that are on; no longer `PayrollCsv`, which travels with the data pipelines). Kiosk tokens are never exported; after importing a kiosk, open it and choose **Give it a new address**.
 - The **Workforce sample** recipe (`WorkforceSample`) sets up a region, a clinic, two teams, six workers, templates, time off, a rule set and a time clock. Every step with full JSON is in [references/workforce-recipes.md](references/workforce-recipes.md).
@@ -186,26 +186,26 @@ Category **Workforce**; each can be limited to some teams. Input always has `Wor
 
 | Activity | Display name |
 |---|---|
-| `WorkforceTimeOffRequestedEvent`, `WorkforceTimeOffApprovedEvent`, `WorkforceTimeOffDeclinedEvent`, `WorkforceTimeOffCanceledEvent`, `WorkforceTimeOffWaitlistPromotedEvent` | Time Off Requested, Approved, Declined, Canceled, Waitlist Promoted |
-| `WorkforceSchedulePublishedEvent`, `WorkforceOpenShiftPostedEvent` | Schedule Published, Open Shift Posted |
-| `WorkforceShiftAssignedEvent`, `WorkforceShiftChangedEvent`, `WorkforceShiftRemovedEvent` | Shift Assigned, Shift Changed, Shift Removed (every change to a published schedule) |
-| `WorkforcePunchedInEvent`, `WorkforcePunchedOutEvent` | Punched In, Punched Out |
-| `WorkforceAttendanceExceptionRaisedEvent`, `WorkforceAttendancePointsThresholdReachedEvent` | Attendance Exception Raised, Attendance Points Threshold Reached |
-| `WorkforceTimesheetSubmittedEvent`, `WorkforceTimesheetApprovedEvent` | Timesheet Submitted, Timesheet Approved |
+| `WorkforceTimeOffRequestedEvent`, `WorkforceTimeOffApprovedEvent`, `WorkforceTimeOffDeclinedEvent`, `WorkforceTimeOffCanceledEvent`, `WorkforceTimeOffWaitlistPromotedEvent` | Time off requested, Time off approved, Time off declined, Time off canceled, Time off waitlist promoted |
+| `WorkforceSchedulePublishedEvent`, `WorkforceOpenShiftPostedEvent` | Schedule published, Open shift posted |
+| `WorkforceShiftAssignedEvent`, `WorkforceShiftChangedEvent`, `WorkforceShiftRemovedEvent` | Shift assigned, Shift changed, Shift removed (every change to a published schedule) |
+| `WorkforcePunchedInEvent`, `WorkforcePunchedOutEvent` | Punched in, Punched out |
+| `WorkforceAttendanceExceptionRaisedEvent`, `WorkforceAttendancePointsThresholdReachedEvent` | Attendance exception raised, Attendance points threshold reached |
+| `WorkforceTimesheetSubmittedEvent`, `WorkforceTimesheetApprovedEvent` | Timesheet submitted, Timesheet approved |
 
 Services raise them through `IWorkforceEvents.RaiseAsync(name, input, correlationId)`; replace it to send events elsewhere.
 
-## API, AI Tools and Reports
+## API, AI tools and reports
 
 - **API** (`api/workforce/v1`): `GET me`, `GET me/schedule?from=&days=`, `GET me/balances`, `GET|POST me/time-off`, `GET me/clock`, `POST me/punch`, `GET me/timesheet?date=`; for managed teams `GET teams`, `GET workers?teamId=`, `GET shifts?teamId=&from=&to=` (up to 62 days), `GET time-off/requests`, `POST time-off/requests/{id}/approve|decline`, `POST punches` (needs `EditPunches`), `GET timesheets`, `POST timesheets/{id}/approve`. Punches are recorded once per `Idempotency-Key` header; refusals answer 400.
-- **AI tools** (with `CrestApps.OrchardCore.AI`): `workforceWhoIsWorking`, `workforceMySchedule`, `workforceTimeOffBalance`, `workforceRequestTimeOff`, `workforceFindCover`, `workforceExplainViolations`, each running as the signed-in user with the admin's checks. See `orchardcore-ai-tools`.
+- **AI tools** (with `CrestApps.OrchardCore.AI.Agent`): self-service tools for the signed-in person and administration tools for schedules, open shifts, trades, time off, timesheets, attendance and labor rules, carried by the **My work agent** (`my-work-agent`), **Workforce scheduling agent** (`workforce-scheduling-agent`), **Workforce requests agent** (`workforce-requests-agent`) and **Time and attendance agent** (`time-and-attendance-agent`). See [references/ai-tools.md](references/ai-tools.md).
 - **Report data source** `Workforce`: `WorkforceWorkers`, `WorkforceScheduleChanges`, `WorkforcePunches`, `WorkforceTimesheetLines`, `WorkforceAttendanceExceptions`, `WorkforceTimeOffRequests`, `WorkforcePredictabilityPay`, rows limited to the reader's teams.
 
 ## Extension Points
 
 | Seam | Use it to |
 |---|---|
-| `DisplayDriver<StaffMember>` | Add a card to the staff editor where workers are edited (Staff's fields `StaffMemberFields_Edit` at `Content:1`, Workforce's `WorkforceStaffFields_Edit` at `Content:5`), or to the profile's **Work** section (`StaffProfileSections.Work`). See `orchardcore-staff`. |
+| `DisplayDriver<StaffMember>` | Add a card to the staff editor where workers are edited (Staff's `StaffMemberPerson_Edit` and `StaffMemberEmployment_Edit` first, Workforce's `WorkforceStaffFields_Edit` at `Content:5`), or to the profile's **Work** section (`StaffProfileSections.Work`). See `orchardcore-staff`. |
 | `IShiftService.PlaceSegmentAsync(ShiftSegmentPlacement)`, `RemoveSegmentsAsync` | Put your own time (such as a class as training) on a worker's published shifts with a `Source` and `SourceId`; the draft follows and a `SegmentsChanged` schedule change is logged. Fails when no published shift covers the time. |
 | `ILaborRule` + `services.AddLaborRule<T>()` | Add a rule to the labor rule catalog. |
 | `IShiftScheduleSolver` | Replace the auto-scheduler (`TryAddEnumerable`, pick it with `ShiftPlanningOptions.DefaultSolver`). |
@@ -257,6 +257,8 @@ Workers are edited in the staff editor, so a card is a `DisplayDriver<StaffMembe
 ```csharp
 public sealed class WorkerUniformDisplayDriver : DisplayDriver<StaffMember>
 {
+    private static readonly LocalizationSource _uniformSource = LocalizationSource.Create<WorkerUniformDisplayDriver>("Uniform");
+
     internal readonly IStringLocalizer S;
 
     public WorkerUniformDisplayDriver(IStringLocalizer<WorkerUniformDisplayDriver> stringLocalizer)
@@ -269,7 +271,7 @@ public sealed class WorkerUniformDisplayDriver : DisplayDriver<StaffMember>
         return Initialize<WorkerUniformViewModel>("WorkerUniform_Edit", model =>
         {
             model.Size = staff.TryGet<WorkerUniform>(out var uniform) ? uniform.Size : null;
-        }).Location(l => l.Zone("Content", "20").Card(S["Uniform"], "90"));
+        }).Location(l => l.Zone("Content", "20").Card(_uniformSource, "90"));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(StaffMember staff, UpdateEditorContext context)

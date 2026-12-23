@@ -194,6 +194,16 @@ See [references/pos-api-examples.md](references/pos-api-examples.md) for a full 
 | `SellAtRegister` ("Sell at a register") | The POS API and the web register at registers whose `Roles` include the user's role (or have none): shifts, sales, payments, receipts and returns. Web register users also need **Access admin panel** |
 | `ManageRegisters` ("Manage registers and shifts") | Registers, shifts and departments admin, selling at every register, and pairing Stripe readers |
 
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `listRegisterShifts`, `declareShiftTips`*
+
+The ready-made `orders-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
+
 ## Troubleshooting
 
 | Symptom | Check |

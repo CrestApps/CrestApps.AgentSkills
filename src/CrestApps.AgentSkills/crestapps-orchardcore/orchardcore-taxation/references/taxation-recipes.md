@@ -100,7 +100,7 @@ Every item of an order to the jurisdiction whose items total 150 or more before 
 {
   "steps": [
     {
-      "name": "content",
+      "name": "Content",
       "data": [
         {
           "ContentType": "ProductCategory",

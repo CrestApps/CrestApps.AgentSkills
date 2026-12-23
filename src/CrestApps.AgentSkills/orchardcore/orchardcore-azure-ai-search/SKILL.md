@@ -349,7 +349,12 @@ public sealed class ProductIndexProfileHandler : IndexProfileHandlerBase
             ],
             Algorithms =
             [
-                new VectorSearchAlgorithmMap { Name = "products-vector", Kind = VectorSearchAlgorithmMap.HnswKind },
+                new VectorSearchAlgorithmMap
+                {
+                    Name = "products-vector",
+                    Kind = VectorSearchAlgorithmMap.HnswKind,
+                    HnswParametersMap = new HnswParametersMap { Metric = "cosine" },
+                },
             ],
         };
 
@@ -357,6 +362,8 @@ public sealed class ProductIndexProfileHandler : IndexProfileHandlerBase
     }
 }
 ```
+
+`HnswParametersMap` (`M`, `EfConstruction`, `EfSearch`, `Metric`) and `ExhaustiveKnnParametersMap` (`Metric`) are optional; a missing `Metric` uses the default of the service. Use the metric your embedding model was trained for (`cosine`, `dotProduct`, `euclidean`).
 
 Write each embedding with `documentIndex.Set("embedding", embedding, embedding.Length, DocumentIndexOptions.Store)`. Pass `new Dictionary<string, object> { ["VectorSearchConfiguration"] = "products-vector" }` as a fifth argument to choose a profile per field; without it, the first configured profile (or the built-in default) is used.
 

@@ -168,6 +168,17 @@ A complete scope, observer, usage provider, timer access provider and tracker ca
 | Tickets | `Tickets` | Metrics First response, Next response, Resolution; priorities are the ticket priorities (keys are their ids). Policy from the agreement, account, category, type, then desk. See `orchardcore-tickets`. |
 | Work Orders | `WorkOrders` | Metrics Response (`FirstResponse`) and Resolution; priorities Urgent, High, Normal, Low; a **Work orders** card with the statuses that pause timers; raises **Work Order Service Level Warning** and **Breached** events. Its migration copied old work-order policies to shared policies with the same ids. See `orchardcore-work-orders`. |
 
+## AI tools
+
+With `CrestApps.OrchardCore.AI.Agent` on, these tools can be ticked on an AI profile. The rule in the last column is checked before every call, and ticking a tool gives nobody its permission. Destructive, External and Security tools, and those marked "asks", wait for the person to allow the call. See `orchardcore-ai-tools`.
+
+| Tool | What it does | Kind | Who may call it |
+| --- | --- | --- | --- |
+| `getServiceLevelTimers` | Gets the service-level timers of one record, such as a ticket. | Read | `ManageServiceLevelPolicies`, or may see that record |
+| `listServiceLevelRisks` | Lists targets past due, past their warning point or due soon, the most overdue first. | Read | `ManageServiceLevelPolicies`, and may see every record on the page |
+
+Service level policies are the read-only `serviceLevelPolicy` kind of the generic record tools. A record kind whose module registers no `IServiceLevelTimerAccessProvider` is seen only by whoever manages the policies.
+
 ## Troubleshooting
 
 | Symptom | Check |

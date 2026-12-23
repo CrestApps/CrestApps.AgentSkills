@@ -83,7 +83,7 @@ You help customers with order status and shipping questions. Never promise deliv
 | `Icon` | Font Awesome class for the card |
 | `Order` | Position within the category (a category's first scenario places the category) |
 | `RequiresFeatures` | Comma-separated feature IDs that must be enabled |
-| `ProfileDescription` | The agent's own description (what other agents read), separate from the card text |
+| `ProfileDescription` | The agent's own description (what other agents read), separate from the card text. In the template editor it is the **Description** of the agent fields; left blank, the agent takes the template's description. A theme that overrides `AIProfileTemplateGeneralFields.Edit.cshtml` must bind `AgentDescription` |
 | `InitialPrompt` | The **Opening message**; turns on **Start the conversation automatically**. May use Liquid |
 | `AgentAvailability` | `OnDemand` or `AlwaysAvailable`, copied to the agent profile's **Availability** |
 | `AllowToolInvocation` | `true` turns on **Let this agent use its tools** (`AgentMetadata.AllowToolInvocation`); without it an agent runs with no tools when another assistant calls it. Also a box in the template editor |
@@ -92,7 +92,8 @@ You help customers with order status and shipping questions. Never promise deliv
 The AI Agent module ships **Content Agent**, **Workflow Agent** and **AI Operations Agent** templates
 (category **Site management**), each `ProfileType: Agent`, `AgentAvailability: OnDemand`,
 `AllowToolInvocation: true`, with its tools in `ToolNames`; a tool whose feature is off is skipped when the
-agent runs. See `orchardcore-ai-agent`.
+agent runs. The agents the features bring (`content-agent` and others) replace them: tick those instead. See
+`orchardcore-ai-agent`.
 
 `Featured`, `Icon`, `Order` and `RequiresFeatures` are stored as `ProfileScenarioMetadata` on the template
 and never copied to a profile; a value that does not parse is ignored. A value that starts with a Liquid tag

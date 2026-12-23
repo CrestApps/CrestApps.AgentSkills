@@ -171,7 +171,7 @@ The relying party ID defaults to the request host. Other options bind from `Orch
 | Option | Values |
 |---|---|
 | `ServerDomain` | Common registrable domain when the site has several hosts (`example.com` for `www.example.com` and `example.com`). Changing it invalidates registered passkeys. |
-| `AuthenticatorTimeout` | How long the browser waits; the `Identity.Passkey` state cookie lives one minute longer. |
+| `AuthenticatorTimeout` | How long the browser waits; the `orchpasskey_{TenantName}` state cookie (`OrchardCore:Cookies:Users:Passkey`) lives one minute longer. |
 | `UserVerificationRequirement` | `required`, `preferred`, `discouraged`. Only `required` (exact value) makes a passkey multi-factor. |
 | `ResidentKeyRequirement` | `required`, `preferred`, `discouraged`; discoverable passkeys allow login without a user name. |
 | `AttestationConveyancePreference` | `none`, `indirect`, `direct`, `enterprise`. |
