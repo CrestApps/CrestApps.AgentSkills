@@ -17,7 +17,7 @@ You are an Orchard Core expert. Content Access Control (`CrestApps.OrchardCore.C
 
 - Install `CrestApps.OrchardCore.ContentAccessControl` in the web or startup project and enable the feature. It depends on `CrestApps.OrchardCore.Roles` (Enhanced Roles), which provides `RolePickerPart`; see the `orchardcore-crestapps-roles` skill.
 - Attach a `RolePickerPart` to the type first; **Restrict content?** appears in that part's settings.
-- Every permission that reads a `ContentItem` resource is affected: `ViewContent`, `ViewOwnContent`, `PreviewContent`, `PreviewOwnContent` and `ListContent`, matched by name. Edit, publish and delete checks are not. Always check the general permission with the item as the resource: Orchard Core names a securable type's own permission `View_Handbook`, which this handler doesn't match.
+- Every permission that reads a `ContentItem` resource is affected: `ViewContent`, `ViewOwnContent`, `PreviewContent`, `PreviewOwnContent` and `ListContent`, and a securable type's own, such as `View_Handbook`. Edit, publish and delete checks are not. Check the general permission with the item as the resource; Orchard Core checks the type's own for you.
 - **Authenticated** means anyone signed in and **Anonymous** a visitor, though neither is ever a role claim. Keep them in the picker so an editor can open an item to every signed-in user or to everyone; exclude only `Administrator` (who sees everything anyway) with `RolePickerPartSettings.ExcludedRoles`.
 - Code that shows content without calling `IAuthorizationService.AuthorizeAsync(user, CommonPermissions.ViewContent, contentItem)` is not protected; authorize every item you render, or filter the query with `ContentAccessRoleIndex`.
 - Use `ContentAccessRoles` (`CrestApps.OrchardCore.Roles.Core`: `GetReaderRoles`, `IsInAnyRole`, `SeesEverything`) in custom filters so they match the handler.
@@ -58,7 +58,7 @@ For a reading permission checked on a `ContentItem`, `RoleBasedContentItemAuthor
 1. Returns without acting for users in the `Administrator` role (`ContentAccessRoles.SeesEverything`), so administrators see every item.
 2. Returns for any permission that does not read content (edit, publish, delete and others).
 3. Loads the type definition and collects the role names from every `RolePickerPart` attachment (named or unnamed) whose `IsContentRestricted` is `true`.
-4. When the user is in any collected role (`ContentAccessRoles.IsInAnyRole`, which treats **Authenticated** as any signed-in user and **Anonymous** as a visitor), succeeds `ViewContent`; listing and previewing still need their own permission.
+4. When the user is in any collected role (`ContentAccessRoles.IsInAnyRole`, which treats **Authenticated** as any signed-in user and **Anonymous** as a visitor), succeeds `ViewContent` or the type's own `View_{Type}`; listing and previewing still need their own permission.
 5. Fails every reading permission when roles were collected and the user is in none of them, even if another handler already succeeded it (Orchard Core grants **View content** to everyone, anonymous visitors included). A securable type's own permissions cannot leak a restricted item.
 6. Does nothing when no roles were picked, so an item with an empty picker is not restricted.
 
