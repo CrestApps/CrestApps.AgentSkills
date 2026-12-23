@@ -90,7 +90,7 @@ Connect to a remote MCP server and expose Orchard Core's own content search to M
 }
 ```
 
-Then allow the tools for MCP clients in `appsettings.json` (or on the **Exposed tools** card):
+Then allow the tools for MCP clients in `appsettings.json` (or on the **Exposed tools** card). Exposing a tool doesn't let a client call it: `searchForContentItems` needs `EditContent` and `getContentItemById` needs permission to view the item, so give the client's user or OpenID application a role with those permissions:
 
 ```json
 {

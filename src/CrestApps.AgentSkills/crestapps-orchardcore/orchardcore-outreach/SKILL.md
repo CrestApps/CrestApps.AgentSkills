@@ -132,7 +132,7 @@ The queue the batches run on is a platform building block for any durable, multi
 | Type | Package | Role |
 |---|---|---|
 | `ILeasedWorkItem` | `CrestApps.OrchardCore.Abstractions` (`CrestApps.OrchardCore.WorkQueues`) | `ItemId`, `Status` (`Pending`, `Claimed`, `Completed`, `DeadLettered`), `OwnerToken`, `FenceToken`, `AttemptCount`, `NextAttemptUtc`, `LastError` on your record |
-| `ILeasedWorkQueue<T>` | same | `EnqueueAsync` (caller's session), `ClaimDueAsync`, `TryClaimAsync`, `CompleteAsync`, `RetryAsync(claimed, error, backoff, countAttempt)`, `AbandonAsync` |
+| `ILeasedWorkQueue<T>` | same | `EnqueueAsync` (caller's session), `ClaimDueAsync`, `TryClaimAsync`, `CompleteAsync`, `RetryAsync(claimed, error, backoff, countAttempt)`, `AbandonAsync`, `UpdateAsync(itemId, change)` (changes an item whoever holds it) |
 | `LeasedWorkBackoff.Exponential(base, max)` | same | The wait before the next attempt |
 | `AddLeasedWorkQueue<T>(options => ...)`, `LeasedWorkQueue<T>`, `LeasedWorkItemIndex`, `LeasedWorkItemIndexSchema.CreateAsync` | `CrestApps.OrchardCore.YesSql.Core` | YesSql queue on the shared index; options `CollectionName`, `MaxAttempts` (10), `RemoveCompletedItems` (false) |
 | `YesSqlLeasedWorkQueue<T, TIndex>`, `CatalogLeasedWorkQueue<T>` | same | A queue over your own index, or one that commits in the caller's isolated session (what Outreach uses) |

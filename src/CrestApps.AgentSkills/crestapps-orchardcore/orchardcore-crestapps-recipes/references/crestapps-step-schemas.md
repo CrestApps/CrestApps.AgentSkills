@@ -121,7 +121,7 @@ Behaviour to keep in mind when writing these steps:
 | Messaging (`orchardcore-omnichannel-messaging`) | `MessagingRoutingRules`, `EmailSuppressions` (beside `MessagingBroadcasts`) |
 | Agreements (`orchardcore-agreements`) | `AgreementTypes`, `AgreementAmendments` (beside `Agreements`) |
 | Payment authorizations and bank debits (`orchardcore-payment-authorizations`, `orchardcore-bank-debits`) | `PaymentAuthorizationSettings`, `BankDebitSettings` (own steps, not the `Settings` step) |
-| ACH origination (`orchardcore-banking`) | `AchOriginatorProfiles` |
+| ACH origination (`orchardcore-ach-origination`) | `AchOriginatorProfiles` |
 | Mailing lists and consent (`orchardcore-mailing-lists`, `orchardcore-consent`) | `MailingLists`, `MailingListMembers`, `ConsentAddressOptOuts` |
 | Waivers (`orchardcore-waivers`) | `WaiverDocuments`, `WaiverSignatures` |
 | Tenant hierarchy owners (`orchardcore-tenant-hierarchy`) | `TenantHierarchyChildOwners` (beside `TenantHierarchyAccessGrants`) |

@@ -143,6 +143,7 @@ The `WorkOrders` step's `Agreements` section uses Work Orders' own flat shape an
           "TimeZoneId": "America/New_York",
           "Pricing": "PerVisit",
           "PricePerVisit": 99,
+          "Currency": "USD",
           "ExpiringNoticeDays": 30,
           "Schedules": [
             { "Id": "semiannual", "Name": "Twice-yearly service", "TypeId": "4fsyaebpefs8a296tfsf55b5ec", "Rule": "FREQ=MONTHLY;INTERVAL=6", "LeadDays": 14 }
@@ -193,7 +194,7 @@ The same agreement in the Agreements module's own `Agreements` step, with the vi
 - `Status` is an Agreements `AgreementStatus`: `Draft`, `PendingSignature`, `Active`, `Paused`, `Expired`, `Renewed` or `Canceled`. An import over an agreement the site already has keeps its status. Only an active agreement within its period makes visits.
 - `Rule` is an RFC 5545 rule expanded from `StartDate` in `TimeZoneId` with the Calendars recurrence engine. The **Visits** panel offers `FREQ=WEEKLY`, `FREQ=WEEKLY;INTERVAL=2`, `FREQ=MONTHLY`, `FREQ=MONTHLY;INTERVAL=3` and `FREQ=MONTHLY;INTERVAL=6`.
 - A schedule with empty `AssetIds` covers all of the agreement's assets.
-- `Pricing` `Included` gives each visit's work order an `AgreedPrice` of zero; `PerVisit` uses `PricePerVisit`. Billable labor hours of completed visits count against `Hours`.
+- `Pricing` `Included` gives each visit's work order an `AgreedPrice` of zero; `PerVisit` uses `PricePerVisit` (more than zero) and needs the agreement's `Currency`: without it a new agreement is refused. In the `Agreements` step `Currency` goes on the agreement, not in `WorkOrderAgreementTerms`. Billable labor hours of completed visits count against `Hours`.
 
 ## Deployment Plan Step
 

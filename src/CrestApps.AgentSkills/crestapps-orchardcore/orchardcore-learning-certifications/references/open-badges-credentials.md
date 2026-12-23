@@ -57,4 +57,36 @@ The award service names the recipient by the first of these it finds, and the aw
 2. The person's e-mail address, trimmed and lowercased (`emailAddress`).
 3. The person's user id on the site (`systemId`).
 
-`CredentialRecipientResolver` is in Core and its methods are `virtual`, so derive from it and replace the registration.
+`CredentialRecipientResolver` (`CrestApps.OrchardCore.Learning.Credentials.Core.Services`) is in Core and its methods are `virtual`, so derive from it and replace the registration:
+
+```csharp
+public sealed class GuardianRecipientResolver : CredentialRecipientResolver
+{
+    private readonly GuardianStore _guardians;
+
+    public GuardianRecipientResolver(IServiceProvider services, GuardianStore guardians)
+        : base(services)
+    {
+        _guardians = guardians;
+    }
+
+    public override async Task<CredentialRecipient> FindAsync(string userId)
+    {
+        var recipient = await base.FindAsync(userId);
+
+        if (recipient is null || !string.IsNullOrWhiteSpace(recipient.Email))
+        {
+            return recipient;
+        }
+
+        var guardian = await _guardians.FindByLearnerAsync(userId);
+
+        return guardian is null
+            ? recipient
+            : recipient with { Identifier = guardian.Email, IdentityDescription = "The guardian's e-mail address" };
+    }
+}
+
+// Startup, in a feature that depends on CrestApps.OrchardCore.Learning.Credentials:
+// services.Replace(ServiceDescriptor.Scoped<CredentialRecipientResolver, GuardianRecipientResolver>());
+```

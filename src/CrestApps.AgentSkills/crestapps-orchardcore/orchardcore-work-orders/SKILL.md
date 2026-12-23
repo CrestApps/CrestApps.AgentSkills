@@ -107,6 +107,7 @@ The feature adds recurring visits to agreements of the shared **Agreements** mod
 
 - `AgreementSchedule`: `Id`, `Name`, `TypeId`, `Rule` (RFC 5545 such as `FREQ=MONTHLY;INTERVAL=6`), `LeadDays` (14), `AssetIds` (none means all of the agreement's assets).
 - The **Service agreement visits** background task (hourly, at minute 5) runs `ServiceAgreementScheduler` over agreements in force: for every visit day within the lead time it makes one work order (source `Agreement`, source id = agreement, schedule and day), windowed to that day in the agreement's time zone, with `AgreementId`, `AgreedPrice` zero when included or the per-visit price, and `AgreedCurrency` the agreement's currency (the type's when it has none). **Make due work orders now** on the visits page does the same.
+- Change an agreement's status only with `IAgreementLifecycleService.ApplyAsync(agreementId, AgreementAction.Activate)` (or `SendForSignature`, `Sign`, `Suspend`, `Resume`, `Cancel`), never by setting `Status`.
 - The Agreements module expires agreements and tells observers (`IAgreementObserver.OnExpiringAsync`); for an agreement with visits that raises **Service Agreement Expiring**. Billable labor hours of completed work orders that name an agreement count against its covered hours (`WorkOrderAgreementUsageProvider`, an `IAgreementUsageProvider`), unless the work order was billed itself.
 
 ## Admin UI

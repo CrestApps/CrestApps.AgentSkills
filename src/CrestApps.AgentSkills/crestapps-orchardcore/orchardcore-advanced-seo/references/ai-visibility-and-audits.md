@@ -22,6 +22,8 @@ Everything here is part of the one Advanced SEO feature (`CrestApps.OrchardCore.
         "SearchPolicy": "Allow",
         "UserFetchPolicy": "Allow",
         "TrainingPolicy": "Disallow",
+        "UseTokenPolicy": "NoRule",
+        "WriteContentSignals": false,
         "Overrides": { "GPTBot": "Disallow" }
       },
       "SeoAuditSettings": {
@@ -76,11 +78,42 @@ internal sealed class CoursesLlmsTxtSectionProvider : ILlmsTxtSectionProvider
 services.AddScoped<ILlmsTxtSectionProvider, CoursesLlmsTxtSectionProvider>();
 ```
 
-`IContentMarkdownProvider` gives the Markdown of your content items instead of converting their HTML.
+### Markdown and visibility in code
+
+`IContentMarkdownRenderer.RenderAsync(contentItem, cancellationToken)` returns the Markdown of an item's main content. The first `IContentMarkdownProvider` (by `Order`) that returns text writes it; otherwise the item's `Detail` display is rendered as an anonymous visitor sees it and converted from HTML. Outside a request it returns `null` unless a provider answers.
+
+Write your own content's Markdown with a provider, and return `null` for the items you don't know:
+
+```csharp
+internal sealed class RecipeMarkdownProvider : IContentMarkdownProvider
+{
+    public Task<string> GetMarkdownAsync(ContentItem contentItem, CancellationToken cancellationToken)
+        => Task.FromResult(contentItem.TryGet<RecipePart>(out var recipe)
+            ? $"# {contentItem.DisplayText}\n\n{recipe.Method}"
+            : null);
+}
+
+// In a startup marked [RequireFeatures("CrestApps.OrchardCore.Seo")]:
+services.AddScoped<IContentMarkdownProvider, RecipeMarkdownProvider>();
+```
+
+Before you offer an item to an agent yourself, ask `ISeoContentVisibility`. The renderer doesn't check it:
+
+```csharp
+var visibility = await _visibility.GetVisibilityAsync(contentItem);
+
+if (!visibility.IsVisible)
+{
+    // visibility.Reason says why: NotPublished, NoUrl, NotPublic, NoIndex, ExcludedFromSitemap or ExcludedByEditor.
+    return null;
+}
+
+return new { visibility.Title, visibility.Url, Text = await _markdownRenderer.RenderAsync(contentItem, cancellationToken) };
+```
 
 ## AI crawler rules
 
-With `OrchardCore.Seo` on, the **AI crawlers** card sits on Orchard Core's **Robots** settings page (not on the Advanced SEO page). Crawlers are grouped as AI search (`OAI-SearchBot`), fetches a user asked for (`ChatGPT-User`), training (`GPTBot`) and AI use tokens (`Google-Extended`); each group gets **No rule**, **Allow** or **Disallow**, and a crawler can have its own override.
+With `OrchardCore.Seo` on, the **AI crawlers** card sits on Orchard Core's **Robots** settings page (not on the Advanced SEO page). Each kind of crawler gets **No rule**, **Allow** or **Disallow**: **AI search** (`SearchPolicy`, such as `OAI-SearchBot`), **Assistant fetch** (`UserFetchPolicy`, `ChatGPT-User`), **AI training** (`TrainingPolicy`, `GPTBot`) and **AI use tokens** (`UseTokenPolicy`, `Google-Extended`). `Overrides` sets one crawler's own policy, and **Write content signals** (`WriteContentSignals`) adds a `Content-Signal` line.
 
 - A crawler with a group of its own ignores `User-agent: *`, so an allowed crawler gets the admin path and the `Allow` and `Disallow` rules of the `*` group copied. `Disallow: /` is not copied.
 - A physical `robots.txt` wins over all of it.
@@ -153,5 +186,5 @@ IndexNow sends the address of each public page that is published, unpublished or
 - **`/llms.txt` answers 404**: turn it on (`Enabled`) in the **llms.txt** tab.
 - **A page is missing from llms.txt**: its type isn't in `ContentTypes`, anonymous visitors can't view it, or it is excluded by `noindex`, the sitemap or the Search Optimization part.
 - **No AI crawler rules in `robots.txt`**: `OrchardCore.Seo` is off, no policy is chosen, or a physical `robots.txt` exists.
-- **The SEO Expert or its tools are missing**: enable `CrestApps.OrchardCore.AI.Agent`.
+- **The SEO Expert or its tools are missing**: enable `CrestApps.OrchardCore.AI.Agent`; the profile template also needs `CrestApps.OrchardCore.AI.Chat`, and `configureAICrawlers` needs `OrchardCore.Seo`.
 - **A score didn't change after an edit**: the audit reads the published page. Publish, then **Audit now**.

@@ -181,7 +181,7 @@ services.AddCoreAITool<UpdateInvoiceTool>(UpdateInvoiceTool.TheName)
 ```
 
 - Override `CanRunWithoutRecordAsync` for a tool that also works when the call names no record. The default is no.
-- Use `AllPermissionsPolicy` when the caller needs several permissions.
+- Derive from `AIToolPermissionPolicy` (`Permission`, `AuthorizeAsync`) when the tool needs a permission and its own check, and from `AllPermissionsPolicy` (`Permission`, `OtherPermissions`) when the caller needs several permissions.
 - A tool that lists records needs a permission that covers every record it can return.
 - `AIToolCaller.Get(arguments.Services)` returns the caller, and `GetSignedIn` returns `null` for a visitor. Use them to act in the caller's name, not to authorize.
 

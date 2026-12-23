@@ -70,6 +70,36 @@ public sealed class VolunteerSkillSubjectLinkProvider : ISkillSubjectLinkProvide
 // Startup: services.AddScoped<ISkillSubjectLinkProvider, VolunteerSkillSubjectLinkProvider>();
 ```
 
+## Name the People of a New Kind of Subject
+
+`ISkillSubjectProvider` gives the names the **Skill holders** report and the AI tools show, and says who may change a person's skills and certificates with the AI tools. That check comes on top of the Skills permission the tool needs, and the tools refuse a kind without a provider. Users and staff have one already.
+
+```csharp
+public sealed class VolunteerSkillSubjectProvider : ISkillSubjectProvider
+{
+    private readonly VolunteerStore _volunteers;
+    private readonly IAuthorizationService _authorizationService;
+
+    public VolunteerSkillSubjectProvider(VolunteerStore volunteers, IAuthorizationService authorizationService)
+    {
+        _volunteers = volunteers;
+        _authorizationService = authorizationService;
+    }
+
+    public string Kind => "Volunteer";
+
+    // Ids that don't exist are left out.
+    public Task<IReadOnlyDictionary<string, string>> GetNamesAsync(IEnumerable<string> ids, CancellationToken cancellationToken = default)
+        => _volunteers.GetNamesAsync(ids, cancellationToken);
+
+    public async Task<bool> CanManageAsync(ClaimsPrincipal user, string id, CancellationToken cancellationToken = default)
+        => await _volunteers.FindByIdAsync(id, cancellationToken) is not null &&
+            await _authorizationService.AuthorizeAsync(user, VolunteerPermissions.ManageVolunteers);
+}
+
+// Startup: services.TryAddEnumerable(ServiceDescriptor.Scoped<ISkillSubjectProvider, VolunteerSkillSubjectProvider>());
+```
+
 ## Record a Certificate in Code
 
 ```csharp

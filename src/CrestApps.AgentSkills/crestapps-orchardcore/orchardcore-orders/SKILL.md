@@ -69,7 +69,7 @@ Orders (new in CrestApps.OrchardCore 3.0) checks a cart out through the Checkout
 ## Checking out
 
 1. The cart is priced again and refused if a line can't be bought.
-2. `IOrderService.CreateFromCartAsync` freezes it into a **Draft** order (product version, title, SKU, price, quantity, tax codes, categories, `Order.Culture`) and runs `CreatedAsync` handlers, which may refuse it.
+2. `IOrderService.CreateFromCartAsync` freezes it into a **Draft** order (product version, title, SKU, price, quantity, tax codes, categories, `Order.Culture`; `OrderLine.ExcludeFromTax` for a product whose **Taxable** is off, which the checkout then leaves untaxed) and runs `CreatedAsync` handlers, which may refuse it.
 3. Earlier unpaid orders from the same cart are canceled as `Replaced`.
 4. A checkout session starts with reference `CheckoutReferenceTypes.Order`. `OrderCheckoutHandler` bills one line per order line.
 5. On completion the order is **Paid** with its total, tax lines (`Order.TaxLines`), discounts (`Order.Discounts`, `DiscountTotal`) and tenders (`Order.Tenders`); bought lines leave the cart and the confirmation is emailed once.

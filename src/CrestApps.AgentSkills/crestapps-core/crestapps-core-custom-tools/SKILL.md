@@ -266,7 +266,7 @@ public sealed class FeatureFlagToolRegistryProvider : IToolRegistryProvider
                     sourceId: "beta",
                     AIToolAccessRule.AnonymousSafe,
                     AIToolKind.Read),
-                CreateAsync = services => ValueTask.FromResult<AITool>(services.GetRequiredService<WeatherTool>()),
+                CreateAsync = services => ValueTask.FromResult(services.GetRequiredKeyedService<AITool>(WeatherTool.TheName)),
             },
         ];
     }

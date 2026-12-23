@@ -140,7 +140,7 @@ For an appointment with a `SessionId`, `IAppointmentService` hands off to the se
 
 `AppointmentRequest`: `AppointmentTypeId`, `StartUtc`, `ResourceId`, `CustomerName`, `CustomerEmail`, `CustomerPhone`, `UserId`, `Notes`, `TimeZoneId`, `Source`, `SourceId`, `Actor`, `Hold`, `SelfService`. Results are `AppointmentResult` (`Appointment`, `Errors`, `Succeeded`, `Conflict`).
 
-Every booking and reschedule locks `SCHEDULING_RESOURCE_{id}` for every resource it could take plus their calendars' `CALENDAR_{id}` keys (and `SCHEDULING_CUSTOMER_{typeId}_{identifier}` with a per-customer limit) in one ordinal-ordered set, re-checks availability, picks resources, bumps every taken resource's `BookingVersion` with YesSql's concurrency check, then writes the appointment and its calendar event (tentative while held or requested) with `CalendarLocksHeld`. A booking for a customer who already has that type at that time is a `Conflict`, so retries can't take a second place.
+Every booking and reschedule locks `SCHEDULING_RESOURCE_{id}` for every resource it could take plus the `CALENDAR_{id}` keys of their calendars and of every calendar above or below them (`ICalendarService.GetLinkedCalendarIdsAsync`) (and `SCHEDULING_CUSTOMER_{typeId}_{identifier}` with a per-customer limit) in one ordinal-ordered set, re-checks availability, picks resources, bumps every taken resource's `BookingVersion` with YesSql's concurrency check, then writes the appointment and its calendar event (tentative while held or requested) with `CalendarLocksHeld`. A booking for a customer who already has that type at that time is a `Conflict`, so retries can't take a second place.
 
 ```csharp
 var result = await _appointmentService.BookAsync(new AppointmentRequest

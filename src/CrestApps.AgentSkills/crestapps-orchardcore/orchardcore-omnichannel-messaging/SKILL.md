@@ -207,6 +207,13 @@ step, AI email automation, extension points and troubleshooting are in
   `MessagingConversation.CampaignId`, recorded from the activity a conversation
   was handed off from, from **Send Text Message**, or by a routing rule that names
   campaigns; other conversations have none.
+- The **Search** box (`q=`) searches every page of the list on the server, on
+  top of the filters. It matches conversations whose contact or lead has the
+  text in its name, or whose customer address contains it; a phone number may be
+  typed with spaces, dashes or parentheses. One character only narrows the rows
+  on screen. Message text isn't searched. In code, set
+  `MessagingInboxNarrowing.Search` for `BuildInboxAsync`, or
+  `SearchContactIds` and `SearchAddressTerms` on a `MessagingInboxQuery`.
 - The thread header shows the customer and their number; when the conversation
   is linked to a contact or a lead, the name opens it with a **Contact** or
   **Lead** badge, and **Our number** shows the service address. The **Customer**

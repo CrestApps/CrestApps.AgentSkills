@@ -244,7 +244,7 @@ The `AzureSpeech` text-to-speech client is wrapped in `SpeechMarkupTextToSpeechC
 ## Upgrading Within 2.0 Previews
 
 - Two connections on the same endpoint no longer share one client: the cache key now includes a hash of the API key, so each connection, and a rotated key, uses its own key.
-- `AzureOpenAIClientProvider` and `AzureOpenAICompletionClient` take an `IHttpClientFactory` and an `AIProviderClientCache`; classes resolved from the container need no change.
+- `AzureOpenAIClientProvider` and `AzureOpenAICompletionClient` take an `IHttpClientFactory` and an `AIProviderClientCache`, and `AzureOpenAICompletionClient` takes an `ICredentialReader` instead of an `IDataProtectionProvider` (see `crestapps-core-foundations`); classes resolved from the container need no change.
 - Responses API requests now carry the tool calls and results of earlier turns, so conversations that used tools send more tokens.
 - `CompleteAsync` without streaming now pauses on approval-required tools instead of running them.
 

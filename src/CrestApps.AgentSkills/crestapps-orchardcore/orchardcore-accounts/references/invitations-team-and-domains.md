@@ -96,8 +96,10 @@ The events are triggered after the request ends. With CrestApps Recipes on, the 
 | `GET account/invitations/{token}` | `AccountInvitation` | Anyone with the link; sends `Referrer-Policy: no-referrer`. |
 | `POST account/invitations/{token}` | | Signed-in user; accepts. |
 | `GET account/members` | `AccountMembers` | A member of an account; 404 for anyone else. |
-| `POST account/members/invite` | | An account `Admin` member (form fields `email`, `role`, `message`). |
+| `POST account/members/invite` | | An account `Admin` member (form fields `email`, `role`, `message`). With Rate Limits on, at most 30 an hour per user (group `account-invitations`, `AccountsConstants.InvitationsRateLimitGroup`). |
 | `POST account/members/invitations/{id}/revoke` | | An account `Admin` member of the invitation's account. |
+| `POST account/members/{userId}/role` | | An account `Admin` member (form field `role`, `Member` or `Admin`). The only admin can't be made a member. |
+| `POST account/members/{userId}/remove` | | An account `Admin` member. The only admin can't be removed. |
 
 The invitation e-mail (Email feature on) carries the absolute link on the site's base URL, or on the requesting host when no base URL is set, and the expiry in the site's time zone.
 

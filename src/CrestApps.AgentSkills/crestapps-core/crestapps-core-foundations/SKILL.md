@@ -259,7 +259,8 @@ builder.Services.AddScoped<ICredentialReader, SecretStoreCredentialReader>();
 ```
 
 - `ISecretStore` is the host's own service. The editor stores the secret's name on the record: `record.Put(new SecretReferences { ... })`.
-- The reader is asked even when no value is stored; return `null` for no credential. Throw when one exists but can't be read: the framework then goes on without it and never sends the stored value.
+- The reader is asked even when no value is stored; return `null` for no credential. Throw when one exists but can't be read: the framework then goes on without it and never sends the stored value. The one exception is `CredentialDecryptionException`, thrown by the default `DataProtectionCredentialReader` when the stored value can't be decrypted: a caller that accepts a value stored unprotected then uses it as it is. Don't throw it for a secret store that is down.
+- Read a credential in your own code with `ReadAsync(new CredentialContext(owner, name, storedValue, dataProtectionPurpose))`, or with the extensions `ReadOrNullAsync`, `ReadOrStoredValueAsync` and `HasCredentialAsync`. `AddCoreCredentialReader()` registers the default reader; the AI, MCP, FTP and SFTP registrations call it, and it keeps a reader you registered.
 - `IsReferenceProperty` keeps an AI deployment from trying to decrypt a secret's name.
 - The OpenAI and Azure OpenAI connection handlers, AI data sources and a tool instance's secret parameters still read their stored value with Data Protection only.
 

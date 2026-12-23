@@ -113,7 +113,28 @@ public sealed class FleetCalendarWriter
 - `UpdateAsync(event, change, options)` rolls the change back on the object when refused.
 - Repeating events: `UpdateOccurrenceAsync(series, originalStartUtc, CalendarEditScope.ThisOccurrence, change, options)` and `CancelOccurrenceAsync(...)`; `ThisAndFollowing` splits the series, `AllOccurrences` edits the master.
 - Write the event in the same request as your record so both commit or neither does (Bookings writes its event from `IBookingHandler.SavingAsync`).
-- `SkipConflictCheck = true` only when you already checked availability under your own lock. If your own lock is held, add `CalendarLockKeys.Calendar(calendarId)` keys to the same ordered lock set and pass `CalendarLocksHeld = true` so the calendar's own overlap check runs under your locks (Scheduling does this).
+- `SkipConflictCheck = true` only when you already checked availability under your own lock. If your own lock is held, take the calendar locks in the same ordered lock set and pass `CalendarLocksHeld = true` so the calendar's own overlap check runs under your locks (Scheduling does this). Lock every id `ICalendarService.GetLinkedCalendarIdsAsync` returns, not only the calendars you book: a booking also counts against the calendars above and below them (`ParentCalendarId`).
+
+```csharp
+// using CrestApps.OrchardCore.Locking; // LockAllAsync: every key once, in ordinal order, all or nothing.
+var linkedIds = await _calendarService.GetLinkedCalendarIdsAsync([calendarEvent.CalendarId, roomCalendarId]);
+
+await using var locker = await _distributedLock.LockAllAsync(
+    [$"TRIP_{trip.Id}", .. linkedIds.Select(CalendarLockKeys.Calendar)],
+    TimeSpan.FromSeconds(10),
+    TimeSpan.FromMinutes(1));
+
+if (locker is null)
+{
+    return; // Someone else is booking; try again later.
+}
+
+var result = await _eventManager.CreateAsync(calendarEvent, new CalendarChangeOptions { Actor = Source, CalendarLocksHeld = true });
+
+// Write before the locks are let go, so the next booking sees this one.
+await _session.FlushAsync();
+```
+
 - `Notify = false` keeps workflows and observers from hearing about the change.
 
 ## Type-Specific Fields
@@ -304,6 +325,6 @@ var free = await _availability.FindFreeWindowsAsync(new CalendarBusyQuery
 
 - Never set `StartUtc`/`EndUtc`; they are recomputed from `Start`, `End` and `TimeZoneId` on every save. All-day events store dates with an exclusive end.
 - Overrides are separate events; don't edit a master's rule to move one occurrence.
-- Don't take a module lock and the calendar locks in different orders; build one ordered key set.
+- Don't take a module lock and the calendar locks in different orders; build one ordered key set, with the locks of every id from `GetLinkedCalendarIdsAsync`.
 - Queries are capped at 400 days, 5,000 events and 5,000 occurrences; ask only for the range you need.
 - A new calendar type is user-facing; it appears in the calendar list, recipe step and report data source.
