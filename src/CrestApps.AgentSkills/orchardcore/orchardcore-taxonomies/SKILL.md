@@ -265,7 +265,7 @@ With `OrchardCore.Taxonomies.ContentsAdminList` enabled, choose which taxonomies
 {
   "steps": [
     {
-      "name": "settings",
+      "name": "Settings",
       "TaxonomyContentsAdminListSettings": {
         "TaxonomyContentItemIds": [
           "{{TaxonomyContentItemId}}"
@@ -305,7 +305,7 @@ Create a custom term type with additional fields:
 
 ```csharp
 await _contentDefinitionManager.AlterTypeDefinitionAsync("Category", type => type
-    .DisplayedAs("Category")
+    .WithDisplayName("Category")
     .WithPart("TitlePart")
     .WithPart("Category", part => part
         .WithPosition("1")

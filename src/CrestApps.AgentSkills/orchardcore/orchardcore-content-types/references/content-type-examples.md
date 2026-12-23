@@ -17,7 +17,7 @@ public sealed class Migrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("BlogPost", type => type
-            .DisplayedAs("Blog Post")
+            .WithDisplayName("Blog Post")
             .Creatable()
             .Listable()
             .Draftable()
@@ -69,7 +69,7 @@ public sealed class Migrations : DataMigration
 
 ```csharp
 await _contentDefinitionManager.AlterTypeDefinitionAsync("HeroBanner", type => type
-    .DisplayedAs("Hero Banner")
+    .WithDisplayName("Hero Banner")
     .Stereotype("Widget")
     .WithCategory("Marketing")
     .WithPart("HeroBanner", part => part

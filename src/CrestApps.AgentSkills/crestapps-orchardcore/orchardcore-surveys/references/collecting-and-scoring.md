@@ -24,7 +24,7 @@ A response runs in `?culture=` from the link, else the collector's culture, else
 | `Cookie` | Invitation, else the `sb` browser cookie (weak) |
 | `None` | Nothing; only accounts are limited |
 
-A voided response is still a used attempt; only deleting gives it back. Accommodations add attempts. `MaxResponses` caps completed responses of the survey or collector; quotas (`QuotaAction` `ScreenOut`, `CloseSurvey`, `None`) count matching completed responses and fire **Survey Quota Reached**.
+A voided response is still a used attempt; only deleting gives it back. Accommodations add attempts. `MaxResponses` caps completed responses of the survey or collector; quotas (`QuotaAction` `ScreenOut`, `CloseSurvey`, `None`) count matching completed responses and fire **Survey quota reached**.
 
 ## Anonymity
 

@@ -232,7 +232,18 @@ public sealed class MileageBillableSource : IBillableSource
 // services.AddScoped<IBillableSource, MileageBillableSource>();
 ```
 
-`BillableCandidate` carries `Source`, `Id`, `Date`, `Kind`, `Description`, `Quantity`, `Unit`, `UnitPrice`, `Currency` and `TaxCategoryCode`.
+`BillableCandidate` carries `Source`, `Id`, `Date`, `Kind`, `Description`, `Quantity`, `Unit`, `UnitPrice`, `Currency`, `TaxCategoryCode`, and for time `StartUtc`, `LoggedUtc`, `OriginId` and `ChargedTo` (the record, such as an agreement, it was charged to; an `IBillableCoverage` may then leave it out).
+
+## Extend estimates
+
+| Seam | Register with | Use it to |
+|---|---|---|
+| `IEstimateConversionTarget` (`Name`, `CanBeChosen`, `CanConvert`, `ConvertAsync`, `ExplainRefusal`) | `services.AddEstimateConversionTarget<T>()` | Turn a section of an accepted estimate into a record of yours, once |
+| `IEstimateLifecycleHandler` (`SendingAsync`, `ClosingAsync`, `CanCloseAsync`, `RevisingAsync`) | `TryAddEnumerable`, scoped | Freeze or refuse under the estimate's lock and in its transaction; return the errors that refuse it |
+| `IEstimatePageProvider` (`GetPageUrlAsync`) | scoped | Send the customer to a page of your own |
+| `IRecurringPlanSource` (`Name`, `PrepareAsync`, `InvoicingAsync`) | `TryAddEnumerable`, scoped | Write the lines of each run of plans whose `Source` is your name |
+
+A contributor of an estimate's document must add the same text each time: the customer's acceptance is checked against it.
 
 ## Record usage
 

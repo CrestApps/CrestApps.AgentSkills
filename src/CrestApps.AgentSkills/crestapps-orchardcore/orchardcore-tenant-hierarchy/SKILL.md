@@ -102,7 +102,10 @@ The parent policy (`ParentTenantPolicy`) is written into the parent's shell sett
 - **Linked users**: on first entry the child creates a passwordless user named `{parent user name}+{parent slug}` with exactly the roles its grants give. Child administrators cannot sign in as, edit, delete, re-role or set a password on a linked user.
 - **Sessions**: the child validates the session with the parent at `SessionValidationInterval` and ends it when idle, too old, the parent user is disabled or signs out, changes their security stamp, or loses the grant.
 - **Switcher**: users who entered through delegated access get a navbar switcher. The list of other children is always served by the parent (`Hosted` links to the parent's picker, `Embedded` frames it with `frame-ancestors` for that child only).
-- **Life cycle**: create validates the slug, checks the quota under a lock, places the database through a provisioner, writes shell settings and the registry entry, then runs setup after the request with a bootstrap admin that is disabled right after. Suspend, resume, reload, remove (with an optional restore period) and feature changes go through the broker. The **Tenant Hierarchy Maintenance** background task removes children whose restore period ended.
+- **Life cycle**: create validates the slug, checks the quota under a lock, places the database through a provisioner, writes shell settings and the registry entry, then runs setup after the request with a bootstrap admin that is disabled right after. Suspend, resume, reload, remove (with an optional restore period) and feature changes go through the broker. The **Tenant hierarchy maintenance** background task removes children whose restore period ended, and finishes or cleans up a setup the application stopped half way.
+- **One change at a time**: everything that changes a child waits for the same distributed lock and reads the registry entry and the stored tenant state again. A person is told the child is busy after a few seconds; an automation waits as long as a setup normally takes.
+- **Who suspended it**: the entry keeps who suspended a child, why, and whether it was a person or a workflow. A workflow resumes only what a workflow suspended. **Manage > Keep suspended** takes a workflow's suspension over for people. The record stops counting when the platform changes the child's state.
+- **Owner**: a child can belong to one record of the parent, such as an account or a contract, kept as a `RecordRef` in `Owner` (`Kind:Id`). Any kind registered with `AddRecordSource<T>()` can own children, and a record can own several. The owner's page lists them (**Service** tab of an account, a card on other content items). Show the same list on your own page with `Component.InvokeAsync("OwnerChildTenants", new { kind, id })`. Moving a child to another parent drops its owner.
 - **Removal guard**: a parent with children cannot be removed, even from Default's Tenants admin.
 
 ## Feature Guard
@@ -126,7 +129,7 @@ The guard filters what can be enabled; it does not turn off a feature already on
 | `ManageTenantHierarchy` | Platform screens (Default tenant) |
 | `ViewChildTenants` | Child tenant list; implied by the next five |
 | `CreateChildTenants` | Create, retry and discard children |
-| `ManageChildTenants` | Edit, suspend, resume and reload |
+| `ManageChildTenants` | Edit (with the owner), suspend, keep suspended, resume and reload |
 | `ManageChildFeatures` | Enable and disable features in a child |
 | `RemoveChildTenants` | Remove and restore |
 | `ManageChildAccess` | Access grants |
@@ -152,9 +155,45 @@ In a parent tenant (Parent Tenant feature), access grants travel with the `Tenan
 }
 ```
 
+The `TenantHierarchyChildOwners` step (**Child tenant owners** deployment step) sets the owner of children that exist, named by `ChildEntryId` or `ChildSlug`. An empty `Owner` takes the owner away, and the step never creates a child:
+
+```json
+{
+  "steps": [
+    {
+      "name": "TenantHierarchyChildOwners",
+      "Owners": [
+        { "ChildSlug": "north", "Owner": "Content:4client000000000000000001" }
+      ]
+    }
+  ]
+}
+```
+
+## Workflow Tasks
+
+With `OrchardCore.Workflows` on in a **parent** tenant, three tasks in the **Tenant hierarchy** category run through the same services as the screens, with the parent's limits, and are audited as `Workflow: {name}`. The Default tenant has none.
+
+| Task | Fields | Makes sure that |
+|---|---|---|
+| **Create Child Tenant** (`CreateChildTenantTask`) | `DisplayName`, `Slug`, `Description`, `RecipeName`, `Owner` | The child exists and is set up. `RecipeName` may be empty when the policy allows one recipe |
+| **Suspend Child Tenant** (`SuspendChildTenantTask`) | `TenantName`, `Owner`, `AllOfOwner`, `Reason` | The child is suspended |
+| **Resume Child Tenant** (`ResumeChildTenantTask`) | `TenantName`, `Owner`, `AllOfOwner`, `IncludeSuspendedByPerson` | The child runs, unless a person suspended it |
+
+- Text fields take Liquid. `Owner` is `Kind:Id`, such as `Content:{{ Workflow.Input.ReferenceId }}`. `TenantName` takes the tenant name, the slug or the entry id.
+- Outcomes are **Done**, **Busy** (another run holds the child, or its site is still starting; connect it to a **Timer** event and back) and **Failed** (a repeat gives the same answer until something changes).
+- The result is in the workflow output under `OutputName` (`ChildTenant` by default), such as `{{ Workflow.Output.ChildTenant.Address }}`, with `Error` when it didn't end with **Done**. It never holds a password, token or connection string.
+- The tasks can be repeated and never guess: an unknown name, or an owner with several children without `AllOfOwner`, fails and changes nothing.
+- The create task waits for the setup, up to a minute. Start it from a background event, not from a page a visitor waits for. Whoever holds **Manage workflows** in a parent can run them.
+- To close a client's site while an invoice is overdue, connect Transactions' overdue event to **Suspend Child Tenant** with the invoice's record as `Owner`, and its settled event to an **If/Else** that checks nothing else is overdue, then to **Resume Child Tenant** (`orchardcore-transactions`).
+
 Expired delegated sign-in codes are purged by `DelegatedAccessCodeRetentionPolicy`, a policy on the shared retention building block (`DocumentRetentionPolicyBase`, `AddRetentionPolicy<T>()` in `CrestApps.OrchardCore.YesSql.Core`), five minutes after they expire.
 
 The child tenant create, edit and remove pages and the platform's parent editor put their buttons in Orchard Core's sticky bottom action bar (`<div class="action-bar-bottom">`); a theme override of those views must render its buttons there too.
+
+## AI tools
+
+With `CrestApps.OrchardCore.AI.Agent` on, a parent gets tools for its children and their access grants, carried by the **Tenant hierarchy agent** (`tenant-hierarchy-agent`), and the Default tenant gets tools for parents, carried by the **Parent tenants agent** (`parent-tenants-agent`). No tool enters a child or returns a connection string. See [references/ai-tools.md](references/ai-tools.md).
 
 ## Custom Database Provisioner
 
@@ -189,6 +228,8 @@ Each operation a parent runs on a child through `TenantHierarchyBroker` records 
 | Outbound request to an internal address fails | Add the host to `Egress:AllowedHosts` |
 | Sign-in loops back to the sign-in page | `__Host-` cookies need HTTPS. Turn `UseHostPrefixedCookies` off only on a test machine |
 | `TenantHierarchyAccessDeniedException` logged | Code reached another tenant outside the broker; the log names both tenants |
+| A child shows **Setup failed** without **Retry** and **Discard** | Its site exists, so neither may remove it. Suspend it, then resume it to finish the setup, or remove it |
+| A workflow won't resume a child | A person suspended or keeps it suspended. Turn on **Also resume sites suspended by a person**, or resume it by hand |
 | Child setup fails | Read the application log. The pool login must create databases, schemas and logins. Fix it, then **Retry** |
 | Users signed out on another node | Share the data protection key ring and shell settings |
 | A suspended child's address shows the platform sign-in | The app runs without `AddTenantHierarchy()`, so the unavailable-address guard is missing |

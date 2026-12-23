@@ -23,37 +23,87 @@
                 "Type": {
                   "type": "string",
                   "examples": [
+                    "A2AConnectionDeploymentStep",
+                    "AIDataSourceDeploymentStep",
+                    "AIDeploymentDeploymentStep",
                     "AIPersonaDeploymentStep",
+                    "AIProfileDeploymentStep",
+                    "AIProfileTemplateDeploymentStep",
+                    "AIProviderConnectionDeploymentStep",
+                    "AIToolInstanceDeploymentStep",
                     "AccessGrantsDeploymentStep",
                     "AccountsDeploymentStep",
+                    "AchOriginatorProfilesDeploymentStep",
+                    "AdminMenuDeploymentStep",
+                    "AdminSchemesDeploymentStep",
+                    "AdminSettings_SiteSettingsPropertyDeploymentStep",
+                    "AgentPlatformsDeploymentStep",
+                    "AgentStateReasonCodeDeploymentStep",
+                    "AgreementAmendmentsDeploymentStep",
+                    "AgreementTypesDeploymentStep",
                     "AgreementsDeploymentStep",
                     "AllAdminTemplatesDeploymentStep",
                     "AllContentDeploymentStep",
+                    "AllDataTranslationsDeploymentStep",
+                    "AllFeatureProfilesDeploymentStep",
                     "AllFeaturesDeploymentStep",
+                    "AllLayersDeploymentStep",
+                    "AllMediaProfilesDeploymentStep",
+                    "AllQueriesDeploymentStep",
                     "AllRateLimitPoliciesDeploymentStep",
+                    "AllRolesDeploymentStep",
+                    "AllShortcodeTemplatesDeploymentStep",
+                    "AllSitemapsDeploymentStep",
                     "AllTemplatesDeploymentStep",
+                    "AllUsersDeploymentStep",
+                    "AllWorkflowTypeDeploymentStep",
                     "ApprovalPoliciesDeploymentStep",
                     "ApprovalRequestsDeploymentStep",
                     "AssetsDeploymentStep",
+                    "AsteriskSettingsDeploymentStep",
+                    "AuditTrailSettings_SiteSettingsPropertyDeploymentStep",
+                    "AuditTrailTrimmingSettings_SiteSettingsPropertyDeploymentStep",
+                    "AuditTrailUserEventSettings_SiteSettingsPropertyDeploymentStep",
+                    "AzureADDeploymentStep",
                     "AzureAISearchIndexDeploymentStep",
                     "AzureAISearchIndexRebuildDeploymentStep",
                     "AzureAISearchIndexResetDeploymentStep",
                     "BankAccountsDeploymentStep",
+                    "BankDebitSettingsDeploymentStep",
                     "BookingDatesDeploymentStep",
+                    "BusinessDocumentTemplatesDeploymentStep",
                     "BusinessHoursSchedulesDeploymentStep",
+                    "CadenceDeploymentStep",
                     "CalendarsDeploymentStep",
+                    "ChangeEmailSettings_SiteSettingsPropertyDeploymentStep",
                     "CheckLayoutsDeploymentStep",
                     "CheckRegisterDeploymentStep",
+                    "ChildOwnersDeploymentStep",
+                    "ConnectedDataSetDeploymentStep",
+                    "ConsentAddressOptOutsDeploymentStep",
+                    "ContactCenterAgentEntitlementDeploymentStep",
+                    "ContactCenterDialerProfileDeploymentStep",
+                    "ContactCenterEntryPointDeploymentStep",
+                    "ContactCenterQueueDeploymentStep",
+                    "ContactCenterQueueGroupDeploymentStep",
+                    "ContactCenterSkillDeploymentStep",
+                    "ContactCenterVoiceMediaDeploymentStep",
+                    "ContentAuditTrailSettings_SiteSettingsPropertyDeploymentStep",
                     "ContentDefinitionDeploymentStep",
                     "ContentDeploymentStep",
                     "ContentItemDeploymentStep",
+                    "CorsSettings_SiteSettingsPropertyDeploymentStep",
                     "CouponsDeploymentStep",
                     "CreditNotesDeploymentStep",
+                    "CurrencyDeploymentStep",
                     "CustomFileDeploymentStep",
                     "CustomSettingsDeploymentStep",
                     "CustomUserSettingsDeploymentStep",
                     "CustomersDeploymentStep",
+                    "DataConnectionDeploymentStep",
                     "DataPipelinesDeploymentStep",
+                    "DebugSettings_SiteSettingsPropertyDeploymentStep",
+                    "DeleteAIDeploymentDeploymentStep",
                     "DeleteContentDefinitionDeploymentStep",
                     "DeploymentPlanDeploymentStep",
                     "DisbursementsDeploymentStep",
@@ -66,14 +116,24 @@
                     "EstimatesDeploymentStep",
                     "ExchangeRatesDeploymentStep",
                     "ExemptionCertificateDeploymentStep",
+                    "ExportContentToDeploymentTargetDeploymentStep",
+                    "ExportContentToDeploymentTargetSettings_SiteSettingsPropertyDeploymentStep",
+                    "ExternalLoginSettings_SiteSettingsPropertyDeploymentStep",
+                    "ExternalRegistrationSettings_SiteSettingsPropertyDeploymentStep",
+                    "FacebookLoginDeploymentStep",
                     "FileSourcesDeploymentStep",
                     "GarnishmentsDeploymentStep",
                     "GeoDeploymentStep",
+                    "GoogleAnalyticsSettings_SiteSettingsPropertyDeploymentStep",
+                    "GoogleAuthenticationSettings_SiteSettingsPropertyDeploymentStep",
+                    "GoogleTagManagerSettings_SiteSettingsPropertyDeploymentStep",
+                    "HttpsSettings_SiteSettingsPropertyDeploymentStep",
                     "IncomeTaxRulesDeploymentStep",
                     "IndexProfileDeploymentStep",
                     "InvoicesDeploymentStep",
                     "JsonRecipeDeploymentStep",
                     "LateFeePoliciesDeploymentStep",
+                    "LeadStatusDeploymentStep",
                     "LearningCertificationPathsDeploymentStep",
                     "LearningCredentialAwardsDeploymentStep",
                     "LearningCreditTypesDeploymentStep",
@@ -85,58 +145,96 @@
                     "LearningStatementsDeploymentStep",
                     "LearningSubmissionsDeploymentStep",
                     "LocalDncListsDeploymentStep",
+                    "LocalizationSettings_SiteSettingsPropertyDeploymentStep",
+                    "LoginSettings_SiteSettingsPropertyDeploymentStep",
                     "LoyaltyAccountsDeploymentStep",
                     "LuceneIndexDeploymentStep",
                     "LuceneIndexRebuildDeploymentStep",
                     "LuceneIndexResetDeploymentStep",
+                    "MailingListMembersDeploymentStep",
+                    "MailingListsDeploymentStep",
                     "MarketingDeploymentStep",
                     "MarketsDeploymentStep",
+                    "McpConnectionDeploymentStep",
+                    "McpPromptDeploymentStep",
+                    "McpResourceDeploymentStep",
                     "MediaDeploymentStep",
                     "MembershipsDeploymentStep",
                     "MerchantTaxRegistrationDeploymentStep",
                     "MessagingBroadcastsDeploymentStep",
                     "MessagingRoutingRulesDeploymentStep",
+                    "MicrosoftAccountDeploymentStep",
+                    "OmnichannelCampaignDeploymentStep",
+                    "OmnichannelCampaignGroupDeploymentStep",
+                    "OmnichannelChannelEndpointDeploymentStep",
+                    "OmnichannelDispositionDeploymentStep",
+                    "OmnichannelMessageTemplateDeploymentStep",
+                    "OmnichannelSubjectActionDeploymentStep",
+                    "OpenIdServerDeploymentStep",
+                    "OpenIdValidationDeploymentStep",
+                    "OpportunityStageDeploymentStep",
                     "PayCodesDeploymentStep",
                     "PayHistoryDeploymentStep",
                     "PayProfilesDeploymentStep",
                     "PaySchedulesDeploymentStep",
+                    "PaymentAuthorizationSettingsDeploymentStep",
                     "PaymentTermsDeploymentStep",
                     "PayrollFilingsDeploymentStep",
+                    "PlacementsDeploymentStep",
                     "PosDepartmentsDeploymentStep",
                     "PriceListsDeploymentStep",
                     "QueryBasedContentDeploymentStep",
+                    "ReCaptchaSettings_SiteSettingsPropertyDeploymentStep",
                     "RebuildIndexDeploymentStep",
                     "RecipeFileDeploymentStep",
                     "RecurringPlansDeploymentStep",
                     "ReferralProfilesDeploymentStep",
                     "RegistersDeploymentStep",
+                    "RegistrationSettings_SiteSettingsPropertyDeploymentStep",
                     "ReplaceContentDefinitionDeploymentStep",
                     "ReportDesignsDeploymentStep",
                     "ResetIndexDeploymentStep",
+                    "ResetPasswordSettings_SiteSettingsPropertyDeploymentStep",
+                    "ReverseProxySettings_SiteSettingsPropertyDeploymentStep",
                     "SchedulingDeploymentStep",
+                    "SearchSettingsDeploymentStep",
                     "SecretsDeploymentStep",
+                    "SecuritySettings_SiteSettingsPropertyDeploymentStep",
                     "ServiceLevelPoliciesDeploymentStep",
                     "ShippingZonesDeploymentStep",
                     "SiteSettingsDeploymentStep",
                     "SkillsDeploymentStep",
                     "StaffDeploymentStep",
+                    "StockDeploymentStep",
                     "StockLocationsDeploymentStep",
                     "StoreCreditAccountsDeploymentStep",
+                    "StripeSettingsDeploymentStep",
                     "SurveyInvitationsDeploymentStep",
                     "SurveyOverridesDeploymentStep",
                     "SurveyQuestionBanksDeploymentStep",
                     "SurveyResponsesDeploymentStep",
                     "SurveyTemplatesDeploymentStep",
                     "SurveysDeploymentStep",
+                    "TaxCategoryDeploymentStep",
                     "TaxFormsDeploymentStep",
+                    "TaxJurisdictionDeploymentStep",
                     "TaxReturnsDeploymentStep",
+                    "TaxRuleDeploymentStep",
+                    "TaxTableDeploymentStep",
+                    "TaxTypeDeploymentStep",
+                    "TaxonomyContentsAdminListSettings_SiteSettingsPropertyDeploymentStep",
                     "TeamsDeploymentStep",
+                    "TelephonyExtensionDeploymentStep",
+                    "TelnyxSettingsDeploymentStep",
+                    "TelnyxSmsSettingsDeploymentStep",
+                    "ThemesDeploymentStep",
                     "TicketBoardsDeploymentStep",
                     "TicketDesksDeploymentStep",
                     "TicketPrioritiesDeploymentStep",
                     "TicketStatusesDeploymentStep",
                     "TicketViewsDeploymentStep",
                     "TimeTrackerDeploymentStep",
+                    "TimeZoneMapDeploymentStep",
                     "TimelineEntriesDeploymentStep",
                     "TransactionsDeploymentStep",
                     "TranslationsDeploymentStep",
@@ -144,6 +242,8 @@
                     "UserAudiencesDeploymentStep",
                     "UserCohortsDeploymentStep",
                     "VendorsDeploymentStep",
+                    "WaiverDocumentsDeploymentStep",
+                    "WaiverSignaturesDeploymentStep",
                     "WebCrawlersDeploymentStep",
                     "WebhookSubscriptionsDeploymentStep",
                     "WorkOrdersDeploymentStep",
@@ -171,6 +271,95 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "A2AConnectionDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "A2A connections step. Exports the A2A connections, without their credentials. Payload for the \u0027A2AConnectionDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AIDataSourceDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "AI data sources step. Exports AI data sources. Payload for the \u0027AIDataSourceDeploymentStep\u0027 deployment step.",
+                        "properties": {
+                          "IncludeAll": {
+                            "type": "boolean",
+                            "description": "Whether every record is exported. When false, only the ones listed are."
+                          },
+                          "SourceIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the records to export when IncludeAll is false."
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AIDeploymentDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "AI deployments step. Exports AI deployments. Payload for the \u0027AIDeploymentDeploymentStep\u0027 deployment step.",
+                        "properties": {
+                          "IncludeAll": {
+                            "type": "boolean",
+                            "description": "Whether every record is exported. When false, only the ones listed are."
+                          },
+                          "DeploymentNames": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The names of the records to export when IncludeAll is false."
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "AIPersonaDeploymentStep"
                       }
                     },
@@ -182,7 +371,7 @@
                     "properties": {
                       "Step": {
                         "type": "object",
-                        "description": "AI Personas step. Exports all or the selected saved AI personas. Persona files ship with the code and are not exported. Payload for the \u0027AIPersonaDeploymentStep\u0027 deployment step.",
+                        "description": "AI personas step. Exports all or the selected saved AI personas. Persona files ship with the code and are not exported. Payload for the \u0027AIPersonaDeploymentStep\u0027 deployment step.",
                         "properties": {
                           "IncludeAll": {
                             "type": "boolean",
@@ -194,6 +383,142 @@
                               "type": "string"
                             },
                             "description": "The item ids of the saved AI personas to export when IncludeAll is false."
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AIProfileDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "AI profiles step. Exports AI profiles. Payload for the \u0027AIProfileDeploymentStep\u0027 deployment step.",
+                        "properties": {
+                          "IncludeAll": {
+                            "type": "boolean",
+                            "description": "Whether every record is exported. When false, only the ones listed are."
+                          },
+                          "ProfileNames": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The names of the records to export when IncludeAll is false."
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AIProfileTemplateDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "AI profile templates step. Exports AI profile templates. Payload for the \u0027AIProfileTemplateDeploymentStep\u0027 deployment step.",
+                        "properties": {
+                          "IncludeAll": {
+                            "type": "boolean",
+                            "description": "Whether every record is exported. When false, only the ones listed are."
+                          },
+                          "TemplateNames": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The names of the records to export when IncludeAll is false."
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AIProviderConnectionDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "AI provider connections step. Exports AI provider connections, without their credentials. Payload for the \u0027AIProviderConnectionDeploymentStep\u0027 deployment step.",
+                        "properties": {
+                          "IncludeAll": {
+                            "type": "boolean",
+                            "description": "Whether every record is exported. When false, only the ones listed are."
+                          },
+                          "ConnectionIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the records to export when IncludeAll is false."
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AIToolInstanceDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "AI tool instances step. Exports AI tool instances. Payload for the \u0027AIToolInstanceDeploymentStep\u0027 deployment step.",
+                        "properties": {
+                          "IncludeAll": {
+                            "type": "boolean",
+                            "description": "Whether every record is exported. When false, only the ones listed are."
+                          },
+                          "InstanceIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the records to export when IncludeAll is false."
                           }
                         },
                         "additionalProperties": true
@@ -245,6 +570,174 @@
                             "description": "Whether the records the accounts hold, such as their contacts and opportunities, are exported too."
                           }
                         },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AchOriginatorProfilesDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "ACH originators step. Exports every ACH originator. Export the bank accounts they send from too. Payload for the \u0027AchOriginatorProfilesDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AdminMenuDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Admin menus step. Exports every admin menu as an \u0027AdminMenu\u0027 recipe step. Payload for the \u0027AdminMenuDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AdminSchemesDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Admin schemes step. Exports every scheme of The Admin Theme and the default scheme of the site as an \u0027AdminSchemes\u0027 recipe step. Payload for the \u0027AdminSchemesDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AdminSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Admin settings step. Exports the \u0027AdminSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027AdminSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AgentPlatformsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "AI agent platforms step. Exports the AI agent platforms, without their credentials. Payload for the \u0027AgentPlatformsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AgentStateReasonCodeDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Agent state reason codes step. Exports the agent state reason codes. Payload for the \u0027AgentStateReasonCodeDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AgreementAmendmentsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Agreement amendments step. Exports every agreement amendment. Payload for the \u0027AgreementAmendmentsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AgreementTypesDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Agreement types step. Exports every agreement type. Payload for the \u0027AgreementTypesDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }
@@ -329,6 +822,48 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "AllDataTranslationsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "All data translations step. Exports every translation of data strings as a \u0027DynamicDataTranslations\u0027 recipe step. Payload for the \u0027AllDataTranslationsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AllFeatureProfilesDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "All feature profiles step. Exports every tenant feature profile as a \u0027FeatureProfiles\u0027 recipe step. Payload for the \u0027AllFeatureProfilesDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "AllFeaturesDeploymentStep"
                       }
                     },
@@ -347,6 +882,69 @@
                             "description": "When true, the exported recipe only enables features and does not disable any that are currently off."
                           }
                         },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AllLayersDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "All layers step. Exports every layer as a \u0027Layers\u0027 recipe step, and the layer settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027AllLayersDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AllMediaProfilesDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "All media profiles step. Exports every media profile as a \u0027MediaProfiles\u0027 recipe step. Payload for the \u0027AllMediaProfilesDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AllQueriesDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "All queries step. Exports every query as a \u0027Queries\u0027 recipe step. Payload for the \u0027AllQueriesDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }
@@ -377,6 +975,69 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "AllRolesDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "All roles step. Exports every role and its permissions as a \u0027Roles\u0027 recipe step. Payload for the \u0027AllRolesDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AllShortcodeTemplatesDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "All shortcode templates step. Exports every shortcode template as a \u0027ShortcodeTemplates\u0027 recipe step. Payload for the \u0027AllShortcodeTemplatesDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AllSitemapsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "All sitemaps step. Exports every sitemap and sitemap index as a \u0027Sitemaps\u0027 recipe step. Payload for the \u0027AllSitemapsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "AllTemplatesDeploymentStep"
                       }
                     },
@@ -395,6 +1056,48 @@
                             "description": "When true, exports each template as a separate file rather than embedding them in the recipe."
                           }
                         },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AllUsersDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "All users step. Exports every user, including the password hashes, as a \u0027Users\u0027 recipe step. Payload for the \u0027AllUsersDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AllWorkflowTypeDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "All workflow types step. Exports every workflow type as a \u0027WorkflowType\u0027 recipe step. Payload for the \u0027AllWorkflowTypeDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }
@@ -464,6 +1167,111 @@
                             "description": "When true, exports the assets too."
                           }
                         },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AsteriskSettingsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Asterisk settings step. Exports the Asterisk provider settings, without the secrets they hold. Payload for the \u0027AsteriskSettingsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AuditTrailSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Audit trail settings step. Exports the \u0027AuditTrailSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027AuditTrailSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AuditTrailTrimmingSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Audit trail trimming settings step. Exports the \u0027AuditTrailTrimmingSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027AuditTrailTrimmingSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AuditTrailUserEventSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Audit trail user event settings step. Exports the \u0027AuditTrailUserEventSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027AuditTrailUserEventSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "AzureADDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Microsoft Entra ID step. Exports the settings of the Microsoft Entra ID login. Payload for the \u0027AzureADDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }
@@ -617,6 +1425,27 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "BankDebitSettingsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Bank debit settings step. Exports the settings of bank debits as a \u0027BankDebitSettings\u0027 recipe step. No debit and no bank account is exported. Payload for the \u0027BankDebitSettingsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "BookingDatesDeploymentStep"
                       }
                     },
@@ -638,6 +1467,27 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "BusinessDocumentTemplatesDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Document templates step. Exports the business document templates. Payload for the \u0027BusinessDocumentTemplatesDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "BusinessHoursSchedulesDeploymentStep"
                       }
                     },
@@ -650,6 +1500,27 @@
                       "Step": {
                         "type": "object",
                         "description": "Business hours schedules step. Exports every business hours schedule. Payload for the \u0027BusinessHoursSchedulesDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "CadenceDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Omnichannel cadences step. Exports the cadences. Payload for the \u0027CadenceDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }
@@ -681,6 +1552,27 @@
                             "description": "When true (the default), exports everyone\u0027s categories too, so the events keep their colors."
                           }
                         },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "ChangeEmailSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Change email settings step. Exports the \u0027ChangeEmailSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027ChangeEmailSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }
@@ -732,6 +1624,250 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "ChildOwnersDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Child tenant owners step. Exports the records child tenants belong to, so another copy of this site links them the same way. Payload for the \u0027ChildOwnersDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "ConnectedDataSetDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Connected data sets step. Exports connected data sets. Payload for the \u0027ConnectedDataSetDeploymentStep\u0027 deployment step.",
+                        "properties": {
+                          "IncludeAll": {
+                            "type": "boolean",
+                            "description": "Whether every record is exported. When false, only the ones listed are."
+                          },
+                          "ItemIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the records to export when IncludeAll is false."
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "ConsentAddressOptOutsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Address opt-outs step. Exports every opt-out for one purpose (such as marketing) recorded against an address, as a \u0027ConsentAddressOptOuts\u0027 recipe step. The opt-outs hold e-mail addresses and phone numbers, which are personal data. Payload for the \u0027ConsentAddressOptOutsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "ContactCenterAgentEntitlementDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Contact center agent entitlements step. Exports the agent entitlements. Payload for the \u0027ContactCenterAgentEntitlementDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "ContactCenterDialerProfileDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Contact center dialer profiles step. Exports the dialer profiles. Payload for the \u0027ContactCenterDialerProfileDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "ContactCenterEntryPointDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Contact center entry points step. Exports the contact center entry points. Payload for the \u0027ContactCenterEntryPointDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "ContactCenterQueueDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Contact center queues step. Exports the contact center queues. Payload for the \u0027ContactCenterQueueDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "ContactCenterQueueGroupDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Contact center queue groups step. Exports the contact center queue groups. Payload for the \u0027ContactCenterQueueGroupDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "ContactCenterSkillDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Contact center skills step. Exports the skills of the contact center. Payload for the \u0027ContactCenterSkillDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "ContactCenterVoiceMediaDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Contact center voice media library step. Exports the voice media. Payload for the \u0027ContactCenterVoiceMediaDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "ContentAuditTrailSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Content audit trail settings step. Exports the \u0027ContentAuditTrailSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027ContentAuditTrailSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "ContentDefinitionDeploymentStep"
                       }
                     },
@@ -767,42 +1903,115 @@
                               "type": "string",
                               "examples": [
                                 "AIProfilePart",
+                                "AccountEmailDomainsPart",
                                 "AccountLocationsPart",
                                 "AccountMembersPart",
                                 "AccountPart",
                                 "AccountTeamPart",
+                                "AcknowledgementPart",
                                 "AliasPart",
+                                "ArchiveLaterPart",
                                 "AuditTrailPart",
                                 "AutoroutePart",
+                                "B2BAccountPart",
                                 "BagPart",
                                 "BookingPart",
+                                "ButtonPart",
                                 "CalendarWidgetPart",
+                                "CertificateTemplatePart",
+                                "ClassPart",
+                                "ClassifiedPart",
+                                "ClassifiedUpgradePart",
                                 "CommonPart",
+                                "CompetenciesPart",
                                 "ContainedPart",
+                                "ContentMenuItemPart",
+                                "CourseItemPart",
+                                "CourseOutlinePart",
+                                "CoursePart",
+                                "CourseSurveyPart",
+                                "CourseworkPart",
+                                "CredentialDefinitionPart",
+                                "DashboardPart",
+                                "DigitalFilesPart",
+                                "EducationCreditsPart",
+                                "ExternalToolItemPart",
+                                "FacebookPluginPart",
                                 "FlowPart",
+                                "FormElementLabelPart",
+                                "FormElementPart",
+                                "FormElementValidationPart",
+                                "FormInputElementPart",
+                                "FormInputElementVisibilityPart",
+                                "FormPart",
+                                "FundraisingCampaignPart",
                                 "HtmlBodyPart",
                                 "HtmlMenuItemPart",
+                                "InputPart",
+                                "InventoryPart",
+                                "KnowledgeArticlePart",
+                                "LabelPart",
                                 "LayerMetadata",
                                 "LeadPart",
+                                "LearningAssistantPart",
+                                "LearningPackagePart",
+                                "LearningPathPart",
+                                "LearningProductPart",
+                                "LinkMenuItemPart",
                                 "LiquidPart",
                                 "ListPart",
+                                "LocalizationPart",
+                                "MailingListSignupPart",
                                 "MarkdownBodyPart",
+                                "MembershipPart",
+                                "MenuItemPermissionPart",
+                                "MenuItemsListPart",
+                                "MenuPart",
                                 "OmnichannelContactPart",
+                                "OmnichannelSubjectPart",
                                 "OpportunityPart",
+                                "PhoneNumberVerificationPart",
                                 "PreviewPart",
+                                "ProductFeedPart",
+                                "ProductListingPart",
+                                "ProductMarketsPart",
                                 "ProductPart",
+                                "ProductPricePart",
+                                "ProductVariantsPart",
                                 "PublishLaterPart",
+                                "QuizPart",
+                                "ReCaptchaPart",
+                                "RelatedArticlesPart",
                                 "ReportDesignWidgetPart",
                                 "ReportWidgetPart",
                                 "RolePickerPart",
+                                "RubricPart",
                                 "SchemaOrgPart",
+                                "SearchFormPart",
+                                "SearchOptimizationPart",
+                                "SelectPart",
                                 "SeoMetaPart",
+                                "ShippingPart",
+                                "SitemapPart",
+                                "SubscriptionEntitlementPart",
                                 "SubscriptionPart",
                                 "SubscriptionSummaryPart",
+                                "SurveyPart",
                                 "TaxationPart",
+                                "TaxonomyPart",
                                 "TenantOnboardingPart",
+                                "TermPart",
+                                "TextAreaPart",
+                                "TicketAccountPart",
+                                "TicketCategoryPart",
+                                "TicketFormPart",
+                                "TicketPart",
                                 "TitlePart",
                                 "UserFullNamePart",
+                                "ValidationPart",
+                                "ValidationSummaryPart",
+                                "VendorPart",
+                                "VideoLessonPart",
                                 "WebMcpPart",
                                 "WidgetsListPart",
                                 "WizardPart"
@@ -889,6 +2098,27 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "CorsSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Cors settings step. Exports the \u0027CorsSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027CorsSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "CouponsDeploymentStep"
                       }
                     },
@@ -922,6 +2152,40 @@
                       "Step": {
                         "type": "object",
                         "description": "Credit notes step. Exports every credit note, drafts and issued, with its number, lines, totals and history. Payload for the \u0027CreditNotesDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "CurrencyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Currencies step. Exports currencies. Payload for the \u0027CurrencyDeploymentStep\u0027 deployment step.",
+                        "properties": {
+                          "IncludeAll": {
+                            "type": "boolean",
+                            "description": "Whether every record is exported. When false, only the ones listed are."
+                          },
+                          "CurrencyIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the records to export when IncludeAll is false."
+                          }
+                        },
                         "additionalProperties": true
                       }
                     }
@@ -1054,6 +2318,40 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "DataConnectionDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Data connections step. Exports data connections, without their credentials. Payload for the \u0027DataConnectionDeploymentStep\u0027 deployment step.",
+                        "properties": {
+                          "IncludeAll": {
+                            "type": "boolean",
+                            "description": "Whether every record is exported. When false, only the ones listed are."
+                          },
+                          "ItemIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the records to export when IncludeAll is false."
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "DataPipelinesDeploymentStep"
                       }
                     },
@@ -1077,6 +2375,61 @@
                               "type": "string"
                             },
                             "description": "The identifiers of the data pipelines to export when \u0027IncludeAll\u0027 is false."
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "DebugSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Debug settings step. Exports the \u0027DebugSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027DebugSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "DeleteAIDeploymentDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Delete AI deployments step. Writes a DeleteAIDeployments recipe step that deletes AI deployments on the target site. Payload for the \u0027DeleteAIDeploymentDeploymentStep\u0027 deployment step.",
+                        "properties": {
+                          "IncludeAll": {
+                            "type": "boolean",
+                            "description": "Whether every record is exported. When false, only the ones listed are."
+                          },
+                          "DeploymentNames": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The names of the records to export when IncludeAll is false."
                           }
                         },
                         "additionalProperties": true
@@ -1119,42 +2472,115 @@
                               "type": "string",
                               "examples": [
                                 "AIProfilePart",
+                                "AccountEmailDomainsPart",
                                 "AccountLocationsPart",
                                 "AccountMembersPart",
                                 "AccountPart",
                                 "AccountTeamPart",
+                                "AcknowledgementPart",
                                 "AliasPart",
+                                "ArchiveLaterPart",
                                 "AuditTrailPart",
                                 "AutoroutePart",
+                                "B2BAccountPart",
                                 "BagPart",
                                 "BookingPart",
+                                "ButtonPart",
                                 "CalendarWidgetPart",
+                                "CertificateTemplatePart",
+                                "ClassPart",
+                                "ClassifiedPart",
+                                "ClassifiedUpgradePart",
                                 "CommonPart",
+                                "CompetenciesPart",
                                 "ContainedPart",
+                                "ContentMenuItemPart",
+                                "CourseItemPart",
+                                "CourseOutlinePart",
+                                "CoursePart",
+                                "CourseSurveyPart",
+                                "CourseworkPart",
+                                "CredentialDefinitionPart",
+                                "DashboardPart",
+                                "DigitalFilesPart",
+                                "EducationCreditsPart",
+                                "ExternalToolItemPart",
+                                "FacebookPluginPart",
                                 "FlowPart",
+                                "FormElementLabelPart",
+                                "FormElementPart",
+                                "FormElementValidationPart",
+                                "FormInputElementPart",
+                                "FormInputElementVisibilityPart",
+                                "FormPart",
+                                "FundraisingCampaignPart",
                                 "HtmlBodyPart",
                                 "HtmlMenuItemPart",
+                                "InputPart",
+                                "InventoryPart",
+                                "KnowledgeArticlePart",
+                                "LabelPart",
                                 "LayerMetadata",
                                 "LeadPart",
+                                "LearningAssistantPart",
+                                "LearningPackagePart",
+                                "LearningPathPart",
+                                "LearningProductPart",
+                                "LinkMenuItemPart",
                                 "LiquidPart",
                                 "ListPart",
+                                "LocalizationPart",
+                                "MailingListSignupPart",
                                 "MarkdownBodyPart",
+                                "MembershipPart",
+                                "MenuItemPermissionPart",
+                                "MenuItemsListPart",
+                                "MenuPart",
                                 "OmnichannelContactPart",
+                                "OmnichannelSubjectPart",
                                 "OpportunityPart",
+                                "PhoneNumberVerificationPart",
                                 "PreviewPart",
+                                "ProductFeedPart",
+                                "ProductListingPart",
+                                "ProductMarketsPart",
                                 "ProductPart",
+                                "ProductPricePart",
+                                "ProductVariantsPart",
                                 "PublishLaterPart",
+                                "QuizPart",
+                                "ReCaptchaPart",
+                                "RelatedArticlesPart",
                                 "ReportDesignWidgetPart",
                                 "ReportWidgetPart",
                                 "RolePickerPart",
+                                "RubricPart",
                                 "SchemaOrgPart",
+                                "SearchFormPart",
+                                "SearchOptimizationPart",
+                                "SelectPart",
                                 "SeoMetaPart",
+                                "ShippingPart",
+                                "SitemapPart",
+                                "SubscriptionEntitlementPart",
                                 "SubscriptionPart",
                                 "SubscriptionSummaryPart",
+                                "SurveyPart",
                                 "TaxationPart",
+                                "TaxonomyPart",
                                 "TenantOnboardingPart",
+                                "TermPart",
+                                "TextAreaPart",
+                                "TicketAccountPart",
+                                "TicketCategoryPart",
+                                "TicketFormPart",
+                                "TicketPart",
                                 "TitlePart",
                                 "UserFullNamePart",
+                                "ValidationPart",
+                                "ValidationSummaryPart",
+                                "VendorPart",
+                                "VideoLessonPart",
                                 "WebMcpPart",
                                 "WidgetsListPart",
                                 "WizardPart"
@@ -1376,7 +2802,7 @@
                     "properties": {
                       "Step": {
                         "type": "object",
-                        "description": "Email Suppression List step. Exports every suppressed email address with its reason and detail, so another site stops sending to the same addresses. Payload for the \u0027EmailSuppressionsDeploymentStep\u0027 deployment step.",
+                        "description": "Email suppression list step. Exports every suppressed email address with its reason and detail, so another site stops sending to the same addresses. Payload for the \u0027EmailSuppressionsDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }
@@ -1470,6 +2896,111 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "ExportContentToDeploymentTargetDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Export content to deployment target step. Exports the content items selected in the content list as a \u0027Content\u0027 recipe step. It exports nothing when the plan runs on its own. Payload for the \u0027ExportContentToDeploymentTargetDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "ExportContentToDeploymentTargetSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Export content to deployment target settings step. Exports the \u0027ExportContentToDeploymentTargetSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027ExportContentToDeploymentTargetSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "ExternalLoginSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "External login settings step. Exports the \u0027ExternalLoginSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027ExternalLoginSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "ExternalRegistrationSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "External registration settings step. Exports the \u0027ExternalRegistrationSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027ExternalRegistrationSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "FacebookLoginDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Facebook login step. Exports the Meta core settings as a \u0027FacebookCoreSettings\u0027 recipe step. Payload for the \u0027FacebookLoginDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "FileSourcesDeploymentStep"
                       }
                     },
@@ -1530,6 +3061,90 @@
                       "Step": {
                         "type": "object",
                         "description": "Service territories step. Exports every service territory, with its shape or postal codes, parent and time zone. Payload for the \u0027GeoDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "GoogleAnalyticsSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Google analytics settings step. Exports the \u0027GoogleAnalyticsSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027GoogleAnalyticsSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "GoogleAuthenticationSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Google authentication settings step. Exports the \u0027GoogleAuthenticationSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027GoogleAuthenticationSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "GoogleTagManagerSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Google tag manager settings step. Exports the \u0027GoogleTagManagerSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027GoogleTagManagerSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "HttpsSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Https settings step. Exports the \u0027HttpsSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027HttpsSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }
@@ -1666,6 +3281,27 @@
                       "Step": {
                         "type": "object",
                         "description": "Late-fee policies step. Exports every late-fee policy. Payload for the \u0027LateFeePoliciesDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "LeadStatusDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Omnichannel lead statuses step. Exports the lead statuses. Payload for the \u0027LeadStatusDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }
@@ -1930,6 +3566,48 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "LocalizationSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Localization settings step. Exports the \u0027LocalizationSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027LocalizationSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "LoginSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Login settings step. Exports the \u0027LoginSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027LoginSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "LoyaltyAccountsDeploymentStep"
                       }
                     },
@@ -2068,6 +3746,48 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "MailingListMembersDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Mailing list members step. Exports the members of every mailing list with the evidence of their consent. Members are personal data: add the step to a plan only to move them to a site you trust. Payload for the \u0027MailingListMembersDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "MailingListsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Mailing lists step. Exports every mailing list with its settings, without its members. Payload for the \u0027MailingListsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "MarketingDeploymentStep"
                       }
                     },
@@ -2101,6 +3821,108 @@
                       "Step": {
                         "type": "object",
                         "description": "Markets step. Exports every market with its countries, currency, exchange rate and rounding. Payload for the \u0027MarketsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "McpConnectionDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "MCP connections step. Exports MCP connections, without their credentials. Payload for the \u0027McpConnectionDeploymentStep\u0027 deployment step.",
+                        "properties": {
+                          "IncludeAll": {
+                            "type": "boolean",
+                            "description": "Whether every record is exported. When false, only the ones listed are."
+                          },
+                          "ConnectionIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the records to export when IncludeAll is false."
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "McpPromptDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "MCP prompts step. Exports MCP prompts. Payload for the \u0027McpPromptDeploymentStep\u0027 deployment step.",
+                        "properties": {
+                          "IncludeAll": {
+                            "type": "boolean",
+                            "description": "Whether every record is exported. When false, only the ones listed are."
+                          },
+                          "PromptIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the records to export when IncludeAll is false."
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "McpResourceDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "MCP resources step. Exports MCP resources. Payload for the \u0027McpResourceDeploymentStep\u0027 deployment step.",
+                        "properties": {
+                          "IncludeAll": {
+                            "type": "boolean",
+                            "description": "Whether every record is exported. When false, only the ones listed are."
+                          },
+                          "ResourceIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the records to export when IncludeAll is false."
+                          }
+                        },
                         "additionalProperties": true
                       }
                     }
@@ -2235,6 +4057,216 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "MicrosoftAccountDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Microsoft account step. Exports the settings of the Microsoft account login. Payload for the \u0027MicrosoftAccountDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "OmnichannelCampaignDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Omnichannel campaigns step. Exports the campaigns. Payload for the \u0027OmnichannelCampaignDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "OmnichannelCampaignGroupDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Omnichannel campaign groups step. Exports the campaign groups. Payload for the \u0027OmnichannelCampaignGroupDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "OmnichannelChannelEndpointDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Omnichannel addresses step. Exports the channel endpoints. Payload for the \u0027OmnichannelChannelEndpointDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "OmnichannelDispositionDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Omnichannel dispositions step. Exports the dispositions. Payload for the \u0027OmnichannelDispositionDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "OmnichannelMessageTemplateDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Messaging templates step. Exports the message templates. Payload for the \u0027OmnichannelMessageTemplateDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "OmnichannelSubjectActionDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Omnichannel subject actions step. Exports the subject actions. Payload for the \u0027OmnichannelSubjectActionDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "OpenIdServerDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "OpenID server step. Exports the OpenID server settings as an \u0027OpenIdServerSettings\u0027 recipe step. Payload for the \u0027OpenIdServerDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "OpenIdValidationDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "OpenID validation step. Exports the OpenID token validation settings. Payload for the \u0027OpenIdValidationDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "OpportunityStageDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Omnichannel opportunity stages step. Exports the opportunity stages. Payload for the \u0027OpportunityStageDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "PayCodesDeploymentStep"
                       }
                     },
@@ -2325,6 +4357,27 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "PaymentAuthorizationSettingsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Payment authorization settings step. Exports the texts payers sign and the settings of Payment Authorizations, as a \u0027PaymentAuthorizationSettings\u0027 recipe step. No authorization is exported. Payload for the \u0027PaymentAuthorizationSettingsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "PaymentTermsDeploymentStep"
                       }
                     },
@@ -2373,6 +4426,27 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "PlacementsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Placements step. Exports every placement as a \u0027Placements\u0027 recipe step. Payload for the \u0027PlacementsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "PosDepartmentsDeploymentStep"
                       }
                     },
@@ -2405,7 +4479,7 @@
                     "properties": {
                       "Step": {
                         "type": "object",
-                        "description": "Price Lists step. Exports every price list with its prices. Payload for the \u0027PriceListsDeploymentStep\u0027 deployment step.",
+                        "description": "Price lists step. Exports every price list with its prices. Payload for the \u0027PriceListsDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }
@@ -2441,6 +4515,27 @@
                             "description": "When true, exports the content in a form suitable for a setup recipe, resetting owner and identifier information."
                           }
                         },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "ReCaptchaSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Re captcha settings step. Exports the \u0027ReCaptchaSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027ReCaptchaSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }
@@ -2611,6 +4706,27 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "RegistrationSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Registration settings step. Exports the \u0027RegistrationSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027RegistrationSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "ReplaceContentDefinitionDeploymentStep"
                       }
                     },
@@ -2646,42 +4762,115 @@
                               "type": "string",
                               "examples": [
                                 "AIProfilePart",
+                                "AccountEmailDomainsPart",
                                 "AccountLocationsPart",
                                 "AccountMembersPart",
                                 "AccountPart",
                                 "AccountTeamPart",
+                                "AcknowledgementPart",
                                 "AliasPart",
+                                "ArchiveLaterPart",
                                 "AuditTrailPart",
                                 "AutoroutePart",
+                                "B2BAccountPart",
                                 "BagPart",
                                 "BookingPart",
+                                "ButtonPart",
                                 "CalendarWidgetPart",
+                                "CertificateTemplatePart",
+                                "ClassPart",
+                                "ClassifiedPart",
+                                "ClassifiedUpgradePart",
                                 "CommonPart",
+                                "CompetenciesPart",
                                 "ContainedPart",
+                                "ContentMenuItemPart",
+                                "CourseItemPart",
+                                "CourseOutlinePart",
+                                "CoursePart",
+                                "CourseSurveyPart",
+                                "CourseworkPart",
+                                "CredentialDefinitionPart",
+                                "DashboardPart",
+                                "DigitalFilesPart",
+                                "EducationCreditsPart",
+                                "ExternalToolItemPart",
+                                "FacebookPluginPart",
                                 "FlowPart",
+                                "FormElementLabelPart",
+                                "FormElementPart",
+                                "FormElementValidationPart",
+                                "FormInputElementPart",
+                                "FormInputElementVisibilityPart",
+                                "FormPart",
+                                "FundraisingCampaignPart",
                                 "HtmlBodyPart",
                                 "HtmlMenuItemPart",
+                                "InputPart",
+                                "InventoryPart",
+                                "KnowledgeArticlePart",
+                                "LabelPart",
                                 "LayerMetadata",
                                 "LeadPart",
+                                "LearningAssistantPart",
+                                "LearningPackagePart",
+                                "LearningPathPart",
+                                "LearningProductPart",
+                                "LinkMenuItemPart",
                                 "LiquidPart",
                                 "ListPart",
+                                "LocalizationPart",
+                                "MailingListSignupPart",
                                 "MarkdownBodyPart",
+                                "MembershipPart",
+                                "MenuItemPermissionPart",
+                                "MenuItemsListPart",
+                                "MenuPart",
                                 "OmnichannelContactPart",
+                                "OmnichannelSubjectPart",
                                 "OpportunityPart",
+                                "PhoneNumberVerificationPart",
                                 "PreviewPart",
+                                "ProductFeedPart",
+                                "ProductListingPart",
+                                "ProductMarketsPart",
                                 "ProductPart",
+                                "ProductPricePart",
+                                "ProductVariantsPart",
                                 "PublishLaterPart",
+                                "QuizPart",
+                                "ReCaptchaPart",
+                                "RelatedArticlesPart",
                                 "ReportDesignWidgetPart",
                                 "ReportWidgetPart",
                                 "RolePickerPart",
+                                "RubricPart",
                                 "SchemaOrgPart",
+                                "SearchFormPart",
+                                "SearchOptimizationPart",
+                                "SelectPart",
                                 "SeoMetaPart",
+                                "ShippingPart",
+                                "SitemapPart",
+                                "SubscriptionEntitlementPart",
                                 "SubscriptionPart",
                                 "SubscriptionSummaryPart",
+                                "SurveyPart",
                                 "TaxationPart",
+                                "TaxonomyPart",
                                 "TenantOnboardingPart",
+                                "TermPart",
+                                "TextAreaPart",
+                                "TicketAccountPart",
+                                "TicketCategoryPart",
+                                "TicketFormPart",
+                                "TicketPart",
                                 "TitlePart",
                                 "UserFullNamePart",
+                                "ValidationPart",
+                                "ValidationSummaryPart",
+                                "VendorPart",
+                                "VideoLessonPart",
                                 "WebMcpPart",
                                 "WidgetsListPart",
                                 "WizardPart"
@@ -2710,7 +4899,7 @@
                     "properties": {
                       "Step": {
                         "type": "object",
-                        "description": "Designed Reports and Views step. Exports designed reports, the views they read and their report groups. Share links are never exported. Payload for the \u0027ReportDesignsDeploymentStep\u0027 deployment step.",
+                        "description": "Designed reports and views step. Exports designed reports, the views they read and their report groups. Share links are never exported. Payload for the \u0027ReportDesignsDeploymentStep\u0027 deployment step.",
                         "properties": {
                           "IncludeAll": {
                             "type": "boolean",
@@ -2779,6 +4968,48 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "ResetPasswordSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Reset password settings step. Exports the \u0027ResetPasswordSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027ResetPasswordSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "ReverseProxySettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Reverse proxy settings step. Exports the \u0027ReverseProxySettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027ReverseProxySettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "SchedulingDeploymentStep"
                       }
                     },
@@ -2810,6 +5041,27 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "SearchSettingsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Search settings step. Exports the search settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027SearchSettingsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "SecretsDeploymentStep"
                       }
                     },
@@ -2828,6 +5080,27 @@
                             "description": "The name of the RsaKeySecret or X509Secret that holds the public key of the destination. When set, the secret values are exported encrypted with it; otherwise only the metadata is exported."
                           }
                         },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "SecuritySettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Security settings step. Exports the \u0027SecuritySettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027SecuritySettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }
@@ -2967,6 +5240,27 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "StockDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Stock step. Exports how many units of each product and variant are on hand. Payload for the \u0027StockDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "StockLocationsDeploymentStep"
                       }
                     },
@@ -3000,6 +5294,27 @@
                       "Step": {
                         "type": "object",
                         "description": "Store credit step. Exports every customer\u0027s store credit, with its balance and activity. Payload for the \u0027StoreCreditAccountsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "StripeSettingsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Stripe settings step. Exports the Stripe settings, without the secrets they hold. Payload for the \u0027StripeSettingsDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }
@@ -3241,6 +5556,27 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "TaxCategoryDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Tax categories step. Exports the tax categories. Payload for the \u0027TaxCategoryDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "TaxFormsDeploymentStep"
                       }
                     },
@@ -3253,6 +5589,27 @@
                       "Step": {
                         "type": "object",
                         "description": "Tax forms step. Exports every tax form, with its fields, formulas, yearly values, checks and statement texts. Payload for the \u0027TaxFormsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "TaxJurisdictionDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Tax jurisdictions step. Exports the tax jurisdictions. Payload for the \u0027TaxJurisdictionDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }
@@ -3283,6 +5640,90 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "TaxRuleDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Tax rules step. Exports the tax rules. Payload for the \u0027TaxRuleDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "TaxTableDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Tax tables step. Exports the tax tables. Payload for the \u0027TaxTableDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "TaxTypeDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Tax types step. Exports the tax types. Payload for the \u0027TaxTypeDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "TaxonomyContentsAdminListSettings_SiteSettingsPropertyDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Taxonomy contents admin list settings step. Exports the \u0027TaxonomyContentsAdminListSettings\u0027 object of the site settings as a \u0027Settings\u0027 recipe step. Payload for the \u0027TaxonomyContentsAdminListSettings_SiteSettingsPropertyDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "TeamsDeploymentStep"
                       }
                     },
@@ -3295,6 +5736,90 @@
                       "Step": {
                         "type": "object",
                         "description": "Teams step. Exports every team, with its parent by name. Payload for the \u0027TeamsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "TelephonyExtensionDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Telephony extensions step. Exports the telephony extensions. Payload for the \u0027TelephonyExtensionDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "TelnyxSettingsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Telnyx settings step. Exports the Telnyx voice settings, without the secrets they hold. Payload for the \u0027TelnyxSettingsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "TelnyxSmsSettingsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Telnyx SMS settings step. Exports the Telnyx SMS settings, without the secrets they hold. Payload for the \u0027TelnyxSmsSettingsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "ThemesDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Themes step. Exports the current site and admin themes as a \u0027Themes\u0027 recipe step. Payload for the \u0027ThemesDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }
@@ -3431,6 +5956,40 @@
                             "minimum": 1,
                             "maximum": 3660,
                             "description": "How many days back entries are exported."
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "TimeZoneMapDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Time zone maps step. Exports time zone maps. Payload for the \u0027TimeZoneMapDeploymentStep\u0027 deployment step.",
+                        "properties": {
+                          "IncludeAll": {
+                            "type": "boolean",
+                            "description": "Whether every record is exported. When false, only the ones listed are."
+                          },
+                          "MapIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the records to export when IncludeAll is false."
                           }
                         },
                         "additionalProperties": true
@@ -3612,6 +6171,48 @@
                       "Step": {
                         "type": "object",
                         "description": "Vendors step. Exports every marketplace vendor with its users by name and its commission. Payout accounts are not exported. Payload for the \u0027VendorsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "WaiverDocumentsDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Waiver documents step. Exports every waiver and consent document with its versions. Payload for the \u0027WaiverDocumentsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "WaiverSignaturesDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Waiver signatures step. Exports every signature of a waiver or consent document. Payload for the \u0027WaiverSignaturesDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }

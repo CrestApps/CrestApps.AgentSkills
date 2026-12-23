@@ -84,6 +84,8 @@ Create one record per approved choice:
 
 Names are unique and immutable after creation. Update a mapping only when the existing semantic meaning should retain its identifier; create a new map when the label represents a new choice.
 
+With `CrestApps.OrchardCore.AI.Agent` on, the read-only `listTimeZoneMaps` tool lists the names shown in time zone pickers and the zone each maps to (`ManageTimeZoneMaps`). See `orchardcore-ai-tools`.
+
 ## Consume the Mapped Selector
 
 The module replaces Orchard Core’s time-zone selector service:

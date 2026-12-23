@@ -83,7 +83,7 @@ My Pay (`CrestApps.OrchardCore.Payroll.SelfService`) shows a person their own pa
 
 ## Payroll AI Tools
 
-`CrestApps.OrchardCore.Payroll.AI` (off by default; pay goes to the site's AI provider when a profile uses a tool) registers two tools with `AddCoreAITool`, in the **Payroll** category of an AI profile's tools. Both run as the signed-in person and never return a tax id or account number.
+`CrestApps.OrchardCore.Payroll.AI` (off by default; pay goes to the site's AI provider when a profile uses a tool) registers two tools with `AddCoreAITool` when the AI Agent feature is on, each with the rule that says who may call it, in the **Payroll** category of an AI profile's tools. Both run as the signed-in person and never return a tax id or account number.
 
 | Tool name | Mirrors | Answers |
 |---|---|---|

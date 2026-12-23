@@ -54,23 +54,25 @@ public sealed class PayAccountChangedNotifier : IBankAccountObserver
 
 ## A verifier
 
+The built-in ones are the prenote (Direct Deposit) and `SmallDeposits` (Bank Debits). Add your own for another way to check an account.
+
 ```csharp
 using CrestApps.OrchardCore.Banking.Models;
 using CrestApps.OrchardCore.Banking.Services;
 using Microsoft.Extensions.Localization;
 
-public sealed class MicroDepositVerifier : IBankAccountVerifier
+public sealed class CreditBureauVerifier : IBankAccountVerifier
 {
     internal readonly IStringLocalizer S;
 
-    public MicroDepositVerifier(IStringLocalizer<MicroDepositVerifier> stringLocalizer)
+    public CreditBureauVerifier(IStringLocalizer<CreditBureauVerifier> stringLocalizer)
     {
         S = stringLocalizer;
     }
 
-    public string Name => "MicroDeposit";
+    public string Name => "CreditBureau";
 
-    public LocalizedString DisplayName => S["Two small deposits"];
+    public LocalizedString DisplayName => S["Credit bureau check"];
 
     public Task<BankAccountVerificationResult> StartAsync(BankAccount account, CancellationToken cancellationToken = default)
     {
@@ -79,12 +81,12 @@ public sealed class MicroDepositVerifier : IBankAccountVerifier
             return Task.FromResult(BankAccountVerificationResult.Refused("Only US dollar accounts can be checked this way."));
         }
 
-        // Send the deposits, then return VerificationSent; confirm later with IBankAccountService.ChangeStatusAsync.
+        // Start the check, then return VerificationSent; confirm later with IBankAccountService.ChangeStatusAsync.
         return Task.FromResult(BankAccountVerificationResult.Started());
     }
 }
 
-// services.AddBankAccountVerifier<MicroDepositVerifier>();
+// services.AddBankAccountVerifier<CreditBureauVerifier>();
 ```
 
 ## A disbursement provider
@@ -130,7 +132,7 @@ public sealed class WireTransferProvider : IDisbursementProvider
 // services.AddDisbursementProvider<WireTransferProvider>();
 ```
 
-Return `DisbursementSubmitResult.Failed("reason")` to refuse the whole batch (it reopens). A thrown exception leaves the batch `Releasing` until someone reopens it after checking with the provider.
+Return `DisbursementSubmitResult.Failed("reason")` to refuse the whole batch (it reopens). A thrown exception leaves the batch `Releasing` until someone reopens it after checking with the provider. Optional members: `CheckBatchAsync` (why a batch can't be made), `CheckSettleAsync` (why it can't be recorded as paid yet) and `ListHeldAsync` (disbursements to leave as they are).
 
 ## A check voucher for your source kind
 

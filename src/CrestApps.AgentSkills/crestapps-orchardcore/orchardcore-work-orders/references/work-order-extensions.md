@@ -67,6 +67,7 @@ using CrestApps.OrchardCore.WorkOrders.Models;
 using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
+using OrchardCore.Localization;
 
 // Your module's own storage for the extra data.
 public interface IPermitStore
@@ -78,6 +79,8 @@ public interface IPermitStore
 
 public sealed class PermitNumberDisplayDriver : DisplayDriver<WorkOrder>
 {
+    private static readonly LocalizationSource _permitSource = LocalizationSource.Create<PermitNumberDisplayDriver>("Permit");
+
     private readonly IPermitStore _permits;
 
     internal readonly IStringLocalizer S;
@@ -92,7 +95,7 @@ public sealed class PermitNumberDisplayDriver : DisplayDriver<WorkOrder>
         => Initialize<PermitNumberViewModel>("WorkOrderPermit_Edit", async model =>
         {
             model.PermitNumber = await _permits.GetAsync(workOrder.ItemId);
-        }).Location(l => l.Zone("Content", "5").Card(S["Permit"], "70"));
+        }).Location(l => l.Zone("Content", "5").Card(_permitSource, "70"));
 
     public override async Task<IDisplayResult> UpdateAsync(WorkOrder workOrder, UpdateEditorContext context)
     {

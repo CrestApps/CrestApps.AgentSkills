@@ -89,8 +89,10 @@ Every endpoint requires `AccessContentApi`. It also checks content permissions a
 |---|---|
 | `GET /api/content/{contentItemId}` | `ViewContent` on the item |
 | `POST /api/content` for a new item | `EditContent` and `PublishContent` on the new item, then `EditContent` again on the merged item |
-| `POST /api/content` for an existing item | `EditContent` on the item before and after the merge |
+| `POST /api/content` for an existing item | `EditContent` on the item before and after the merge, `PublishContent` unless `draft=true`, and `EditContentOwner` when the payload changes the owner |
 | `DELETE /api/content/{contentItemId}` | `DeleteContent` on the item |
+
+A payload without an `Owner` keeps the current owner of an existing item. A denied update is cancelled as a whole.
 
 Missing authentication returns `401` and missing permissions `403`; in 4.0 both carry an `application/problem+json` body.
 
@@ -110,7 +112,7 @@ The endpoints only accept bearer tokens validated by `OrchardCore.OpenId.Validat
 {
   "steps": [
     {
-      "name": "feature",
+      "name": "Feature",
       "enable": [
         "OrchardCore.Contents",
         "OrchardCore.OpenId.Server",
@@ -369,7 +371,7 @@ The `Orchard` helper (via `IOrchardHelper`) provides content loading methods:
 
 List content items sharing a stereotype by navigating to:
 
-```
+```text
 /Admin/Contents/ContentItems?stereotype=Test
 ```
 
@@ -421,3 +423,4 @@ services.Configure<ContentsAdminListFilterOptions>(options =>
 Official Orchard Core videos shown on the documentation page:
 
 - [Call the Orchard Core API With Client Credentials](https://www.youtube.com/watch?v=zNSX-FCHeh4)
+- [Content API: Read and Write Content Items Over HTTP](https://www.youtube.com/watch?v=N9im9vzBmE8)

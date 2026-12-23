@@ -344,6 +344,37 @@
                 },
                 "additionalProperties": true,
                 "description": "User-declared parameters for sources that opt into parameter support."
+              },
+              "SecretReferences": {
+                "type": "object",
+                "properties": {
+                  "Names": {
+                    "type": "object",
+                    "properties": {
+                      "ApiKey": {
+                        "type": "string",
+                        "description": "The name of the secret (OrchardCore.Secrets feature) that holds ApiKey. It wins over the value in the metadata. Create the secret with the \u0027Secrets\u0027 recipe step."
+                      },
+                      "BearerToken": {
+                        "type": "string",
+                        "description": "The name of the secret (OrchardCore.Secrets feature) that holds BearerToken. It wins over the value in the metadata. Create the secret with the \u0027Secrets\u0027 recipe step."
+                      },
+                      "Password": {
+                        "type": "string",
+                        "description": "The name of the secret (OrchardCore.Secrets feature) that holds Password. It wins over the value in the metadata. Create the secret with the \u0027Secrets\u0027 recipe step."
+                      },
+                      "ClientSecret": {
+                        "type": "string",
+                        "description": "The name of the secret (OrchardCore.Secrets feature) that holds ClientSecret. It wins over the value in the metadata. Create the secret with the \u0027Secrets\u0027 recipe step."
+                      }
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "additionalProperties": true,
+                "description": "The secrets the record uses instead of credentials of its own, by the name of the credential. The names are exported; the values never are."
               }
             },
             "additionalProperties": true,
@@ -355,7 +386,6 @@
         ],
         "additionalProperties": true
       },
-      "minItems": 1,
       "description": "The AI tool instances to create or update."
     }
   },

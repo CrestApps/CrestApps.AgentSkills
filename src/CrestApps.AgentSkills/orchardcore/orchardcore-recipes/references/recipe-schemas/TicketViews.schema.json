@@ -39,9 +39,167 @@
             "description": "Where it is listed."
           },
           "Query": {
-            "type": "object",
-            "additionalProperties": true,
-            "description": "Which tickets it lists: Search, DeskIds, Categories, StatusIds, PriorityIds, TeamIds, Assignee, ContentTypes, Requester, AccountId, DueWithin, Sort, Skip and Take."
+            "type": [
+              "null",
+              "object"
+            ],
+            "description": "Which tickets it lists.",
+            "properties": {
+              "Search": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The text to find in the number or subject."
+              },
+              "DeskIds": {
+                "type": [
+                  "null",
+                  "array"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "description": "The desks to list."
+              },
+              "Categories": {
+                "type": [
+                  "null",
+                  "array"
+                ],
+                "items": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ],
+                  "enum": [
+                    "New",
+                    "Open",
+                    "Pending",
+                    "OnHold",
+                    "Solved",
+                    "Closed",
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ],
+                  "description": "A status category."
+                },
+                "description": "The status categories to list."
+              },
+              "StatusIds": {
+                "type": [
+                  "null",
+                  "array"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "description": "The statuses to list."
+              },
+              "PriorityIds": {
+                "type": [
+                  "null",
+                  "array"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "description": "The priorities to list."
+              },
+              "TeamIds": {
+                "type": [
+                  "null",
+                  "array"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "description": "The teams to list."
+              },
+              "Assignee": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "Whose tickets to list: a user id, Me or Unassigned; empty lists everybody\u0027s."
+              },
+              "ContentTypes": {
+                "type": [
+                  "null",
+                  "array"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "description": "The ticket types to list."
+              },
+              "Requester": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The requester to list, as Kind:Id."
+              },
+              "AccountId": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The account to list."
+              },
+              "CategoryId": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "A category: the tickets filed under it or a category below it."
+              },
+              "DueWithin": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "A span: only tickets with a service-level timer due within it, or overdue, are listed."
+              },
+              "SolvedBeforeUtc": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "A time: only tickets solved before it are listed.",
+                "format": "date-time"
+              },
+              "Sort": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "enum": [
+                  "Updated",
+                  "Created",
+                  "Due",
+                  "Priority",
+                  0,
+                  1,
+                  2,
+                  3
+                ],
+                "description": "The order."
+              },
+              "Skip": {
+                "type": "integer",
+                "description": "How many to skip."
+              },
+              "Take": {
+                "type": "integer",
+                "description": "How many to take."
+              }
+            },
+            "additionalProperties": true
           },
           "CreatedUtc": {
             "type": [

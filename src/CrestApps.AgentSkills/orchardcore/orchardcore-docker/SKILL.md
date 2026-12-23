@@ -94,7 +94,7 @@ ENTRYPOINT ["dotnet", "MyOrchardApp.Web.dll"]
 
 Create a `.dockerignore` file at the solution root to exclude unnecessary files from the Docker build context:
 
-```
+```text
 # Ignore all
 **
 

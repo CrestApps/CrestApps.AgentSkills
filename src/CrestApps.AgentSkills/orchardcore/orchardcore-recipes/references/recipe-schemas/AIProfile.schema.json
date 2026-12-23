@@ -1188,7 +1188,6 @@
         ],
         "additionalProperties": true
       },
-      "minItems": 1,
       "description": "The AI profiles to create or update."
     }
   },

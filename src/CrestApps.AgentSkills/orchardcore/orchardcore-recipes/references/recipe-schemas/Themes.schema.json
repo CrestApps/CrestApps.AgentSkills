@@ -3,8 +3,11 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "themes",
-      "description": "Recipe step discriminator. Must be \u0027themes\u0027."
+      "enum": [
+        "Themes",
+        "themes"
+      ],
+      "description": "Recipe step discriminator. Use \u0027Themes\u0027; Orchard Core ignores its case."
     },
     "site": {
       "type": "string",

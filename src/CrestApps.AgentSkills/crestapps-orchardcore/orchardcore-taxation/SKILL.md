@@ -52,6 +52,7 @@ Neither Sales Tax nor Income Tax references Commerce, so a payroll-only site or 
 
 ### Guidelines
 
+- The credentials of `TaxJarSettings` can reference an Orchard Core secret by name; see `orchardcore-credentials-and-secrets` for the property names, precedence and recipes.
 - Install `CrestApps.OrchardCore.Taxation` in the web/startup project.
 - Classify items with `TaxationPart` (category and classification codes); never store a rate on a product.
 - Create categories before configuring part settings; the dropdowns read the categories catalog.
@@ -228,8 +229,8 @@ Income Tax works out withholding at every level (federal, state or province, loc
 
 | Rule source | Method | Use |
 | --- | --- | --- |
-| `FlatRate` | `Percentage` | A rate with optional `WageBase`, `WageThreshold`, `YearlyExemption`, `YearlyMaximum`, or the payer's own rate (`RateFromRegistration`) |
-| `ShareOfTax` | `Percentage` | A multiple of another tax of the same pay (`ShareOfTaxCode`, `ShareMultiplier`) |
+| `FlatRate` | `Percentage` | A rate with optional `WageBase`, `WageThreshold`, `YearlyExemption`, `YearlyMaximum`, or the payer's own rate (`PayerValue` `Rate`) |
+| `ShareOfTax` | `Percentage` | A multiple of another tax of the same pay (`ShareOfTaxCode`, `ShareMultiplier`, or the payer's own multiplier with `PayerValue` `Multiplier`) |
 | `TaxTable` | `TaxTable`, `Progressive`, `Threshold` | Brackets from a tax table, optionally annualized with elections |
 | `FixedAmount` | `FixedAmount` | The same amount each pay |
 | `UnitedStatesFormW4` | same | IRS Publication 15-T percentage method (United States Income Tax) |
@@ -253,7 +254,7 @@ Income Tax works out withholding at every level (federal, state or province, loc
           "Source": "FlatRate",
           "Method": "Percentage",
           "Rate": 2.7,
-          "RateFromRegistration": true,
+          "PayerValue": "Rate",
           "WageBase": 9000
         }
       ]
@@ -323,7 +324,7 @@ public sealed class ErpTaxClassificationProvider : ITaxClassificationProvider
 
 ## TaxJar
 
-`CrestApps.OrchardCore.Taxation.TaxJar` registers `TaxJarTaxDeterminationProvider` (`Order` 100, named `HttpClient` `TaxJar`). **Settings > Commerce > TaxJar** (group `taxjar`, `ManageTaxation`) stores `TaxJarSettings` with the API key protected (purpose `CrestApps.OrchardCore.Taxation.TaxJar.ApiKey`; **Remove the token** clears it), sandbox flag and `Countries` (default `US`). `TaxJarOptions` is read through `IOptionsMonitor` and refreshed by `IOptionsUpdateNotifier.RequestUpdate<TaxJarOptions>()` on save. It handles a context only with a token, exclusive prices and a destination in `Countries`; a TaxJar error falls back to the store's rules.
+`CrestApps.OrchardCore.Taxation.TaxJar` registers `TaxJarTaxDeterminationProvider` (`Order` 100, named `HttpClient` `TaxJar`). **Settings > Commerce > TaxJar** (group `taxjar`, `ManageTaxation`) stores `TaxJarSettings` with the API key protected (purpose `CrestApps.OrchardCore.Taxation.TaxJar.ApiKey`; **Remove the token** clears it) or, with the Secrets feature, the name of an Orchard secret (`ApiKeySecretName`, which a recipe should set instead of a key), sandbox flag and `Countries` (default `US`). `TaxJarOptions` is read through `IOptionsMonitor` and refreshed by `IOptionsUpdateNotifier.RequestUpdate<TaxJarOptions>()` on save. It handles a context only with a token, exclusive prices and a destination in `Countries`; a TaxJar error falls back to the store's rules.
 
 ## Recipes, deployment and reports
 
@@ -372,7 +373,9 @@ With Orders and Reports on, **Tax on orders** and **VAT One-Stop Shop (OSS)** (`
 | Can't delete a tax table | An `ITaxTableUsage` reports it in use, such as an income tax rule's `TaxTableId` or `Tables` |
 | Invoice tax differs from the checkout by a cent | Different rounding levels; both should read **Settings > Commerce > Tax calculation** |
 | Income tax rule not applied | Payer not registered in the jurisdiction that collects it, outside its dates, wrong `IncomeKinds`, the person isn't in its jurisdiction, its `Residency` excludes the person, a rule of its `ExclusiveGroup` with a lower `GroupPriority` applied, or `ByPlaceOfWork` with no work jurisdiction known |
-| `RateFromRegistration` rule warns | The payer's registration has no rate on the pay date and the rule has no `Rate` |
+| A `PayerValue` rule warns | The payer has no value for the rule's `TaxCode` on the pay date (`IncomeTaxRequest.PayerValues`; in Payroll the employer's **Assigned rates**) and the rule has no `Rate` |
+| Adding the first registration stopped tax elsewhere | With any registration, a rule for a jurisdiction collects only where an active one covers it. Register every jurisdiction first |
+| A registration with a threshold collects nothing | Nothing in the product keeps `ThresholdAccumulatedAmount`: leave the threshold empty or set the total from a recipe or code |
 | A pack's rules show only shared fields | That pack's feature is off; its source isn't offered |
 
 ## Upgrading within the 3.0 line

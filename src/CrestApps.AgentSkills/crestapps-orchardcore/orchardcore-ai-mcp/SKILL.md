@@ -29,12 +29,12 @@ All MCP features depend on `CrestApps.OrchardCore.AI`. The client feature also d
 - Client and server are independent. Enable only the side you need.
 - The server exposes **no tools by default**. Opt tools and tool instances in on the **Exposed tools** card of **Settings > Artificial intelligence**, or with `McpServerOptions.Tools` / `ExposeAllTools`.
 - Use `OpenId` authentication for the server in production; `None` is for local development only.
-- Credentials on client connections and FTP/SFTP resources are encrypted at rest and blanked in deployment exports.
-- Tool calls, from either direction, still go through Orchard Core permission checks (`AccessAITool_{name}` or `AccessAnyAITool`).
+- Credentials on client connections and FTP/SFTP resources are encrypted at rest and blanked in deployment exports. With `OrchardCore.Secrets` on, use an Orchard Core secret instead: exports then carry only its name.
+- Every tool of the server declares who may call it, checked for the user the client signs in as. A client with the server's API key, or with no authentication, has no roles and can't call a tool that needs a manage permission. The tools of a remote server have no such rule (see `orchardcore-ai-tools`).
 
 ## Admin screens
 
-Under **Artificial intelligence > Model Context Protocol**:
+Under **Artificial intelligence > Model context protocol**:
 
 | Screen | Feature | Permission |
 |---|---|---|

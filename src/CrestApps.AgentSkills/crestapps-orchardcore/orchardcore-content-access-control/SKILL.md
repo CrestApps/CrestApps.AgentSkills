@@ -17,7 +17,7 @@ You are an Orchard Core expert. Content Access Control (`CrestApps.OrchardCore.C
 
 - Install `CrestApps.OrchardCore.ContentAccessControl` in the web or startup project and enable the feature. It depends on `CrestApps.OrchardCore.Roles` (Enhanced Roles), which provides `RolePickerPart`; see the `orchardcore-crestapps-roles` skill.
 - Attach a `RolePickerPart` to the type first; **Restrict content?** appears in that part's settings.
-- Every permission that reads a `ContentItem` resource is affected: `ViewContent`, `ViewOwnContent`, `PreviewContent`, `PreviewOwnContent` and `ListContent`, and a securable type's own versions (`ViewContent_Handbook`), matched by name. Edit, publish and delete checks are not.
+- Every permission that reads a `ContentItem` resource is affected: `ViewContent`, `ViewOwnContent`, `PreviewContent`, `PreviewOwnContent` and `ListContent`, matched by name. Edit, publish and delete checks are not. Always check the general permission with the item as the resource: Orchard Core names a securable type's own permission `View_Handbook`, which this handler doesn't match.
 - **Authenticated** means anyone signed in and **Anonymous** a visitor, though neither is ever a role claim. Keep them in the picker so an editor can open an item to every signed-in user or to everyone; exclude only `Administrator` (who sees everything anyway) with `RolePickerPartSettings.ExcludedRoles`.
 - Code that shows content without calling `IAuthorizationService.AuthorizeAsync(user, CommonPermissions.ViewContent, contentItem)` is not protected; authorize every item you render, or filter the query with `ContentAccessRoleIndex`.
 - Use `ContentAccessRoles` (`CrestApps.OrchardCore.Roles.Core`: `GetReaderRoles`, `IsInAnyRole`, `SeesEverything`) in custom filters so they match the handler.
@@ -58,7 +58,7 @@ For a reading permission checked on a `ContentItem`, `RoleBasedContentItemAuthor
 1. Returns without acting for users in the `Administrator` role (`ContentAccessRoles.SeesEverything`), so administrators see every item.
 2. Returns for any permission that does not read content (edit, publish, delete and others).
 3. Loads the type definition and collects the role names from every `RolePickerPart` attachment (named or unnamed) whose `IsContentRestricted` is `true`.
-4. When the user is in any collected role (`ContentAccessRoles.IsInAnyRole`, which treats **Authenticated** as any signed-in user and **Anonymous** as a visitor), succeeds a view permission (`ViewContent` or `ViewContent_{Type}`); listing and previewing still need their own permission.
+4. When the user is in any collected role (`ContentAccessRoles.IsInAnyRole`, which treats **Authenticated** as any signed-in user and **Anonymous** as a visitor), succeeds `ViewContent`; listing and previewing still need their own permission.
 5. Fails every reading permission when roles were collected and the user is in none of them, even if another handler already succeeded it (Orchard Core grants **View content** to everyone, anonymous visitors included). A securable type's own permissions cannot leak a restricted item.
 6. Does nothing when no roles were picked, so an item with an empty picker is not restricted.
 
@@ -154,7 +154,7 @@ Register it with `services.AddDataMigration<MembersArticleMigrations>();`. Witho
       ]
     },
     {
-      "name": "content",
+      "name": "Content",
       "data": [
         {
           "ContentType": "MembersArticle",
@@ -258,6 +258,17 @@ Use it only for a type whose `RolePickerPart` restricts content: items of other 
 ## AI knowledge bases
 
 An AI data source built from a content index answers anyone allowed to use its profile, without this module's checks. `ContentAccessIndexedDocumentVisibility` (an `IIndexedDocumentVisibility`) makes the AI data source sync leave out every item whose allowed roles do not include `Anonymous`, and remove one restricted after it was indexed. Items with no role picked, and items of types without a restricting picker, stay in. See `orchardcore-ai-data-sources`.
+
+## AI tools
+
+With `CrestApps.OrchardCore.AI.Agent` on, these tools can be ticked on an AI profile. The rule in the last column is checked before every call, and ticking a tool gives nobody its permission. Destructive, External and Security tools, and those marked "asks", wait for the person to allow the call. See `orchardcore-ai-tools`.
+
+| Tool | What it does | Kind | Who may call it |
+| --- | --- | --- | --- |
+| `getContentItemAccessRoles` | Tells which roles may view an item, published and draft, and the rules of its Role Picker parts. | Read | `EditContent` on the item, and `PublishContent` to publish |
+| `setContentItemAccessRoles` | Sets the roles that may view a content item in a Role Picker part with **Restrict content** on. | Security | `EditContent` on the item, and `PublishContent` to publish |
+
+A published item without a pending draft is published again with the new roles. For an item with unpublished changes, pass `saveAsDraft`. Roles must exist, not be excluded by the part, and fit its **Required** and **Allow select multiple** settings.
 
 ## Upgrading from 2.x
 

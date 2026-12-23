@@ -209,7 +209,7 @@ Enabling `OrchardCore.AdminDashboard` registers `OrchardCore.AdminDashboard.Serv
 {
   "steps": [
     {
-      "name": "settings",
+      "name": "Settings",
       "AdminSettings": {
         "ShowBreadcrumb": false
       }

@@ -19,6 +19,51 @@
             "minLength": 1,
             "description": "The unique technical name of the template; an existing template of that name is updated."
           },
+          "Title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "Description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "Kind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "Icon": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "Position": {
+            "type": "integer"
+          },
+          "ItemId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "Properties": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          },
           "Definition": {
             "type": [
               "null",

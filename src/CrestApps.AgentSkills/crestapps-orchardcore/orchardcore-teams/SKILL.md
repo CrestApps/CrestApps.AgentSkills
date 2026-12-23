@@ -192,19 +192,14 @@ public sealed class RosterTeamSettings
 
 public sealed class RosterTeamDisplayDriver : DisplayDriver<Team>
 {
-    internal readonly IStringLocalizer S;
-
-    public RosterTeamDisplayDriver(IStringLocalizer<RosterTeamDisplayDriver> stringLocalizer)
-    {
-        S = stringLocalizer;
-    }
+    private static readonly LocalizationSource _rosterSource = LocalizationSource.Create<RosterTeamDisplayDriver>("Roster");
 
     public override IDisplayResult Edit(Team team, BuildEditorContext context)
     {
         return Initialize<RosterTeamViewModel>("RosterTeamFields_Edit", model =>
         {
             model.Color = team.TryGet<RosterTeamSettings>(out var settings) ? settings.Color : null;
-        }).Location(l => l.Zone("Content", "10").Card(S["Roster"], "40"));
+        }).Location(l => l.Zone("Content", "10").Card(_rosterSource, "40"));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(Team team, UpdateEditorContext context)
@@ -262,6 +257,11 @@ Business hours are no longer a library-only block: they are the **Business Hours
 ### Time Windows and Calendar Time
 
 `CalendarTime`, `CalendarTimeZones`, `TimeWindow`, `RecurrenceRule` and `RecurrenceExpander` live in `CrestApps.OrchardCore.Calendars.Abstractions` (namespaces `CrestApps.OrchardCore.Calendars` and `CrestApps.OrchardCore.Calendars.Recurrence`); they used to be in `Calendars.Core`. `CalendarTimeWindow` became the `TimeWindow(StartUtc, EndUtc)` record struct (`Duration`, `Contains`, `Overlaps`, `Intersect`, `Merge`, `Subtract`, `Clip`), and Dispatch's `TimeSpanUtc` is gone. Reference the Abstractions project when you only need these. See `orchardcore-calendars`.
+
+## User Audiences and AI
+
+- With User Audiences on, the rule **Member of a team or its sub-teams** puts everyone whose membership holds today in an audience (`orchardcore-crestapps-users`).
+- With `CrestApps.OrchardCore.AI.Agent` on, `listTeamMembers` (kind Read, `ManageTeams`) lists who is in a team on a day, today by default, with its sub-teams unless `includeSubTeams` is false; `allDates` lists every membership. The generic record tools (`listRecords`, `getRecord`, `saveRecord`, `deleteRecord`) work with teams as the kind `team`, through the team editor's rules. The **Staff agent** carries them (`orchardcore-staff`). See `orchardcore-ai-tools`.
 
 ## Gotchas
 

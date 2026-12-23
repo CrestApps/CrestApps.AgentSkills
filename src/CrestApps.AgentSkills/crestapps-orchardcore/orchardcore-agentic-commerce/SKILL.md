@@ -134,10 +134,6 @@ A platform in test mode sees only the test handler; a non-empty **Payment handle
 
 `IMerchantSigningKeyService` gives the store's ES256 (P-256) keys from the shared signing keys (key set `AgenticCommerce.Merchant`), each a `TextSecret` in Orchard Core Secrets named `SigningKeys.AgenticCommerce.Merchant.{kid}`. The **Signing key rotation** task (daily) makes a new key at 90 days; retired keys stay published in the profile's `keys` for 7 days and their secrets are removed after 28 days. Keys from the old `MerchantSigningKeysDocument` are imported with their ids. The keys sign UCP order webhooks, AP2 merchant authorizations and AP2 receipts.
 
-## AI tools
-
-With `CrestApps.OrchardCore.AI`, Product Listing and Product Feeds on, five tools in the **Commerce** category (`searchStoreProducts`, `getStoreProduct`, `startStoreCheckout`, `addToStoreCart`, `getStoreCart`) let the site's own AI profiles, MCP and WebMCP search, start a checkout (platform id `site-assistant`, protocol `assistant`; it never pays, it returns a `checkout_url`) and use the caller's own cart. All are marked anonymous-safe. See `orchardcore-ai-tools`.
-
 ## Agent product feeds
 
 **Agent Product Feeds** publishes `feeds/openai/products.jsonl.gz` and `feeds/openai/products.csv.gz` (or uncompressed `.jsonl`/`.csv`, with `?currency=` and the product feed `?key=`), pushes the full feed daily over SFTP (02:30, shards of 500,000 items) and keeps ACP feed APIs up to date. Products need **Show to AI agents** and **Let AI agents check out** (Product Feed part, else the feed defaults). See [references/agent-feeds.md](references/agent-feeds.md).
@@ -227,6 +223,18 @@ Agents need no permission: they sign in as their platform and run as `agent-plat
 - Delegated 3-D Secure is ACP only; UCP checkouts go to `requires_escalation`.
 - Embedded checkout accepts no delegation; the buyer does every step in the store's checkout.
 - AP2 is a preview for UCP only; Stripe shared payment tokens are a Stripe preview API.
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- Storefront (with Product Listing and Product Feeds on): `searchStoreProducts`, `getStoreProduct`, `startStoreCheckout`, `addToStoreCart`, `getStoreCart`. Anyone may call these (`AnonymousSafe()`), so MCP clients and WebMCP visitors can use them too. They act on the caller's own cart and never pay: a checkout (platform id `site-assistant`, protocol `assistant`) returns a `checkout_url`
+- Agentic commerce admin (`CrestApps.OrchardCore.AgenticCommerce`): `listAgentCheckouts`
+- Agent product feed (`CrestApps.OrchardCore.AgenticCommerce.Feeds`): `getAgentFeedStatus`, `pushAgentFeeds`*
+
+The ready-made `shop-agent` agent uses the storefront tools, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
 
 ## Troubleshooting
 

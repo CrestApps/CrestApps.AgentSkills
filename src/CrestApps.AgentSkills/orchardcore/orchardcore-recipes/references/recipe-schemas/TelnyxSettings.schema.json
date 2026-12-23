@@ -21,6 +21,13 @@
           ],
           "description": "Telnyx API key (v2), presented as a bearer token on every REST call. Secret: supply it in clear text and it is data-protected before it is stored. It is never exported, and when it is omitted or empty the destination keeps the value it already stores."
         },
+        "ApiKeySecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Telnyx API key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
+        },
         "ConnectionId": {
           "type": [
             "null",
@@ -117,6 +124,13 @@
             "string"
           ],
           "description": "Optional TURN credential advertised alongside \u0027IceUrls\u0027. Secret: supply it in clear text and it is data-protected before it is stored. It is never exported, and when it is omitted or empty the destination keeps the value it already stores."
+        },
+        "TurnCredentialSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the TURN credential. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "IceTransportPolicy": {
           "type": [

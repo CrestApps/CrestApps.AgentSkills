@@ -87,7 +87,7 @@ With Orchard Core's Admin Dashboard, the **Sales Summary** widget (`SalesSummary
 
 ## Workflow events and automation recipes
 
-With Workflows on: **Order Paid**, **Order Canceled**, **Order Refunded** (input `Order`, `OrderId`, `OrderNumber`, `Total`, `Currency`, `CustomerEmail`, plus `Reason`/`Note` or `Amount`/`RefundedAmount`/`FullyRefunded`). Recipes **Automation: thank-you email** and **Automation: canceled order alert** add a `WorkflowType` from `OrderPaidEvent` or `OrderCanceledEvent` to an `EmailTask`.
+With Workflows on: **Order Paid**, **Order Canceled**, **Order Refunded**, **Order Oversold** (`OrderOversoldEvent`, with `Items`) (input `Order`, `OrderId`, `OrderNumber`, `Total`, `Currency`, `CustomerEmail`, plus `Reason`/`Note` or `Amount`/`RefundedAmount`/`FullyRefunded`). Recipes **Automation: thank-you email** and **Automation: canceled order alert** add a `WorkflowType` from `OrderPaidEvent` or `OrderCanceledEvent` to an `EmailTask`.
 
 ## Signed links for your own module
 

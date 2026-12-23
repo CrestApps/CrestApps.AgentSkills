@@ -67,6 +67,83 @@
               "string"
             ],
             "description": "Why the membership ended early, such as the order being refunded."
+          },
+          "CardNumber": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The number on the buyer\u0027s member card: 10 characters of A-Z and 2-9 without I and O. A membership without one gets one when its card is first shown."
+          },
+          "MaxPeople": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many people the membership covers, the buyer included."
+          },
+          "Members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "MemberId": {
+                  "type": "string",
+                  "description": "The member\u0027s id within the membership."
+                },
+                "Name": {
+                  "type": "string",
+                  "description": "The person\u0027s name, shown at check-in."
+                },
+                "Party": {
+                  "type": [
+                    "null",
+                    "object"
+                  ],
+                  "description": "The record the person is, as { Kind, Id }; a user here is put in the roles when the membership is next granted or changed."
+                },
+                "CardNumber": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "description": "The number on the person\u0027s member card."
+                },
+                "AddedUtc": {
+                  "type": "string",
+                  "description": "When the person was added."
+                }
+              },
+              "required": [
+                "Name"
+              ]
+            },
+            "description": "The people the membership covers besides its buyer, each with their own card."
+          },
+          "VisitsLeft": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "minimum": 0,
+            "description": "How many visits are left, or none when visits aren\u0027t counted."
+          },
+          "ReminderDays": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many days before it ends the buyer is reminded to renew it; 0 for no reminder."
+          },
+          "ReminderSentUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the buyer was reminded to renew it for its current end date."
+          },
+          "LastVisitUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When one of its people last checked in."
           }
         },
         "additionalProperties": true,

@@ -57,7 +57,7 @@ A `LearningRequirement` requires a target of an audience and named people.
 
 | Property | Meaning |
 |---|---|
-| `TargetKind`, `TargetId` | `Course`, `LearningPath` or, with Learning Certifications, `CertificationPath` (`IRequiredLearningTarget`, register with `services.AddRequiredLearningTarget<T>()`) |
+| `TargetKind`, `TargetId` | `Course`, `LearningPath` with Learning Certifications `CertificationPath`, or with Skills `CertificationHeld` (nothing is started; it is completed while the person holds a valid certificate, and stays completed when that one later expires) (`IRequiredLearningTarget`, register with `services.AddRequiredLearningTarget<T>()`) |
 | `AudienceName`, `UserIds` | Everyone in the audience plus named user ids |
 | `DueRule`, `DueDate`, `DueDays` | `None`, `FixedDate`, `DaysAfterRequired`, `DaysAfterHire` (staff hire date, else when required); due at the last second of the day in the site time zone |
 | `ReminderDays` | Days before the due date; a late upkeep sends only the nearest |

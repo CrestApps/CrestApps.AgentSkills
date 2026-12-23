@@ -36,7 +36,7 @@ Shipping (new in CrestApps.OrchardCore 3.0) prices shipping and records shipment
 
 - Install `CrestApps.OrchardCore.Shipping` in the web/startup project and attach **ShippingPart** to product types that ship.
 - Rates are always priced on the server; never trust a rate amount posted by the browser.
-- Store carrier API keys with `ProtectSetting` and read them with `UnprotectSettingOrDefault`.
+- Keep carrier API keys with `StoredSecret`: save with `ApplySecretAsync` and read with `ReadSecretAsync`, so the site can protect the value or use an Orchard Core secret (see `orchardcore-credentials-and-secrets`).
 - All recipe JSON must be wrapped in `{ "steps": [...] }`.
 - All C# classes must use the `sealed` modifier, except View Models.
 
@@ -198,7 +198,7 @@ Register with `services.AddScoped<IShipmentEventHandler, WarehouseShipmentHandle
 
 `ICarrierProvider` quotes carrier rates (`QuoteAsync(CarrierShipmentRequest)` returning a `CarrierQuote`) and buys labels (`BuyLabelAsync(quoteId, rateId)` returning a `CarrierLabel`). `ICarrierProviderResolver` returns the default enabled provider chosen on the **Providers** tab of **Settings > Commerce > Shipping**. The `Carrier` rate provider quotes through it with markup, caches quotes for ten minutes, and falls back to `FallbackAmount` or nothing.
 
-EasyPost (`CrestApps.OrchardCore.Shipping.EasyPost`) keeps `ApiKey` and `WebhookSecret` protected (purpose `EasyPostSettings`), registers its webhook automatically when saved with a public https Base URL, and receives `POST shipping/easypost/webhook` signed with `X-Hmac-Signature` to update tracking and deliver shipments. Labels are bought from the order (`shipping/shipments/{shipmentId}/label`, `FulfillOrders`).
+EasyPost (`CrestApps.OrchardCore.Shipping.EasyPost`) keeps `ApiKey` and `WebhookSecret` protected (purpose `EasyPostSettings`; the API key can use an Orchard Core secret through `ApiKeySecretName`), registers its webhook automatically when saved with a public https Base URL, and receives `POST shipping/easypost/webhook` signed with `X-Hmac-Signature` to update tracking and deliver shipments. Labels are bought from the order (`shipping/shipments/{shipmentId}/label`, `FulfillOrders`).
 
 ## Shipping API
 
@@ -224,3 +224,13 @@ Saving a deployment plan with the **Shipping zones** step returned a 500 before 
 With Product Feeds on, `ShippingProductFeedContributor` adds to every feed item `Weight` (`kg` or `lb`, the store's unit) and `Length`, `Width`, `Height` (`cm` for kilograms, `in` otherwise) from `ShippingPart`, and `ShippingPrice`: the cheapest flat, table or free rate of the zone covering the store's own country (ship-from address, else the store profile) in the item's currency. Carrier rates are never asked; downloads and services get no shipping price. The Merchant Center feed writes `shipping_weight`, `shipping_length`, `shipping_width` and `shipping_height`; the AI agent feeds use the same values (see `orchardcore-products`, `orchardcore-agentic-commerce`).
 
 Not included: return labels, dimensional-weight pricing, postal-code zones (use local delivery), pick lists.
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `getOrderFulfillment`, `createShipment`, `shipShipment`*, `updateShipmentStatus`, `deleteShipment`*, `getShipmentLabelRates`, `buyShipmentLabel`*, `testShippingRates`
+
+The ready-made `fulfillment-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.

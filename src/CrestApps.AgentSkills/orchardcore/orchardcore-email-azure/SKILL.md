@@ -135,14 +135,16 @@ another ACS-backed provider:
 ```csharp
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
+using OrchardCore.Email;
 using OrchardCore.Email.Azure.Models;
 using OrchardCore.Email.Azure.Services;
+using OrchardCore.Localization;
 
 namespace MyModule;
 
 public sealed class TransactionalAzureEmailOptions : AzureEmailOptions;
 
-public sealed class TransactionalAzureEmailProvider : AzureEmailProviderBase<TransactionalAzureEmailOptions>
+public sealed class TransactionalAzureEmailProvider : AzureEmailProviderBase<TransactionalAzureEmailOptions>, IEmailProviderDescriptor
 {
     public const string TechnicalName = "TransactionalAzure";
 
@@ -154,7 +156,7 @@ public sealed class TransactionalAzureEmailProvider : AzureEmailProviderBase<Tra
     {
     }
 
-    public override LocalizedString DisplayName => S["Transactional Azure Communication Services"];
+    public static LocalizationSource DisplayName { get; } = LocalizationSource.Create<TransactionalAzureEmailProvider>("Transactional Azure Communication Services");
 }
 ```
 
@@ -176,7 +178,8 @@ use.
 - `IOptions<AzureEmailOptions>` → `IOptionsMonitor<AzureEmailOptions>.CurrentValue`.
 - `class MyProvider : AzureEmailProviderBase` with a `Func<AzureEmailOptions>`
   constructor argument → `AzureEmailProviderBase<TOptions>` with
-  `IOptionsMonitor<TOptions>`.
+  `IOptionsMonitor<TOptions>`, and the `DisplayName` override → the static
+  `LocalizationSource DisplayName` of `IEmailProviderDescriptor`.
 - Saved connection strings keep working. Code reading
   `AzureEmailSettings.ConnectionString` directly must also honor
   `ConnectionStringSecretName` (read `IOptionsMonitor<AzureEmailOptions>`

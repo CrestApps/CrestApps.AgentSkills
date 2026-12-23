@@ -48,7 +48,8 @@ Install the CrestApps packages in the web/startup project. The channel name is
    - **Orchard Core email service** sends with the site's email settings
      (**Settings > Communication > Email**); **Email provider** picks one or
      uses the site's default. It cannot set headers, so replies thread by their
-     `Re:` subject and bulk mail has no `List-Unsubscribe` header (the card warns).
+     `Re:` subject and bulk mail (broadcasts to an audience, group messages, Marketing
+     campaigns) from it is refused, because it has no `List-Unsubscribe` header.
    - **The address's own SMTP server** (**SMTP server**, port, security
      **Automatic**, **STARTTLS**, **SSL/TLS** or **None**, **SMTP user name**,
      **SMTP password**, **Test connection**) sets `Message-ID`, `In-Reply-To`,
@@ -89,10 +90,11 @@ exist.
 |---|---|
 | `POST ~/api/omnichannel/email/inbound/{provider}` | Inbound mail: `sendgrid`, `mailgun`, `postmark`, `ses`, `mime`, `json` |
 | `POST ~/api/omnichannel/email/events/{provider}` | Bounces, complaints, blocks and deferrals: `sendgrid`, `mailgun`, `postmark`, `ses`, `json` |
-| `GET` and `POST ~/omnichannel/email/unsubscribe/{token}` | Unsubscribe page and one-click unsubscribe |
+| `GET` and `POST ~/email-preferences?token=` | The site's e-mail preferences page and one-click unsubscribe (see `orchardcore-consent`), with the channel's `AllEmail` scope |
 
-- Mailgun: paste the **Mailgun HTTP webhook signing key** so every call's
-  signature is checked; until then each call is logged as a warning.
+- Mailgun: paste (or choose an Orchard Core secret that holds) the **Mailgun HTTP webhook signing key** so every call's
+  signature is checked; until then each call is logged as a warning. While a key
+  is set but can't be read (its secret was deleted), every call is refused.
 - Amazon SES: an SNS action with UTF-8 or Base64 encoding; the subscription is
   confirmed automatically. List the topic ARNs in **Allowed Amazon SNS topics**.
 - `mime`: post the raw RFC 822 message (body, or an `email` form field or
@@ -169,12 +171,18 @@ link is created. Each send passes `IEmailSendingGovernor`:
   `421` and `4.7.x` throttle it (15 minutes, doubling up to four hours).
 - A hard bounce, a third soft bounce in two weeks or a spam complaint adds the
   address to the suppression list, which is also an `IConsentSource`
-  (`email-suppression-list`), so every send path skips it.
+  (`email-suppression-list`), so every send path skips it. With Mailing Lists
+  on, a bounced address is marked **Cleaned** on every list. React to new
+  suppressions with an `IEmailSuppressionObserver`.
 - **Sending health, last 7 days** on the card pauses bulk mail at a 5% bounce or
   0.3% complaint rate until **Resume bulk sending when I save** is ticked.
 - Broadcasts and campaign email carry an unsubscribe link (400 days) and, over
   SMTP, the `List-Unsubscribe` header; unsubscribing records the opt-out through
   `IConsentService` and marks every contact holding the address **Do not email**.
+- To send your own newsletter, use `IMessagingConversationService.SendDirectAsync`
+  as a `Broadcast` with `HtmlBody`, `Body` (its text) and `UnsubscribeUrl`, which
+  replaces the channel's link. An `IBulkSendCheck` says why an address can't send
+  bulk mail.
 - Broadcast emails open no conversation; one opens when a recipient replies. A
   held email counts as queued and the broadcast shows **Sending** until it goes.
 

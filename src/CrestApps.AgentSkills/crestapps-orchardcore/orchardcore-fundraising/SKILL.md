@@ -113,6 +113,16 @@ The part is in `CartOptions.ChooseOnProductPageParts`, so product cards send sho
 
 Donors find their gifts on `account/donations` (`AccountDonations`, **Donations** in the storefront account menu). Each tax-deductible gift links to a printable receipt at `account/donations/{id}/receipt` (`AccountDonationReceipt`), which only its donor can open.
 
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `getFundraisingCampaignProgress`
+
+The ready-made `orders-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
+
 ## Troubleshooting
 
 | Symptom | Check |

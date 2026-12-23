@@ -65,11 +65,11 @@ Settings changes request a tenant shell release so the pipeline reads the new va
 {
   "steps": [
     {
-      "name": "feature",
+      "name": "Feature",
       "enable": [ "OrchardCore.Https" ]
     },
     {
-      "name": "settings",
+      "name": "Settings",
       "HttpsSettings": {
         "RequireHttps": true,
         "RequireHttpsPermanent": true,
@@ -183,3 +183,4 @@ Use deployment carefully across environments. An imported production HTTPS setti
 Official Orchard Core videos shown on the documentation page:
 
 - [HTTPS: Require Secure Connections](https://www.youtube.com/watch?v=GuGGh5yTkD4)
+- [Go to Production: A Checklist for a Live Orchard Core Site](https://www.youtube.com/watch?v=nS5B2-u_T90)

@@ -97,7 +97,7 @@ Profiles and profile-source templates store the switch in `MemoryMetadata` (**En
   "steps": [
     {
       "name": "AIProfile",
-      "profiles": [
+      "Profiles": [
         {
           "Name": "personal-assistant",
           "DisplayText": "Personal Assistant",

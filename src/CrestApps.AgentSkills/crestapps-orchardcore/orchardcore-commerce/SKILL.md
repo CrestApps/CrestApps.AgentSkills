@@ -29,6 +29,7 @@ The CrestApps commerce modules (new in CrestApps.OrchardCore 3.0) let an Orchard
 | Fulfilment | Fulfillment Partners (`CrestApps.OrchardCore.Fulfillment`): send paid orders to outside fulfillment companies | Commerce, Orders, Shipping | `orchardcore-fulfillment` |
 | Selling channels | Point of Sale (`CrestApps.OrchardCore.PointOfSale`) and its Web Register | Commerce, Orders, Inventory, Checkout API | `orchardcore-point-of-sale` |
 | Selling channels | Agentic Commerce (`CrestApps.OrchardCore.AgenticCommerce`): UCP, ACP and AP2 for AI agents | Commerce, Store Profile, Checkout, Orders, Products, Webhooks, Secrets | `orchardcore-agentic-commerce` |
+| Selling channels | Marketing campaigns (`CrestApps.OrchardCore.Marketing`), newsletter sign-ups with a welcome coupon (`CrestApps.OrchardCore.MailingLists`, `CrestApps.OrchardCore.Checkout.MailingLists`) | Customers, Orders, Checkout, Email Messaging Channel | `orchardcore-marketing`, `orchardcore-mailing-lists` |
 | Money | Payments and Stripe, Pay Later, Transactions, Receipts | Checkout | `orchardcore-payments`, `orchardcore-pay-later`, `orchardcore-transactions`, `orchardcore-receipts` |
 | Billing | Invoicing, Business Documents, Exchange Rates | Transactions, Taxation | `orchardcore-invoicing`, `orchardcore-business-documents`, `orchardcore-exchange-rates` |
 | Selling plans | Subscriptions, Memberships | Products, Checkout | `orchardcore-subscriptions`, `orchardcore-memberships` |
@@ -312,7 +313,7 @@ public sealed class GiftWrapWebhookHandler : OrderEventHandlerBase
 - Checkout and refunds commit part-way through a request. Re-read a document by id after a payment or refund instead of saving a copy loaded earlier.
 - Prefix cart and order line detail keys with your module name, such as `giftwrap.message`.
 - A product whose line needs details must be added on its page: add its part name to `CartOptions.ChooseOnProductPageParts`.
-- A deployment step that overrides `Category` or `Title` must mark them `[JsonIgnore]`; otherwise saving a plan with it fails with a 500 (the Coupons and Shipping Zones steps had this bug before 3.0's #1228 fix).
+- On Orchard Core `4.0.0-preview-19272`, which CrestApps.OrchardCore uses, a deployment step that overrides `Category` or `Title` must mark them `[JsonIgnore]`; otherwise saving a plan with it fails with a 500. Later Orchard Core versions declare `Name`, `Category` and `Title` as static members of `IDeploymentStepDescriptor` instead, so nothing is serialized (see `orchardcore-deployments`).
 - Admin create and edit forms put their buttons in Orchard Core's sticky bottom action bar (`<div class="action-bar-bottom">`); theme overrides and UI tests that look for the old `ocat-wrapper` row must update. Storefront pages and modals are unchanged.
 
 ## Permissions
@@ -324,3 +325,13 @@ public sealed class GiftWrapWebhookHandler : OrderEventHandlerBase
 | `ManageStoreProfile` | Store Profile | **Settings > Commerce > Store** |
 
 Each domain module's permissions are listed in its own skill.
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `getStoreSetupGuide`, `runStoreSetupStep`*
+
+The ready-made `catalog-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.

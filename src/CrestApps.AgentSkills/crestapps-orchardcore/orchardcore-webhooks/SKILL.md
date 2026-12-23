@@ -161,3 +161,13 @@ A delivery can carry the `traceparent` of the request that received it (`Provide
 On the `CrestApps.OrchardCore.Webhooks` meter: `crestapps.webhook.deliveries` (outbound attempts; `outcome` = `ok`, `retry`, `error`; `reason` such as `network`, `status_5xx`, `egress_refused`, `exhausted`, `deleted`, `disabled`, `no_secret`; `status_class`), `crestapps.webhook.inbox.accepted` (`result` = `accepted`, `duplicate`, `busy`), `crestapps.webhook.inbox.dispatches`, `crestapps.webhook.inbox.handler.duration`, `crestapps.webhook.inbox.lag`, `crestapps.webhook.inbox.dead_lettered` and `crestapps.webhook.inbox.pending.age`; span `crestapps.webhook.inbox.dispatch`. An outbound delivery that fails for good logs event id 17901. Both background tasks report on `crestapps.background_task.*`, so a swallowed failure shows as `error`. See `orchardcore-observability`.
 
 See [Webhooks examples](references/webhooks-examples.md) for a full inbox handler, the endpoint call and the signature validators.
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `listWebhooks`, `listWebhookEvents`, `saveWebhook`*, `rotateWebhookSecret`*, `deleteWebhook`*, `listWebhookDeliveries`, `sendWebhookDelivery`*
+
+The ready-made `webhooks-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.

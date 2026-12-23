@@ -237,6 +237,7 @@ using CrestApps.OrchardCore.Assets.Models;
 using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
+using OrchardCore.Localization;
 
 namespace MyModule.Assets;
 
@@ -250,6 +251,8 @@ public interface ICalibrationStore
 
 public sealed class AssetCalibrationDisplayDriver : DisplayDriver<Asset>
 {
+    private static readonly LocalizationSource _calibrationSource = LocalizationSource.Create<AssetCalibrationDisplayDriver>("Calibration");
+
     private readonly ICalibrationStore _calibrations;
 
     internal readonly IStringLocalizer S;
@@ -264,7 +267,7 @@ public sealed class AssetCalibrationDisplayDriver : DisplayDriver<Asset>
         => Initialize<AssetCalibrationViewModel>("AssetCalibration_Edit", async model =>
         {
             model.CalibratedOn = await _calibrations.GetAsync(asset.ItemId);
-        }).Location(l => l.Zone("Content", "8").Card(S["Calibration"], "70"));
+        }).Location(l => l.Zone("Content", "8").Card(_calibrationSource, "70"));
 
     public override async Task<IDisplayResult> UpdateAsync(Asset asset, UpdateEditorContext context)
     {
@@ -345,6 +348,20 @@ Its view (`AssetCalibration.DetailAdmin.cshtml`) writes the same `<div class="ca
 **The asset list.** A `DisplayDriver<AssetRow>` (`AssetRow` in namespace `CrestApps.OrchardCore.Assets.ViewModels` of the module, with `Asset`, `TypeName`, `ParentName`, `OwnerName` and `Today`) adds to a list row for `SummaryAdmin` and `SummaryAdminGrid`: zones `Content`, `Tags` and `Actions`, grid columns `Name` and `Details` (see `orchardcore-admin-lists`).
 
 To react whenever an asset is saved (from the editor, a recipe or code), add an `ICatalogEntryHandler<Asset>` deriving from `CatalogEntryHandlerBase<Asset>` (`CrestApps.Core.Handlers`) and override `CreatingAsync`, `UpdatingAsync` or `ValidatingAsync`, as Fleet does; register it with `services.TryAddEnumerable(ServiceDescriptor.Scoped<ICatalogEntryHandler<Asset>, THandler>())`.
+
+## AI tools
+
+With `CrestApps.OrchardCore.AI.Agent` on, these tools can be ticked on an AI profile. The rule in the last column is checked before every call, and ticking a tool gives nobody its permission. Destructive, External and Security tools, and those marked "asks", wait for the person to allow the call. See `orchardcore-ai-tools`.
+
+The **Work orders agent** carries them (`orchardcore-work-orders`).
+
+| Tool | What it does | Kind | Who may call it |
+| --- | --- | --- | --- |
+| `getAsset` | Gets one asset with its attributes, meters and place, by id or number. | Read | `ViewAssets` |
+| `listAssets` | Lists assets filtered by type, status, owner (kind and ID) and a search on name, number or serial number, by name, with paging; each with its owner, the asset it sits in and whether its warranty covers today. | Read | `ViewAssets` |
+| `recordAssetMeterReading` | Records a reading of one of an asset's meters (such as hours or kilometres), now or at a past time. | Write | `ManageAssets` |
+
+Asset types are the `assetType` kind of the generic record tools.
 
 ## Gotchas
 

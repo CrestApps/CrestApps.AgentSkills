@@ -24,30 +24,62 @@
             "description": "Target height in pixels."
           },
           "Mode": {
-            "type": "string",
-            "enum": [
-              "Undefined",
-              "Max",
-              "Crop",
-              "Pad",
-              "BoxPad",
-              "Min",
-              "Stretch"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "Undefined",
+                  "Max",
+                  "Crop",
+                  "Pad",
+                  "BoxPad",
+                  "Min",
+                  "Stretch"
+                ]
+              },
+              {
+                "type": "integer",
+                "enum": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
             ],
-            "description": "The image resize mode."
+            "description": "The image resize mode. Accepted values: Undefined, Max, Crop, Pad, BoxPad, Min, Stretch."
           },
           "Format": {
-            "type": "string",
-            "enum": [
-              "Undefined",
-              "Bmp",
-              "Gif",
-              "Jpg",
-              "Png",
-              "Tga",
-              "WebP"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "Undefined",
+                  "Bmp",
+                  "Gif",
+                  "Jpg",
+                  "Png",
+                  "Tga",
+                  "WebP"
+                ]
+              },
+              {
+                "type": "integer",
+                "enum": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
             ],
-            "description": "The output image format."
+            "description": "The output image format. \u0027Bmp\u0027 and \u0027Tga\u0027 are obsolete: the image is written as a JPEG. Accepted values: Undefined, Bmp, Gif, Jpg, Png, Tga, WebP."
           },
           "Quality": {
             "type": "integer",
@@ -56,6 +88,11 @@
           "BackgroundColor": {
             "type": "string",
             "description": "Background color used by pad-style resize modes."
+          },
+          "AutoOrient": {
+            "type": "boolean",
+            "default": true,
+            "description": "Whether the image is rotated as its EXIF orientation says."
           }
         },
         "additionalProperties": true

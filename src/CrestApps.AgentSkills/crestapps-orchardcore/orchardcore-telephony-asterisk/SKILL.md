@@ -75,7 +75,7 @@ Audio: the provider reports `TelephonyAudioCapabilities.Browser` with the `sipjs
 
 ### Recipe
 
-Settings export through the **Asterisk settings** deployment step and import through the `AsteriskSettings` recipe step. `Password`, `TurnSharedSecret`, and `PjsipRealtimeConnectionString` are never exported; a hand-written recipe may supply them in clear text and they are encrypted on import. Members the step omits keep their stored values.
+Settings export through the **Asterisk settings** deployment step and import through the `AsteriskSettings` recipe step. `Password`, `TurnSharedSecret`, and `PjsipRealtimeConnectionString` are never exported; a hand-written recipe may supply them in clear text and they are encrypted on import. With `OrchardCore.Secrets` on, each can use a secret instead (`PasswordSecretName`, `TurnSharedSecretSecretName`, `PjsipRealtimeConnectionStringSecretName`), whose name is exported. After the ARI password changes, restart the site so the event listener reconnects with it (see `orchardcore-credentials-and-secrets`). Members the step omits keep their stored values.
 
 ```json
 {

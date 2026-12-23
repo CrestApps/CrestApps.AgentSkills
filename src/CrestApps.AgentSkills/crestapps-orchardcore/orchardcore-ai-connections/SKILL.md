@@ -21,7 +21,7 @@ deployments and capabilities see `orchardcore-ai` and `orchardcore-ai-model-capa
 - Install each provider package (`CrestApps.OrchardCore.OpenAI`, `CrestApps.OrchardCore.OpenAI.Azure`,
   `CrestApps.OrchardCore.AzureAIInference`, `CrestApps.OrchardCore.Ollama`) in the web/startup project and
   enable its feature.
-- API keys are encrypted at rest with ASP.NET Core data protection (protector name `AIProviderConnection`).
+- API keys are encrypted at rest with ASP.NET Core data protection (protector name `AIProviderConnection`). With `OrchardCore.Secrets` on, the **API key** field can use an Orchard Core secret instead; its name is kept in `Properties.SecretReferences.Names.ApiKey` (see `orchardcore-credentials-and-secrets`).
   Data protection keys must be shared across nodes and preserved across deployments, or stored keys cannot
   be decrypted.
 - Creating, editing or deleting a connection releases the tenant shell so clients pick up the change.

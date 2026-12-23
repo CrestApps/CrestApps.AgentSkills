@@ -1,6 +1,6 @@
 ---
 name: crestapps-core-webmcp
-description: Skill for WebMCP in CrestApps.Core 2.0, the proposed W3C standard that lets a page give tools to browser AI agents through document.modelContext. Covers AddWebMcp and AddCoreAIWebMcp, MapWebMcpTools endpoints, WebMcpOptions, IWebMcpAccessEvaluator, the webmcp.js, webmcp-page-tools.js and webmcp-polyfill.js scripts with the crestapps-webmcp-config block, the page tools (page_get_info, page_read_content, page_list_links, page_navigate, page_list_form_fields, page_set_form_field with previousValue), the AI chat as a WebMCP agent with AddPageTools, AllowPageTools and AllowConsequentialPageTools, consequentialHint tools that wait for approval in AG-UI runs, untrustedContentHint, page tool failure messages, function-name mapping, pageToolOrigins, SetPageTools and ExecutePageTool, and the WebMCP playground. Use it when exposing AI tools to browser agents, letting the chat drive the page a user has open, or troubleshooting page tools that never reach the model.
+description: Skill for WebMCP in CrestApps.Core 2.0, the proposed W3C standard that lets a page give tools to browser AI agents through document.modelContext. Covers AddWebMcp and AddCoreAIWebMcp, MapWebMcpTools endpoints, WebMcpOptions, IWebMcpAccessEvaluator, the webmcp.js, webmcp-page-tools.js and webmcp-polyfill.js scripts with the crestapps-webmcp-config block, the page tools (page_get_info, page_read_content, page_list_links, page_navigate, page_list_form_fields, page_set_form_field, page_set_live_field, page_submit_form, page_highlight_field, page_highlight_element, page_clear_highlights), the AI chat as a WebMCP agent with AddPageTools, AllowPageTools and AllowConsequentialPageTools, consequentialHint tools that wait for approval in AG-UI runs, untrustedContentHint, page tool failure messages, function-name mapping, pageToolOrigins, and SetPageTools. Use it when exposing AI tools to browser agents, letting the chat drive the page a user has open, or troubleshooting page tools that never reach the model.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -14,15 +14,16 @@ metadata:
 | Part | What it does |
 |---|---|
 | Your AI tools as WebMCP tools | `webmcp.js` registers the AI tools and tool instances you select; calling one posts to your app, which runs it as the signed-in user |
-| Page tools | `webmcp-page-tools.js` registers tools that read the page and what it shows (text, tables, form values), list its links, open another page of the site, and read and fill forms |
+| Page tools | `webmcp-page-tools.js` registers tools that read the page and what it shows (text, tables, form values), list its links and records, open another page of the site, read, fill and (once the user allows it) submit forms, and outline anything on the page |
 | The AI chat as a WebMCP agent | The AI Profile chat discovers and runs every WebMCP tool the tab exposes (yours, your own scripts', third-party scripts', shared frames'), only for profiles that allow it |
 
 ## Guidelines
 
 - Nothing is exposed by default. Select tools in `WebMcpOptions`, render the scripts only for signed-in users, and allow page tools per profile.
-- The server re-checks the user, `IWebMcpAccessEvaluator`, `WebMcpOptions` and `IAIToolAccessEvaluator` on every list and call; the browser list only decides what gets registered.
+- The server re-checks the user, `IWebMcpAccessEvaluator`, `WebMcpOptions` and the access gate (each tool's own rule, see `crestapps-core-tool-access`) on every list and call; the browser list only decides what gets registered.
 - WebMCP needs a secure context (HTTPS, or `localhost`). Load `webmcp-polyfill.js` first so browsers without native WebMCP get `document.modelContext`.
 - A profile that allows page tools lets the model run any tool the page exposes, including a third-party script's. Allow it only where you trust every script on the page, and keep `AllowConsequentialPageTools` off unless needed.
+- Mark fields, links and regions an agent must not read, change or follow with `data-webmcp-ignore`. A plain link that changes data when opened needs it, because the agent opens links with GET.
 - Page tools reach AI Profile chat sessions (`AIChatHubCore`) only, not Chat Interactions.
 
 ## Registration
@@ -60,10 +61,10 @@ Without the suite builder: `services.AddCoreAIWebMcp().AddCoreAIWebMcpPageTools<
 
 | `WebMcpOptions` | Default | Meaning |
 |---|---|---|
-| `ExposeAllTools` | `false` | Every selectable tool and tool instance except `Destructive` and `Security` tools and tools that require an approval; system and hidden tools are never given |
-| `Tools` | empty | Names given, case-insensitive, also matched by a tool's aliases. With `ExposeAllTools` on, it only decides which destructive, security and approval tools are given |
+| `ExposeAllTools` | `false` | Every selectable tool and tool instance with a kind, except `Destructive` and `Security` ones; system and hidden tools are never given |
+| `Tools` | empty | Names given, case-insensitive, also matched by a tool's aliases. With `ExposeAllTools` on, it only decides which destructive and security tools, and tools without a kind, are given |
 
-A browser agent calls a tool directly and cannot approve a call, so a tool that requires an approval (`.RequireApproval()`, or `.AsExternal()` without `.RequireApproval(false)`) runs without one once `Tools` names it. Each tool in the endpoint's list has a `kind` value (`read`, `write`, `destructive`, `external` or `security`, `WebMcpToolDescriptor.Kind`) when its registration sets one. A tool is listed for a user only when `IAIToolAccessEvaluator` authorizes its name or an alias that carries access. The sample settings page stores an empty `Tools` list while **Give all tools and tool instances** is ticked; to give a destructive or security tool, untick it and pick tools by name.
+A browser agent cannot approve a call, so a tool that requires an approval (`.RequireApproval()`, or `.AsExternal()` without `.RequireApproval(false)`) is **never** given, even when `Tools` names it. The same goes for HTTP API request instances, which need one by default. Each tool in the endpoint's list has a `kind` value (`read`, `write`, `destructive`, `external` or `security`, `WebMcpToolDescriptor.Kind`) when its registration sets one. A tool is listed for a user only when the access gate offers it to them, and each call is checked again and runs as that user. `IAIToolAccessEvaluator` is not asked: restrict a tool with its access rule. The sample settings page stores an empty `Tools` list while **Give all tools and tool instances** is ticked; to give a destructive or security tool, untick it and pick tools by name.
 
 WebMCP adds no tools of its own: the source is the same tool catalog (`AddCoreAITool<T>()`) and tool instances. `DefaultWebMcpAccessEvaluator` allows every signed-in user; replace it to require a role or permission:
 
@@ -91,7 +92,7 @@ builder.Services.AddSingleton<IWebMcpAccessEvaluator, AdministratorsOnlyWebMcpAc
 | `GET {prefix}/tools` | `{ "tools": [{ "name", "title", "description", "inputSchema" }] }` | `401` anonymous, `403` evaluator refused |
 | `POST {prefix}/tools/{name}/invoke` | Runs the tool in an `AIInvocationScope` with the JSON object body; answers `{ "content": [{ "type": "text", "text" }], "isError" }` | `401`, `403`, `400` for a missing antiforgery header token, a non-object body or a body over 256 KB (`WebMcpEndpoints.MaxRequestBodyLength`), `404` for any tool not listed for the user |
 
-A tool that throws answers `isError: true` with a generic message; the exception is only logged.
+A tool that throws answers `isError: true` with a generic message; the exception is only logged. A refused call answers `isError: true` with the refusal.
 
 ## Page Setup
 
@@ -136,10 +137,21 @@ Built-in page tools:
 |---|---|---|
 | `page_get_info` | Yes | Title, address, description, the first 20 `h1`/`h2` headings, and `isAdmin` from the config |
 | `page_read_content` | Yes | What `main` (or `[role="main"]`, else the body) shows: text one line per block, cut to 8,000 characters, plus up to 10 tables (caption, headers, first 50 rows, cells cut to 300 characters) marked `[table N]`. Form fields show their values next to their labels (chosen option, `[x]`/`[ ]`, values cut to 500 characters); hidden, disabled, password, file and button fields and the antiforgery token show nothing. Menus, scripts, hidden parts, the chat and `data-webmcp-ignore` elements are skipped; `truncated` says whether something was cut |
-| `page_list_links` | Yes | Up to 200 same-origin links in `nav`, `header`, `aside`, `[role="navigation"]`; optional `filter` |
-| `page_navigate` | No | Opens a path starting with `/` or a full same-origin address. It first sends a `HEAD` request: a bare relative path such as `ArticlesAdmin`, a 404 or 410, other origins and script addresses are refused with a message telling the agent to call `page_list_links` (a 405 or a redirect is opened as asked). It answers first and opens the page 400 ms later (`navigateDelayMs`) |
-| `page_list_form_fields` | Yes | Up to 200 fields (name, id, label, type, value cut to 2,000 characters, required, choices); skips hidden, password, file, button and disabled fields and the antiforgery token |
-| `page_set_form_field` | No | Sets one listed field by name, id or label, raises `input` and `change`, never submits; answers the field as it is now and its `previousValue` so the agent can undo the change |
+| `page_list_links` | Yes | Up to 200 same-origin links with `text` and `url`: first the links in what the page shows, with the name of the `record` (row, list item, card) each is in, then the menus. `filter` matches text and record. Links handled by script (`onclick`, `data-confirm`, `data-method`, `data-url-af`, `data-bs-toggle="modal"`), downloads and `data-webmcp-ignore` are left out |
+| `page_navigate` | No | Opens a path starting with `/` or a full same-origin address. It first sends a `HEAD` request: a bare relative path such as `ArticlesAdmin`, a 404 or 410, other origins and script addresses are refused with a message telling the agent to call `page_list_links` (a 405 or a redirect is opened as asked). It answers first and opens the page 400 ms later (`navigateDelayMs`). One page per turn |
+| `page_list_form_fields` | Yes | Up to 200 fields, in a form or not (key, name, id, label, type, value cut to 2,000 characters, required, choices), plus when they apply `hint`, limits (`min`, `max`, `step`, `minLength`, `maxLength`, `pattern`), `error`, `tab`, `hidden`, `readOnly`, `outsideForm`, and `optionCount` for lists over 50 choices; skips hidden, password, file, button and disabled fields and the antiforgery token |
+| `page_set_form_field` | No | Sets one listed field by key, name, id or label, raises `input` and `change`, outlines it, never submits; answers the field, its `error` and its `previousValue` so the agent can undo the change. Refuses read-only fields, fields in no form, ambiguous names, and forms that submit on change |
+| `page_set_live_field` | No, consequential | The same for a field in no form, or in a form the page submits as soon as it changes |
+| `page_submit_form` | No, consequential | Presses a form's button by its whole text (`button`, and `near` to tell equal ones apart). The approval card shows the page, every changed field with old and new value, and the address; if the form changes after that, nothing is submitted |
+| `page_highlight_field` | Yes | Outlines a listed field in red and scrolls to it |
+| `page_highlight_element` | Yes | Outlines a button, link, menu item, tab, heading, card, table row or other text, found by `text` (and `near`); answers a link's `url` |
+| `page_clear_highlights` | Yes | Removes every outline |
+
+- A consequential tool waits for the user's **Allow** or **Deny** unless the profile allows consequential page tools.
+- CodeMirror 5 (EasyMDE, SimpleMDE) and Trumbowyg editors are read and filled in directly. Others the tools know (Monaco, CodeMirror 6, TinyMCE, CKEditor, Quill, ProseMirror) are outlined, and the agent gives the user the text instead.
+- An answer that outlined something shows a **Clear highlight** button.
+- `page_set_form_field` can't detect a page that saves by its own request or on blur. Mark those fields `data-webmcp-ignore`, or move them out of the form.
+- Help the agent with standard markup: linked labels, `aria-describedby` or `.form-text` hints, `role="tabpanel"` with `aria-labelledby`, and `data-valmsg-for` errors.
 
 ## The AI Chat as a WebMCP Agent
 
@@ -149,7 +161,7 @@ Built-in page tools:
 4. The page-tool registry provider adds a `WebMcpPageToolFunction` per tool when the session's profile has `WebMcpProfileSettings.AllowPageTools`. A tool with `consequentialHint` is offered in an AG-UI run (the chat UI's default, see `crestapps-core-ag-ui`) as a tool that requires approval, so each call waits for the user's **Allow** or **Deny**; with `AllowConsequentialPageTools` it runs without asking. While that switch is off the tool has an approval floor (`ToolRegistryEntry.ApprovalFloor`), so no profile approval policy lets it run unasked. Other chat runs offer it only when `AllowConsequentialPageTools` is on.
 5. A call invokes the client method `ExecutePageTool` (`WebMcpConstants.ExecutePageToolMethod`) with SignalR client results and returns `{ text, isError }` (`WebMcpPageToolResult`) within `WebMcpPageToolOptions.ToolCallTimeout` (60 s). For a page tool that `webmcp-page-tools.js` registered in the same window, the tab runs the tool's own `execute` (found with `CrestAppsWebMcpPageTools.getRegisteredTool(modelContext, name)`), so the model reads the tool's real failure message (for example a 404 from `page_navigate`) instead of WebMCP's generic "Tool execution failed". Every other tool (third-party, frames, a tool registered first under a page tool's name) runs through `executeTool()`.
 
-In an AG-UI run on the chat hub, `page_navigate` ends the turn: the turn is saved with `ChatTurnToolActivity.ContinuesOnNextPage`, and the chat on the opened page continues it with that page's tools (`forwardedProps.continueRun`), up to five pages in a row. See `crestapps-core-ag-ui`.
+In an AG-UI run on the chat hub, `page_navigate` and `page_submit_form` end the turn: the turn is saved with `ChatTurnToolActivity.ContinuesOnNextPage`, and the chat on the opened page continues it with that page's tools (`forwardedProps.continueRun`), up to five pages in a row; then it asks whether to keep going. See `crestapps-core-ag-ui`.
 
 ```csharp
 using CrestApps.Core.AI.Models;
@@ -161,6 +173,7 @@ profile.AlterSettings<WebMcpProfileSettings>(settings =>
 });
 ```
 
+- **Name clashes**: a page tool named like a tool the caller may use is never offered, so a page can't stand in for a tool of the application.
 - **Names**: providers reject `.` in function names, so `WebMcpPageToolValidator.ToFunctionName` maps characters other than letters, digits, `_` and `-` to `_` and hashes names over 64 characters. `store.add_to_cart` is offered as `store_add_to_cart`; the tab still runs `store.add_to_cart`.
 - **Annotations**: `readOnlyHint` is kept (`WebMcpPageTool.ReadOnly`); `untrustedContentHint` results are prefixed with `WebMcpPageToolFunction.UntrustedContentNotice` so the model treats them as data.
 - **Frames**: a cross-origin frame shares tools with `exposedTo`, the page allows it with `<iframe allow="tools">`, and its origin must be in `pageToolOrigins`.
@@ -170,11 +183,18 @@ profile.AlterSettings<WebMcpProfileSettings>(settings =>
 
 The MVC host renders the scripts in `Views/Shared/_WebMcp.cshtml` and the Blazor host in `Components/App.razor`. Both add a **WebMCP** card to the settings page (stored with `SiteSettingsConfigureStoredOptions<WebMcpOptions>`), **Allow page tools** and **Allow consequential page tools** to the profile editor, and a **WebMCP playground** page (`/webmcp/playground`): a fake store whose `wwwroot/js/webmcp-playground.js` registers `store.search_products`, `store.get_order`, `store.read_reviews` (untrusted), `store.add_to_cart` and `store.place_order` (consequential) with the standard API only.
 
+## Upgrading Within 2.0 Previews
+
+- A tool that requires an approval is never given, `ExposeAllTools` leaves out tools without a kind, and every tool needs an access rule.
+- A host that narrowed WebMCP with `IAIToolAccessEvaluator` moves those checks into access rules.
+- `page_list_links` also lists links in the page's content. Mark plain links that change data `data-webmcp-ignore`.
+
 ## Troubleshooting
 
 - **Chat never calls page tools**: the profile lacks `AllowPageTools`, `AddPageTools<THub>()` names a different hub than the one mapped, the page loads the chat before `webmcp.js`, or the chat is a Chat Interaction.
 - **Consequential tool missing**: the run is not an AG-UI run (`protocol: 'legacy'`, a hub without `RunAgent`); turn on `AllowConsequentialPageTools`, or use the default AG-UI chat so the tool waits for approval.
-- **Model keeps guessing addresses**: `page_navigate` refuses bare relative paths and pages that answer 404/410; make sure the navigation links are in `nav`, `header`, `aside` or `[role="navigation"]` so `page_list_links` finds them.
+- **Model keeps guessing addresses**: `page_navigate` refuses bare relative paths and pages that answer 404/410; make sure pages use plain links (`<a href>`), which `page_list_links` finds.
 - **`400` on invoke**: the antiforgery header is missing or stale; render the config block per request.
-- **`404` on invoke**: the tool is not in `WebMcpOptions`, is a system or hidden tool, or `IAIToolAccessEvaluator` denies it for the user.
+- **`404` on invoke**: the tool is not in `WebMcpOptions`, is a system or hidden tool, requires an approval, declares no access rule, or its rule does not let the user in.
+- **The agent opens a page but can't see a record's Edit link**: the link is handled by script; use a plain link.
 - **No `document.modelContext`**: load `webmcp-polyfill.js` first and serve over HTTPS.

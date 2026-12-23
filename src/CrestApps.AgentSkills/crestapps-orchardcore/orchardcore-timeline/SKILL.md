@@ -121,7 +121,8 @@ Redacting also needs the right to read the entry.
 
 - Arguments: `subject` (required, `Kind:Id`), `title`, `returnUrl`, `kinds` (comma-separated kinds to show).
 - Renders nothing when the user may not read the timeline; shows 50 entries a page with **Older**/**Newer**, the author's current name from the party directory, times in the user's time zone, changes and an **Internal** badge.
-- The composer posts to `Admin/timeline/add` (route `TimelineAdd`); **Redact** asks through the confirm dialog, then posts to `Admin/timeline/redact/{id}` (`TimelineRedact`) and deletes the entry's files.
+- The composer posts to `Admin/timeline/add` (route `TimelineAdd`), which takes as much as 10 files of 20 MB in one note; a proxy in front of the site must allow that size too.
+- **Redact** asks through the confirm dialog, then posts to `Admin/timeline/redact/{id}` (`TimelineRedact`) and deletes the entry's files.
 - `Admin/timeline/entry/{id}?kinds=` (`TimelineEntry`) opens the record at the page that shows the entry; each entry has the element id `timeline-entry-{id}`.
 - Default composer buttons (`TimelineOptions.ComposerKinds`): **Add note** (internal `Note`) and **Add comment** (public `Comment`). Add a button for your kind with `services.AddTimelineComposerKind(new TimelineComposerKind { ... })`, or override the `TimelineComposer` shape (alternate `TimelineComposer__{Kind}`) and post to your own action.
 
@@ -167,6 +168,17 @@ The `TimelineEntries` step (`TimelineConstants.RecipeStepName`) adds entries thr
 The **Timeline entries** deployment step (category **Content**) exports every entry of the record kinds in `SubjectKinds` (comma-separated, such as `WorkOrder,Order`), oldest first. With CrestApps Recipes on, both have schemas.
 
 With `OrchardCore.DataPipelines.Core` on, the **Timeline** data source has the `TimelineEntries` data set (record, kind, visibility, channel, text, author, attachments and changes count), filtered 500 rows at a time through each kind's access provider; redacted text is empty.
+
+## AI tools
+
+With `CrestApps.OrchardCore.AI.Agent` on, these tools can be ticked on an AI profile. The rule in the last column is checked before every call, and ticking a tool gives nobody its permission. Destructive, External and Security tools, and those marked "asks", wait for the person to allow the call. See `orchardcore-ai-tools`.
+
+| Tool | What it does | Kind | Who may call it |
+| --- | --- | --- | --- |
+| `addTimelineNote` | Adds an internal note, which only staff read, to a record's timeline under the user's name, as the **Add note** button of the record's Notes card does. | Write | who may read or add internal entries on that record |
+| `getTimeline` | Reads the history of one record, newest first, a page at a time. | Read | who may read or add internal entries on that record |
+
+The module of the record's kind decides through its `ITimelineAccessProvider`, as on the record's page. Tickets take notes through `addTicketReply` with `internal`, not `addTimelineNote`.
 
 ## Extension Points
 

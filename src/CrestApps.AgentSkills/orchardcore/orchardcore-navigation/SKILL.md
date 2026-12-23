@@ -156,7 +156,7 @@ When **Page size selection** is enabled in **Settings → General**, `Pager` and
 {
   "steps": [
     {
-      "name": "settings",
+      "name": "Settings",
       "AllowPageSizeSelection": true,
       "PageSizeOptions": [ 10, 20, 50 ]
     }

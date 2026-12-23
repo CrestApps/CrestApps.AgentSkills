@@ -19,7 +19,7 @@ You are an Orchard Core expert. Generate audit trail configurations, custom even
 - The Audit Trail provides an immutable, auditable log of system events (content changes, user events, etc.).
 - Events are logged only for event types that are registered in `AuditTrailOptions` and enabled in **Settings** → **Audit trail**.
 - The audit trail list supports filtering by date range, category, event, user, and correlation ID, and sorting.
-- Content events show version history, diffs, and allow restoring previous versions or deleted items. Restored content items are created as drafts that must be manually published.
+- Content events show version history, diffs, and allow restoring previous versions or deleted items. Restored content items are created as drafts that must be manually published. The restore fails, and nothing is saved, when a handler cancels the creation of the restored version.
 - Attach `AuditTrailPart` to content types to let editors add comments to audit trail entries on save.
 - Client IP address logging is optional and may require GDPR/privacy compliance considerations.
 - Trimming settings control how long events are retained in the database (default 10 days).

@@ -1,6 +1,6 @@
 ---
 name: orchardcore-configuration
-description: Skill for configuring Orchard Core applications. Covers IShellConfiguration, configuration sources hierarchy, the Orchard Core 4.0 section names grouped by service (Email Smtp, Media Azure, Search Elasticsearch) and the deprecated OrchardCore_ prefixed names, environment variable and Azure Key Vault naming, ConfigurationSchema.json IntelliSense for appsettings.json, GetSectionCompat for module authors, tenant pre-configuration and post-configuration, shared tenant databases, TempDirectory, ORCHARD_APP_DATA, PostConfigure overrides, and live IOptionsMonitor options. Use this skill when requests mention Orchard Core Configuration, appsettings.json sections, renaming OrchardCore_ sections, configuration environment variables, or closely related Orchard Core setup, upgrade, or troubleshooting work. Strong matches include IShellConfiguration, IOptionsMonitor, IOptionsUpdateNotifier, GetSectionCompat, ConfigurationSchema.json, JsonSchemaSegment, DatabaseProvider, TablePrefixPattern, ITempDirectoryProvider.
+description: Skill for configuring Orchard Core applications. Covers IShellConfiguration, configuration sources hierarchy, the Orchard Core 4.0 section names grouped by service (Email Smtp, Media Azure, Search Elasticsearch) and the deprecated OrchardCore_ prefixed names, environment variable and Azure Key Vault naming, ConfigurationSchema.json IntelliSense for appsettings.json, GetSectionCompat for module authors, tenant pre-configuration and post-configuration, shared tenant databases, cookie names, TempDirectory, ORCHARD_APP_DATA, PostConfigure overrides, and live IOptionsMonitor options. Use this skill when requests mention Orchard Core Configuration, appsettings.json sections, renaming OrchardCore_ sections, configuration environment variables, or related setup, upgrade, or troubleshooting work. Strong matches include IShellConfiguration, IOptionsMonitor, IOptionsUpdateNotifier, GetSectionCompat, ConfigurationSchema.json, JsonSchemaSegment, DatabaseProvider, TablePrefixPattern, ITempDirectoryProvider.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -54,6 +54,7 @@ Common sections, all nested under `OrchardCore`:
 | Search | `Search:Elasticsearch`, `Search:AzureAISearch` |
 | Authentication | `Authentication:GitHub`, `Authentication:Google`, `Authentication:AzureAD`, `Authentication:MicrosoftAccount`, `Facebook`, `X` |
 | Data | `Data:Sqlite`, `Data:TableOptions`, `YesSql`, `Documents` |
+| Cookies and notifications | `Cookies:Core`, `Cookies:Users`, `Cookies:Localization`, `Cookies:DisplayManagement`, `Cookies:Admin`, `Cookies:Themes`, `Cookies:TheAdmin`, `Notifier` |
 | Hosting | `Shells:Azure`, `Shells:Database`, `KeyVault:Azure`, `DataProtection:Azure`, `Redis`, `BackgroundService`, `TempDirectory` |
 | Other | `Tenants`, `Users`, `Roles`, `Security`, `Setup`, `AutoSetup`, `Liquid`, `Markdown`, `Resources`, `ReverseProxy`, `HealthChecks`, `DynamicCache`, `Workflows`, `Apis:GraphQL`, `ReCaptcha`, `Navigation`, `Notifications`, `ContentTypes`, `Localization:CultureOptions`, `ContentLocalization:CulturePickerOptions`, `Antivirus:ClamAV` |
 
@@ -276,6 +277,38 @@ With `AddOrchardCoreAzureKeyVault()` (configured under `OrchardCore:KeyVault:Azu
 | --- | --- |
 | `OrchardCore--Media--Azure--ConnectionString` | `OrchardCore:Media:Azure:ConnectionString` |
 | `OrchardCore--Shells--Database--ConnectionString` | `OrchardCore:Shells:Database:ConnectionString` |
+
+### Cookie Names
+
+Rename the cookies of a tenant in its `Cookies` section, one sub-section per module. A missing or empty name keeps the default.
+
+| Section (options class) | Settings and default names |
+| --- | --- |
+| `Cookies:Core` (`CoreCookieOptions`) | `Antiforgery` (`__orchantiforgery_{TenantVersionId}`), `TempData`, `Consent` |
+| `Cookies:DisplayManagement` (`DisplayManagementCookieOptions`) | `Notify` (`orch_notify`) |
+| `Cookies:Users` (`UsersCookieOptions`) | `Authentication` (`orchauth_{TenantName}`), `EmailConfirmation`, `Passkey`, `ExternalAuthentication`, `TwoFactorUserId`, `TwoFactorRememberMe` |
+| `Cookies:Localization` (`LocalizationCookieOptions`) | `Culture` (`.AspNetCore.Culture`), `AdminCulture` (`admin_culture_{TenantVersionId}`) |
+| `Cookies:Admin` (`AdminCookieOptions`) | `ListLayout` (`orchardcore_admin_list_layout`) |
+| `Cookies:Themes` (`ThemesCookieOptions`) | `AdminTheme` (`{TenantName}-admintheme`), `AdminPreferences` |
+| `Cookies:TheAdmin` (`TheAdminCookieOptions`) | `Scheme` (`{TenantName}-TheAdmin-scheme`) |
+
+```json
+{
+  "OrchardCore": {
+    "Default": {
+      "Cookies": {
+        "Users": {
+          "Authentication": "myapp_auth"
+        }
+      }
+    }
+  }
+}
+```
+
+- The placeholders only exist in the default names; a configured name is used as is. Names set directly under `OrchardCore:Cookies` apply to every tenant, so tenants sharing a host would overwrite each other's authentication and antiforgery cookies: set them per tenant.
+- Renaming `Users:Authentication` on a running site signs everyone out.
+- In code, read the name from the options class. `NotifyFilter.CookiePrefix`, `AdminListLayoutPreference.CookieName` and `AdminCookieCultureProvider.CookieNamePrefix` are obsolete. A module with its own cookies follows the same pattern with a `Cookies:{Module}` section.
 
 ### Temporary File Storage
 

@@ -80,7 +80,7 @@ The Contact Center voice adapter is not a feature: it activates when `CrestApps.
 
 ### Recipe
 
-Voice settings export through the **Telnyx settings** step and import with `TelnyxSettings`; SMS settings use **Telnyx SMS settings** and `TelnyxSmsSettings`. API keys, webhook public keys, and the TURN credential are never exported; supply them in clear text in a hand-written recipe and they are encrypted on import. Connection ids belong to one Telnyx account, so run **Connect Telnyx** again in an environment that uses another account.
+Voice settings export through the **Telnyx settings** step and import with `TelnyxSettings`; SMS settings use **Telnyx SMS settings** and `TelnyxSmsSettings`. API keys, webhook public keys, and the TURN credential are never exported; supply them in clear text in a hand-written recipe and they are encrypted on import. With `OrchardCore.Secrets` on, the API keys and the TURN credential can use a secret (`ApiKeySecretName`, `TurnCredentialSecretName`), whose name is exported; save the settings page after the secret changes (see `orchardcore-credentials-and-secrets`). Connection ids belong to one Telnyx account, so run **Connect Telnyx** again in an environment that uses another account.
 
 ```json
 {
@@ -208,6 +208,14 @@ Each webhook puts `crestapps.telnyx.webhook.type` and `crestapps.telnyx.webhook.
 - Remove `CrestApps.OrchardCore.Telephony.Admin` from recipes; the Telnyx tab is registered by the Telnyx feature.
 - Read `TelnyxOptions` through `IOptionsMonitor<TelnyxOptions>.CurrentValue`; `IOptions<TelnyxOptions>` keeps the first value and never sees a settings change.
 - `TelnyxIvrProvider` and `TelnyxQueueTreatmentProvider` take `IVoiceMediaProvisioningService` instead of `IVoiceMediaItemManager`; resolve clips with `IVoiceMediaProvisioningService.ResolveAsync` rather than `VoiceMediaItem.MediaReference`.
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `getTelnyxConnectionStatus`, `listTelnyxNumbers`, `searchTelnyxAvailableNumbers`, `setTelnyxNumberCallerName`*
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
 
 ## Troubleshooting
 

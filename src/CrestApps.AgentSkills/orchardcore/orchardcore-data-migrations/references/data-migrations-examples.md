@@ -70,7 +70,7 @@ public sealed class Migrations : DataMigration
 
         // Define the Event content type
         await _contentDefinitionManager.AlterTypeDefinitionAsync("Event", type => type
-            .DisplayedAs("Event")
+            .WithDisplayName("Event")
             .Creatable()
             .Listable()
             .Draftable()

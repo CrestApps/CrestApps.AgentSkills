@@ -227,11 +227,17 @@ When an AI tool changes the response-handler selection, implement a real
 `AITool` and register it with the current Core API:
 
 ```csharp
-services.AddCoreAITool<TransferToLiveAgentTool>("transfer_to_live_agent");
+services.AddCoreAITool<TransferToLiveAgentTool>("transfer_to_live_agent")
+    .AsWrite()
+    .AnonymousSafe();
 ```
 
+Every tool must declare who may call it, or it is refused (see
+`orchardcore-ai-tools`). A visitor may ask for a person, so this one is
+`AnonymousSafe`.
+
 Do not use the removed `AddAITool` registration name. Keep the tool's
-authorization, input validation, and response-handler mutation in the same
+input validation, and response-handler mutation in the same
 tenant scope as the session or interaction being changed.
 
 ## Operational checklist

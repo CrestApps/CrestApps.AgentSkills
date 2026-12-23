@@ -1,0 +1,154 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "const": "AdminSchemes",
+      "description": "Recipe step discriminator. Must be \u0027AdminSchemes\u0027."
+    },
+    "Schemes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ItemId": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "The identifier of the scheme: a lowercase letter, then lowercase letters, digits and dashes. A stored scheme with this identifier is replaced. When omitted, a new scheme is added."
+          },
+          "Name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The name of the scheme shown to users."
+          },
+          "Position": {
+            "type": "integer",
+            "description": "The place of the scheme in the pickers, lowest first. When omitted, the scheme comes last."
+          },
+          "Primary": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "The color of actions, links and the current page, as \u0027#rrggbb\u0027."
+          },
+          "Deep": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "The color of headings and of the top of the menu, as \u0027#rrggbb\u0027."
+          },
+          "Ink": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "The color of the bottom of the menu, the darkest surface, as \u0027#rrggbb\u0027."
+          },
+          "Accent": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "The color of links and highlights on dark surfaces, as \u0027#rrggbb\u0027."
+          },
+          "LightMenu": {
+            "type": "boolean",
+            "description": "Whether the menu is light gray with dark text instead of dark with the colors of the scheme."
+          },
+          "HorizontalFormLayout": {
+            "type": "boolean",
+            "description": "Whether the label of a field is beside its editor instead of above it, on screens at least as wide as a tablet."
+          },
+          "ContentWidth": {
+            "type": "integer",
+            "minimum": 960,
+            "maximum": 2560,
+            "description": "The maximum width of the content of the admin, in pixels, from 960 to 2560. When omitted, the content takes the whole width."
+          },
+          "Hue": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 360,
+            "description": "The hue of the page, the borders and the dark mode surfaces, from 0 to 360. When omitted, the hue of the deep color."
+          },
+          "Saturation": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "How saturated the page, the borders and the dark mode surfaces are, from 0 (gray) to 1. When omitted, it comes from the deep color."
+          },
+          "OnPrimary": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "The color of text on the primary color, as \u0027#rrggbb\u0027. When omitted, white, or dark on a light primary color."
+          },
+          "Page": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "The color of the page in light mode, as \u0027#rrggbb\u0027. When omitted, a pale tone of the hue."
+          },
+          "Toolbar": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "The color of the toolbar of lists, as \u0027#rrggbb\u0027. When omitted, the primary color."
+          },
+          "Tint": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "The color of both ends of the page gradient in light mode, as \u0027#rrggbb\u0027."
+          },
+          "TintDark": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "The color of both ends of the page gradient in dark mode, as \u0027#rrggbb\u0027."
+          },
+          "FontFamily": {
+            "type": "string",
+            "description": "The font of the body: the name of a font of the theme, such as \u0027lato\u0027, \u0027system\u0027 for the system font, or font families separated by commas, such as \u0027Georgia, serif\u0027."
+          },
+          "HeadingFontFamily": {
+            "type": "string",
+            "description": "The font of the headings, written like FontFamily. When omitted, the font of the body."
+          },
+          "FontScale": {
+            "type": "number",
+            "minimum": 0.875,
+            "maximum": 1.125,
+            "description": "The scale of the base font size, from 0.875 (14 pixels) to 1.125 (18 pixels). When omitted, 1."
+          },
+          "RadiusScale": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1.5,
+            "description": "The scale of the corner radii, from 0 (square) to 1.5 (round). When omitted, 1."
+          },
+          "Density": {
+            "type": "number",
+            "minimum": 0.75,
+            "maximum": 1.25,
+            "description": "The scale of the spacing of controls and lists, from 0.75 (compact) to 1.25 (comfortable). When omitted, 1."
+          }
+        },
+        "required": [
+          "Name",
+          "Primary",
+          "Deep",
+          "Ink",
+          "Accent"
+        ],
+        "additionalProperties": true
+      },
+      "description": "The schemes to add or replace."
+    },
+    "DefaultSchemeId": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The identifier of the scheme that becomes the default scheme of the site. It must be one of the stored schemes, or of \u0027Schemes\u0027."
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "additionalProperties": true
+}

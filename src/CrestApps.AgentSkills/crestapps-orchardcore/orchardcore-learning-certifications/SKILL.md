@@ -88,7 +88,7 @@ Requirement kinds: `CourseCompleted` (optional minimum grade), `AssessmentPassed
 
 ## Digital Credentials (Open Badges 3.0)
 
-A `CredentialDefinition` content item (type part with an `Image` media field, plus `CredentialDefinitionPart`) defines the achievement. Awards are kept in the `LearningCredentials` collection (`CredentialAwardIndex`) with a copy of the achievement, a salted hash of the recipient's e-mail (never the address), the status list slot and the signed token.
+A `CredentialDefinition` content item (type part with an `Image` media field, plus `CredentialDefinitionPart`) defines the achievement. Awards are kept in the `LearningCredentials` collection (`CredentialAwardIndex`) with a copy of the achievement, a salted hash of the recipient's e-mail, or of their user id when they have none (never the value itself), the status list slot and the signed token.
 
 | `CredentialDefinitionPart` | Meaning |
 |---|---|
@@ -199,8 +199,8 @@ Learner pages (entries of the storefront account menu when My Account is on): **
 
 | Area | What it adds |
 |---|---|
-| Workflows | Certification Renewal Opened, Certification Lapsed events; Start Certification Path task; Education Credits Awarded, External Learning Submitted events; Award Education Credits task; Credential Awarded event (input `AwardId`, `PublicId`, `DefinitionId`, `AchievementName`, `UserId`, `RuleKind`, `SourceId`, `IssuedUtc`, `ExpiresUtc`); Award Credential task (definition id, user id, optional source id; outcomes Done and Failed). Skills adds Certificate Issued, Renewed, Revoked, Expiring and Expired. |
-| Notifications | `LearningCertificateIssued`, `LearningCertificateExpiring`, `LearningCertificationRenewalOpened`, `LearningCertificationLapsed`, `LearningCertificateRevoked`, `LearningCredentialAwarded`, `LearningCredentialRevoked` |
+| Workflows | Certification Renewal Opened, Certification Lapsed events; Start Certification Path task; Education Credits Awarded, External Learning Submitted events; Award Education Credits task; Credential Awarded event (input `AwardId`, `PublicId`, `DefinitionId`, `AchievementName`, `UserId`, `RuleKind`, `SourceId`, `IssuedUtc`, `ExpiresUtc`); Award Credential task (definition id, user id, optional source id; outcomes Done and Failed). Skills adds Certificate issued, Renewed, Revoked, Expiring and Expired. |
+| Notifications | `LearningCertificateIssued`, `LearningCertificationRenewalOpened`, `LearningCertificationLapsed`, `LearningCertificateRevoked`, `LearningCredentialAwarded`, `LearningCredentialRevoked`. The expiry notice is Skills' own `Skills.CertificateExpiring`, sent to the holder of every certificate (`orchardcore-skills`) |
 | Report | **Certification compliance** (`learning-certification-compliance`) |
 | Data sources | `LearningCertifications` (`LearningCertificationProgress`, education credits, external learning); `Learning.Credentials` (`CredentialAwards`, needs **View digital credential awards**, no e-mail or identity hash) |
 | Background task | **Learning certification upkeep** (`25 * * * *`): opens due renewals from a leased queue and re-checks people who met a requirement since the last look |
@@ -269,7 +269,7 @@ public sealed class EventCredentialAwarder
 - **No certificate after completing the course**: the path is disabled, `StartsOnFirstRequirement` is off and nobody started the person, the completion is under review or failed, or a required package item reported the result without **AllowSelfReported**. The hourly upkeep re-checks.
 - **Renewal never opens**: `RenewalWindowDays` is zero, or the certification has no **Valid for (months)**.
 - **Recipe reports "A certification path could not be read"**: an enum was written as a name; use numbers for `join` and `referenceDate`.
-- **No credential awarded**: the site has no Base URL, the recipient has no e-mail address, or they already hold a valid award of the definition.
+- **No credential awarded**: the site has no Base URL, the identifier a custom recipient resolver gave has an unknown type (`InvalidRecipientIdentity`), or they already hold a valid award of the definition.
 - **External verifiers cannot fetch the status list**: endpoints are rate limited (group `LearningCredentials`, 120 requests a minute) when Rate Limits is on; status lists are computed per request.
 
 Related skills: `orchardcore-skills`, `orchardcore-learning`, `orchardcore-learning-assessments`, `orchardcore-surveys`, `orchardcore-learning-standards`, `orchardcore-secrets`, `orchardcore-workforce`.

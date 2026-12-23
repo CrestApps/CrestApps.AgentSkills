@@ -179,12 +179,13 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using OrchardCore.Email;
 using OrchardCore.Email.Smtp.Services;
+using OrchardCore.Localization;
 
 namespace MyModule;
 
 public sealed class MarketingSmtpOptions : SmtpOptions;
 
-public sealed class MarketingSmtpEmailProvider : SmtpEmailProviderBase<MarketingSmtpOptions>
+public sealed class MarketingSmtpEmailProvider : SmtpEmailProviderBase<MarketingSmtpOptions>, IEmailProviderDescriptor
 {
     public const string TechnicalName = "MarketingSMTP";
 
@@ -197,7 +198,7 @@ public sealed class MarketingSmtpEmailProvider : SmtpEmailProviderBase<Marketing
     {
     }
 
-    public override LocalizedString DisplayName => S["Marketing SMTP"];
+    public static LocalizationSource DisplayName { get; } = LocalizationSource.Create<MarketingSmtpEmailProvider>("Marketing SMTP");
 }
 ```
 
@@ -215,7 +216,8 @@ or an `IConfigureOptions<EmailProviderOptions>` registered with
 - `IOptions<SmtpOptions>` → `IOptionsMonitor<SmtpOptions>.CurrentValue`.
 - `class MyProvider : SmtpEmailProviderBase` with an `SmtpOptions` constructor
   argument → `SmtpEmailProviderBase<TOptions>` with
-  `IOptionsMonitor<TOptions>`.
+  `IOptionsMonitor<TOptions>`, and the `DisplayName` override → the static
+  `LocalizationSource DisplayName` of `IEmailProviderDescriptor`.
 - `ISmtpService`, `SmtpResult`, `MailKitSmtpService`, `Body`, and `IsHtmlBody`
   are obsolete; use `IEmailService`, `Result`, `HtmlBody`, and `TextBody`.
 - Saved passwords keep working. `SmtpSettings` gains `PasswordSecretName`;

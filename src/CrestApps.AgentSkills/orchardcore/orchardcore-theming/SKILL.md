@@ -90,8 +90,8 @@ using OrchardCore.DisplayManagement.Manifest;
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="OrchardCore.DisplayManagement" Version="3.*" />
-    <PackageReference Include="OrchardCore.Theme.Targets" Version="3.*" />
+    <PackageReference Include="OrchardCore.DisplayManagement" Version="4.0.0-*" />
+    <PackageReference Include="OrchardCore.Theme.Targets" Version="4.0.0-*" />
   </ItemGroup>
 
 </Project>

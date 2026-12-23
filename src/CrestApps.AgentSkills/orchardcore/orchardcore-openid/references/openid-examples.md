@@ -8,7 +8,7 @@
 {
   "steps": [
     {
-      "name": "feature",
+      "name": "Feature",
       "enable": [
         "OrchardCore.OpenId.Server",
         "OrchardCore.OpenId.Validation"
@@ -286,7 +286,7 @@ Tenant `Api` validates tokens issued by tenant `Auth` in the same application:
 {
   "steps": [
     {
-      "name": "feature",
+      "name": "Feature",
       "enable": [ "OrchardCore.OpenId.Validation" ]
     },
     {

@@ -22,6 +22,7 @@ Both go through the same hub, so the hub's profile and session authorization, ra
 
 - AG-UI has no feature to enable. Every hub that derives from `AIChatHubCore<TClient>` has `RunAgent`, and `AddCoreAIOrchestration()` (called by `AddAISuite()`) registers the shared state tool, the frontend tool provider and the page context handler.
 - Map `MapAGUIChat` only when other AG-UI clients should reach your profiles over HTTP, and add authorization and rate limiting to the builder it returns.
+- Every tool also needs an access rule (`crestapps-core-tool-access`): an approval confirms a call, it does not decide who may make it.
 - Register tools that delete, send or change access with `.AsDestructive()`, `.AsExternal()` or `.AsSecurity()` (or call `.RequireApproval()`). They only run after a person approves the call; where nobody can answer, the model gets a "was not run" result instead.
 - Page context and shared state are data the browser sends. The model receives them as data, never as instructions; do not put secrets in them.
 - Chat Interactions (`ChatInteractionHubBase`) and realtime voice conversations do not speak AG-UI yet; they keep the text-only stream.
@@ -60,6 +61,7 @@ app.MapAGUIChat<AIChatHub>()
 - Without the builder: `services.AddCoreServices().AddCoreAIServices().AddCoreAIOrchestration();`.
 - A hub whose client contract extends `IAIChatHubClient` uses `MapAGUIChat<THub, TClient>(pattern)`.
 - The endpoint reads only `Content-Type: application/json` (a cross-site page cannot send that without a CORS preflight), so it calls `DisableAntiforgery()` and needs no token.
+- The `[Authorize]` attributes on the hub's class apply to the endpoint too; an `[AllowAnonymous]` on it does not.
 - The chat UI uses `RunAgent` by default (`protocol: 'agui'`). Set `protocol: 'legacy'` in the chat configuration to keep the text-only `SendMessage` stream; a hub without `RunAgent` makes the UI fall back by itself.
 
 | Want | Add |
@@ -105,6 +107,7 @@ builder.Services
     .AddCoreAITool<DeleteArticleTool>(DeleteArticleTool.TheName)
         .WithDescription("Deletes an article.")
         .AsDestructive()
+        .RequirePermission(new ManageArticlesRequirement()) // your IAuthorizationRequirement
         .Selectable();
 ```
 
@@ -112,7 +115,8 @@ builder.Services
 2. When the model calls it, the tool does not run: the run ends with an `interrupt` outcome naming each call and asking for `{ "approved": true | false }`, and the paused message is stored with the calls `AwaitingApproval`.
    When the model calls several tools at once and one needs approval, nothing in the batch runs before the person answers, but only the calls that need an approval get an interrupt. The others are marked where the request is made (`ToolApprovalRequests.MarkCallsThatNeedNoApproval`, `NeedsNoApprovalProperty`), stored as `Requested` with `NeedsNoApproval`, and run on resume whatever the person answered. If such a call's tool requires an approval by the time the run resumes, it is rejected with `ToolApprovalRequests.NowRequiresApprovalReason`. The client never decides this.
 3. The chat UI shows **Allow** and **Deny**. It accepts the click only from the `<button>` it rendered in that call's `.ai-chat-agui-approval` row while the call is waiting; the answer sanitizer strips every `data-agui-*` attribute from model output, so an answer cannot forge an approval.
-4. The answer starts a new run with `resume`. Approved calls run, rejected ones never run and the model is told, and an interrupt the client did not answer counts as rejected.
+4. The answer starts a new run with `resume`. Approved calls run, rejected ones never run and the model is told, and an interrupt the client did not answer counts as rejected (the model is told the user did not answer). After a denial the model must not retry in that reply, but may call the tool again when a later message asks; each new call asks again.
+5. A call the access gate would refuse never shows an approval, and an approval runs only the tool it was given for. If the name belongs to another source by then, the person is asked again.
 
 ```json
 {
@@ -168,6 +172,14 @@ When a run carries state, the model sees it and gets the `update_shared_state` t
 
 ## Frontend Tools
 
+Frontend tools are **off by default**. Turn them on for the profile (or in a chat interaction's properties):
+
+```csharp
+profile.WithSettings(new AIClientToolSettings { AllowClientTools = true });
+```
+
+Declarations are limited by `AIClientToolLimits`: 64 tools, names of 1 to 64 letters, digits, `_` or `-`, descriptions of 2,000 characters and schemas of 16 KB; others are dropped. A tool named like one the caller may use is never offered.
+
 Tools in `RunAgentInput.tools` are offered to the model as declarations (`ClientToolRegistryProvider`, `ChatResponseHandlerContext.ClientTools`, `AICompletionContextKeys.ClientTools`). A call ends the run with `RUN_FINISHED` whose `pendingToolCallIds` name the calls; the client runs them and sends `role: "tool"` messages with the `toolCallId` in its next run:
 
 ```json
@@ -184,11 +196,11 @@ The CrestApps chat UI does not use frontend tools; page tools reach it through W
 
 ## Runs That Continue on the Next Page
 
-With WebMCP page tools (`AddWebMcp(webMcp => webMcp.AddPageTools<AIChatHub>())`, **Allow page tools** on the profile, WebMCP scripts before the chat scripts), `page_navigate` answers first and opens the page 400 ms later. In a run on the chat hub that ends the turn:
+With WebMCP page tools (`AddWebMcp(webMcp => webMcp.AddPageTools<AIChatHub>())`, **Allow page tools** on the profile, WebMCP scripts before the chat scripts), `page_navigate` (or `page_submit_form`) answers first and the page goes away 400 ms later. In a run on the chat hub that ends the turn, so an agent opens one page per turn; others asked for in the same round show as skipped:
 
 1. The turn is saved with `ChatTurnToolActivity.ContinuesOnNextPage` and the run sends `crestapps.continues_on_next_page`.
 2. The chat on the new page loads the session; when the same tab opened it and the last message is marked, it starts a run with `forwardedProps.continueRun = true` and `forwardedProps.continuePage` (title and address).
-3. `ContinueAGUIRunAsync` clears the mark and tells the model which page loaded (`GetContinueOnNextPagePrompt`, overridable). At most five pages chain in a row; the user's next message starts a new chain. HTTP runs have no page to continue on.
+3. `ContinueAGUIRunAsync` clears the mark and tells the model which page loaded (`GetContinueOnNextPagePrompt`, overridable). At most five pages chain in a row. Then the chat asks whether to keep going (`aguiKeepGoingPrompt`, `aguiKeepGoingLabel`); a click, the user's next message or an answer to an approval starts a new chain. When no page loads after a submit, the turn continues on the same page. HTTP runs have no page to continue on.
 
 A tool that ends the turn this way sets `AICompletionContextKeys.EndTurnAfterToolCalls` in `AIInvocationScope.Current.Items` when the completion context carries `AICompletionContextKeys.ContinuesOnNextPage`. A run whose connection dropped keeps going for `AGUIChatOptions.DisconnectedRunTimeout` so its answer is saved; a user Stop ends it at once, and the hub then sends the session to its group.
 
@@ -213,6 +225,7 @@ curl -N -X POST https://localhost:5100/api/ai/agui -H "Content-Type: application
 
 - **No tool cards or approvals**: the chat config sets `protocol: 'legacy'`, or the page loads an older `ai-chat.js` that has no AG-UI client.
 - **The model says a tool was not run because it needs an approval**: the request cannot ask (`SendMessage`, a chat interaction, realtime, an agent called over MCP, background, the Claude or Copilot orchestrator); check `crestapps.core.ai.tool.denied` with `reason=approval`.
+- **An AG-UI client's own tools are never offered**: the profile lacks `AIClientToolSettings.AllowClientTools`, or the declaration breaks a limit.
 - **A second resume errors**: another resume of the same session is running (another tab, a retry).
 - **`RUN_ERROR` with `session_start_rejected`**: the session-start rate limit refused a new session.
 - **The turn does not continue on the next page**: the new page lacks the WebMCP or chat scripts, another tab opened it, five pages already chained, or the run came over HTTP.

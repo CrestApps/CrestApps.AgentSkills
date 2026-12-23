@@ -27,8 +27,8 @@ Adds **Requests** to My account (`CrestApps.OrchardCore.Users.Account`). Desk pe
 
 `TicketFormWidget` with `TicketFormPart` (`TicketType`, `DeskId`, optional success message) opens a ticket from any page. It asks for the request, a category (customers' only), the type's customer questions with show-when rules, a subject unless the type has its own title, and a name and e-mail for guests. It posts to `tickets/forms/{widgetId}` with the `WebForm` channel.
 
-- Robots: a hidden trap field (silently ignored), Rate Limits group `tickets-web-form` (10 per visitor in 10 minutes; set up Reverse Proxy behind a proxy), at most 5 per address per node (`TicketFormGuard`), and with `OrchardCore.ReCaptcha` on and keys set, a challenge for guests (`ITicketFormChallenge`). The widget editor warns when no challenge is set up.
-- Limits: post 64 KB, guest name 200 characters, subject cut at 200, request at 10,000. Posts only while the widget is published and visible to the visitor.
+- Robots: the shared `PublicFormTrap` field (a filled one is answered as if it worked), Rate Limits group `tickets-web-form` (5 per visitor in 10 minutes across nodes; set up Reverse Proxy behind a proxy), and with `OrchardCore.ReCaptcha` on and keys set, a challenge for guests (the shared `IPublicFormChallenge`, see `orchardcore-crestapps-resources`). The widget editor warns when no challenge is set up.
+- Limits: post 64 KB, guest name 200 characters, subject cut at 200, request at 10,000. Posts only while the widget is published and visible to the visitor. The widget can sit on a layer or inside a page's flow or bag; for one inside a page, the visitor must be allowed to see the page.
 - A guest's ticket is `RequesterUnverified`: never filed under an account by e-mail domain, and e-mails to that address carry fixed text and the number only.
 - The widget's desk is a suggestion (`DeskIsSuggestion`): the category's desk wins when it serves the same audience and takes the type.
 

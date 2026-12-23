@@ -99,17 +99,20 @@ public interface IOrderEventHandler
     Task ReturnedAsync(OrderReturnedContext context, CancellationToken cancellationToken = default) => Task.CompletedTask;
 
     Task LinesChangedAsync(OrderLinesChangedContext context, CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+    Task OversoldAsync(OrderOversoldContext context, CancellationToken cancellationToken = default) => Task.CompletedTask;
 }
 ```
 
 | Event | Runs | Notes |
 | --- | --- | --- |
 | `CreatedAsync` | After the order is made | `context.Refuse(message)` cancels it as `Unavailable`; the cart shows the problems |
-| `PaidAsync` | In the unit of work that marks it paid | Throwing rolls the completion back for the checkout to retry |
+| `PaidAsync` | In the unit of work that marks it paid | Throwing rolls the completion back for the checkout to retry. Call `context.ReportOversold(description)` when what was paid for is no longer there |
 | `CanceledAsync` | On every cancel | `context.Restock` says whether stock goes back |
 | `RefundedAsync` | After a refund is recorded | `context.Restock` only for a full refund the store asked to restock |
 | `ReturnedAsync` | When a return's items arrive | Lines with `Restock` and `LocationId` |
 | `LinesChangedAsync` | When a draft's lines are replaced | `context.Refuse(problem)` keeps the old lines |
+| `OversoldAsync` | After `PaidAsync`, when something was reported oversold (a payment that came after the hold ran out) | The sale stands. The order gets a note, people who can manage orders get a notification, and **Order Oversold** starts workflows. A failure is only logged |
 
 Derive from `OrderEventHandlerBase` and override only what you need:
 
@@ -210,3 +213,16 @@ With **Data Pipelines Core** (`OrchardCore.DataPipelines.Core`) on, as the Repor
 | `ManageOrders` | Administrator, Store manager, Customer support | Orders, drafts, invoices, packing slips, returns, order settings and reports |
 | `ViewOwnOrders` | Authenticated | My Orders and the account order pages |
 | `ManageGiftCards` | Administrator, Store manager | **Commerce > Gift cards** |
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- Order (`CrestApps.OrchardCore.Orders`): `listOrders`, `getOrder`, `previewRefund`, `refundOrder`*, `cancelOrder`*, `resendOrderConfirmation`*, `saveDraftOrder`, `sendOrderInvoice`*
+- Return (`CrestApps.OrchardCore.Orders.Returns`): `listOrderReturns`, `getOrderReturn`, `updateOrderReturnStatus`*, `receiveOrderReturn`
+- Gift card (`CrestApps.OrchardCore.Orders.GiftCards`): `listGiftCards`, `getGiftCard`, `issueGiftCard`*, `updateGiftCard`, `adjustGiftCardBalance`*, `emailGiftCard`*
+- Order diagnosis (`CrestApps.OrchardCore.Orders`): `diagnoseOrder`
+
+The ready-made `orders-agent` and `payments-agent` agents use them, and a role needs **Access AI agent - *agent name*** to reach them in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.

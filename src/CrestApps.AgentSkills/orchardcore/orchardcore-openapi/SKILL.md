@@ -51,7 +51,7 @@ All URLs are relative to the tenant, so a tenant with the `customer-a` prefix se
 {
   "steps": [
     {
-      "name": "feature",
+      "name": "Feature",
       "enable": [
         "OrchardCore.OpenApi",
         "OrchardCore.OpenApi.SwaggerUI",
@@ -70,7 +70,7 @@ All URLs are relative to the tenant, so a tenant with the `customer-a` prefix se
 {
   "steps": [
     {
-      "name": "settings",
+      "name": "Settings",
       "OpenApiSettings": {
         "AllowAnonymousSchemaAccess": true
       }
@@ -89,7 +89,7 @@ Run **OpenAPI Documentation — Bearer/PKCE** (`OpenApiPkce`) from **Tools → R
 {
   "steps": [
     {
-      "name": "feature",
+      "name": "Feature",
       "enable": [
         "OrchardCore.OpenApi",
         "OrchardCore.OpenId.Management",

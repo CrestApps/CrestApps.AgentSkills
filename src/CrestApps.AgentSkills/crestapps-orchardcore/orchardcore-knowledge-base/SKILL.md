@@ -65,7 +65,7 @@ Categories are terms (`KnowledgeCategory` term type) of the **Knowledge Base Cat
 | `Authenticated` | Anyone signed in |
 | Staff roles (for example `Editor`) | People in one of those roles |
 
-Administrators read every article. Content Access Control refuses every read permission (view, preview, list, own variants, `ViewContent_KnowledgeArticle`) to anyone outside the roles, so Orchard search hits leave restricted articles out. `KnowledgeArticleSearch` joins `KnowledgeArticleIndex` with `ContentAccessRoleIndex` in SQL, so the help center, categories, search and suggestions only load what the reader may open. Writing articles uses the type's content permissions. See `orchardcore-content-access-control`.
+Administrators read every article. Content Access Control refuses every read permission (view, preview, list and their own variants) to anyone outside the roles, so Orchard search hits leave restricted articles out. `KnowledgeArticleSearch` joins `KnowledgeArticleIndex` with `ContentAccessRoleIndex` in SQL, so the help center, categories, search and suggestions only load what the reader may open. Writing articles uses the type's content permissions. See `orchardcore-content-access-control`.
 
 ## Admin Locations and Permission
 
@@ -139,6 +139,17 @@ The **Knowledge Base** recipe runs `feature`, `KnowledgeBaseZones`, a `Layers` s
 ## AI Answers From Articles
 
 An AI data source over a content index of the `KnowledgeArticle` type lets AI profiles answer from articles with citations that link to them (`ContentItemAILinkGenerator`). Use Elasticsearch (`CrestApps.OrchardCore.AI.DataSources.Elasticsearch`) or Azure AI Search (`CrestApps.OrchardCore.AI.DataSources.AzureAI`); Lucene has no AI knowledge base index. Index only published versions with source data stored, keep the data source's key field the content item id, and use `Content.ContentItem.FullText` as the content field. Content Access Control's `IIndexedDocumentVisibility` keeps restricted articles (any role picked) out of the AI index, even for staff. For a public chat widget, grant `Anonymous` the profile's own `QueryAIProfile_{profileName}`, never `QueryAnyAIProfile`. Full setup is in [references/ai-search.md](references/ai-search.md).
+
+## AI tools
+
+With `CrestApps.OrchardCore.AI.Agent` on, two read-only tools are selectable in the **Knowledge base** category:
+
+| Tool | What it does |
+| --- | --- |
+| `searchKnowledgeBase` | Finds published articles by keywords or a question, optionally in a category: title, summary, category, link and the passage that matches (`take` up to 10). `reader` (`me`, `public` or `signedIn`) keeps to articles that reader may open too, before a link goes to a customer. |
+| `getKnowledgeArticle` | Reads one published article in full (up to 20,000 characters). |
+
+The caller needs `View_KnowledgeArticle`, which **View content** gives, so a visitor can use them when the **Anonymous** role may view articles. The search keeps to the articles the caller's roles may read. See `orchardcore-ai-tools`.
 
 ## Troubleshooting
 

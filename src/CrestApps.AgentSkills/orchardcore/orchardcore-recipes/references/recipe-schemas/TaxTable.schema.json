@@ -24,26 +24,20 @@
             "description": "Ignored on import: each site stamps its own version, incremented on every change."
           },
           "EffectiveFromUtc": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+            "type": [
+              "null",
+              "string"
             ],
-            "description": "The UTC date the tax table stops being effective."
+            "description": "The UTC date the tax table becomes effective.",
+            "format": "date-time"
           },
           "EffectiveToUtc": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+            "type": [
+              "null",
+              "string"
             ],
-            "description": "The UTC date the tax table stops being effective."
+            "description": "The UTC date the tax table stops being effective.",
+            "format": "date-time"
           },
           "Rows": {
             "type": "array",
@@ -55,13 +49,9 @@
                   "description": "The inclusive lower bound the row applies to."
                 },
                 "Maximum": {
-                  "anyOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "type": "null"
-                    }
+                  "type": [
+                    "null",
+                    "number"
                   ],
                   "description": "The exclusive upper bound the row applies to. Omit for no upper bound."
                 },
@@ -91,7 +81,6 @@
         ],
         "additionalProperties": true
       },
-      "minItems": 1,
       "description": "The tax tables to create or update."
     }
   },

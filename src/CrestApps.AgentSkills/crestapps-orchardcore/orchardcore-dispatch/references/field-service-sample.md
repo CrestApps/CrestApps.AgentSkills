@@ -1,6 +1,6 @@
 # Field Service Sample Recipe
 
-`FieldServiceSample` ships in the Dispatch module's `Recipes` folder (`field-service-sample.recipe.json`, category `field service`, not a setup recipe). Run it from **Tools > Recipes**. Its records have fixed ids, so running it again changes nothing. After it runs, give the three technicians the **Technician** capability (the recipe's workers have none, and Dispatch lists only staff members with a capability chosen in **Settings > Dispatch**; see `orchardcore-staff`), publish a schedule for the **Field Operations** team, then add work orders and dispatch them from **Field service > Dispatch board**; **Get started** on the board (`dispatch/get-started`) checks each part of the setup.
+`FieldServiceSample` ships in the Dispatch module's `Recipes` folder (`field-service-sample.recipe.json`, category `field service`, not a setup recipe). Run it from **Tools > Recipes**. Its records have fixed ids, so running it again changes nothing. Its three technicians have the **Technician** capability, which Dispatch needs to list them (`orchardcore-staff`). After it runs, publish a schedule for the **Field Operations** team, then add work orders and dispatch them from **Field service > Dispatch board**; **Get started** on the board (`dispatch/get-started`) checks each part of the setup.
 
 The steps, in order (trimmed to one entry per list; the `capabilities` entry on the worker is not in the shipped recipe, add it in your own copy so technicians appear on the board):
 
@@ -8,7 +8,7 @@ The steps, in order (trimmed to one entry per list; the `capabilities` entry on 
 {
   "steps": [
     {
-      "name": "feature",
+      "name": "Feature",
       "enable": [
         "CrestApps.OrchardCore.Geo",
         "CrestApps.OrchardCore.Assets",
@@ -24,7 +24,7 @@ The steps, in order (trimmed to one entry per list; the `capabilities` entry on 
     {
       "name": "Workforce",
       "Teams": [
-        { "name": "Field Operations", "kind": "Team", "timeZoneId": "America/New_York", "description": "Technicians who visit customers.", "location": { "address": "1 Depot Way, Boston, MA 02118" } }
+        { "name": "Field Operations", "kind": "Team", "timeZoneId": "America/New_York", "description": "Technicians who visit customers.", "address": { "addressLine1": "1 Depot Way", "city": "Boston", "region": "MA", "postalCode": "02118", "country": "US" } }
       ],
       "Workers": [
         { "displayName": "Ana Field", "employeeNumber": "2002", "jobTitle": "Service technician", "employmentType": "FullTime", "contractedHoursPerWeek": 40, "capabilities": [ "Technician" ], "teamMemberships": [ { "teamName": "Field Operations" } ] }

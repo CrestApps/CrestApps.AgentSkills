@@ -1,6 +1,6 @@
 ---
 name: orchardcore-invoicing
-description: Skill for the CrestApps Orchard Core Invoicing module (CrestApps.OrchardCore.Invoicing with Estimates, Billing, API, Collections and Recurring), invoices and credit notes posted to the Transactions ledger. Covers features, the Invoice and CreditNote model, IInvoiceManager, IInvoiceCommandService (issue, void, write off, approval, revision), ICreditNoteCommandService, the ledger mirror, tax through Taxation, deposits, payment schedules, auto charge, PDF archive and share links, My invoices, estimates, recurring plans, late fees and debit notes, statements, unbilled charges, Time Tracker billing, usage meters, the commerce JSON API, AI tools, IInvoiceObserver, IDocumentTaxProvider, IInvoiceDocumentContributor, workflows, webhooks, recipe steps, reports, admin menus and permissions. Use it for invoicing, quotes, recurring invoices, late fees, statements or usage billing. Strong matches include InvoicingConstants, InvoicingPermissions, InvoicingSettings, LateFeePolicy, RecurringPlan and UsageMeter.
+description: Skill for the CrestApps Orchard Core Invoicing module (CrestApps.OrchardCore.Invoicing with Estimates, Billing, API, Collections and Recurring), invoices and credit notes posted to the Transactions ledger. Covers the Invoice and CreditNote model, IInvoiceManager, IInvoiceCommandService (issue, void, write off, approval, revision), ICreditNoteCommandService, tax through Taxation, deposits, payment schedules, auto charge, share links, My invoices, estimates with sections and recurring lines, recurring plans and IRecurringPlanSource, late fees and debit notes, statements, unbilled charges, Time Tracker billing, usage meters, the commerce JSON API, AI tools, IInvoiceObserver, IDocumentTaxProvider, IBillableCoverage, workflows, webhooks, recipe steps, reports and permissions. Use it for invoicing, quotes, recurring invoices, late fees, statements or usage billing. Strong matches include InvoicingConstants, InvoicingPermissions, InvoicingSettings, LateFeePolicy, RecurringPlan and UsageMeter.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -11,7 +11,7 @@ metadata:
 
 You are an Orchard Core expert. Generate accurate setup, recipes and extension code for the CrestApps Invoicing module. Invoicing owns the documents: an invoice is drafted with lines, issued with a number and posted to the Transactions ledger as what a party owes. Everything about the money (payments, refunds, adjustments, reminders, pay links, saved-card charges) stays in the ledger, and the invoice mirrors what the ledger says.
 
-Related skills: `orchardcore-transactions` (the ledger, payment terms, reminders, saved-card charges), `orchardcore-business-documents` (templates, number series, PDF rendering), `orchardcore-taxation` (rates and the tax breakdown), `orchardcore-exchange-rates`, `orchardcore-orders` (draft orders and quotes), `orchardcore-time-tracker`, `orchardcore-work-orders`, `orchardcore-accounts`.
+Related skills: `orchardcore-transactions` (the ledger, payment terms, reminders, saved-card charges), `orchardcore-business-documents` (templates, number series, PDF rendering), `orchardcore-taxation` (rates and the tax breakdown), `orchardcore-exchange-rates`, `orchardcore-orders` (draft orders and quotes), `orchardcore-time-tracker`, `orchardcore-work-orders`, `orchardcore-accounts`, `orchardcore-proposals` (estimates signed online), `orchardcore-agreement-billing` (agreements billed through recurring plans). The whole path is in [contract-to-cash.md](../orchardcore-proposals/references/contract-to-cash.md).
 
 ## Guidelines
 
@@ -80,7 +80,7 @@ Invoices and credit notes are catalog records in the `Invoicing` collection (`In
 
 The transaction an invoice posts has `ReferenceType` `Invoice`, `ReferenceId` the invoice id, source `Invoicing`, the invoice number, the bill-to as payer (`SetPayer`) with `PayerContact`, the tax lines, the exchange rate and part payments when allowed, due at the end of the due date in the site's time zone. A user bill-to owns it; anyone else is a guest owner reached at the bill-to's e-mail.
 
-**Credit notes** (`ICreditNoteCommandService`, under the invoice's lock): `CreateDraftAsync(invoiceId)` drafts one line per creditable invoice line (one draft at a time), `IssueAsync(creditNoteId)` validates against what is creditable, takes the number (kind `CreditNote`) and moves the money by `Disposition`: `ReduceBalance` (a `Credit` adjustment), `Refund` (`ITransactionCommandService.RefundAsync`), `CustomerCredit` (`ICustomerCreditService.AddAsync`, needs Customers Store Credit) or `RefundedElsewhere` (used by Orders; nothing moves). An issued credit note is never deleted.
+**Credit notes** (`ICreditNoteCommandService`, under the invoice's lock): `CreateDraftAsync(invoiceId)` drafts one line per creditable invoice line (one draft at a time); `CreateDraftAsync(invoiceId, amounts, reason, creditNoteId)` credits only the lines named, by amount before tax; `IssueAsync(creditNoteId)` validates against what is creditable, takes the number (kind `CreditNote`) and moves the money by `Disposition`: `ReduceBalance` (a `Credit` adjustment), `Refund` (`ITransactionCommandService.RefundAsync`), `CustomerCredit` (`ICustomerCreditService.AddAsync`, needs Customers Store Credit) or `RefundedElsewhere` (used by Orders; nothing moves). An issued credit note is never deleted.
 
 ## Delivery, customers and payment
 
@@ -88,9 +88,11 @@ The transaction an invoice posts has `ReferenceType` `Invoice`, `ReferenceId` th
 - `IInvoiceSender` sends the commerce e-mail kind `invoice-issued` with the PDF, `PayUrl` and `ViewUrl`. With **Sending a draft issues it** (`IssueOnSend`, on by default) a draft is issued first.
 - `IInvoiceShareLinkService` signs `invoices/view/{token}` (route `InvoicingView`) for `ShareLinkDays`; the first open by someone without View invoices records `ViewedUtc`.
 - **My invoices** (`my-invoices`, route `InvoicingMyInvoices`, **View own invoices**, in the customer account menu) lists issued invoices the user may see through `IInvoiceVisibilityService` (themselves, their customer record, accounts they are an admin of); **Pay selected** pays several in one checkout. With Accounts, the account page gets an **Invoices** section.
-- `AutoCharge` invoices are charged to the payer's default saved card through Transactions' `ISavedPaymentMethodChargeService` on the morning of the due day; when no card can be charged or retries run out, the invoice is e-mailed instead.
+- While a payment is settling or its outcome is unknown the invoice shows **Payment processing**, takes no other payment, and isn't overdue. A payment the customer's bank returns reopens it (**Payment returned**).
+- An invoice for a debt already on the ledger keeps that debt's payer: issuing is refused when the bill-to is another party.
+- `AutoCharge` invoices are charged to the default saved payment method of the party billed (an account's own, never the buyer's) through Transactions' `ISavedPaymentMethodChargeService` on the morning of the due day; when none can be charged or retries run out, the invoice is e-mailed instead.
 - A payment schedule (`Schedule`, with Installment Plans) splits the debt into installment transactions at issue.
-- Deposits: `IInvoicePrepaymentService` (`RequestDepositAsync`, `ListDeductibleAsync`, `DeductAsync`) makes `Prepayment` invoices and deducts them with negative `Deposit` lines.
+- Deposits: `IInvoicePrepaymentService` (`RequestDepositAsync`, `ListDeductibleAsync`, `ListAvailableAsync`, `IsDeductedAsync`, `DeductAsync`) makes `Prepayment` invoices and deducts them with negative `Deposit` lines.
 - With Orders, Invoicing issues the invoice of a draft order (**Send invoice**) that is paid through the order's checkout, and invoices orders and deferred debts (Pay Later, account terms, renewals) by taking over their ledger debt. With Work Orders, `InvoicingWorkOrderBilling` bills work orders.
 - With Exchange Rates and a reporting currency, issue records the issue day's rate on the invoice and its transaction.
 
@@ -109,6 +111,7 @@ Estimates, recurring plans, late fees, statements, billing and usage are in [ref
 | **Commerce > Unbilled charges**, **Commerce > Usage meters** | Billing | Create invoices and change drafts |
 | **Settings > Commerce > Invoicing** (group `invoicing`) | Invoicing | Manage invoicing settings |
 | Customer account menu **Invoices** (`~/my-invoices`) | Invoicing | View own invoices |
+| Customer account menu **Estimates** (`~/my-estimates`) | Estimates | View own invoices |
 
 ## Permissions
 
@@ -173,10 +176,10 @@ An open invoice whose transaction is not on the site can't be paid there until t
 
 ## Workflows, webhooks and AI
 
-- Events (category **Invoicing**, with Workflows): `InvoiceCreatedEvent`, `InvoiceIssuedEvent`, `InvoiceSentEvent`, `InvoiceViewedEvent`, `InvoicePaymentReceivedEvent`, `InvoicePaidEvent`, `InvoiceOverdueEvent`, `InvoiceVoidedEvent`, `CreditNoteIssuedEvent`; with Estimates `EstimateSentEvent`, `EstimateAcceptedEvent`, `EstimateDeclinedEvent`, `EstimateExpiredEvent`; with Recurring `RecurringInvoiceGeneratedEvent`, `RecurringRunFailedEvent`.
+- Events (category **Invoicing**, with Workflows): `InvoiceCreatedEvent`, `InvoiceIssuedEvent`, `InvoiceSentEvent`, `InvoiceViewedEvent`, `InvoicePaymentReceivedEvent`, `InvoicePaidEvent`, `InvoiceOverdueEvent`, `InvoiceVoidedEvent`, `CreditNoteIssuedEvent`; with Estimates `EstimateSentEvent`, `EstimateAcceptedEvent`, `EstimateDeclinedEvent`, `EstimateExpiredEvent`, `EstimateSectionConvertedEvent`; with Recurring `RecurringInvoiceGeneratedEvent`, `RecurringRunFailedEvent`.
 - Tasks: `CreateInvoiceTask`, `IssueInvoiceTask`, `SendInvoiceTask`, `RecordInvoicePaymentTask`, `VoidInvoiceTask`, `CreateCreditNoteTask` (Liquid fields; outcomes `Done`, `NotFound`, `Failed`; output name `Invoice` by default).
-- Webhooks (with Commerce Webhooks, `InvoicingConstants.WebhookEvents`): `invoice.created`, `invoice.issued`, `invoice.sent`, `invoice.viewed`, `invoice.payment-received`, `invoice.paid`, `invoice.overdue`, `invoice.voided`, `credit-note.issued`, `estimate.sent`, `estimate.accepted`, `estimate.declined`, `estimate.expired`, `estimate.converted`, `recurring-plan.invoice-generated`, `recurring-plan.run-failed`.
-- AI tools (with AI, **Invoicing** category, admin profiles only): `findInvoices`, `summarizeReceivables` (View invoices), `draftInvoice`, `sendInvoiceReminder` (Create invoices and change drafts).
+- Webhooks (with Commerce Webhooks, `InvoicingConstants.WebhookEvents`): `invoice.created`, `invoice.issued`, `invoice.sent`, `invoice.viewed`, `invoice.payment-received`, `invoice.paid`, `invoice.overdue`, `invoice.voided`, `credit-note.issued`, `estimate.sent`, `estimate.accepted`, `estimate.declined`, `estimate.expired`, `estimate.converted`, `estimate.section_converted`, `recurring-plan.invoice-generated`, `recurring-plan.run-failed`.
+- AI tools (with AI, **Invoicing** category; each declares who may call it): `findInvoices`, `summarizeReceivables`, `draftInvoice`, `sendInvoiceReminder`. With AI Agent also `getInvoice`, `issueInvoice`, `decideInvoiceApproval`, `previewInvoiceAction`, `voidInvoice`, `writeOffInvoice`, `recordInvoicePayment`, `sendInvoiceStatement`, `previewCreditNote`, `issueCreditNote`, `draftEstimate`, `sendEstimate`, `convertEstimateToInvoice`, `pauseOrResumeRecurringPlan`, and the **Invoicing agent**. Each needs the permission of the matching page.
 
 ## Reports and data
 

@@ -36,7 +36,6 @@
         ],
         "additionalProperties": true
       },
-      "minItems": 1,
       "description": "The currencies to create or update."
     }
   },

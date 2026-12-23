@@ -199,12 +199,12 @@ A survey imported with only a `Draft` stays unpublished; add `Versions` and `Pub
 
 | Area | What it adds |
 |---|---|
-| Events | Survey Response Started, Survey Page Completed, Survey Response Completed, Survey Response Screened Out, Survey Response Abandoned, Survey Response Needs Grading, Survey Response Graded, Survey Response Passed, Survey Response Failed, Survey Response Score Changed, Survey Response Matches Condition, Survey Published, Survey Closed, Survey Quota Reached |
-| Tasks | Create Survey Link, Send Survey Invitation, Close Survey, Open Survey, Void Survey Response, Regrade Survey Response, Grant Survey Accommodation, Set Survey Response Property |
+| Events | Survey response started, Survey page completed, Survey response completed, Survey response screened out, Survey response abandoned, Survey response needs grading, Survey response graded, Survey response passed, Survey response failed, Survey response score changed, Survey response matches condition, Survey published, Survey closed, Survey quota reached |
+| Tasks | Create survey link, Send survey invitation, Close survey, Open survey, Void survey response, Regrade survey response, Grant survey accommodation, Set survey response property |
 | Webhooks | `survey.published`, `survey.response.completed`, `survey.response.graded` |
 | Notifications | `SurveyResponseGraded`, `SurveyNeedsGrading`; Invitations add `SurveyInvitation`, `SurveyReminder` |
 | Data source | `Surveys` with `Surveys`, `SurveyVersions`, `SurveyQuestions`, `SurveyResponses`, `SurveyAnswers`, `SurveyCategoryScores`, `SurveyPageVisits`, `SurveyInvitations` and one wide `SurveyResponses_{surveyName}` per published survey |
-| AI tools (Surveys AI) | `list_surveys`, `get_survey_results`, `create_survey_draft` (saves a draft, never publishes) |
+| AI tools (Surveys AI, with `CrestApps.OrchardCore.AI.Agent`) | `list_surveys` (`ViewSurveyResponses`), `get_survey_results` (that permission, or the one for your own surveys), `create_survey_draft` (`ManageOwnSurveys`; saves a draft, never publishes, and refuses one without questions). The **Surveys agent** (`surveys-agent`) carries them |
 
 Inputs, the API and the data sets are in [recipes and integrations](references/recipes-and-integrations.md).
 

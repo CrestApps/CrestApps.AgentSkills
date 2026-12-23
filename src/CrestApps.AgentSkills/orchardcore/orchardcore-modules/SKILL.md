@@ -39,7 +39,7 @@ Third-party modules are installed by adding NuGet packages or project references
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
     <!-- Orchard Core base -->
-    <PackageReference Include="OrchardCore.Application.Cms.Targets" Version="3.*" />
+    <PackageReference Include="OrchardCore.Application.Cms.Targets" Version="4.0.0-*" />
 
     <!-- Third-party modules must be in the web project -->
     <PackageReference Include="Lombiq.HelpfulExtensions.OrchardCore" Version="1.*" />
@@ -64,6 +64,7 @@ using OrchardCore.Modules.Manifest;
     Name = "{{ModuleName}}",
     Author = "{{Author}}",
     Website = "{{Website}}",
+    DocumentationUrl = "{{DocumentationUrl}}",
     Version = "1.0.0",
     Description = "{{Description}}",
     Category = "{{Category}}"
@@ -80,6 +81,8 @@ using OrchardCore.Modules.Manifest;
     Category = "{{Category}}"
 )]
 ```
+
+`DocumentationUrl` (4.0, optional) is an absolute `http` or `https` address shown as **Documentation** in the details of the feature under **Tools → Features**. Set it on `Module` for all its features, or on a `Feature` for its own page.
 
 ### Startup Pattern
 
@@ -155,7 +158,7 @@ public sealed class LiquidStartup : StartupBase { }
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="OrchardCore.Module.Targets" Version="3.*" />
+    <PackageReference Include="OrchardCore.Module.Targets" Version="4.0.0-*" />
   </ItemGroup>
 
 </Project>
@@ -163,7 +166,7 @@ public sealed class LiquidStartup : StartupBase { }
 
 ### Module Folder Structure
 
-```
+```text
 MyModule/
 ├── Manifest.cs
 ├── Startup.cs

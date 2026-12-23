@@ -89,9 +89,9 @@ Observers run after the commit; a failing observer is logged and the others stil
 
 | Workflow event | Display name | Extra input |
 |---|---|---|
-| `CertificateIssuedEvent` | Certificate Issued | `IssuedOn`, `Source`, `SourceId`, `Actor` plus the certificate fields |
-| `CertificateRenewedEvent` | Certificate Renewed | same, plus `PreviousRecordId` |
-| `CertificateRevokedEvent` | Certificate Revoked | same, plus `Reason` |
+| `CertificateIssuedEvent` | Certificate issued | `IssuedOn`, `Source`, `SourceId`, `Actor` plus the certificate fields |
+| `CertificateRenewedEvent` | Certificate renewed | same, plus `PreviousRecordId` |
+| `CertificateRevokedEvent` | Certificate revoked | same, plus `Reason` |
 
 Webhook events (CrestApps Webhooks): `skills.certificate.issued`, `skills.certificate.renewed`, `skills.certificate.revoked`, without the verification code.
 

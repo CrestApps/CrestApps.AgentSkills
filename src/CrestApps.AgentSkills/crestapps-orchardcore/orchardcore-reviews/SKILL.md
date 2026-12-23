@@ -139,6 +139,16 @@ public sealed class EcoScoreListingEntryProvider : IProductListingEntryProvider
 
 Pair it with an `IProductSearchDocumentContributor` that adds a `ProductAttributeValue` with that key, register both as scoped services in a startup with `[RequireFeatures("CrestApps.OrchardCore.Products.Listing")]`, and call `IProductSearchIndexRefresher.RefreshAsync` when the source data changes.
 
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `listProductReviews`, `moderateProductReview`, `deleteProductReview`*
+
+The ready-made `catalog-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
+
 ## Troubleshooting
 
 | Symptom | Check |

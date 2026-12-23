@@ -34,7 +34,7 @@ Other event families include interactions, offers (`OfferAccepted`), agents (`Ag
 | **Place Call or Send Message** (Activity) | `StartOmnichannelActivityTask` | Contact Center | Done, Already Started, Failed |
 | **Find Agent Numbers** (User name) | `FindAgentNumbersTask` | Contact Center + `CrestApps.OrchardCore.Omnichannel.ChannelEndpoints` | Done, NotFound. Writes `Workflow.Output.AgentPhoneNumber` and `AgentSmsNumber` |
 
-Each activity editor puts its fields on a **Settings** card (`.Location(l => l.Zone("Content", "1").Card(S["Settings"], "10"))`). Text inputs accept Liquid, for example `{{ Workflow.Input.InteractionId }}` or `{{ Workflow.Input.Data.ActivityItemId }}`.
+Each activity editor puts its fields on a **Settings** card (`.Location(l => l.Zone("Content", "1").Card(CommonLocalizationSources.Settings, "10"))`). Text inputs accept Liquid, for example `{{ Workflow.Input.InteractionId }}` or `{{ Workflow.Input.Data.ActivityItemId }}`.
 
 - **Indeterminate** means the provider may have changed recording state but the outcome could not be observed; branch to reconciliation or alerting.
 - When the sending address is at its limit or paused (email), **Place Call or Send Message** reschedules the activity for the automated pass and ends on **Done**; when the destination is refused for good (a suppressed or bounced address), it cancels the activity with its terminal reason and ends on **Failed**.

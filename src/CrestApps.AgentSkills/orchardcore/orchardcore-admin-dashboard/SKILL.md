@@ -120,7 +120,7 @@ public sealed class DashboardMigrations : DataMigration
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("{{WidgetTypeName}}", type => type
             .Stereotype("DashboardWidget")
-            .DisplayedAs("{{WidgetDisplayName}}")
+            .WithDisplayName("{{WidgetDisplayName}}")
             .WithPart("TitlePart", part => part
                 .WithPosition("0")
             )
@@ -253,7 +253,7 @@ public sealed class StatsDashboardMigrations : DataMigration
 
         await _contentDefinitionManager.AlterTypeDefinitionAsync("StatsWidget", type => type
             .Stereotype("DashboardWidget")
-            .DisplayedAs("Stats Widget")
+            .WithDisplayName("Stats Widget")
             .WithPart("TitlePart", part => part.WithPosition("0"))
             .WithPart("StatsWidgetPart", part => part.WithPosition("1"))
         );

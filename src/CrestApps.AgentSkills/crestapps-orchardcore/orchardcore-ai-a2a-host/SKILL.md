@@ -46,7 +46,7 @@ Create an AI profile with **Profile type** set to **Agent** in the admin, or imp
   "steps": [
     {
       "name": "AIProfile",
-      "profiles": [
+      "Profiles": [
         {
           "Name": "research-agent",
           "DisplayText": "Research Agent",

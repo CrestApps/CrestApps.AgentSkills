@@ -47,7 +47,8 @@ Both registration methods take an optional `Action<McpResourceTypeEntry>` to cha
 - `FtpResourceTypeHandler` serves type `ftp` (`FtpResourceConstants.Type`), using FluentFTP.
 - `SftpResourceTypeHandler` serves type `sftp` (`SftpResourceConstants.Type`), using SSH.NET.
 - Both expose one optional `path` variable, for example a resource URI template `ftp://reports/{path}`. An omitted value becomes `/`.
-- `SanitizePath` rejects null bytes and `.` or `..` segments, normalizes `\` to `/` and collapses empty segments, and the handler prefixes the result with `/`.
+- Files are read under `RootPath` on the connection metadata; empty is the server's root. Links on the server are followed, so keep the root free of links you do not want read.
+- `SanitizePath` rejects null bytes and segments made only of dots or spaces, normalizes `\` to `/` and collapses empty segments, and the handler prefixes the result with `/`.
 - Content is returned as `TextResourceContents` with the resource's MIME type, or one detected from the file extension, falling back to `application/octet-stream`.
 - Both derive from `RemoteFileResourceHandlerBase<TMetadata>`, which stops reading at the metadata's `MaxResourceBytes` (5 MB when not set) and answers with an error instead of buffering a larger file. Derive a custom remote-file handler from it to get the same limit; it also turns a `RemoteFileEgressDeniedException` into an error result with the overridable `EgressDeniedMessage` and logs the exception's own message.
 
@@ -63,6 +64,7 @@ var protector = dataProtectionProvider.CreateProtector(FtpResourceConstants.Data
 resource.Put(new FtpConnectionMetadata
 {
     Host = "files.example.com",
+    RootPath = "/public/reports",
     Port = 21,
     Username = "reader",
     Password = protector.Protect(password),
@@ -99,6 +101,7 @@ var protector = dataProtectionProvider.CreateProtector(SftpResourceConstants.Dat
 resource.Put(new SftpConnectionMetadata
 {
     Host = "sftp.example.com",
+    RootPath = "/public/reports",
     Port = 22,
     Username = "reader",
     PrivateKey = protector.Protect(privateKeyPem),
@@ -169,10 +172,12 @@ An MCP read that the policy refuses answers "This application does not allow FTP
 
 ## Resource Records
 
-Create an `McpResource` whose `Source` is `ftp` or `sftp` and whose `Resource.Uri` is a fixed URI or a template containing `{path}`, then `Put(...)` the connection metadata on it. The metadata is read at resource-read time and is never shown to the MCP client. Use an `IMcpResourceHandler.Exporting` handler to remove credentials when resources are exported.
+Create an `McpResource` whose `Source` is `ftp` or `sftp` and whose `Resource.Uri` is a fixed URI or a template containing `{path}`, then `Put(...)` the connection metadata and an `McpCapabilityAccessMetadata` (who may read it) on it. The server lists it only when `McpServerOptions.Resources` names it or `ExposeAllResources` is on (see `crestapps-core-mcp`). The metadata is read at resource-read time and is never shown to the MCP client. Use an `IMcpResourceHandler.Exporting` handler to remove credentials when resources are exported.
 
 ## Upgrading Within 2.0 Previews
 
+- Set `RootPath` on existing resources; until then they read from the server's root.
+- The constructors of the FTP and SFTP factories, handlers and `SftpIngestionConnector` take an `ICredentialReader`, and a class derived from `RemoteFileResourceHandlerBase<TMetadata>` gets the `McpResource` as the first parameter of `DownloadAsync`.
 - Store `HostKeyFingerprint` on every SFTP resource and file source, or those connections stop working.
 - Set `EncryptionMode` to `Explicit` or `Implicit` on FTP connections with credentials, or allow plain FTP with `FtpOptions.AllowUnencrypted`; `ValidateAnyCertificate` needs `FtpOptions.AllowAnyCertificate`.
 - `FtpRemoteFileClientFactory` and `FtpResourceTypeHandler` take an `IOptions<FtpOptions>`; only code that constructs them changes.

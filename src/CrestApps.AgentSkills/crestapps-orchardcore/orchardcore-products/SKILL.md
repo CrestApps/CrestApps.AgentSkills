@@ -127,7 +127,7 @@ The same type in a recipe, with a product item:
       "ContentParts": []
     },
     {
-      "name": "content",
+      "name": "Content",
       "data": [
         {
           "ContentItemId": "mug00000000000000000000001",
@@ -268,3 +268,14 @@ For other modules' line editors (such as an invoice's product picker), `GET {adm
 - `ProductFeedItem` and the feed contracts moved to `CrestApps.OrchardCore.Products.Core.Feeds` (`IProductFeedService`, `IProductFeedItemContributor`, `ProductFeedItemIds`, `IProductItemIdResolver`), so other modules read the feed without referencing the Products module. See [references/merchandising-and-feeds.md](references/merchandising-and-feeds.md).
 - The `ProductPricePart` editor shows and takes offer dates (`EffectiveFrom`, `EffectiveTo`) in the site's time zone; they are stored in UTC as before.
 - A product page without images no longer shows an empty picture frame.
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- Product and currency (`CrestApps.OrchardCore.Products`): `listProducts`, `updateProductPricing`, `saveProductVariants`
+- Product feed (`CrestApps.OrchardCore.Products.Feeds`): `getProductFeedStatus`, `regenerateProductFeedKey`*
+
+The ready-made `catalog-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.

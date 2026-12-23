@@ -149,5 +149,6 @@ Implement `IMemoryVectorSearchService.SearchAsync(SearchIndexProfile indexProfil
 
 - **Memory indexing moved into the framework.** The `ICatalogEntryHandler<AIMemoryEntry>` that indexed memories lived in the sample hosts. A host that calls `AddAIMemory()` and still registers its own indexing handler removes it, or each memory is indexed twice. A host that calls `AddCoreAIMemory()` alone (as the Orchard Core module does) is unaffected.
 - `AIMemorySearchService` takes an `IAIMemoryStore` and an `ITextTokenizer` for its store fallback; code that constructs it directly passes both.
+- Work done for a visitor or a service identity finds no user memory, even inside a signed-in person's request.
 - Retrieved memories now reach the prompt: the retrieved-memory block used to render anonymous objects that Fluid could not read, so every entry was a blank `Content:` line.
 - The chat hub now opens a session only for its owner; hosts whose staff open other users' sessions must override `AuthorizeSessionAsync`.

@@ -5,7 +5,7 @@
 | Path | Description |
 |------|-------------|
 | `/Admin` | Admin dashboard |
-| `/Admin/Features` | Enable/disable features (bulk **Enable**/**Disable**; **Toggle** was removed in 4.0) |
+| `/Admin/Features` | Enable or disable features with switches, then **Apply** (4.0) |
 | `/Admin/Contents/ContentItems` | List all content items |
 | `/Admin/Contents/ContentItems?contentTypeId=Article,BlogPost` | List several content types at once (4.0) |
 | `/Admin/ContentTypes/List` | Manage content types |
@@ -27,7 +27,7 @@ Prefer navigating by URL; menu positions and grouping change between versions.
 
 First-level items that hold children render as **groups** (a small caption above their items):
 
-```
+```text
 Dashboard
 Content
 ├── Content items
@@ -94,7 +94,7 @@ playwright-cli snapshot
 
 ## Admin Lists
 
-Lists (content items, features, users, tenants, queries, workflows, ...) render through the `AdminList` shape:
+Lists (content items, users, tenants, queries, workflows, ...) render through the `AdminList` shape:
 
 - Layouts: `List` (rows) or `Grid` (CSS grid with one column per field; stacks on small screens). Force a layout with `?layout=Grid` or `?layout=List` when **Let users choose the layout of a list** is enabled; the choice is kept in a cookie per list.
 - Row actions are `Buttons` or a `Menu` (an ellipsis dropdown) depending on **Actions layout**; open the dropdown before clicking Edit/Delete in `Menu` mode.
@@ -109,8 +109,9 @@ Lists (content items, features, users, tenants, queries, workflows, ...) render 
 - Login button: `button[type="submit"]`
 
 ### Feature Toggle (Features Page)
-- Enable/Disable buttons next to each feature, or row checkboxes plus the **Actions** bulk menu
-- Search box: `input[placeholder*="Search"]`
+- A switch per feature, `input[data-feature-id="OrchardCore.Media"]`; nothing changes until **Apply** (`#features-save`) and then **Apply and restart** in the dialog. `#features-discard` puts the switches back
+- Dependencies turn on with a feature (**Enabled with ...**) and their switches are locked
+- Search box: `#search-box`. Features that are always enabled or enabled on demand are hidden by default (**Visibility** menu)
 
 ### Content Items List
 - New button: Button containing "New"

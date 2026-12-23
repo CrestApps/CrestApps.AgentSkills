@@ -30,13 +30,13 @@ You are an Orchard Core expert. Generate configuration and code for reverse prox
 {
   "steps": [
     {
-      "name": "feature",
+      "name": "Feature",
       "enable": [
         "OrchardCore.ReverseProxy"
       ]
     },
     {
-      "name": "settings",
+      "name": "Settings",
       "ReverseProxySettings": {
         "ForwardedHeaders": "XForwardedFor, XForwardedProto",
         "KnownNetworks": [ "10.0.0.0/8" ],
@@ -140,3 +140,4 @@ Here `KnownProxies` comes from configuration while `ForwardedHeaders` and `Known
 Official Orchard Core videos shown on the documentation page:
 
 - [Reverse Proxy Settings: Run Behind a Load Balancer](https://www.youtube.com/watch?v=VvFU3NBn-9M)
+- [Go to Production: A Checklist for a Live Orchard Core Site](https://www.youtube.com/watch?v=nS5B2-u_T90)

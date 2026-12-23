@@ -1,6 +1,6 @@
 ---
 name: orchardcore-background-tasks
-description: Skill for creating background tasks and scheduled jobs in Orchard Core. Covers IBackgroundTask implementation, long-running and never-completing tasks bounded by PollingTime, the BackgroundTask attribute (Title, Schedule, Description, Enable, LockTimeout, LockExpiration, UsePipeline), atomic tasks with distributed locks, BackgroundServiceOptions, IBackgroundTaskEventHandler, the Background Tasks admin list with execution state, details page, Run now and bulk actions, IBackgroundTaskMonitor, and web farm behavior. Use this skill when requests mention Orchard Core Background Tasks, creating or registering a background task, task schedules or lock settings, running a task on demand, why a task failed, cron expressions, or closely related setup or troubleshooting work. Strong matches include OrchardCore.BackgroundTasks, IBackgroundTask, BackgroundTaskAttribute, BackgroundTaskSettings, BackgroundServiceOptions, MaxRecentRuns, IBackgroundTaskMonitor, BackgroundTaskState, RequestRunAsync, ManageBackgroundTasks.
+description: Skill for creating background tasks and scheduled jobs in Orchard Core. Covers IBackgroundTask implementation, long-running and never-completing tasks bounded by PollingTime, the translated static Title, the BackgroundTask attribute (Schedule, Description, Enable, LockTimeout, LockExpiration, UsePipeline), atomic tasks with distributed locks, BackgroundServiceOptions, IBackgroundTaskEventHandler, the Background Tasks admin list with execution state, details page, Run now and bulk actions, IBackgroundTaskMonitor, and web farm behavior. Use this skill when requests mention Orchard Core Background Tasks, creating a background task, task schedules or locks, running a task on demand, why a task failed, cron expressions, or closely related setup or troubleshooting work. Strong matches include OrchardCore.BackgroundTasks, IBackgroundTask, BackgroundTaskAttribute, BackgroundTaskSettings, BackgroundServiceOptions, MaxRecentRuns, IBackgroundTaskMonitor, BackgroundTaskState, RequestRunAsync, ManageBackgroundTasks.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -18,14 +18,15 @@ You are an Orchard Core expert. Generate background task implementations for Orc
 - Background tasks implement `IBackgroundTask` and run on a cron schedule declared with `[BackgroundTask]`.
 - Tasks are registered in `Startup.cs` as `IBackgroundTask` singletons. Inject only singleton-safe services in the constructor; resolve scoped services (`ISession`, `IContentManager`, ...) from the `IServiceProvider` passed to `DoWorkAsync`.
 - Each run gets its own tenant shell scope. The schedule is evaluated in the site time zone.
-- `[BackgroundTask]` properties: `Title`, `Schedule` (default `*/5 * * * *`), `Description`, `Enable` (default `true`), `LockTimeout` and `LockExpiration` (milliseconds), and `UsePipeline` (build the tenant routing pipeline so the task can generate URLs).
+- Declare the title shown in the admin as the optional static `Title` member of `IBackgroundTask`, a `LocalizationSource` whose context is the task class. It is extracted to the `.pot` template and translated when displayed; the `Title` of the attribute still works but is never translated.
+- `[BackgroundTask]` properties: `Schedule` (default `*/5 * * * *`), `Description`, `Enable` (default `true`), `LockTimeout` and `LockExpiration` (milliseconds), and `UsePipeline` (build the tenant routing pipeline so the task can generate URLs).
 - A task is atomic when both `LockTimeout` and `LockExpiration` are greater than `0`: on a distributed lock (for example Redis), only one instance runs it at a time. Lock values are not limited to 30 seconds.
 - Enable `OrchardCore.BackgroundTasks` to manage tasks under **Tools** → **Background tasks**: enable or disable, change the schedule, the lock values, and `UsePipeline`, overriding the attribute values. This requires the `ManageBackgroundTasks` permission.
 - The admin list supports bulk actions: select several tasks and use **Actions** → **Enable**, **Disable** or **Run now**.
 - The list shows each task's execution state (running or queued, last run outcome and duration, next run, failures, last error), and a **Status** filter for running/queued or failed tasks. Clicking a title opens a details page with run counts, the last error's stack trace and recent runs. Pages poll and update in place.
 - **Run now** queues a task within a second or two regardless of its schedule and of whether it is enabled, unless it is already running or queued. It runs only on the server that handled the request, while scheduled runs happen on every server of a farm.
 - The execution state lives in memory per server (reset on restart, not stored in the database), so in a web farm these admin pages need session affinity.
-- A task without a `Title` is shown with a title built from its type name (`ChunkFileUploadBackgroundTask` → **Chunk File Upload**). Prefer setting `Title` explicitly.
+- The title falls back from the static `Title` to the attribute's `Title`, then to one built from the type name (`ReportCleanupBackgroundTask` → **Report Cleanup**). Prefer declaring the static `Title`.
 - The editor rejects a schedule that is not a valid cron expression. An unusable schedule (for example `0 0 31 2 *`) shows the next run as **never** and only stops that task from running on schedule.
 - Use `ILogger` for logging task execution and errors, and honor the `CancellationToken`.
 - A task that takes longer than the polling time (`PollingTime`, one minute by default, or `MinimumIdleTime` if longer), or never completes, no longer blocks the background tasks of all tenants: it keeps running, the other tasks run without waiting for it, a warning is logged once, and it is not run again (on schedule or on demand) until it completes. See [Long-Running Tasks](#long-running-tasks).
@@ -37,13 +38,15 @@ You are an Orchard Core expert. Generate background task implementations for Orc
 ```csharp
 using Microsoft.Extensions.Logging;
 using OrchardCore.BackgroundTasks;
+using OrchardCore.Localization;
 
 [BackgroundTask(
-    Title = "{{TaskTitle}}",
     Schedule = "*/15 * * * *",
     Description = "{{TaskDescription}}")]
 public sealed class {{TaskName}} : IBackgroundTask
 {
+    public static LocalizationSource Title { get; } = LocalizationSource.Create<{{TaskName}}>("{{TaskTitle}}");
+
     private readonly ILogger<{{TaskName}}> _logger;
 
     public {{TaskName}}(ILogger<{{TaskName}}> logger)
@@ -70,14 +73,16 @@ using Microsoft.Extensions.Logging;
 using OrchardCore.BackgroundTasks;
 using OrchardCore.ContentManagement;
 using OrchardCore.ContentManagement.Records;
+using OrchardCore.Localization;
 using YesSql;
 
 [BackgroundTask(
-    Title = "{{TaskTitle}}",
     Schedule = "0 */6 * * *",
     Description = "{{TaskDescription}}")]
 public sealed class {{TaskName}} : IBackgroundTask
 {
+    public static LocalizationSource Title { get; } = LocalizationSource.Create<{{TaskName}}>("{{TaskTitle}}");
+
     private readonly ILogger<{{TaskName}}> _logger;
 
     public {{TaskName}}(ILogger<{{TaskName}}> logger)
@@ -121,9 +126,9 @@ Use a lock when the task must not run concurrently on several instances of a web
 
 ```csharp
 using OrchardCore.BackgroundTasks;
+using OrchardCore.Localization;
 
 [BackgroundTask(
-    Title = "Nightly export",
     Schedule = "0 3 * * *",
     Description = "Exports data once per night across all instances.",
     LockTimeout = 3_000,
@@ -131,6 +136,8 @@ using OrchardCore.BackgroundTasks;
     UsePipeline = true)]
 public sealed class NightlyExportTask : IBackgroundTask
 {
+    public static LocalizationSource Title { get; } = LocalizationSource.Create<NightlyExportTask>("Nightly export");
+
     public Task DoWorkAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)
     {
         // Long running work; the lock is held up to 5 minutes.
@@ -286,6 +293,7 @@ public sealed class NightlyExportStatus
 - Rename the `OrchardCore_BackgroundService` configuration section to `BackgroundService`.
 - `BackgroundTaskState` gained execution-state properties, and `BackgroundTaskScheduler` gained `RequestRun()`, `Complete()`, `GetState()` and `GetNextStartTime()`.
 - An invalid stored schedule no longer stops the background tasks of all tenants; it only prevents that task from running on schedule.
+- Move the `Title` of `[BackgroundTask]` to `public static LocalizationSource Title { get; } = LocalizationSource.Create<MyTask>("My task");` to have it translated. Existing attributes keep working.
 - Tasks without a `Title` now display a humanized type name instead of the full type name.
 
 See [references/background-tasks-examples.md](references/background-tasks-examples.md) for a complete example.
