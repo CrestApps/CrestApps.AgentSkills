@@ -165,7 +165,7 @@ Tickets registers the `Tickets` scope (metrics **First response** `FirstResponse
 
 ## Notifications and E-mails
 
-- Requester messages `ticket-received`, `ticket-reply` (public replies only), `ticket-solved`, `ticket-rating` are templated under **Settings > Service desk** and go through the shared E-mail Outbox (`ITemplatedEmailOutbox`, retries at 5 min, 15 min, 1 h, 4 h, 12 h). A requester with a site account gets them as notifications (`TicketRequestReceived`, `TicketReplied`, `TicketRequestSolved`, `TicketRatingRequested`); others by e-mail. Links need the site's **Base URL**.
+- Requester messages `ticket-received`, `ticket-reply` (public replies only), `ticket-solved`, `ticket-rating` are templated under **Settings > Service desk** and go through the shared E-mail Outbox (`ITemplatedEmailOutbox`, retries at 5 min, 15 min, 1 h, 4 h, 12 h; to send your own module's e-mail through it, see `orchardcore-email-outbox`). A requester with a site account gets them as notifications (`TicketRequestReceived`, `TicketReplied`, `TicketRequestSolved`, `TicketRatingRequested`); others by e-mail. Links need the site's **Base URL**.
 - Agents get notification types `TicketAssigned`, `TicketTeamAssigned`, `TicketRequesterReplied`, `TicketNoteAdded`, `TicketStatusChanged`, `TicketServiceLevel`, `TicketMerged`, `TicketWorkflow` and, with Approvals, `TicketApprovalRequested`. The person who made the change is never told.
 
 ## Workflows, Webhooks and Audit Trail
@@ -260,4 +260,4 @@ Observers run after the change commits and the ticket's lock is released. More s
 | No files on replies | `CrestApps.OrchardCore.Attachments` is off. |
 | Ticket not offered in Contact Center | Desk has no queue, the ticket already has an assignee or waits for approval, or Tickets for Contact Center is off. |
 
-Related skills: `orchardcore-knowledge-base`, `orchardcore-service-levels`, `orchardcore-business-hours`, `orchardcore-timeline`, `orchardcore-attachments`, `orchardcore-agreements`, `orchardcore-teams`, `orchardcore-accounts`, `orchardcore-contact-center`, `orchardcore-work-orders`, `orchardcore-time-tracker`, `orchardcore-staff`, `orchardcore-ai-tools`, `orchardcore-workflows`, `orchardcore-webhooks`, `orchardcore-notifications`.
+Related skills: `orchardcore-email-outbox`, `orchardcore-knowledge-base`, `orchardcore-service-levels`, `orchardcore-business-hours`, `orchardcore-timeline`, `orchardcore-attachments`, `orchardcore-agreements`, `orchardcore-teams`, `orchardcore-accounts`, `orchardcore-contact-center`, `orchardcore-work-orders`, `orchardcore-time-tracker`, `orchardcore-staff`, `orchardcore-ai-tools`, `orchardcore-workflows`, `orchardcore-webhooks`, `orchardcore-notifications`.

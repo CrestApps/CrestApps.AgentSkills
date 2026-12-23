@@ -86,7 +86,7 @@ Category **Organization**.
 |---|---|
 | `ManageAgreements` | Manage agreements with accounts |
 | `ViewAgreements` | View agreements with accounts and their hours (implied by `ManageAgreements`) |
-| `ViewAccountAgreements` | View agreements of the accounts one looks after (needs an `IAccountScopeService`; implied by `ViewAgreements`) |
+| `ViewAccountAgreements` | View agreements of the accounts one looks after (implied by `ViewAgreements`). The accounts come from an `IAccountScopeService`, which no module registers yet: see [Account scope](references/entitlements-coverage-and-lifecycle.md#account-scope) |
 | `ManageAgreementTypes` | Manage agreement types |
 | `RenewAgreements` | Renew, amend and top up agreements |
 | `ViewAgreementFinancials` | View agreement prices, costs and profitability |
@@ -103,7 +103,7 @@ The editor has the cards **General**, **Entitlements** (or **Covered hours** on 
 | `Agreements` | `Agreements` | **Agreements** |
 | `AgreementAmendments` | `AgreementAmendments` | **Agreement amendments** |
 
-Entries match by `ItemId`. An import over an agreement the site already has changes its terms, not what happened to it here (status, signature, suspensions, closed periods, purchases, renewal). Enums are written as names, dates as `yyyy-MM-dd`, and `Amount` of an `Hours` entitlement in **minutes**.
+Entries match by `ItemId`. An import over an agreement the site already has changes its terms, not what happened to it here (status, signature, suspensions, closed periods, purchases, renewal). Enums are written as names, dates as `yyyy-MM-dd`, and `Amount` of an `Hours` entitlement in **minutes**. `AgreementAmendments` imports the record of past amendments (`AgreementId` and `Reason` required, `Sequence`, `EffectiveDate`, `Changes`); it doesn't change the agreement.
 
 ```json
 {
@@ -210,7 +210,7 @@ Tickets adds **Account health** (under **Executive**) with each account's agreem
 | Seam | Register with | Use it to |
 |---|---|---|
 | Terms in `Properties` + `DisplayDriver<Agreement>` | `services.AddDisplayDriver<Agreement, T>()` | Add your panel to the editor |
-| `IAgreementTermsValidator` | `services.TryAddEnumerable(ServiceDescriptor.Scoped<IAgreementTermsValidator, T>())` | Return `ValidationResult`s for your terms; runs for the editor and recipes |
+| `IAgreementTermsValidator` | `services.TryAddEnumerable(ServiceDescriptor.Scoped<IAgreementTermsValidator, T>())` | Return `ValidationResult`s for your terms; runs for the editor and recipes. Override `GetAmounts(agreement)` when your terms have prices, so the agreement must name a `Currency` |
 | `IAgreementUsageProvider` (`Name`, `ListAsync(agreement, fromUtc, toUtc)`) | `services.TryAddEnumerable(ServiceDescriptor.Scoped<IAgreementUsageProvider, T>())` | Report time your module spent under an agreement |
 | `IAgreementObserver` (`OnExpiringAsync` and `OnHoursUsedAsync` required; `OnStatusChangedAsync`, `OnRenewedAsync`, `OnAmendedAsync`, `OnPeriodClosedAsync`, `OnThresholdReachedAsync`, `OnToppedUpAsync`... by default nothing) | `services.AddScoped<IAgreementObserver, T>()` | Act on a change |
 | `IAgreementPartDescriber` | `services.AddAgreementPartDescriber<T>()` | Say in words what changed of your terms (amendments) and what they promise (`DescribeTermsAsync`, shown in a signed proposal) |
@@ -288,6 +288,6 @@ public sealed class InspectionAgreementUsageProvider : IAgreementUsageProvider
 | No expiry or 80% notifications | The **Agreements** background task is off, Notifications is off, or the account has no manager with a user. |
 | Prices refused | `Currency` is missing, or the feature that bills priced top-ups or milestones (Agreement Billing) is off. |
 | It renewed again after its renewal was canceled | It doesn't: canceling a renewal that hasn't started turns **Renew on its own at its end** off on the agreement. |
-| Recipe refused an agreement | Hours over 100,000 or none with a covering kind, rounding not 0/6/15/30, end before start, notice over 365 days, or a terms validator refused it. |
+| Recipe refused an agreement | `Currency` is missing on an agreement with amounts (recurring lines, milestones, a Money entitlement, an overage rate, a top-up price, or Work Orders' `PricePerVisit`), hours over 100,000 or none with a covering kind, rounding not 0/6/15/30, end before start, notice over 365 days, or a terms validator refused it. |
 
 Related skills: `orchardcore-agreement-billing`, `orchardcore-proposals`, `orchardcore-accounts`, `orchardcore-tickets`, `orchardcore-work-orders`, `orchardcore-time-tracker`, `orchardcore-service-levels`, `orchardcore-reports`.

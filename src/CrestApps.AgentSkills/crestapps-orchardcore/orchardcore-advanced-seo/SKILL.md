@@ -128,7 +128,7 @@ Afterwards `IPageStructuredData.MainEntity` is merged in, an untyped node become
 
 ## AI tools
 
-With `CrestApps.OrchardCore.AI.Agent` on, these tools are in the **Search engine optimization** category. Each declares who may call it.
+With `CrestApps.OrchardCore.AI.Agent` on, these 19 tools are in the **Search engine optimization** category (`configureAICrawlers` also needs `OrchardCore.Seo`). Each declares who may call it.
 
 | Tools | For | Caller needs |
 |---|---|---|
@@ -139,7 +139,7 @@ With `CrestApps.OrchardCore.AI.Agent` on, these tools are in the **Search engine
 | `auditSeoPage`, `queueSeoAudits` | Auditing now, or in the background | `RunSeoAudits` (and `ViewSeoReports` for `auditSeoPage`) |
 | `updateSeoMetadata`, `updateSearchOptimization`, `setContentItemSchemaOrg`, `proposeContentEdit` | Fixing a page, as a **draft** only | Edit the item |
 
-The **SEO Expert** profile template and the `seo-page-agent` hold the page tools; `seo-agent` holds the site-wide ones. Ask for *"an SEO scan of this page"* (`auditSeoPage` returns scores, findings and a fix plan), then *"fix all findings"*: the assistant saves drafts and asks for the facts it lacks. It never publishes or invents sources.
+The **SEO Expert** profile template (needs `CrestApps.OrchardCore.AI.Chat` too) holds all of them. The `seo-page-agent` holds the page and audit tools and `submitToIndexNow`; `seo-agent`, from the AI Agent feature, holds the site-wide ones next to its sitemap, redirect and `robots.txt` tools. Ask for *"an SEO scan of this page"* (`auditSeoPage` returns scores, findings and a fix plan), then *"fix all findings"*: the assistant saves drafts and asks for the facts it lacks. It never publishes or invents sources.
 
 ## Describe a page in code
 
@@ -199,9 +199,15 @@ From views, with no code-behind:
 | `ContentPartStructuredDataProvider<TPart>` | Run only for items with a part; override `BuildAsync(context, part)` |
 | `StructuredDataOptions.SelfDescribingParts` | Describe items of your part without the Schema.org part |
 | `IStructuredDataManager` | `BuildPageDocumentAsync(...)` for a page, `BuildEntityAsync(item, purpose)` for an agent |
+| `services.AddSeoCheck<T>()` (`ISeoCheck`) | Add a check to the page audit |
+| `ILlmsTxtSectionProvider` | Add a section of links to `llms.txt` and `llms-full.txt` |
+| `IContentMarkdownProvider` | Write the Markdown of your content items yourself |
+| `IContentMarkdownRenderer` | Get the Markdown of any content item's page |
+| `ISeoContentVisibility` | Ask whether an item is offered to search engines and AI agents, and at which URL |
+| `AICrawlerOptions.Crawlers` | Add an AI crawler to the Robots page |
 | `StructuredDataContext` | `ContentItem`, `Purpose`, `BaseUrl`, `Url`, `MainEntity`, `Graph`, `SuggestType(type)`, `ToAbsoluteUrl(url)` |
 
-Register providers in a startup marked `[RequireFeatures("CrestApps.OrchardCore.Seo")]` so nothing else has to be enabled:
+The audit, llms.txt, Markdown and crawler examples are in [AI visibility, audits and IndexNow](references/ai-visibility-and-audits.md). Register providers in a startup marked `[RequireFeatures("CrestApps.OrchardCore.Seo")]` so nothing else has to be enabled:
 
 ```csharp
 using CrestApps.OrchardCore.Seo;

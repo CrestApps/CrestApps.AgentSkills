@@ -137,8 +137,8 @@ public sealed class ContractSignedObserver : ISignatureObserver
 | Seam | Register with | Use it to |
 |---|---|---|
 | `ISignatureOwnerProvider` (`OwnerKind`, `CanManageAsync`, `LinkShownAsync`) | `AddSignatureOwnerProvider<T>()` | Ask for a permission of your module too before staff revoke or renew |
-| `ISignatureCertificateContributor` | `AddSignatureCertificateContributor<T>()` | Add sections to the certificate |
-| `ISignatureRequestEraser` | `AddSignatureRequestEraser<T>()` | Clear your data from never-signed requests on a personal data erasure |
+| `ISignatureCertificateContributor` (`ContributeAsync(SignatureCertificateContext)`, with `Request` and `Document`) | `AddSignatureCertificateContributor<T>()` | Add sections to the certificate |
+| `ISignatureRequestEraser` (`EraseAsync(SignatureRequest)`) | `AddSignatureRequestEraser<T>()` | Clear your data from never-signed requests on a personal data erasure |
 
 ## Evidence Without a Signing Link
 

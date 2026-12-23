@@ -175,7 +175,7 @@ A `Currencies` deployment step exports the catalog.
 
 | Type | Role |
 | --- | --- |
-| `ISellableProduct` | Immutable snapshot: item id and version, type, SKU, title, unit price, currency, product type, tax codes, variant |
+| `ISellableProduct` | Immutable snapshot: item id and version, type, SKU, title, unit price, currency, product type, tax codes, `Taxable` (`false` when the Taxation part's **Taxable** is off, so it is sold with no tax), variant |
 | `IProductSnapshotResolver` | Resolves the snapshot from a `ProductSnapshotContext` (item, currency, quantity, SKU, variant); returns none when it can't be bought |
 | `IPriceResolver` | Returns a currency-tagged `PriceResult` (`UnitPrice`, `Currency`, `Quantity`, `Subtotal`); applies variants, sales, volume and role discounts, buyer prices and market conversion |
 | `IBuyerPriceProvider` | Gives the current buyer their own unit price |

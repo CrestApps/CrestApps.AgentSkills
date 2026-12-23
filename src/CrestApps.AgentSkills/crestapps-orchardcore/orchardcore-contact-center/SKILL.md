@@ -125,7 +125,7 @@ Providers         Telnyx, Asterisk, custom adapters (media, webhooks, provider A
 
 ### Agents and presence
 
-An `AgentProfile` links an Orchard user to capacity (`MaxConcurrentInteractions`, default 1), skills, entitled queues and campaigns, and presence. Agent-set states are `Available`, `RequestBreak`, `Break`, `Away`, `DoNotDisturb`, `Meeting`, `Training`, `AfterHoursUnavailable` and `Offline`; `Reserved`, `Busy` and `WrapUp` are system-managed. Agents sign in from the soft phone's **Work** tab. Routing only uses an agent whose live session is online with a fresh heartbeat (`HeartbeatTimeout`, 90 seconds) and spare capacity. Breaks are system-approved: granted at once when idle, otherwise held as `RequestBreak` until work ends.
+An `AgentProfile` links an Orchard user to capacity (`MaxConcurrentInteractions`, default 1), skills, entitled queues and campaigns, and presence. Agent-set states are `Available`, `RequestBreak`, `Break`, `Away`, `DoNotDisturb`, `Meeting`, `Training`, `AfterHoursUnavailable` and `Offline`; `Reserved`, `Busy` and `WrapUp` are system-managed. Agents sign in from the soft phone's **Work** tab. Routing only uses an agent whose live session is online with a fresh heartbeat (`HeartbeatTimeout`, 90 seconds) and spare capacity, and skips an agent whose phone the voice provider says is closed. Breaks are system-approved: granted at once when idle, otherwise held as `RequestBreak` until work ends.
 
 ### Queues, reservations and routing
 
@@ -318,7 +318,8 @@ See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
 - **Agent never receives offers**: check sign-in to the queue on the **Work** tab, `Available` presence, live session and heartbeat, entitlements, skills and proficiency, and the queue's business hours. The **Agent availability and wait time** report states the exact reason.
 - **Dialer not calling**: read the Live dashboard **Why isn't this dialing?** card (the dialer banner says when the campaigns with work are outside the viewer's **Allowed campaigns**), the **Dialer decision log** and **Dialer activity and health** reports, and the `contactcenter-dialer-pacing` health check.
 - **Agent stuck Busy or Reserved**: use **Free agent** on the Live dashboard; it never ends a call the provider confirms is alive. When the agent still holds dialer work, **Open activity** on their card opens it so a supervisor with **Complete activity** can disposition it for them.
-- **Offers ring nowhere**: the agent bar warns when the state's `phoneOpen` is `false` and links to `/softphone`. A ringing offer whose leg is refused as unavailable is released at once and the agent set **Away** (*Phone unreachable*).
+- **An Available agent gets no calls**: the **Agent availability and wait time** report gives the reason. *No phone open* means the soft phone isn't registered; the agent bar warns too and links to `/softphone`. Reload the agent page and allow the microphone.
+- **Offers ring nowhere**: the provider can't tell whether a phone is open, or the phone closed after the offer. A ringing offer whose leg is refused as unavailable is released at once and the agent set **Away** (*Phone unreachable*).
 - **Preview agents refused the disposition**: raise the Preview profile's **Offer time (seconds)** (`PreviewOfferTimeoutSeconds`); an agent who lost the record is redirected with a reason instead of a 403.
 - **Settings pages throw for `IDialDestinationPolicy`**: enable a voice capability so Telephony is present.
 - **Tenant refuses work or readiness fails**: the declared topology or base-voice verification is unmet; read the critical startup log.

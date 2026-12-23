@@ -96,7 +96,7 @@ A rule without a category taxes everything in its jurisdiction and stacks with c
 
 | Property | Notes |
 | --- | --- |
-| `Taxable` | Whether the item is taxable |
+| `Taxable` | Whether the item is taxable. A product or subscription plan with it off is not taxed at checkout, whatever its category (`BillingItem.ExcludeFromTax`); one without the part is |
 | `TaxCategoryCode` | Such as `Electronics` |
 | `TaxClassificationCode` | Finer, such as `Television` |
 | `ExternalTaxCode` | Code for a third-party provider |

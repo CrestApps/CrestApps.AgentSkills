@@ -90,7 +90,7 @@ The deployment pickers list deployments by model capability (see `orchardcore-ai
 | **Drew blank** | The model returned no text |
 | **Done** | A reply was stored |
 
-A workflow that runs in the background (timer, deferred task) has no caller, so tool access checks are skipped. One triggered inside a user's request runs as that user, and a direct-config task can then drop tools that user may not access. Select only the tools the workflow genuinely needs.
+Every tool's access rule is checked on each call (see `orchardcore-ai-tools`). A workflow that runs in the background (timer, deferred task) has no caller, so only `AnonymousSafe` tools run there: a tool that needs a permission or a signed-in user is refused. One triggered inside a user's request runs as that user. A tool that asks for approval never runs in a workflow, because nobody can answer. Use a workflow activity instead of a tool for work that needs a permission, and don't grant a manage permission to Anonymous to get around the rule.
 
 ## Usage metering
 

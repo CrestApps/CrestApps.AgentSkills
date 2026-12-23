@@ -133,9 +133,29 @@ Enabling the features exposes nothing yet. Opt in the tools on the **Exposed too
     "CrestApps": {
       "AI": {
         "McpServer": {
+          "AuthenticationType": "OpenId",
+          "RequireAccessPermission": true,
+          "Tools": [ "searchForContentItems", "getContentItemById", "getLinkForContentItem" ]
+        }
+      }
+    }
+  }
+}
+```
+
+Use `OpenId` for these tools: enable the Orchard Core OpenID server, register a client application, and give the user or application that calls the server a role with `AccessMcpServer` and the permission each tool needs (`EditContent` for `searchForContentItems`, `ViewContent` for the other two).
+
+A client with the server's API key has no roles, so `searchForContentItems` is refused. Use `ApiKey` only for tools every signed-in user may call and for tool instances, such as a documentation search named `orchardcore-docs`:
+
+```json
+{
+  "OrchardCore": {
+    "CrestApps": {
+      "AI": {
+        "McpServer": {
           "AuthenticationType": "ApiKey",
           "ApiKey": "your-long-secure-random-api-key",
-          "Tools": [ "searchForContentItems", "getContentItemById", "getLinkForContentItem" ]
+          "Tools": [ "listTimeZones", "orchardcore-docs" ]
         }
       }
     }
@@ -149,7 +169,7 @@ Store the key outside source control:
 dotnet user-secrets set "OrchardCore:CrestApps:AI:McpServer:ApiKey" "your-long-secure-random-api-key"
 ```
 
-For `OpenId` mode, enable the Orchard Core OpenID server, register a client application, and grant `AccessMcpServer` to the role or application that calls the server.
+Never grant a manage permission to the Anonymous or Authenticated role to let such a client use a tool: it opens the admin pages and APIs behind the permission to everyone in the role.
 
 ## Connecting VS Code to the Orchard Core MCP server
 

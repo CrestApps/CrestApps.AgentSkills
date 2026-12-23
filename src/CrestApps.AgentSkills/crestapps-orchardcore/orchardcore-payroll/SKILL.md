@@ -281,7 +281,7 @@ Filings, Payroll's tax forms, year end, garnishments, My Pay and the AI tools ar
 | **Submit for approval** disabled | The run isn't calculated or a profile has blockers; recalculating cancels a pending approval |
 | Preparer can't approve their own run | By design; turn on `AllowPreparerToApprove` |
 | Deposit paid by check | Banking's Direct Deposit is off, or the employer has no funding account |
-| A bank file can't be made | The funding account has no ACH originator that is on (**Banking > ACH originators**, `AchOriginatorProfiles` step) |
+| A bank file can't be made | The funding account has no ACH originator that is on (**Banking > ACH originators**, `AchOriginatorProfiles` step, see `orchardcore-ach-origination`) |
 | An unemployment tax uses the wrong rate | Enter the rate on the employer's **Assigned rates** card (`TaxValues`); the rule needs `PayerValue` `Rate` |
 | Can't delete a pay code, schedule or employer | It is in use (`IPaySetupUsage`, `IEmployerUsage`, pay profiles or items); disable it |
 | Run can't be opened or voided | The year is closed (`Employer.ClosedYears`); reopen the year |

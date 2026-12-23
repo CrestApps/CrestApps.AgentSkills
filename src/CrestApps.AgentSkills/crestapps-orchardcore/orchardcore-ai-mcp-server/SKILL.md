@@ -124,6 +124,8 @@ These fields are stored as `McpServerSettings` site settings and projected into 
 
 An exposed agent runs its whole profile (system message, tools, data sources) for any client that passes authentication. Its internal tools are neither filtered by nor exposed through `Tools`.
 
+`searchForContentItems` needs `EditContent`, so only an `OpenId` client whose user or application has a role with that permission can call it. With `ApiKey` or `None` it is refused.
+
 ### Example - expose documentation search only
 
 1. Enable `CrestApps.OrchardCore.AI.ToolInstances`.

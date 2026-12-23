@@ -280,5 +280,21 @@ public sealed class ExportWorker
 ```
 
 - `EnqueueAsync(job)` joins the caller's session: the job is stored only when that session commits.
-- `ClaimDueAsync`, `CompleteAsync`, `RetryAsync` and `AbandonAsync` on `LeasedWorkQueue<T>` commit in sessions of their own; call them while your session has no unsaved writes.
+- `ClaimDueAsync`, `CompleteAsync`, `RetryAsync`, `AbandonAsync` and `UpdateAsync` on `LeasedWorkQueue<T>` commit in sessions of their own; call them while your session has no unsaved writes.
+- `UpdateAsync(itemId, change)` changes a stored item without a claim and commits it, for what must be recorded even when the claim was lost, such as a person canceling it. `change` returns `true` to save, or `false` to leave the item as it is; it can run more than once, each time on a freshly loaded item. It returns the changed item, or `null` when it doesn't exist or stayed as it was. On `CatalogLeasedWorkQueue<T>` a lost race throws instead.
+
+```csharp
+var job = await _queue.UpdateAsync(jobId, item =>
+{
+    if (item.Status is LeasedWorkItemStatus.Completed or LeasedWorkItemStatus.DeadLettered)
+    {
+        return false;
+    }
+
+    item.Format = "csv";
+
+    return true;
+}, cancellationToken);
+```
+
 - `RetryAsync(..., countAttempt: false)` waits without using an attempt, for work that could not even start.

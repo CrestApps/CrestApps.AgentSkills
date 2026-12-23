@@ -216,7 +216,7 @@ public sealed class LegacyPayrollImport
 
 | Recipe name | Does |
 |---|---|
-| `PayrollSample` | Turns on Payroll, US filings, Garnishments, My Pay and Banking; runs `IncomeTaxUnitedStatesFederal2026`; adds the rule **Texas unemployment (SUI)** (`US-TX-SUI`, `PayerValue` `Rate`, first 9,000 of wages), the employer Contoso with `US` and `US-TX` registrations and a 2.7% assigned rate for `US-TX-SUI`, a check layout, a pay schedule, `401K` and `CSUP` codes, four staff members with profiles (test tax ids and account numbers) |
+| `PayrollSample` | Turns on Payroll, US filings, Garnishments, My Pay and Banking (with ACH Origination, Direct Deposit and Checks); runs `IncomeTaxUnitedStatesFederal2026`; adds the rule **Texas unemployment (SUI)** (`US-TX-SUI`, `PayerValue` `Rate`, first 9,000 of wages), the employer Contoso with `US` and `US-TX` registrations and a 2.7% assigned rate for `US-TX-SUI`, its funding account and ACH originator (`AchOriginatorProfiles`), a check layout, a pay schedule, `401K` and `CSUP` codes, four staff members with profiles (test tax ids and account numbers) |
 | `PayrollSampleRoles` | Payroll administrator, clerk and approver roles |
 | `PayrollScheduledRun` | A disabled workflow that opens, calculates and submits each period's run on weekday mornings |
 | `PayrollPayInputsExport` | Draft pipeline: read Pay inputs, `MarkPayInputsExported`, aggregate, write a CSV |
