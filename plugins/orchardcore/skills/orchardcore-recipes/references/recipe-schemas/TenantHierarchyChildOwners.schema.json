@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "description": "Sets the records child tenants belong to.",
+  "properties": {
+    "name": {
+      "type": "string",
+      "const": "TenantHierarchyChildOwners",
+      "description": "Recipe step discriminator. Must be \u0027TenantHierarchyChildOwners\u0027."
+    },
+    "Owners": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "description": "The record a child tenant belongs to. Name the child tenant by ChildEntryId, ChildSlug or both. It must exist; the step never creates one.",
+        "properties": {
+          "ChildEntryId": {
+            "type": "string",
+            "description": "The registry entry id of the child tenant."
+          },
+          "ChildSlug": {
+            "type": "string",
+            "description": "The slug of the child tenant, used when its entry id isn\u0027t known on the site."
+          },
+          "Owner": {
+            "type": "string",
+            "description": "The record, written as Kind:Id, such as Content: and a content item id. An empty string takes the owner away."
+          }
+        },
+        "required": [
+          "Owner"
+        ],
+        "additionalProperties": true
+      },
+      "description": "The child tenants and their owners."
+    }
+  },
+  "required": [
+    "name",
+    "Owners"
+  ],
+  "additionalProperties": true
+}

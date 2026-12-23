@@ -400,7 +400,7 @@ Use the `configuration()` function to read `IShellConfiguration` values. Use the
 
 ### Key Types
 
-```
+```text
 IGlobalMethodProvider   — Interface with a single method: GetMethods()
 GlobalMethod            — Name (string), Method and AsyncMethod (Func<IServiceProvider, Delegate>)
 IScriptingManager       — Aggregates all registered IGlobalMethodProvider instances
@@ -644,7 +644,7 @@ Method = serviceProvider => (Func<string, object>)(contentType =>
 
 Layer rules use JavaScript expressions to determine visibility. A JavaScript rule condition is bounded by `HttpContext.RequestAborted`, and saving a condition with a syntax error now shows a validation message (`Jint.ScriptPreparationException`) instead of an unhandled exception.
 
-```
+```text
 // Show only on the homepage
 isHomepage()
 
@@ -680,3 +680,4 @@ culture("en")
 Official Orchard Core videos shown on the documentation page:
 
 - [Workflows in Depth: Expressions, Variables, Branches and Loops](https://www.youtube.com/watch?v=jcUHIQeiUR0)
+- [Scripting: JavaScript in Workflows and Recipes](https://www.youtube.com/watch?v=iQoWH7hFu9Y)

@@ -80,6 +80,14 @@
             ],
             "description": "The most, as a percent of disposable earnings, the order may take with the orders before it of its limit group."
           },
+          "OtherDependents": {
+            "type": "boolean",
+            "description": "Whether the person supports another spouse or child, which lowers what a support order may take."
+          },
+          "ArrearsOver12Weeks": {
+            "type": "boolean",
+            "description": "Whether the support owed is more than 12 weeks late, which raises what a support order may take."
+          },
           "ProtectedWeeklyAmount": {
             "type": [
               "null",

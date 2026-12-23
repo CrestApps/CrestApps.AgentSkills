@@ -38,7 +38,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension g
 | Order seams | `DownloadOrderEventHandler` (`OrderLineGrantHandlerBase<DigitalFilesPart>`), `IOrderEmailSectionProvider`, `OrderDownloadsDisplayDriver` |
 | Permission | `ManageDigitalDownloads` ("Manage digital files and downloads"; Administrator, Store manager), also guards the settings group |
 | Recipe step | `DigitalFiles` (needs `OrchardCore.Recipes.Core`) |
-| Report | **Downloads** under **Reports > Commerce** and the **Digital Downloads** dashboard widget (with `CrestApps.OrchardCore.Reports`) |
+| Report | **Downloads** under **Reports > Commerce** and the **Digital downloads** dashboard widget (with `CrestApps.OrchardCore.Reports`) |
 | Report Builder | **Downloads** data source (`Downloads`) with `DownloadEntitlements` (`ManageDigitalDownloads`; file store ids and links never exposed); recipe `DownloadsReportBuilderReports` adds an editable copy to the **Store** group |
 | Sample recipe | Digital downloads sample: a Digital Product type, two ebooks with PDFs, an Ebooks listing, coupons WELCOME10 and EBOOKS5 |
 
@@ -124,6 +124,16 @@ A product type for downloads uses `ProductPart` with product type `Digital` plus
 - Add a section to the order confirmation email from another module by implementing the Orders `IOrderEmailSectionProvider` seam, as `DownloadEmailSectionProvider` does.
 - Grant other entitlements on payment by deriving from `OrderGrantHandlerBase`, or `OrderLineGrantHandlerBase<TPart>` (implement `GetGrantedLineIdsAsync`, `GrantLineAsync`, `RevokeLineAsync`) when the grant comes from a product part; both handle paid, canceled and full-refund events.
 - Resolve `DownloadService` to list or revoke an order's entitlements from custom code instead of writing to the `Downloads` collection.
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `listOrderDownloads`, `setOrderDownloadAccess`
+
+The ready-made `orders-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
 
 ## Troubleshooting
 

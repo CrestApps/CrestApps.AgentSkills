@@ -200,6 +200,16 @@ public sealed class Startup : StartupBase
 - **Commerce > Vendors** (`vendors`, `ManageMarketplace`) lists vendors on the `AdminList` standard. A vendor's page shows held, ready and paid-out totals, sales and payouts, **Release now** per order, and **Pay out what's ready**.
 - The storefront account's **Vendor** page (`account/vendor`, `VendorPortal` route, `VendorDashboard` shape) shows the same to the vendor's users, with **Set up payouts** for Stripe.
 
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `getVendor`
+
+The ready-made `catalog-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
+
 ## Troubleshooting
 
 | Symptom | Check |

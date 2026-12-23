@@ -7,13 +7,15 @@ The sub-features of `CrestApps.OrchardCore.Invoicing`, the commerce JSON API and
 `Estimate` is a catalog record with the invoice's header and lines (`EstimateIndex`). `IEstimateCommandService` (each command under the estimate's lock, idempotent):
 
 - **Send** numbers a draft from the `Invoicing.Estimate` series (`EST-{seq}` from 1001), sets an expiry `EstimateValidDays` days later when it has none (30 by default) and locks it. Without e-mail, **Mark sent** numbers it so its link can be shared. `EstimateSender` e-mails the `estimate-sent` kind with the PDF and the link.
-- **Accept** records the customer's typed name, time, address and the terms shown (`EstimateAcceptance`) while valid, and invoices what `OnAcceptance` says (nothing, the whole of it, or its deposit). **Decline** records an optional reason.
+- **Accept** records the shared `AssentEvidence` (`Estimate.AcceptanceEvidence`, see `orchardcore-signatures`) while valid: the typed name, time, browser, address as **Settings > Signatures** says, and the document as one text with its SHA-256. An estimate that reads differently than the page showed isn't accepted. `GetAcceptanceEvidence()` also reads estimates accepted before. It then invoices what `OnAcceptance` says (nothing, the whole of it, or its deposit). **Decline** records an optional reason.
 - **Revise** drafts a copy numbered after it (`EST-1001-2`) and cancels the original. **Cancel** withdraws one not invoiced.
 - **Convert** `Full` makes a draft invoice (`SourceType` `Estimate`); `Deposit` makes a `Prepayment` invoice with one `Deposit` line.
 - **Progress invoicing**: `InvoiceProgressAsync(estimateId, percentByLine)` invoices a percent of each chosen line (**Design (30%)**); `GetInvoicedPercentsAsync` reads what is invoiced; never past 100%.
 - Status: `Draft`, `Sent`, `Accepted`, `Declined`, `Expired`, `Canceled`, `Invoiced`.
-- The customer page is `estimates/view/{token}` (route `InvoicingEstimateView`, signed by `EstimateShareLinkService`).
-- **Estimate Expiry** background task (`EstimateExpiryBackgroundTask`, `15 * * * *`) expires sent estimates past their date in the site's time zone.
+- The customer page is `estimates/view/{token}` (route `InvoicingEstimateView`, signed by `EstimateShareLinkService`). Signed-in customers find theirs under **My estimates** (`/my-estimates`).
+- **Sections and recurring lines**: a `Section` line starts a section. A line of the kind `Recurring` with `EstimateOptions.Recurrence` (`Frequency` `Month`, `Quarter` or `Year`, `TermMonths`) is billed each period and stays out of the one-time total (`RecurringTotals`, `MonthlyRecurringTotal`). A heading's `EstimateOptions.ConversionTarget` names what the section becomes once accepted, through an `IEstimateConversionTarget`; Proposals registers `Agreement`.
+- **Signed online**: with Proposals an estimate can require a signature (`RequiresSignature`); see `orchardcore-proposals`.
+- **Estimate expiry** background task (`EstimateExpiryBackgroundTask`, `15 * * * *`) expires sent estimates past their date in the site's time zone.
 - Permission **Manage estimates** (`ManageEstimates`); making the invoice also needs **Create invoices and change drafts**.
 
 ## Recurring plans (`CrestApps.OrchardCore.Invoicing.Recurring`)
@@ -23,25 +25,27 @@ The sub-features of `CrestApps.OrchardCore.Invoicing`, the commerce JSON API and
 - `IRecurringPlanService`: **Activate**, **Pause**, **Resume** (from today, skipping what was missed), **Cancel**, **Run**.
 - A run makes each due occurrence's invoice (at most 12 per plan per sweep), `SourceType` `RecurringPlan` and `SourceId` `{planId}:{yyyy-MM-dd}`, so an occurrence is never invoiced twice. The period is written into line names, descriptions and notes with `{{ period.start }}`, `{{ period.end }}`, `{{ period.month }}`, `{{ period.year }}` or `{{ period.start | date: "MMMM yyyy" }}`.
 - The draft is saved first; issuing and sending run in their own unit of work, so a failed issue keeps the draft and the run is recorded as failed. `IssueAndCharge` marks the invoice `AutoCharge`.
-- **Recurring Invoices** background task (`RecurringInvoiceBackgroundTask`, `*/30 * * * *`).
+- **Recurring invoices** background task (`RecurringInvoiceBackgroundTask`, `*/30 * * * *`).
+- A plan another feature keeps has a `Source`, the name of a registered `IRecurringPlanSource`, which writes the lines of each run. The pages offer no edit, pause or cancel for it, and it never runs while its source is off. Agreement Billing keeps its plans this way.
 - **Start** refuses a plan with no line or usage charge, or no customer.
 - Permission **Manage recurring invoices** (security critical).
 
 ## Collections (`CrestApps.OrchardCore.Invoicing.Collections`)
 
-**Late fees.** `LateFeePolicy`: `Name`, `Description`, `Enabled`, `Kind` (`Flat`, `Percent`), `Amount`, `Percent`, `GraceDays`, `RepeatEveryDays` (0 charges one fee), `MaxFees`, `CapAmount`, `MinimumBalance`, `Taxable`, `SendDebitNote`. `ILateFeeService` charges each step as a **debit note** (`Invoice.Kind = DebitNote`, `RelatedInvoiceId` the invoice, `SourceType` `LateFee`, `SourceId` `{invoiceId}:{policyId}:{step}`), never as a line on an issued invoice. **Invoice Late Fees** background task (`LateFeeBackgroundTask`, `15 * * * *`) assesses up to 200 overdue invoices per run. An invoice with `LateFeesExempt`, a debit note, or a party marked **Charge no late fees** (Transactions' `PartyCollectionSettings`) gets none. The invoice page offers **Charge the late fee due now** (**Issue invoices**).
+**Late fees.** `LateFeePolicy`: `Name`, `Description`, `Enabled`, `Kind` (`Flat`, `Percent`), `Amount`, `Percent`, `GraceDays`, `RepeatEveryDays` (0 charges one fee), `MaxFees`, `CapAmount`, `MinimumBalance`, `Taxable`, `SendDebitNote`. `ILateFeeService` charges each step as a **debit note** (`Invoice.Kind = DebitNote`, `RelatedInvoiceId` the invoice, `SourceType` `LateFee`, `SourceId` `{invoiceId}:{policyId}:{step}`), never as a line on an issued invoice. **Invoice late fees** background task (`LateFeeBackgroundTask`, `15 * * * *`) assesses up to 200 overdue invoices per run. An invoice with `LateFeesExempt`, a debit note, or a party marked **Charge no late fees** (Transactions' `PartyCollectionSettings`) gets none. The invoice page offers **Charge the late fee due now** (**Issue invoices**).
 
 **Statements.** `IInvoiceStatementService` builds an `InvoiceStatement` per customer and currency: `OpenItem` (owed on a day, aged not due, 1-30, 31-60, 61-90, over 90) or `Activity` (opening balance, entries with the running balance). `BuildDocumentAsync` prints it as business document kind `InvoiceStatement`; `SendAsync` e-mails the `invoice-statement` kind. **Commerce > Statements** (`StatementsAdminController`, View invoices).
 
 ## Billing (`CrestApps.OrchardCore.Invoicing.Billing`)
 
 - `IBillableSource` (`Type`, `ListUnbilledAsync`, `MarkBilledAsync`, `ReleaseAsync`) offers unbilled work. Built in: `charges` (`ChargesBillableSource`, from `AddInvoicingBilling()`) and `time` (`TimeTrackerBillableSource`, with Time Tracker). Lines carry `SourceType` `billable:{Type}`.
+- `IBillableCoverage.IsCoveredAsync(candidate)` leaves out work something else pays for, by what it was charged to (`BillableCandidate.ChargedTo`), as Agreement Billing does for an agreement's hours.
 - `IBillingService` adds chosen items to a draft (`AddToInvoiceAsync`, `AddToDraftAsync`) and keeps `Invoice.BilledItems` in step: removing a line, deleting a draft, voiding an invoice or fully crediting a line releases the item.
-- `BillableItem` (a charge to bill later): `Party`, `PartyName`, `Kind`, `Date`, `Description`, `Quantity`, `Unit`, `UnitCost`, `MarkupPercent`, `Currency`, `TaxCategoryCode`. **Commerce > Unbilled Charges**. A billed charge can't change.
+- `BillableItem` (a charge to bill later): `Party`, `PartyName`, `Kind`, `Date`, `Description`, `Quantity`, `Unit`, `UnitCost`, `MarkupPercent`, `Currency`, `TaxCategoryCode`. **Commerce > Unbilled charges**. A billed charge can't change.
 - Time Tracker entries gain `BilledInvoiceId` and `BilledLineId`; billed time can't be changed or removed.
 - A draft invoice's page has an **Unbilled work** card; a recurring plan with `BillUnbilledCharges` adds charges up to each run.
 
-**Usage meters.** `UsageMeter`: `Name`, `Code` (lowercase, unique, such as `api-calls`), `Unit`, `Aggregation` (`Sum`, `Maximum`, `Last`), `Enabled`. `IUsageService` records a `UsageRecord` once per meter and event id. A plan's `UsageCharges` (`RecurringUsageCharge`: `MeterId`, `Name`, `TaxCategoryCode`, `TierMode` `Graduated` or `Volume`, `Tiers` of `UpTo` and `UnitPrice`, the last without `UpTo`) bill usage in arrears. **Commerce > Usage Meters** lists meters and records usage by hand.
+**Usage meters.** `UsageMeter`: `Name`, `Code` (lowercase, unique, such as `api-calls`), `Unit`, `Aggregation` (`Sum`, `Maximum`, `Last`), `Enabled`. `IUsageService` records a `UsageRecord` once per meter and event id. A plan's `UsageCharges` (`RecurringUsageCharge`: `MeterId`, `Name`, `TaxCategoryCode`, `TierMode` `Graduated` or `Volume`, `Tiers` of `UpTo` and `UnitPrice`, the last without `UpTo`) bill usage in arrears. **Commerce > Usage meters** lists meters and records usage by hand.
 
 ## Commerce JSON API (`CrestApps.OrchardCore.Invoicing.Api`)
 

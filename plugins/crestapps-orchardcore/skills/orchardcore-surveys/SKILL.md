@@ -98,11 +98,11 @@ Details on anonymity, invitations, embedding, scoring, review, time limits, grad
 | Menu | Route (under the admin prefix) | Permission |
 |---|---|---|
 | **Surveys > Surveys** | `surveys` (designer `surveys/{id}/design`, `publish`, `versions`, `access`, `logic`, `collectors`, `responses`, `preview`, `overrides`, `translations`) | `ManageOwnSurveys` |
-| **Surveys > Question Banks** | `surveys/banks` | `ViewQuestionBanks` |
+| **Surveys > Question banks** | `surveys/banks` | `ViewQuestionBanks` |
 | **Surveys > Grading** | `surveys/grading` | `GradeOwnSurveyResponses` (or a grading scope) |
 | **Surveys > Templates** | `surveys/templates` | `ManageSurveyTemplates` |
 | **Settings > Surveys** | Site settings group `surveys` | `ManageSurveySettings` |
-| **Reports > Surveys** | **Survey Results**, **Survey Responses**, **Quiz Results**, **Item Analysis**, **Completion Funnel**, **Survey Participation**, **Satisfaction Trend**, **Survey Activity** | `ViewOwnSurveyResponses` |
+| **Reports > Surveys** | **Survey results**, **Survey responses**, **Quiz results**, **Item analysis**, **Completion funnel**, **Survey participation**, **Satisfaction trend**, **Survey activity** | `ViewOwnSurveyResponses` |
 
 The survey list hides surveys other features own (course items) unless **Show** is set to **Also surveys owned by other features**. Its row menu has **Results**, **Responses**, **Versions**, **Logic overview**, **Access and settings**, **Accommodations**, **Regrade versions**, **Copy as a draft**, **Save as a template**, **Close**/**Open**, **Archive** and **Delete** (only for a survey without real responses and not owned by another feature) and, with Surveys AI, **Summarize answers with AI** and **Translate with AI**.
 
@@ -140,7 +140,7 @@ Defaults: Administrator holds all; Editor holds the *own* variants (manage, publ
 | `SurveyOverrides` | Accommodations, people by user name | Id |
 | `SurveyInvitations` | Invitations, token hashes only (import before `SurveyResponses`) | Id |
 
-Deployment steps: **Surveys**, **Survey Templates**, **Question Banks**, **Survey Responses**, **Survey Accommodations**, **Survey Invitations**. The responses, invitations and accommodations steps write records only for a user with **Export survey responses with respondent identity**.
+Deployment steps: **Surveys**, **Survey templates**, **Question banks**, **Survey responses**, **Survey accommodations**, **Survey invitations**. The responses, invitations and accommodations steps write records only for a user with **Export survey responses with respondent identity**.
 
 ```json
 {
@@ -199,12 +199,12 @@ A survey imported with only a `Draft` stays unpublished; add `Versions` and `Pub
 
 | Area | What it adds |
 |---|---|
-| Events | Survey Response Started, Survey Page Completed, Survey Response Completed, Survey Response Screened Out, Survey Response Abandoned, Survey Response Needs Grading, Survey Response Graded, Survey Response Passed, Survey Response Failed, Survey Response Score Changed, Survey Response Matches Condition, Survey Published, Survey Closed, Survey Quota Reached |
-| Tasks | Create Survey Link, Send Survey Invitation, Close Survey, Open Survey, Void Survey Response, Regrade Survey Response, Grant Survey Accommodation, Set Survey Response Property |
+| Events | Survey response started, Survey page completed, Survey response completed, Survey response screened out, Survey response abandoned, Survey response needs grading, Survey response graded, Survey response passed, Survey response failed, Survey response score changed, Survey response matches condition, Survey published, Survey closed, Survey quota reached |
+| Tasks | Create survey link, Send survey invitation, Close survey, Open survey, Void survey response, Regrade survey response, Grant survey accommodation, Set survey response property |
 | Webhooks | `survey.published`, `survey.response.completed`, `survey.response.graded` |
 | Notifications | `SurveyResponseGraded`, `SurveyNeedsGrading`; Invitations add `SurveyInvitation`, `SurveyReminder` |
 | Data source | `Surveys` with `Surveys`, `SurveyVersions`, `SurveyQuestions`, `SurveyResponses`, `SurveyAnswers`, `SurveyCategoryScores`, `SurveyPageVisits`, `SurveyInvitations` and one wide `SurveyResponses_{surveyName}` per published survey |
-| AI tools (Surveys AI) | `list_surveys`, `get_survey_results`, `create_survey_draft` (saves a draft, never publishes) |
+| AI tools (Surveys AI, with `CrestApps.OrchardCore.AI.Agent`) | `list_surveys` (`ViewSurveyResponses`), `get_survey_results` (that permission, or the one for your own surveys), `create_survey_draft` (`ManageOwnSurveys`; saves a draft, never publishes, and refuses one without questions). The **Surveys agent** (`surveys-agent`) carries them |
 
 Inputs, the API and the data sets are in [recipes and integrations](references/recipes-and-integrations.md).
 

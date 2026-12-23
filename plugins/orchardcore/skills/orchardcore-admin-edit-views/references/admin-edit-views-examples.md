@@ -149,21 +149,14 @@ public sealed class ProductPartDisplayDriver : ContentPartDisplayDriver<ProductP
 Rendered on the content type editor when the part is attached to a type.
 
 ```csharp
-using Microsoft.Extensions.Localization;
 using OrchardCore.ContentManagement.Metadata.Models;
 using OrchardCore.ContentTypes.Editors;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
+using OrchardCore.Localization;
 
 public sealed class ProductPartSettingsDisplayDriver : ContentTypePartDefinitionDisplayDriver<ProductPart>
 {
-    internal readonly IStringLocalizer S;
-
-    public ProductPartSettingsDisplayDriver(IStringLocalizer<ProductPartSettingsDisplayDriver> stringLocalizer)
-    {
-        S = stringLocalizer;
-    }
-
     public override IDisplayResult Edit(ContentTypePartDefinition contentTypePartDefinition, BuildEditorContext context)
     {
         return Initialize<ProductPartSettings>("ProductPartSettings_Edit", model =>
@@ -172,7 +165,7 @@ public sealed class ProductPartSettingsDisplayDriver : ContentTypePartDefinition
 
             model.RequireSku = settings.RequireSku;
             model.SkuPattern = settings.SkuPattern;
-        }).Location(l => l.Zone("Content").Card(S["Settings"], "20"));
+        }).Location(l => l.Zone("Content").Card(CommonLocalizationSources.Settings, "20"));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(ContentTypePartDefinition contentTypePartDefinition, UpdateTypePartEditorContext context)
@@ -218,10 +211,10 @@ public sealed class ProductPartSettingsDisplayDriver : ContentTypePartDefinition
 ```csharp
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement.Entities;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
+using OrchardCore.Localization;
 using OrchardCore.Settings;
 
 public sealed class CatalogSettings
@@ -237,19 +230,18 @@ public sealed class CatalogSettingsDisplayDriver : SiteDisplayDriver<CatalogSett
 {
     public const string GroupId = "catalog";
 
+    private static readonly LocalizationSource s_listingCard = LocalizationSource.Create<CatalogSettingsDisplayDriver>("Listing");
+    private static readonly LocalizationSource s_pricingCard = LocalizationSource.Create<CatalogSettingsDisplayDriver>("Pricing");
+
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IAuthorizationService _authorizationService;
 
-    internal readonly IStringLocalizer S;
-
     public CatalogSettingsDisplayDriver(
         IHttpContextAccessor httpContextAccessor,
-        IAuthorizationService authorizationService,
-        IStringLocalizer<CatalogSettingsDisplayDriver> stringLocalizer)
+        IAuthorizationService authorizationService)
     {
         _httpContextAccessor = httpContextAccessor;
         _authorizationService = authorizationService;
-        S = stringLocalizer;
     }
 
     protected override string SettingsGroupId => GroupId;
@@ -266,10 +258,10 @@ public sealed class CatalogSettingsDisplayDriver : SiteDisplayDriver<CatalogSett
             {
                 model.PageSize = settings.PageSize;
                 model.ShowOutOfStock = settings.ShowOutOfStock;
-            }).Location(l => l.Zone("Content", "5").Card(S["Listing"], "10"))
+            }).Location(l => l.Zone("Content", "5").Card(s_listingCard, "10"))
             .OnGroup(SettingsGroupId),
             Initialize<CatalogSettings>("CatalogSettings_Edit__Pricing", model => model.Currency = settings.Currency)
-                .Location(l => l.Zone("Content", "6").Card(S["Pricing"], "20"))
+                .Location(l => l.Zone("Content", "6").Card(s_pricingCard, "20"))
                 .OnGroup(SettingsGroupId));
     }
 
@@ -389,9 +381,22 @@ public override IDisplayResult Edit(RestockTask activity, BuildEditorContext con
 {
     return Combine(
         Initialize<RestockTaskViewModel>("RestockTask_Fields_Edit", model => EditActivityAsync(activity, model))
-            .Location(l => l.Zone("Content", "1").Card(S["Product"], "10")),
+            .Location(l => l.Zone("Content", "1").Card(RestockLocalizationSources.Product, "10")),
         Initialize<RestockTaskViewModel>("RestockTaskQuantity_Fields_Edit", model => EditActivityAsync(activity, model))
-            .Location(l => l.Zone("Content", "1").Card(S["Quantity"], "20")));
+            .Location(l => l.Zone("Content", "1").Card(RestockLocalizationSources.Quantity, "20")));
+}
+```
+
+The card names are shared `LocalizationSource` members:
+
+```csharp
+using OrchardCore.Localization;
+
+internal static class RestockLocalizationSources
+{
+    public static readonly LocalizationSource Product = LocalizationSource.Create("Product", typeof(RestockLocalizationSources));
+
+    public static readonly LocalizationSource Quantity = LocalizationSource.Create("Quantity", typeof(RestockLocalizationSources));
 }
 ```
 
@@ -440,6 +445,6 @@ public sealed class WorkflowsStartup : StartupBase
 | Replacing a `field-wrapper-*` row with `ocat-limited-wrapper` | Nest `ocat-limited-wrapper` inside `ocat-end` |
 | Rendering a field's configured hint as `<span class="hint">` | `@await DisplayAsync(await New.Hint_Admin(Hint: settings.Hint))` |
 | `ocat-*` classes in a front-end theme view | Front-end themes use their own markup |
-| `<div class="card">` or a `<fieldset>` written in a settings or page editor view | `.Card(S["..."], "10")` in the shape's placement location |
+| `<div class="card">` or a `<fieldset>` written in a settings or page editor view | `.Card(localizationSource, "10")` in the shape's placement location |
 | Fields written directly in a module page view | `@await DisplayAsync(Model.Editor)` built by `IDisplayManager<TViewModel>` |
-| Title Case labels, buttons or card titles (`Save Draft`, `Retry Policy`) | Sentence case (`Save draft`, `Retry policy`); Title Case only for menu items, breadcrumbs, page titles and activity or step names |
+| Title Case or `&` in labels, buttons, card titles, menu items or page titles (`Save Draft`, `Retry Policy`, `Save & Configure`) | Sentence case and "and" (`Save draft`, `Retry policy`, `Save and configure`); Title Case only for workflow activity and event names |

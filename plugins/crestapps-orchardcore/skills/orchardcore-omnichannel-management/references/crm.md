@@ -5,7 +5,7 @@
 | Feature | **Omnichannel CRM** `CrestApps.OrchardCore.Omnichannel.Crm` |
 | Depends on | `CrestApps.OrchardCore.Omnichannel.Managements`, `CrestApps.OrchardCore.Accounts`, `OrchardCore.ContentFields`, `OrchardCore.Lists`, `OrchardCore.Title` |
 | Starter recipe | `OmnichannelCrmStarter` (adds `Lead`, `Contact`, `SalesOpportunity` types and lead sources) |
-| Menus | **Interaction Center > Leads**, **Accounts**, **Opportunities**; **Management > Lead Statuses**, **Lead Sources**, **Opportunity Stages** |
+| Menus | **Interaction center > Leads**, **Accounts**, **Opportunities**; **Management > Lead statuses**, **Lead sources**, **Opportunity stages** |
 
 None of the records is a new storage model; each is an ordinary content type
 recognized by its parts (`OmnichannelRecordKinds`). With the feature off, every
@@ -31,6 +31,9 @@ type with `OmnichannelContactPart` is a contact.
   (`AccountCrmTabsDisplayDriver`, 25 rows each).
 - `LeadIndex` (with `IDX_LeadIndex_ContentType_Converted`) and `OpportunityIndex`;
   `ContentType` and `IsConverted` columns on `OmnichannelContactIndex`.
+- With **Invoicing Estimates** on, an opportunity's editor has a **Quotes** card with its estimates and **Create quote**
+  (needs **Manage estimates**). `OpportunityPart` keeps the primary quote's `PrimaryQuoteId`, `OneTimeAmount`,
+  `RecurringAmount` and `QuoteCurrency`. See `orchardcore-invoicing` and `orchardcore-proposals`.
 - Seeded **Lead Status** and **Opportunity Stage** catalogs.
 - `LeadPart` settings: **Converts into** (`TargetContactContentType`) and
   **Opportunity type** (`DefaultOpportunityContentType`). `OpportunityPart`

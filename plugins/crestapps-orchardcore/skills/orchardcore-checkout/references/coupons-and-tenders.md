@@ -123,6 +123,21 @@ A module of your own that settles an existing balance and sets `SettlesExistingB
 
 - `GET discount/{code}?redirect=/path` stores a typeable code in the `orchard-discount-code` cookie (seven days) and redirects to a local path; `DiscountLinkCheckoutHandler` adds it to each new checkout except one that settles a balance.
 - `ICouponStore.GenerateCodesAsync(coupon, count, prefix, usesPerCode)` creates up to `CheckoutConstants.MaxGeneratedCodes` (5000) eight-character `CouponCode` documents (no 0, O, 1 or I), each with its own limit. Referrals use it with the `REF-` prefix. Export them as CSV from the coupon page.
+- `ICouponIssuer.IssueAsync(CouponIssueRequest)` gives one person a one-time code of a template coupon. A repeated `IdempotencyKey` returns the same code with `AlreadyIssued`, so a retry never makes a second one. The mailing list welcome coupon uses it (`orchardcore-mailing-lists`). An erasure clears the address and turns off an unused code.
+
+```csharp
+var result = await _couponIssuer.IssueAsync(new CouponIssueRequest
+{
+    CouponId = couponId,
+    Prefix = "THANKS-",
+    CustomerEmail = email,
+    ValidFor = TimeSpan.FromDays(30),
+    IdempotencyKey = $"survey:{responseId}",
+    Source = new RecordRef("SurveyResponse", responseId),
+}, cancellationToken);
+
+var code = result.Succeeded ? result.Code.Code : null;
+```
 
 ### A discount provider of your own
 

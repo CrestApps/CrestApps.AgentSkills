@@ -62,7 +62,7 @@ public sealed class Migrations : DataMigration
     {
         // Define the child content type
         await _contentDefinitionManager.AlterTypeDefinitionAsync("FaqItem", type => type
-            .DisplayedAs("FAQ Item")
+            .WithDisplayName("FAQ Item")
             .Stereotype("Widget")
             .WithPart("FaqItem", part => part.WithPosition("0"))
         );
@@ -83,7 +83,7 @@ public sealed class Migrations : DataMigration
 
         // Attach BagPart to the parent
         await _contentDefinitionManager.AlterTypeDefinitionAsync("FaqPage", type => type
-            .DisplayedAs("FAQ Page")
+            .WithDisplayName("FAQ Page")
             .Creatable()
             .Listable()
             .WithPart("TitlePart", part => part.WithPosition("0"))
@@ -273,7 +273,7 @@ public sealed class Migrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("Page", type => type
-            .DisplayedAs("Page")
+            .WithDisplayName("Page")
             .Creatable()
             .Listable()
             .Draftable()
@@ -312,7 +312,7 @@ public sealed class Migrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("Blog", type => type
-            .DisplayedAs("Blog")
+            .WithDisplayName("Blog")
             .Creatable()
             .Listable()
             .WithPart("TitlePart", part => part.WithPosition("0"))
@@ -327,7 +327,7 @@ public sealed class Migrations : DataMigration
         );
 
         await _contentDefinitionManager.AlterTypeDefinitionAsync("BlogPost", type => type
-            .DisplayedAs("Blog Post")
+            .WithDisplayName("Blog Post")
             .Creatable()
             .Draftable()
             .Versionable()

@@ -76,7 +76,7 @@ stored values, so re-running them clears a secret entered earlier.
 precedence over `ClientSecret`. With the `OrchardCore.Secrets` feature enabled,
 the client secret editor offers **Use a secret** (suggested name
 `GitHub.ClientSecret`); a saved secret can be moved without retyping it from
-**Tools → Security → Migrate Secrets**. The generic `Settings` step can set
+**Tools → Security → Migrate secrets**. The generic `Settings` step can set
 `"ClientSecretSecretName": "GitHub.ClientSecret"` after a `Secrets` step
 created the secret from the `OrchardCore__Secrets__GitHub.ClientSecret`
 environment variable; the dedicated `GitHubAuthenticationSettings` step has no

@@ -17,7 +17,7 @@ A deployment answers "which model runs". An AI Profile answers "how should this 
 - Keep model choice in deployments and behavior in the profile. Reference deployments by name; the runtime resolves them through slots.
 - Prefer several focused profiles over one overloaded profile. Use agents (`crestapps-core-ai-agents`) to delegate specialized work.
 - Put identity and tone in a persona (`crestapps-core-ai-personas`) when several profiles should share it.
-- The profile is the tool authorization boundary for AI sessions: every tool, MCP connection and agent the author attached runs for any caller allowed to use the profile, including anonymous ones. Only attach what every caller may use.
+- The profile decides which tools, connections and agents a session *could* use; the access gate offers each caller only the ones its access rule allows, and checks every call. Attach what the job needs and set rules on the tools (see `crestapps-core-tool-access`). Post-session tasks run as a visitor unless the host supplies a service identity.
 
 ## Building Blocks
 
@@ -234,5 +234,5 @@ You are a meticulous research assistant.
 
 - `AIProfile.RealtimeDeploymentName` and `ChatMode.Realtime` are removed. A stored `RealtimeDeploymentName` is folded onto `ChatDeploymentName` when read, and the old chat deployment moves to `UtilityDeploymentName` when none was set. A profile whose chat deployment is realtime-capable then resolves to `Conversation` mode with that deployment carrying the conversation (`IAIDeploymentManager.ResolveConversationModeAsync`), and a stored `"Realtime"` chat mode reads as `TextInput`. Editors persist the folded shape the next time they save. A `ConversationDeploymentName` that is not realtime-capable is reported as misconfigured rather than silently replaced.
 - `ProfileTemplateMetadata.RealtimeDeploymentName` is `[Obsolete]` and still supplies the deployment.
-- Per-user tool gating no longer applies to AI sessions. `IAIToolAccessEvaluator` still applies to Chat Interaction sends.
+- A profile's tools are filtered per caller by the access gate: attaching a tool does not open it to everyone who may use the profile. See `crestapps-core-tool-access`.
 - Deployments no longer have a purpose; see `crestapps-core-ai-model-capabilities`.

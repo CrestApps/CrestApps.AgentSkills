@@ -1,6 +1,6 @@
 ---
 name: orchardcore-business-hours
-description: Skill for the CrestApps Orchard Core Business Hours module (CrestApps.OrchardCore.BusinessHours), the one place modules ask whether they are open. Covers schedules with weekly windows, lunch breaks, holidays and special days in a time zone, Content > Business Hours, the ManageBusinessHoursSchedules permission, the BusinessHoursSchedules recipe and deployment step, the HoursSchedulePicker view component, the Check Business Hours workflow task, IOpenHoursService, IHoursScheduleSource, IBusinessHoursScheduleObserver, HoursScheduleEvaluator and the move of Contact Center calendars onto schedules. Use this skill when requests mention business hours, opening hours, holidays, after-hours routing, business-hour SLA clocks or schedule pickers. Strong matches include BusinessHoursSchedule, HoursSchedule, HoursWindow, HoursDateException, AddOpenHours, AddHoursScheduleSource, CheckBusinessHoursTask and BusinessHoursConstants.
+description: Skill for the CrestApps Orchard Core Business Hours module (CrestApps.OrchardCore.BusinessHours), the one place modules ask whether they are open. Covers schedules with weekly windows, lunch breaks, holidays and special days in a time zone, Content > Business hours, the ManageBusinessHoursSchedules permission, the BusinessHoursSchedules recipe and deployment step, the HoursSchedulePicker view component, the Check Business Hours workflow task, IOpenHoursService, IHoursScheduleSource, IBusinessHoursScheduleObserver, HoursScheduleEvaluator and the move of Contact Center calendars onto schedules. Use this skill when requests mention business hours, opening hours, holidays, after-hours routing, business-hour SLA clocks or schedule pickers. Strong matches include BusinessHoursSchedule, HoursSchedule, HoursWindow, HoursDateException, AddOpenHours, AddHoursScheduleSource, CheckBusinessHoursTask and BusinessHoursConstants.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -55,7 +55,7 @@ Category **Organization**. Features that need it pull it in: Service Levels (`Cr
 
 | Menu | Routes | Permission |
 |---|---|---|
-| **Content > Business Hours** | `Admin/business-hours`, `Admin/business-hours/create`, `Admin/business-hours/edit/{id}`, `Admin/business-hours/clone/{id}`, `Admin/business-hours/delete/{id}` (shared admin list, List and Grid layouts) | `ManageBusinessHoursSchedules` |
+| **Content > Business hours** | `Admin/business-hours`, `Admin/business-hours/create`, `Admin/business-hours/edit/{id}`, `Admin/business-hours/clone/{id}`, `Admin/business-hours/delete/{id}` (shared admin list, List and Grid layouts) | `ManageBusinessHoursSchedules` |
 
 | Permission | Display name | Default role |
 |---|---|---|
@@ -228,7 +228,7 @@ A module whose feature depends on `CrestApps.OrchardCore.BusinessHours` renders 
 
 ## Check Business Hours Workflow Task
 
-With `OrchardCore.Workflows` on, **Check Business Hours** (`CheckBusinessHoursTask`, category **Business Hours**) checks the schedule (`ScheduleId`) now and takes **Open**, **Closed** or **Unknown** (disabled or unknown schedule). `TimeZoneExpression` (Liquid, optional) reads the schedule in another zone, such as the contact's. With CrestApps Recipes on, the task has a workflow activity schema.
+With `OrchardCore.Workflows` on, **Check Business Hours** (`CheckBusinessHoursTask`, category **Business hours**) checks the schedule (`ScheduleId`) now and takes **Open**, **Closed** or **Unknown** (disabled or unknown schedule). `TimeZoneExpression` (Liquid, optional) reads the schedule in another zone, such as the contact's. With CrestApps Recipes on, the task has a workflow activity schema.
 
 ## Who Reads Business Hours
 
@@ -241,7 +241,7 @@ With `OrchardCore.Workflows` on, **Check Business Hours** (`CheckBusinessHoursTa
 
 ## Upgrading From Contact Center Calendars
 
-Before CrestApps.OrchardCore 3.0, Contact Center kept its own calendars under **Interaction Center > Management > Business hours** with `ManageContactCenterBusinessHours`. Now:
+Before CrestApps.OrchardCore 3.0, Contact Center kept its own calendars under **Interaction center > Management > Business hours** with `ManageContactCenterBusinessHours`. Now:
 
 - Contact Center Business Hours (`CrestApps.OrchardCore.ContactCenter.BusinessHours`) depends on Business Hours and keeps no calendars. Its upgrade copies each calendar to a schedule with the **same id** (a duplicate name gets a number, such as *Support (2)*), so every queue's and entry point's `BusinessHoursCalendarId`, dialer profile's `CallingCalendarId` and activity load's calendar keeps working.
 - Roles that held `ManageContactCenterBusinessHours` or `ManageContactCenter` get `ManageBusinessHoursSchedules`.

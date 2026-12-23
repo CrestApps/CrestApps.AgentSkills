@@ -151,6 +151,13 @@
             },
             "description": "The connection\u0027s secrets in clear text, keyed by name (for example Password, ApiKey, BearerToken or ClientSecret). They are encrypted when stored. A deployment plan never exports them; an empty or missing secret keeps the one already stored."
           },
+          "SecretNames": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The names of the secrets (OrchardCore.Secrets feature) that hold the connection\u0027s secrets, keyed like Secrets. They win over the stored values. Create them with the \u0027Secrets\u0027 recipe step."
+          },
           "CreatedUtc": {
             "type": "string",
             "description": "Optional creation timestamp to preserve when importing exported records."
@@ -178,7 +185,6 @@
         ],
         "additionalProperties": true
       },
-      "minItems": 1,
       "description": "The data connections to create or update."
     }
   },

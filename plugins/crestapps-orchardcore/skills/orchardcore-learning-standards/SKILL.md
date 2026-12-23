@@ -69,7 +69,7 @@ A `LearningPackage` content item (`TitlePart`, `HtmlBodyPart`, `LearningPackageP
 
 ### Package Content Host
 
-Multi-frame packages (Articulate Rise and Storyline 360 with `scormdriver/scormdriver.js`) fail in strict opaque-origin mode ("LMS Initialize Failed"). Give them a content host: a separate origin that serves only package files, set in the **Package content host** card of **Settings > Learning Packages** (`ManageLearningPackageSettings`). Add the host to the tenant's host names, give it TLS, and prefer another registrable domain so it never shares cookies with the site.
+Multi-frame packages (Articulate Rise and Storyline 360 with `scormdriver/scormdriver.js`) fail in strict opaque-origin mode ("LMS Initialize Failed"). Give them a content host: a separate origin that serves only package files, set in the **Package content host** card of **Settings > Learning packages** (`ManageLearningPackageSettings`). Add the host to the tenant's host names, give it TLS, and prefer another registrable domain so it never shares cookies with the site.
 
 ```json
 {
@@ -94,17 +94,17 @@ With **Learning cmi5 Packages**, the import page also takes a `.zip` with `cmi5.
 
 The LRS is at `/learning/xapi/` (`statements`, `activities/state`, `activities/profile`, `agents/profile`, `activities`, `agents`, `about`). Requests need `X-Experience-API-Version` 1.0.x (2.0.0 is refused with 400).
 
-- **Clients** are OpenID applications created under **Access Control > OpenID Connect > Applications** with a role holding the LRS permissions: send a bearer token of Orchard Core's `Api` scheme (Authorization Server and Token Validation on, client credentials flow), or HTTP Basic `client id:client secret` for a confidential application. Launch tokens use Basic with user name `xapi-launch`.
+- **Clients** are OpenID applications created under **Access control > OpenID Connect > Applications** with a role holding the LRS permissions: send a bearer token of Orchard Core's `Api` scheme (Authorization Server and Token Validation on, client credentials flow), or HTTP Basic `client id:client secret` for a confidential application. Launch tokens use Basic with user name `xapi-launch`.
 - Statements are validated against xAPI 1.0.3, immutable (same id and content is a no-op, different content 409), voidable by the rules of the client's rights, and queryable (`limit` up to 100). Limits (`XapiOptions`): 20 MB request, 500 statements of 256 KB, 16 MB attachments, 1 MB documents.
-- **Learning > Learning Statements** lists statements (needs **Read all learning statements**).
+- **Learning > Learning statements** lists statements (needs **Read all learning statements**).
 - Rate limit group `LearningXapi`: 1,200 requests a minute per address when Rate Limits is on.
 
 Details in [xAPI Learning Record Store](references/xapi-lrs.md).
 
 ## External Tools (LTI 1.3 Platform)
 
-1. Under **Settings > OpenID Connect > Authorization Server**, turn on the token endpoint, allow the client credentials flow and use the `JWT` access token format. Under **Settings > OpenID Connect > Token Validation**, choose this tenant.
-2. Register the tool under **Learning > External Tools** (`ManageExternalTools`), whose editor groups its fields in the **Tool**, **Client**, **Launch**, **Privacy and services** and **Platform details** cards: client id, deployment id, login initiation URL, redirect URIs, target link URI, Deep Linking URL, JWKS URL or key set, custom parameters, privacy level (`Anonymous`, `Name`, `NameAndEmail`), roster and grade access, **Can be launched**. Saving creates or updates the tool's OpenID application (confidential, `private_key_jwt`).
+1. Under **Settings > OpenID Connect > Authorization server**, turn on the token endpoint, allow the client credentials flow and use the `JWT` access token format. Under **Settings > OpenID Connect > Token validation**, choose this tenant.
+2. Register the tool under **Learning > External tools** (`ManageExternalTools`), whose editor groups its fields in the **Tool**, **Client**, **Launch**, **Privacy and services** and **Platform details** cards: client id, deployment id, login initiation URL, redirect URIs, target link URI, Deep Linking URL, JWKS URL or key set, custom parameters, privacy level (`Anonymous`, `Name`, `NameAndEmail`), roster and grade access, **Can be launched**. Saving creates or updates the tool's OpenID application (confidential, `private_key_jwt`).
 3. Add an **External tool** course item (`ExternalToolItem`, `ExternalToolItemPart`: `ToolId`, `TargetLinkUri`, `CustomParameters`, `ScoreMaximum`, `LineItemLabel`), or let course staff use **Content from external tools** (Deep Linking) on the course editor.
 
 Platform endpoints to give the tool: issuer (site Base URL), `/learning/lti/authorize`, `/learning/lti/jwks`, `/connect/token`, `/learning/lti/deep-linking/return`. Launches open in a new window from `GET /learning/lti/launch/{itemId}`. A tool never gets a user id: `sub` is an HMAC of the user id with the tool's `SubjectSalt` (`LtiSubjects.For`). The platform key is the `Learning.Lti.Platform` key set in Secrets, rotated every 90 days. Details in [LTI platform](references/lti-platform.md).
@@ -113,9 +113,9 @@ Platform endpoints to give the tool: issuer (site Base URL), `/learning/lti/auth
 
 | Menu | Page | Permission |
 |---|---|---|
-| **Settings > Learning Packages** | Site settings group `learning-packages` | `ManageLearningPackageSettings` |
-| **Learning > Learning Statements** | `/Admin/learning/statements` | `ReadAllLearningStatements` |
-| **Learning > External Tools** | `/Admin/learning/external-tools` | `ManageExternalTools` |
+| **Settings > Learning packages** | Site settings group `learning-packages` | `ManageLearningPackageSettings` |
+| **Learning > Learning statements** | `/Admin/learning/statements` | `ReadAllLearningStatements` |
+| **Learning > External tools** | `/Admin/learning/external-tools` | `ManageExternalTools` |
 | Package item editor | **Import a package** at `/Admin/learning/packages/{contentItemId}/upload` | `ImportLearningPackages` + edit the item |
 
 | Permission | Display name | Implied by | Notes |
@@ -159,9 +159,9 @@ Platform endpoints to give the tool: issuer (site Base URL), `/learning/lti/auth
 
 | Step | Carries | Deployment step |
 |---|---|---|
-| `LearningExternalTools` | `Tools` by `ItemId`, including `SubjectSalt` so tool-side ids stay stable; the OpenID applications move with Orchard Core's OpenID application step | **External Tools** (category Learning) |
-| `LearningPackageRuntimeStates` | `States` (learner by `UserName`, `EnrollmentId`, `PackageItemId`, `CourseId`, `Standard`, SCORM 2004 `Attempts` and `Cmi2004`); imported only into an enrollment of the named person in the named course, with values valid for the standard | **Learning Package Runtime States (Learner Records)**, opt-in, **Export learner records** |
-| `LearningStatements` | `Statements` of `{ Statement, Voided, ClientId, AuthorityKey }`; keeps id, `stored` and `authority`, skips identical statements, reports different ones | **Learning Statements (Learner Records)**, opt-in, **Export learner records** |
+| `LearningExternalTools` | `Tools` by `ItemId`, including `SubjectSalt` so tool-side ids stay stable; the OpenID applications move with Orchard Core's OpenID application step | **External tools** (category Learning) |
+| `LearningPackageRuntimeStates` | `States` (learner by `UserName`, `EnrollmentId`, `PackageItemId`, `CourseId`, `Standard`, SCORM 2004 `Attempts` and `Cmi2004`); imported only into an enrollment of the named person in the named course, with values valid for the standard | **Learning package runtime states (learner records)**, opt-in, **Export learner records** |
+| `LearningStatements` | `Statements` of `{ Statement, Voided, ClientId, AuthorityKey }`; keeps id, `stored` and `authority`, skips identical statements, reports different ones | **Learning statements (learner records)**, opt-in, **Export learner records** |
 
 Package items export as content, but the package file does not: import it again on the target site.
 

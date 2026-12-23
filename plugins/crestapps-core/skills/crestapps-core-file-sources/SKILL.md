@@ -131,7 +131,7 @@ fileSource.Put(new FileSourceMetadata
 await fileSourceStore.CreateAsync(fileSource, cancellationToken);
 ```
 
-- FTP and SFTP records store a `RemoteFileSourceMetadata` folder (`RootPath` default `/`, `Recursive`, `MaxItems`) plus `FtpConnectionMetadata` or `SftpConnectionMetadata` with secrets protected by `FtpResourceConstants.DataProtectionPurpose` or `SftpResourceConstants.DataProtectionPurpose` (see `crestapps-core-mcp-file-resources`).
+- FTP and SFTP records store a `RemoteFileSourceMetadata` folder (`RootPath` default `/`, `Recursive`, `MaxItems`) plus `FtpConnectionMetadata` or `SftpConnectionMetadata` with secrets protected by `FtpResourceConstants.DataProtectionPurpose` or `SftpResourceConstants.DataProtectionPurpose` (see `crestapps-core-mcp-file-resources`), or supplied by a host's `ICredentialReader` (see `crestapps-core-foundations`).
 - SFTP connections need `HostKeyFingerprint` (`SHA256:...`, several comma-separated); without it, or when the server's key differs, the run fails. FTP connections with a user name need `EncryptionMode` `Explicit` or `Implicit` unless the host sets `FtpOptions.AllowUnencrypted`, and `ValidateAnyCertificate` needs `FtpOptions.AllowAnyCertificate`.
 - Ingestion reads remote files through `BoundedRemoteDownload` and skips a file larger than the connection's `MaxFileBytes` (100 MB when not set).
 - Creating or updating a record from JSON (`NewAsync`/`UpdateAsync` with a `JsonNode`, recipes, deployment imports, APIs) merges the incoming `Properties` over the stored ones: omitted entries and fields keep their stored values, keys match without regard to case, and an entry sent as `null` is removed. Admin editors that write metadata with `Put` behave as before.

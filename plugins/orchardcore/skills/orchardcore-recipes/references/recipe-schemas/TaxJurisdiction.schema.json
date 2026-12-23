@@ -45,50 +45,62 @@
             "description": "The administrative level of the jurisdiction."
           },
           "Country": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The ISO country code the jurisdiction belongs to."
           },
           "Region": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The state, province, or region code the jurisdiction belongs to."
           },
           "County": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The county the jurisdiction belongs to."
           },
           "City": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The city the jurisdiction belongs to."
           },
           "PostalCode": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The postal code the jurisdiction covers."
           },
           "ParentId": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The identifier of the parent jurisdiction, forming a hierarchy."
           },
           "EffectiveFromUtc": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+            "type": [
+              "null",
+              "string"
             ],
-            "description": "The UTC date the jurisdiction stops being effective."
+            "description": "The UTC date the jurisdiction becomes effective.",
+            "format": "date-time"
           },
           "EffectiveToUtc": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+            "type": [
+              "null",
+              "string"
             ],
-            "description": "The UTC date the jurisdiction stops being effective."
+            "description": "The UTC date the jurisdiction stops being effective.",
+            "format": "date-time"
           }
         },
         "required": [
@@ -97,7 +109,6 @@
         ],
         "additionalProperties": true
       },
-      "minItems": 1,
       "description": "The tax jurisdictions to create or update."
     }
   },

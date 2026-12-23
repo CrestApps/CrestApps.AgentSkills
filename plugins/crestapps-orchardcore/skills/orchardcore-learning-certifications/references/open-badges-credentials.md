@@ -9,7 +9,7 @@ Each `CredentialAward` carries an `OpenBadgeCredential`:
 - `@context`: `https://www.w3.org/ns/credentials/v2`, then `https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json`; `type`: `VerifiableCredential`, `OpenBadgeCredential`.
 - `id`: `https://<site>/learning/credentials/awards/<code>` (128 random bits); `issuer`: a `Profile` with id `https://<site>/learning/credentials/issuer`.
 - `validFrom`, `awardedDate`, `validUntil` (when the definition has `ValidityMonths`), `name`.
-- `credentialSubject`: an `AchievementSubject` whose `identifier` is a hashed `emailAddress` `IdentityObject` (`sha256$` of the lowercased address plus the salt) and the `achievement` (`https://<site>/learning/credentials/achievements/<definition id>`). No subject `id`, so the token has no `sub`.
+- `credentialSubject`: an `AchievementSubject` whose `identifier` is a hashed `IdentityObject` (`sha256$` of the identifier plus the salt; see [Recipient identity](#recipient-identity)) and the `achievement` (`https://<site>/learning/credentials/achievements/<definition id>`). No subject `id`, so the token has no `sub`.
 - `credentialSchema`: the Open Badges achievement credential schema, type `1EdTechJsonSchemaValidator2019`.
 - `credentialStatus`: a `BitstringStatusListEntry` with `statusPurpose` `revocation`, the award's `statusListIndex` and `statusListCredential` `https://<site>/learning/credentials/status/<n>`.
 
@@ -39,7 +39,7 @@ The base address is the site's **Base URL**; the request host is never used, bec
 ## Learner and Admin Pages
 
 - **My credentials** (`/learning/credentials`, Access learning): download JSON-LD and JWT (`/learning/credentials/mine/{id}/{format}`), share link, **Show my name** / **Hide my name**.
-- **Learning > Credential Awards**: search by recipient user name, filter by credential, status and issue dates; award page with the check; **Award a credential** and **Revoke**, each with a reason.
+- **Learning > Credential awards**: search by recipient user name, filter by credential, status and issue dates; award page with the check; **Award a credential** and **Revoke**, each with a reason.
 
 ## Personal Data
 
@@ -47,4 +47,14 @@ Export lists awards with the credential and token. Erasure revokes each award (r
 
 ## Not Built
 
-Data Integrity proofs, the 1EdTech Revocation List, Open Badges host or displayer APIs, CLR 2.0, `EndorsementCredential`, DID or `sourcedId` recipients, wallet hand-off protocols and QR codes, JSON-LD expansion, and Audit Trail events.
+Data Integrity proofs, the 1EdTech Revocation List, Open Badges host or displayer APIs, CLR 2.0, `EndorsementCredential`, DID recipients (other identifier types need a custom recipient resolver), wallet hand-off protocols and QR codes, JSON-LD expansion, and Audit Trail events.
+
+## Recipient Identity
+
+The award service names the recipient by the first of these it finds, and the award's page shows which one (**Named by**):
+
+1. The identifier a replaced `CredentialRecipientResolver` returns in `CredentialRecipient.Identifier`, with its `IdentityType` (`emailAddress` when empty) and an optional `IdentityDescription`, such as a guardian's e-mail address for a learner who has none. The type must be an Open Badges 3.0 identifier type or start with `ext:`; any other refuses the award with `InvalidRecipientIdentity`.
+2. The person's e-mail address, trimmed and lowercased (`emailAddress`).
+3. The person's user id on the site (`systemId`).
+
+`CredentialRecipientResolver` is in Core and its methods are `virtual`, so derive from it and replace the registration.

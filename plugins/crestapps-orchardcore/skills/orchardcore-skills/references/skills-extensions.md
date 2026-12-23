@@ -83,11 +83,11 @@ var result = await _recordService.SaveAsync(new CertificationRecord
     CertificationId = certification.ItemId,
     Number = "GS-1042",
     IssuedOn = new DateOnly(2026, 3, 15),
-    DocumentPath = "certificates/ana-lopez-gas-safety.pdf",
-    Status = CertificationStatus.Valid,
+    Status = CertificationStatus.Pending,
 }, actor: "hr-import");
 
 // ExpiresOn is worked out from IssuedOn and ValidityMonths when it is left empty.
+// Someone attaches the private copy on the certificate's editor, then marks it as checked (VerifyAsync), or turns it down (RejectAsync).
 ```
 
 Checking on a day:
@@ -99,18 +99,18 @@ var holds = await _assignmentService.HoldsAsync(SkillSubject.Staff(staffMemberId
 
 ## Skills Section View
 
-The section shape takes a `SubjectSkillsViewModel` whose `Skills` rows (`SkillId`, `Name`, `Category`, `Proficiency`, 0 for none) are bound back with the driver's prefix. A proficiency outside 1 to 5 removes the skill. The base driver puts the shape in the **Skills** card, so the view renders only the rows:
+The section shape takes a `SubjectSkillsViewModel` whose `Skills` rows (`SkillId`, `Name`, `Category`, `Proficiency`, 0 for none) are bound back with the driver's prefix. A proficiency outside 1 to 5 removes the skill. The base driver puts the shape in the **Skills** card, so the view renders only the rows. Field widths come from the theme's `ocat-limited` classes, never inline styles:
 
 ```cshtml
 @model SubjectSkillsViewModel
 
 @for (var i = 0; i < Model.Skills.Count; i++)
 {
-    <div class="ocat-wrapper">
+    <div class="ocat-limited-wrapper">
         <label class="ocat-label" for="@Html.IdFor(m => m.Skills[i].Proficiency)">@Model.Skills[i].Name</label>
-        <div class="ocat-end">
+        <div class="ocat-limited">
             <input type="hidden" asp-for="Skills[i].SkillId" />
-            <select asp-for="Skills[i].Proficiency" class="form-select" style="max-width: 14rem">
+            <select asp-for="Skills[i].Proficiency" class="form-select">
                 <option value="0">@T["Doesn't hold it"]</option>
                 <option value="1">@T["1 - Trainee"]</option>
                 <option value="2">@T["2 - Basic"]</option>
@@ -125,4 +125,4 @@ The section shape takes a `SubjectSkillsViewModel` whose `Skills` rows (`SkillId
 
 ## Start a Workflow When Skills Change
 
-With Workflows on, the **Skills Changed** event carries `SubjectKind`, `SubjectId`, `SkillIds`, `ChangedSkillIds`, `RemovedSkillIds`, `EffectiveDatesOnly` and `Actor`. The **Assign Skill** task assigns or removes (proficiency `0`) a skill by name or id, with Liquid expressions such as `{{ Workflow.Input.SubjectId }}`.
+With Workflows on, the **Skills changed** event carries `SubjectKind`, `SubjectId`, `SkillIds`, `ChangedSkillIds`, `RemovedSkillIds`, `EffectiveDatesOnly` and `Actor`. The **Assign Skill** task assigns or removes (proficiency `0`) a skill by name or id, with Liquid expressions such as `{{ Workflow.Input.SubjectId }}`.

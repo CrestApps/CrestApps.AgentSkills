@@ -68,6 +68,10 @@
             ],
             "description": "Whether Power and Progressive dialing asks the provider to screen out answering machines before connecting an agent. A machine-answered call is hung up and retried."
           },
+          "AnsweringMachineDetectionSeconds": {
+            "type": "integer",
+            "description": "The most seconds the provider may take to tell a person from an answering machine, from 2 to 30 (0 for the default of 4). The person who answers hears silence until it decides; when the time is up the agent is connected."
+          },
           "RingTimeoutSeconds": {
             "type": "integer",
             "description": "Seconds a Power, Progressive or Predictive call rings before it is given up as unanswered, from 15 to 120 (0 for the default of 30). Automated calls never ring for less than 15 seconds."

@@ -2,7 +2,7 @@
 
 ## Aspire Dashboard (Local)
 
-The Orchard Core repository's `OrchardCore.AspireHost` project runs `OrchardCore.Cms.Web` with the Aspire dashboard and sets its OTLP endpoint. For your own app, run the standalone dashboard and point the app at it:
+The Orchard Core repository's `OrchardCore.AspireHost` project (Aspire 17) runs `OrchardCore.Cms.Web` with the Aspire dashboard and sets its OTLP endpoint; it needs the [Aspire CLI](https://aspire.dev/get-started/install-cli/). For your own app, run the standalone dashboard and point the app at it:
 
 ```bash
 docker run --rm -it -p 18888:18888 -p 4317:18889 --name aspire-dashboard mcr.microsoft.com/dotnet/aspire-dashboard:latest

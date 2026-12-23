@@ -71,7 +71,7 @@ public sealed class WellnessStipendPayCalculationStep : IPayCalculationStep
 
 `IPayInputSource` (`AddPayInputSource<T>()`) returns `PayInput` rows (`SourceKind`, `SourceId`, staff member, schedule and period, `PayCodeId`, `Date`, `Hours` or `Amount`, `Rate`, `EarnedFrom`/`EarnedTo`, `Allocation` with department, site, activity and job, `Consumed`). `IPayInputService` reads every source; `MarkConsumedAsync`/`ReleaseAsync` receive a `PayInputConsumption` (`ConsumerId` `payrun:{runId}` or `pipeline:{runId}`, `Sources`).
 
-A run also has its own `PayRunInput`s (added on the run page, by the **Add Pay Input** task, or by the **Save pay inputs** pipeline step through `PayRunInputImporter`). An input marked **The amount is what the person takes home** (`IsNet`) is grossed up.
+A run also has its own `PayRunInput`s (added on the run page, by the **Add pay input** task, or by the **Save pay inputs** pipeline step through `PayRunInputImporter`). An input marked **The amount is what the person takes home** (`IsNet`) is grossed up.
 
 Regular, final and correction runs pay salaries, pay items and source inputs; other run types pay only their own inputs.
 

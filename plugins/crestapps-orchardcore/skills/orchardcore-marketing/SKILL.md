@@ -11,16 +11,16 @@ metadata:
 
 ## Email the Store's Customers
 
-You are an Orchard Core expert. Generate accurate setup and extension guidance for the CrestApps Marketing module, which keeps what each customer has bought, groups customers into segments, and sends Liquid email campaigns to a segment's customers who accept marketing.
+You are an Orchard Core expert. Generate accurate setup and extension guidance for the CrestApps Marketing module, which keeps what each customer has bought, groups customers into segments, and sends Liquid email campaigns to a segment's customers who accept marketing or to a mailing list's members.
 
 ### Guidelines
 
 - Install `CrestApps.OrchardCore.Marketing` (or the `CrestApps.OrchardCore.Cms.Core.Targets` bundle) in the web/startup project.
-- Enable `CrestApps.OrchardCore.Marketing`. It depends on `CrestApps.OrchardCore.Commerce`, `CrestApps.OrchardCore.Customers`, `CrestApps.OrchardCore.Orders`, Orchard Core Email (`OrchardCore.Email`) and Outreach (`CrestApps.OrchardCore.Outreach`) (see `orchardcore-customers` for `Customer.AcceptsMarketing`).
-- Configure an email provider (`OrchardCore.Email` with SMTP or Azure) and set the site's **Base URL**. Sending needs both.
+- Enable `CrestApps.OrchardCore.Marketing`. It depends on Commerce, Customers, Orders, the Email Messaging Channel (`CrestApps.OrchardCore.Omnichannel.Messaging.Email`), E-mail Preferences (`CrestApps.OrchardCore.Consent`), Outreach, `OrchardCore.Liquid` and CrestApps Resources (see `orchardcore-customers` for `Customer.AcceptsMarketing`).
+- Add a business email address under **Interaction center > Management > Omnichannel addresses**, sending through **The address's own SMTP server**, and set the site's **Base URL**. A campaign is sent from that address. An address that sends through the site's **Email** settings can't add the one-click `List-Unsubscribe` header, so campaigns from it are refused (see `orchardcore-omnichannel-messaging`).
 - Only customers who are `Active`, accept marketing and have an email are sent to. Do not bypass this in custom code.
 - Coupons and discounts are not part of this module. They are the Checkout coupon catalog (**Commerce > Coupons**, feature `CrestApps.OrchardCore.Checkout`); see `orchardcore-checkout`. Campaigns carry their codes.
-- Orders and carts are covered by `orchardcore-orders` and `orchardcore-carts`; the shared Commerce menu and storefront account by `orchardcore-commerce`.
+- Orders and carts are covered by `orchardcore-orders` and `orchardcore-carts`; the shared Commerce menu and storefront account by `orchardcore-commerce`; mailing lists by `orchardcore-mailing-lists`; unsubscribe links and consent purposes by `orchardcore-consent`.
 - All recipe JSON must be wrapped in `{ "steps": [...] }`.
 - All C# classes must use the `sealed` modifier, except View Models.
 
@@ -32,10 +32,10 @@ You are an Orchard Core expert. Generate accurate setup and extension guidance f
 | YesSql collection | `Marketing` |
 | Records | `CustomerPurchases` (`CustomerPurchasesIndex`), `Segment` (`SegmentIndex`), `Campaign` (`CampaignIndex`), `PurchasesBackfill` |
 | Stores | `ICustomerPurchasesStore`, `ISegmentStore`, `ICampaignStore` |
-| Services | `CustomerPurchasesService` (`RecordAsync`, `BackfillAsync`), `CampaignService` (`CanSendAsync`, `RenderAsync`, `SendTestAsync`, `StartSendingAsync`, `CancelAsync`, `CountAsync`) |
+| Services | `CustomerPurchasesService` (`RecordAsync`, `BackfillAsync`), `CampaignService` (`CanSendAsync`, `ListSenderAddressesAsync`, `FindSenderAddressAsync`, `BulkSendProblemAsync`, `CreateUnsubscribeUrlAsync`, `GetUnsubscribeScope`, `RenderAsync`, `RenderPreviewAsync`, `SendTestAsync`, `StartSendingAsync`, `QueueSendAsync`, `CancelAsync`, `CountAsync`), `CampaignProgressReader` |
 | Order seam filled | `IOrderEventHandler` (`CustomerPurchasesOrderHandler`) |
 | Background task | `MarketingBackgroundTask` (every minute) |
-| Unsubscribe | `GET` and `POST marketing/unsubscribe?token=` (`MarketingUnsubscribe` route and shape) |
+| Unsubscribe | The site's e-mail preferences page (see `orchardcore-consent`); the old `marketing/unsubscribe?token=` links keep working |
 | Permission | `ManageMarketing` (Administrator, Store manager, Marketing) |
 | Admin | **Commerce > Segments** (`marketing/segments`), **Commerce > Campaigns** (`marketing/campaigns`) on the `AdminList` standard |
 
@@ -47,9 +47,9 @@ You are an Orchard Core expert. Generate accurate setup and extension guidance f
     {
       "name": "Feature",
       "enable": [
-        "OrchardCore.Email",
         "CrestApps.OrchardCore.Customers",
         "CrestApps.OrchardCore.Orders",
+        "CrestApps.OrchardCore.Omnichannel.Messaging.Email",
         "CrestApps.OrchardCore.Marketing"
       ],
       "disable": []
@@ -82,28 +82,37 @@ You are an Orchard Core expert. Generate accurate setup and extension guidance f
 
 ## Campaigns
 
-`Campaign` holds `Name`, `SegmentId`, `Subject` and `Body` (Liquid), `Status` (`Draft`, `Scheduled`, `Sending`, `Sent`, `Canceled`), `ScheduledUtc`, the `Cursor`, and `Sent`, `Skipped` and `Failed` counts.
+`Campaign` holds `Name`, `AudienceKind` (`Segment`, also when empty, or `MailingList`), `SegmentId` or `MailingListId`, `SenderAddress` (**Send from**), `Subject` and `Body` (Liquid), `Status` (`Draft`, `Scheduled`, `Sending`, `Sent`, `Canceled`), `ScheduledUtc`, the `Cursor`, and `Sent`, `Queued`, `Skipped` and `Failed` counts.
 
 Liquid values:
 
 | Value | Content |
 |---|---|
 | `Customer` | `CampaignCustomer`: `FirstName`, `LastName`, `Name`, `Email`, `OrderCount`, `TotalSpent`, `LastOrderUtc` |
+| `Recipient` | `Name` and `Email`, for both audiences. For a mailing list member, `Customer` holds only the name they gave and the address |
 | `StoreName` | The site's name |
-| `UnsubscribeUrl` | The customer's own unsubscribe link. One is appended when the body has none |
+| `UnsubscribeUrl` | The address's link to the e-mail preferences page. One is appended when the body has none |
 
 ```liquid
-<p>Hi {{ Customer.FirstName }},</p>
+<p>Hi {{ Recipient.Name | default: "there" }},</p>
 <p>It has been a while since your last order at {{ StoreName }}.
 Use <strong>COMEBACK15</strong> for 15% off your next order.</p>
-<p><a href="{{ UnsubscribeUrl }}">Unsubscribe</a></p>
+<p><a href="{{ UnsubscribeUrl }}">Unsubscribe or change your e-mail preferences</a></p>
 ```
 
-Campaigns are sent by the Outreach engine. `MarketingBackgroundTask` starts a scheduled campaign when `ScheduledUtc` passes, and `CampaignService.StartSendingAsync` hands it to the engine as an outreach run (`Campaign.OutreachRunId`): the `MarketingSegment` audience source pages the segment 50 customers at a time from the cursor (skipping customers who are not `Active`, do not accept marketing or have no email), the engine checks consent (`Email`, as a `Customer`) before each email so a mid-run unsubscribe stops it, the `MarketingCampaign` renderer adds the unsubscribe link, and the `Email` sender sends HTML plus a text part. The run's counts and cursor are copied back; the campaign is `Sent` when the run completes, or `Canceled` when a batch keeps failing (for example the **Base URL** was removed). Canceling a campaign stops its run, and a campaign half sent before the engine resumes at its cursor. Until a default email provider is configured, `CanSendAsync` is false and the editor says so instead of queuing. The campaign editor's test send renders the message as the segment's first customer would get it.
+The editor's **Email** card uses the shared e-mail HTML editor with a live preview for a made-up recipient, and **Send a test**.
+
+Campaigns are sent by the Outreach engine as bulk mail of the Email Messaging Channel, so the address's limits, warm-up, pauses and suppression list apply.
+
+- `MarketingBackgroundTask` starts a scheduled campaign when `ScheduledUtc` passes, and `CampaignService.StartSendingAsync` hands it to the engine as a run (`Campaign.OutreachRunId`).
+- **To a segment**, the `MarketingSegment` audience source pages 50 customers at a time and skips customers who aren't `Active`, don't accept marketing or have no email. **To a mailing list** (with `CrestApps.OrchardCore.MailingLists` on), **Send to** offers **The members of a mailing list**; it goes to the subscribed members as each batch goes out, and the unsubscribe link stops that list. Only people with **Manage mailing lists** can send to one.
+- Consent is asked on `Email` for the `Marketing` purpose before each email, so an unsubscribe recorded mid-run stops it.
+- The HTML goes out as written, with no signature. An email the address's limits hold back counts in `Queued` and shows as waiting to go out.
+- The campaign is `Sent` when the run completes, or `Canceled` when a batch keeps failing. Until the business has an email address, `CanSendAsync` is false and the editor says so.
 
 ## Recipes and deployment
 
-The **Marketing segments and campaigns** deployment step (Commerce) writes a `MarketingSegments` step, then a `MarketingCampaigns` step. Both match by `ItemId` and are validated like their editors. A recipe never sends email: a campaign is exported without its delivery state, a new campaign always imports as a draft, and a campaign scheduled or sending on the site is left alone.
+The **Marketing segments and campaigns** deployment step (Commerce) writes a `MarketingSegments` step, then a `MarketingCampaigns` step. Both match by `ItemId` and are validated like their editors. A campaign carries `AudienceKind`, `SegmentId` or `MailingListId`, and `SenderAddress`; a campaign to a list imports only while Mailing Lists is on and the list exists, and one whose address the site doesn't have imports as a draft. A recipe never sends email: a campaign is exported without its delivery state, a new campaign always imports as a draft, and a campaign scheduled or sending on the site is left alone.
 
 ```json
 {
@@ -117,16 +126,18 @@ The **Marketing segments and campaigns** deployment step (Commerce) writes a `Ma
     {
       "name": "MarketingCampaigns",
       "Campaigns": [
-        { "ItemId": "4cp00000000000000000000001", "Name": "Win back", "SegmentId": "4sg00000000000000000000001", "Subject": "We miss you", "Body": "Come back for 10% off." }
+        { "ItemId": "4cp00000000000000000000001", "Name": "Win back", "AudienceKind": "Segment", "SegmentId": "4sg00000000000000000000001", "SenderAddress": "news@contoso.com", "Subject": "We miss you", "Body": "Come back for 10% off." }
       ]
     }
   ]
 }
 ```
 
+For a mailing list set `"AudienceKind": "MailingList"` and `"MailingListId"`. It imports only while Mailing Lists is on and the list exists.
+
 ## Unsubscribing
 
-`UnsubscribeController` serves `marketing/unsubscribe?token=`. The token is the customer id protected by a time-limited data protector (400 days). A `POST` turns `AcceptsMarketing` off and needs no antiforgery token, so mail apps' one-click unsubscribe works.
+A campaign's link opens `email-preferences?token=...` with the `AllMarketing` scope, or the list's scope for a campaign to a mailing list. Unsubscribing records an `Email` opt-out with the `Marketing` purpose for the address: every customer holding it stops accepting marketing, and it leaves every mailing list. Order emails still go out. Links sent before (`marketing/unsubscribe?token=`) work until their 400 days end.
 
 ## Coupons and Discounts for Campaigns
 
@@ -136,6 +147,7 @@ Discount codes come from Checkout's coupon catalog (`orchardcore-checkout`), whi
 - Generated single-use codes (`ICouponStore.GenerateCodesAsync`), exported as CSV from the coupon admin, for one code per recipient.
 - A discount link `GET discount/{code}?redirect=/shop` in the body, which stores the code in a cookie and applies it at checkout.
 - A coupon limited to one customer with `CustomerEmail` or `CustomerId`.
+- A one-time welcome code for each new mailing list subscriber: the **Mailing List Welcome Coupon** feature (`orchardcore-mailing-lists`).
 
 Ship coupons between sites with Checkout's `Coupons` recipe step:
 
@@ -156,17 +168,32 @@ Ship coupons between sites with Checkout's `Coupons` recipe step:
 
 - Reports: scheduled report emails (`orchardcore-reports`).
 - Product Reviews: review requests to buyers who accept marketing (`orchardcore-reviews`).
+- Mailing Lists: subscribers with double opt-in, campaigns to a list (`orchardcore-mailing-lists`).
 
 ## Monitoring
 
-`MarketingBackgroundTask` reports on the shared `crestapps.background_task.*` instruments (`CrestApps.OrchardCore.Platform` meter): items `started` and `not_started` per campaign, and `skipped` when the site has no base URL. The sends themselves run through Outreach (`orchardcore-outreach`).
+`MarketingBackgroundTask` reports on the shared `crestapps.background_task.*` instruments (`CrestApps.OrchardCore.Platform` meter): items `started` and `not_started` per campaign, and `skipped` when the site has no base URL. The sends themselves run through Outreach (`orchardcore-outreach`) and the messaging outbox.
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `getMarketingSegment`, `sendMarketingCampaignTest`*, `sendMarketingCampaign`*, `cancelMarketingCampaign`
+
+The ready-made `marketing-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
 
 ## Troubleshooting
 
 | Symptom | Check |
 |---|---|
-| Campaign cannot be sent, or ends `Canceled` | Configure a default Orchard Core email provider and the site **Base URL**; check the outreach run |
+| The editor says no campaign can be sent | Add an e-mail address with the **Email** capability under **Interaction Center > Management > Omnichannel addresses** |
+| **Send** is refused, or a scheduled campaign went back to a draft | The **Send from** address sends through the site's **Email** settings and can't add `List-Unsubscribe`; use its own SMTP server |
+| Campaign ends `Canceled` | Set the site **Base URL**; check the outreach run |
+| Campaign stays **Sending** with e-mails **waiting to go out** | The address's sending limits, warm-up or a pause hold them in the messaging outbox |
 | Segment counts zero | Purchases are still backfilling (200 orders a minute), or no customer matches every rule |
-| Many customers skipped | They are not `Active`, do not accept marketing, or have no email |
+| Many customers skipped | They are not `Active`, do not accept marketing, have no email, or stopped all marketing on the e-mail preferences page |
 | Unsubscribe link fails | The token is older than 400 days, or the link was altered |
+| **Send to** offers no mailing list | Mailing Lists is off, the list is disabled, or the user lacks **Manage mailing lists** |
 | A code in the campaign is refused | Check the coupon's dates, limits, scope and currency in **Commerce > Coupons** |

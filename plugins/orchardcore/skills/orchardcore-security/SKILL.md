@@ -21,7 +21,7 @@ You are an Orchard Core expert. Generate security and authorization configuratio
 - Declare a family of dynamic permissions (per role, per content type, per index) with a `PermissionTemplate` and its `CreateDynamicPermission(...)`, not with a `Permission` holding `{0}` placeholders (see `orchardcore-permission-providers`).
 - Mark dangerous permissions with `isSecurityCritical: true`.
 - Content permissions (`ViewContent`, `EditContent`, `PublishContent`, `DeleteContent`, and their `Own` variants) live in `OrchardCore.Contents.CommonPermissions`; pass the content item as the resource so dynamic per-type permissions apply.
-- `OrchardCore.Security` adds security headers configured from **Settings → Security → Security Headers** (permission `ManageSecurityHeadersSettings`).
+- `OrchardCore.Security` adds security headers configured from **Settings → Security → Security headers** (permission `ManageSecurityHeadersSettings`).
 - API endpoints authenticate with the shared `Api` scheme (`OrchardCoreConstants.AuthenticationSchemes.Api`), which accepts bearer tokens (for example from `OrchardCore.OpenId.Validation`) and never cookies.
 - Related skills: `orchardcore-cors`, `orchardcore-https`, `orchardcore-reverse-proxy`, `orchardcore-openid`, `orchardcore-openapi`, `orchardcore-rate-limits`, `orchardcore-antivirus`, `orchardcore-file-upload-security`, `orchardcore-localization-source`, `orchardcore-users-roles`.
 - All recipe JSON must be wrapped in the root `{ "steps": [...] }` format.
@@ -33,7 +33,7 @@ You are an Orchard Core expert. Generate security and authorization configuratio
 {
   "steps": [
     {
-      "name": "feature",
+      "name": "Feature",
       "enable": [
         "OrchardCore.Security",
         "OrchardCore.Https",
@@ -52,7 +52,7 @@ You are an Orchard Core expert. Generate security and authorization configuratio
 {
   "steps": [
     {
-      "name": "settings",
+      "name": "Settings",
       "SecuritySettings": {
         "ContentTypeOptions": "nosniff",
         "ReferrerPolicy": "strict-origin-when-cross-origin",

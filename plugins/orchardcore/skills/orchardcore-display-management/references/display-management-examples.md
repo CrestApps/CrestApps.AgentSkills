@@ -202,4 +202,4 @@ public sealed class Startup : StartupBase
 }
 ```
 
-Display modes work the same way: `{FieldType}-{Mode}.DisplayOption.cshtml` and `{FieldType}-{Mode}.Display.cshtml` templates, with `ForDisplayMode<TDriver>(mode => ...)` for a dedicated driver.
+Display modes work the same way: `{FieldType}-{Mode}.DisplayOption.cshtml` and `{FieldType}-{Mode}.Display.cshtml` templates, with `ForDisplayMode<TDriver>(mode => ...)` for a dedicated driver. For a display mode, narrow the original driver to `mode => string.IsNullOrEmpty(mode)` rather than excluding only your mode, because every matching driver runs.

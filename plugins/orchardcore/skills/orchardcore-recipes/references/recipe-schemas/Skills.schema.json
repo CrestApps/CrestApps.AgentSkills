@@ -71,6 +71,78 @@
       },
       "description": "The certifications to create, or update by id or name."
     },
+    "RequiredCertifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "The requirement id; omit to match by name."
+          },
+          "name": {
+            "type": "string",
+            "description": "The unique requirement name."
+          },
+          "description": {
+            "type": "string",
+            "description": "Why the certification is required."
+          },
+          "certificationId": {
+            "type": "string",
+            "description": "The certification that must be held, by id."
+          },
+          "certificationName": {
+            "type": "string",
+            "description": "The certification that must be held, by name; wins over the id."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The roles whose users must hold it."
+          },
+          "audienceName": {
+            "type": "string",
+            "description": "The user audience whose members must hold it."
+          },
+          "dueRule": {
+            "type": "string",
+            "enum": [
+              "Immediately",
+              "DaysAfterCovered",
+              "FixedDate"
+            ],
+            "description": "When the certification must be held: at once, some days after the person comes under the requirement, or by a day."
+          },
+          "dueDays": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The days after the person comes under the requirement, for DaysAfterCovered."
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date",
+            "description": "The day by which it must be held, for FixedDate."
+          },
+          "expiringDays": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many days before a certificate expires it is shown as expiring; 30 when omitted, 0 never."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the requirement applies."
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": true
+      },
+      "description": "The certifications required of roles or a user audience, created or updated by id or name."
+    },
     "Skills": {
       "type": "array",
       "items": {
@@ -208,19 +280,16 @@
             "format": "date",
             "description": "The last day it is valid."
           },
-          "documentPath": {
-            "type": "string",
-            "description": "The media library path of a copy of the certificate."
-          },
           "status": {
             "type": "string",
             "enum": [
               "Pending",
               "Valid",
               "Expired",
-              "Revoked"
+              "Revoked",
+              "Rejected"
             ],
-            "description": "Whether the certificate is waiting for a check, valid, expired or revoked."
+            "description": "Whether the certificate is waiting for a check, valid, expired, revoked or was not accepted when it was checked."
           },
           "verifiedBy": {
             "type": "string",
@@ -277,6 +346,26 @@
             ],
             "format": "date-time",
             "description": "When it was revoked."
+          },
+          "submittedByHolder": {
+            "type": "boolean",
+            "description": "Whether the holder added the certificate from My certificates."
+          },
+          "rejectedReason": {
+            "type": "string",
+            "description": "Why the certificate was not accepted when it was checked."
+          },
+          "rejectedBy": {
+            "type": "string",
+            "description": "Who turned it down."
+          },
+          "rejectedUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "When it was turned down."
           }
         },
         "required": [

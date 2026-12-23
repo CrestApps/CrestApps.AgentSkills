@@ -34,7 +34,6 @@
         ],
         "additionalProperties": true
       },
-      "minItems": 1,
       "description": "The time zone maps to create, or to update when their ItemId or Name matches a stored map."
     }
   },

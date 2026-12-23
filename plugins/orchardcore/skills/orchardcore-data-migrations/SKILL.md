@@ -75,7 +75,7 @@ public sealed class Migrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("{{ContentType}}", type => type
-            .DisplayedAs("{{DisplayName}}")
+            .WithDisplayName("{{DisplayName}}")
             .Creatable()
             .Listable()
             .Draftable()
@@ -167,7 +167,7 @@ public sealed class Migrations : DataMigration
 
         // Define the content type with the custom part
         await _contentDefinitionManager.AlterTypeDefinitionAsync("{{ContentType}}", type => type
-            .DisplayedAs("{{DisplayName}}")
+            .WithDisplayName("{{DisplayName}}")
             .Creatable()
             .Listable()
             .WithPart("TitlePart", part => part.WithPosition("0"))
@@ -265,7 +265,7 @@ public sealed class Migrations : DataMigration
     {
         // Initial migration
         await _contentDefinitionManager.AlterTypeDefinitionAsync("{{ContentType}}", type => type
-            .DisplayedAs("{{DisplayName}}")
+            .WithDisplayName("{{DisplayName}}")
             .Creatable()
             .Listable()
             .WithPart("TitlePart")

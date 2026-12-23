@@ -15,13 +15,13 @@ deployments and capabilities see `orchardcore-ai` and `orchardcore-ai-model-capa
 
 ## Guidelines
 
-- Enable `CrestApps.OrchardCore.AI.ConnectionManagement` to get the **Artificial Intelligence > Provider
-  Connections** screen, the provider connection editors and the `AIProviderConnections` recipe step. The
+- Enable `CrestApps.OrchardCore.AI.ConnectionManagement` to get the **Artificial intelligence > Provider
+  connections** screen, the provider connection editors and the `AIProviderConnections` recipe step. The
   step is registered only while this feature is enabled.
 - Install each provider package (`CrestApps.OrchardCore.OpenAI`, `CrestApps.OrchardCore.OpenAI.Azure`,
   `CrestApps.OrchardCore.AzureAIInference`, `CrestApps.OrchardCore.Ollama`) in the web/startup project and
   enable its feature.
-- API keys are encrypted at rest with ASP.NET Core data protection (protector name `AIProviderConnection`).
+- API keys are encrypted at rest with ASP.NET Core data protection (protector name `AIProviderConnection`). With `OrchardCore.Secrets` on, the **API key** field can use an Orchard Core secret instead; its name is kept in `Properties.SecretReferences.Names.ApiKey` (see `orchardcore-credentials-and-secrets`).
   Data protection keys must be shared across nodes and preserved across deployments, or stored keys cannot
   be decrypted.
 - Creating, editing or deleting a connection releases the tenant shell so clients pick up the change.
@@ -59,7 +59,7 @@ deployment) and need no provider connection; see `orchardcore-ai-providers`.
 
 ## Admin UI
 
-**Artificial Intelligence > Provider Connections** (`/Admin/ai/provider/connections`) lists stored
+**Artificial intelligence > Provider connections** (`/Admin/ai/provider/connections`) lists stored
 connections in Orchard Core's `AdminList` (list name `AIProviderConnections`) with search, bulk **Delete**
 and the List or Grid layout. Configuration-backed connections appear below in a read-only list
 (`AIProviderConnectionsReadOnly`) without select, edit or delete. **Add connection** asks for the provider
@@ -171,7 +171,7 @@ still read. Both stored and configured connections appear in deployment editors.
 
 ## Export connections
 
-The **AI Provider Connections** deployment step (`AIProviderConnectionDeploymentStep`) exports all
+The **AI provider connections** deployment step (`AIProviderConnectionDeploymentStep`) exports all
 connections (`IncludeAll`) or selected ones (`ConnectionIds`) as an `AIProviderConnections` recipe step.
 API keys are written as empty strings, so re-enter them after import through the admin, a follow-up
 recipe, or configuration.

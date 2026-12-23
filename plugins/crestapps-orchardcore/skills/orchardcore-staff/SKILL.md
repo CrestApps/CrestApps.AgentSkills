@@ -60,7 +60,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension c
 | `CrestApps.OrchardCore.Geo` | Home bases are geocoded (`orchardcore-geo`). |
 | `OrchardCore.DataPipelines.Core` | The **Staff** report data source (`orchardcore-report-builder`). |
 | `OrchardCore.Workflows` | Staff Member Hired, Staff Member Left and Staff Manager Changed events. |
-| `CrestApps.OrchardCore.AI` | The `staffFind` and `staffReportingLine` AI tools. |
+| `CrestApps.OrchardCore.AI.Agent` | The staff AI tools and the **Staff agent**. |
 | Parties | A staff member is a party of kind `Staff` (`StaffConstants.PartyKind`). |
 
 ## The Staff Member
@@ -86,15 +86,16 @@ Helpers: `MembershipsOn(date)`, `HasCapability(name)`, `IsEmployedOn(date)` (act
 
 | Menu | Route (under `Admin/`) | Permission |
 |---|---|---|
-| **Staff > My Profile** | `Me` action of `StaffController` | `ViewOwnStaffProfile` |
-| **Staff > All Staff** (list, profile `staff/profile/{id}`, editor) | `Index` action of `StaffController` | `ViewStaff`, `ManageOwnStaff`, or a permission registered with `AddStaffScopePermissions` |
-| **Staff > Organization Chart** (Organization Chart feature) | `OrgChart` action of `StaffController` | `ViewStaff` |
+| **Staff > My profile** | `Me` action of `StaffController` | `ViewOwnStaffProfile` |
+| **Staff > All staff** (list, profile `staff/profile/{id}`, editor) | `Index` action of `StaffController` | `ViewStaff`, `ManageOwnStaff`, or a permission registered with `AddStaffScopePermissions` |
+| **Staff > Organization chart** (Organization Chart feature) | `OrgChart` action of `StaffController` | `ViewStaff` |
 | **Staff > Capabilities** | `Index` action of `StaffCapabilitiesController` | `ManageStaff` |
-| **Settings > Staff** (**Offer only staff where people are assigned work**) | site settings group of `StaffSettingsDisplayDriver` | `ManageStaff` |
+| **Settings > Staff** (**Offer only staff where people are assigned work**, **Show where each person works**) | site settings group of `StaffSettingsDisplayDriver` | `ManageStaff` |
 
 - The list has a search and filters for status, capability and (with Teams) team. A manager sees the staff of the teams where they are `Manager` or `Scheduler`, else their direct and indirect reports.
 - The profile is the hub for a person: a header with picture, job title, main team and status, and side sections other modules fill (Overview, Teams, Skills, Work, Pay, Employment history). The selected section is kept in the URL hash (`#staff-teams`).
 - The user editor gets a **Staff** card that makes the user a staff member or links to their profile.
+- The staff editor's own cards are **Person** (`StaffMemberPerson_Edit`: the name first, then the user account, then the work email), **Employment** (`StaffMemberEmployment_Edit`) and **Capabilities**, plus **Place of work** (`StaffMemberPlace_Edit`: work location, home base, time zone) only when **Settings > Staff > Show where each person works** (`StaffSettings.ShowPlaceOfWork`, off by default) is on, a module asks for it, or the person already has one of those values. The seniority date and contracted hours a week show only when a module asks for them (Workforce) or the person has a value. A field that wasn't shown is never cleared on save.
 - A user linked to a staff member who isn't terminated and holds `ViewOwnStaffProfile` may open the admin without an admin role (`StaffAdminAccessAuthorizationHandler`); every page still checks its own permission.
 - The organization chart draws the reporting line with the `d3-org-chart` resource (pictures from User Avatars, else initials).
 
@@ -103,9 +104,19 @@ Helpers: `MembershipsOn(date)`, `HasCapability(name)`, `IsEmployedOn(date)` (act
 Capabilities put people in pools: who the dispatch board offers, who takes calls, who can be booked, who runs a register.
 
 - **Built in** ones are registered in code with `services.AddStaffCapability(name, displayName, description, position)`: Contact Center `Agent` (10), Dispatch `Technician` (20), Scheduling `Bookable` (30), Point of Sale `Cashier` (40), Learning `Instructor` (60). Admins can relabel, reorder or turn them off, but not delete or rename them; **Reset to defaults** drops the changes.
-- **Custom** ones are added by admins with a key (letters, digits, dots, dashes, underscores, fixed once saved).
+- **Custom** ones are added by admins with **Add capability** on **Staff > Capabilities** (a list with a search box), each with a **Technical name** (letters, digits, dots, dashes, underscores, fixed once saved).
 - Screens read capabilities through `IStaffCapabilityService` (`ListAsync`, `FindAsync`, `SaveAsync`, `DeleteAsync`, `GetDefinitionsAsync`), never the code registrations. A capability turned off isn't offered in editors, filters or pickers; people who have it keep it.
 - How good someone is at something belongs in Skills; capabilities only decide the pools.
+
+## Pay (Staff Compensation)
+
+`StaffPayRates` (in the staff member's `Properties`) is the one record of what a person is paid; Payroll, the time clock, time off and labor costing read it.
+
+- `PayBasis` (`StaffPayBasis`): `Hourly` or `Salary`. The older `PerUnit` is still read and paid as hourly; the editor shows and saves it as `Hourly`.
+- `Rates` (`StaffPayRate`: `EffectiveFrom`, `HourlyRate`, optional `ActivityCodeId` for one kind of work; `RateOn(date, activityCodeId)`), `Salaries` (`StaffSalary`: `EffectiveFrom`, `AnnualAmount`; `SalaryOn(date)` falls back to the undated `AnnualSalary`), `HourlyCost` (`CostOn(date)`) and `CommissionRate` (a percent; Orders pays it through Payroll).
+- No currency: Payroll pays in the employer's currency. `Currency` stays on the model for records and recipes that carry it, and nothing reads it.
+- The **Pay** card (`StaffMemberPay_Edit`, `ManageStaffPay` and a confirmed password through `StaffPayPrivacy`) is the only editor: **Pay type** (**Hourly** or **Salary**) shows the rate rows or the salary rows. Rows stay dated (a raise is a new row from its first day, so earlier statements keep their rate), listed newest first; a person with none starts with one empty row, and **Add new rate** or **Add new salary** adds another. A row typed without a start day starts today. The **For work** column shows only with `StaffEditorOptions.ShowRatesByKindOfWork` (Workforce) or when a rate already has a kind of work. Amounts use the invariant culture (a dot for decimals).
+- Every change writes a `Pay` entry to the staff history, whose values only people who manage staff pay see.
 
 ## Permissions
 
@@ -143,11 +154,13 @@ Capabilities put people in pools: who the dispatch board offers, who takes calls
 | `DisplayDriver<StaffMember>` (`AddDisplayDriver<StaffMember, TDriver>()`) | Add a card to the staff editor, or a section to the profile for the `StaffProfileSections.DisplayType` (`DetailAdmin`) display type placed with `StaffProfileSections.Location(section, position)`. |
 | `services.AddPageSection(StaffProfileSections.PageName, name, title, icon, position)` | Register a new profile section (title as a `LocalizationSource`). Built in: `Overview` (0), `Skills` (30), `Work` (40), `Pay` (60), `History` (1000). |
 | `IStaffLifecycleObserver` (`AddStaffLifecycleObserver<T>()`) | React after a save (`StaffChangedContext`: `IsNew`, `Activated`, `Terminated`, `ManagerChanged`, `UserChanged`, `TeamsChanged`, `PreviousStatus`) or a delete. |
-| `IStaffHomeLinkProvider` (`AddStaffHomeLinkProvider<T>()`) | Add a `StaffHomeLink(Title, Url, Description, Icon, Position)` to **My Profile**. Register it in the startup of the feature that owns the page. |
+| `IStaffHomeLinkProvider` (`AddStaffHomeLinkProvider<T>()`) | Add a `StaffHomeLink(Title, Url, Description, Icon, Position)` to **My profile**. Register it in the startup of the feature that owns the page. |
 | `AddStaffScopePermissions(manageEveryone, manageOwn)` | Let holders of your module's permissions manage staff (Workforce passes `ManageAllWorkforce` and `ManageWorkers`). |
 | `ICatalogEntryHandler<StaffMember>` | Hook the manager's lifecycle, such as writing your settings before a save. |
 | `StaffPicker` view component | Pick working staff: `name`, `selectedValues`, `capability` (comma-separated), `valueType` (`staffId` or `userId`), `multiple`, `excludeId`, `buttonText`, `smallButton`, `required`. |
 | `StaffConstants.UserAudience` (`Staff`) | Ask the `UserPicker` and `UserSearchQuery.Audience` for working staff only, once **Offer only staff where people are assigned work** is on. |
+| `services.Configure<StaffEditorOptions>(...)` | Show optional editor fields your module reads: `ShowPlaceOfWork` (Dispatch sets it), `ShowSchedulingFields` and `ShowRatesByKindOfWork` (Workforce sets both). They stay hidden otherwise, unless the person already has a value. |
+| `StaffTeamMemberships` | `AddsTeamOutsideScope(scope, staff, memberships)` checks a manager adds people only to teams they manage; `Apply` sets them and the main team. |
 | `StaffPayPrivacy.DecideAsync(httpContext)` | Ask for the viewer's password before showing a pay card (`Show`, `Prompt` with the `StaffPayConfirmation` shape, `Hide`). |
 
 ```csharp
@@ -252,7 +265,7 @@ The `Staff` step (`StaffConstants.RecipeStepName`) first saves `Capabilities` (c
           "managerEmployeeNumber": "1001",
           "homeBase": { "address": "12 Elm Street, Springfield" },
           "teams": [ { "teamName": "Front Desk", "effectiveFrom": "2026-01-01" } ],
-          "pay": { "payBasis": "Hourly", "currency": "USD", "rates": [ { "effectiveFrom": "2026-01-01", "hourlyRate": 21.5 } ] }
+          "pay": { "payBasis": "Hourly", "rates": [ { "effectiveFrom": "2026-01-01", "hourlyRate": 21.5 } ] }
         }
       ]
     }
@@ -261,14 +274,35 @@ The `Staff` step (`StaffConstants.RecipeStepName`) first saves `Capabilities` (c
 ```
 
 - The **Staff** deployment step (category **Organization**) exports the capability definitions and every staff member with teams by name and the user by user name. It never exports pay, badges or `Properties`, and leaves out `dateOfBirth` unless **Include sensitive data** (`IncludeSensitiveData`) is ticked.
-- `StaffSettings` (`LimitPickersToStaff`) travels in Orchard Core's `Settings` step.
+- `payBasis` is `Hourly` or `Salary`; the older `PerUnit` is still read and paid as hourly. Payroll pays in the employer's currency, so nothing reads a `currency` given here.
+- `StaffSettings` (`LimitPickersToStaff`, `ShowPlaceOfWork`) travels in Orchard Core's `Settings` step.
 - Workforce's `Workforce` step still accepts a `Workers` section, saved as staff members (`orchardcore-workforce`).
 
 ## Reports, Workflows and AI
 
 - **Report data source** `Staff` (Data Pipelines): **Staff members** (one row per person) and **Staff history** (one row per change; pay entries only for readers who manage pay), for headcount, hires, departures and turnover.
 - **Workflow events** (category **Staff**): `StaffMemberHired`, `StaffMemberLeft`, `StaffManagerChanged`. Input: `StaffMemberId`, `UserId`, `DisplayName`, `JobTitle`, `ManagerId`, `PreviousManagerId`, `TeamId`, `Status`.
-- **AI tools**: `staffFind` (by name, job title, team or capability) and `staffReportingLine`, for people who may view staff (`orchardcore-ai-tools`).
+- **User audience rules** (with User Audiences): **Hired at least some days ago** and **Employment type**, for active staff with a user account.
+
+## AI tools
+
+With `CrestApps.OrchardCore.AI.Agent` on, these tools can be ticked on an AI profile. The rule in the last column is checked before every call, and ticking a tool gives nobody its permission. Destructive, External and Security tools, and those marked "asks", wait for the person to allow the call. See `orchardcore-ai-tools`.
+
+The **Staff agent** (`staff-agent`) carries them with `listTeamMembers` (`orchardcore-teams`) and the generic record tools.
+
+| Tool | What it does | Kind | Who may call it |
+| --- | --- | --- | --- |
+| `deleteStaffCapability` | Deletes a custom capability, or resets a built-in one to its defaults. | Destructive | `ManageStaff` |
+| `deleteStaffMember` | Deletes a staff record. | Destructive | `ManageStaff` |
+| `getStaffMember` | Returns one staff member's record, by id, employee number or name. | Read | who may open that profile, plus `ViewSensitiveStaffData` and `ManageStaffPay` when the record has a date of birth or pay |
+| `listStaffCapabilities` | Lists the kinds of work staff can be given, built-in and custom, with whether each is enabled. | Read | `ViewStaff` |
+| `saveStaffCapability` | Creates a custom capability or changes the display name, description, position and enabled flag of any capability. | Write | `ManageStaff` |
+| `saveStaffMember` | Creates a staff member or updates one. | Write | `ManageStaff`, or `ManageOwnStaff` for the people the caller manages |
+| `staffFind` | Finds staff by name, job title, team or capability. | Read | `ViewStaff` |
+| `staffReportingLine` | Who a person reports to and who reports to them. | Read | `ViewStaff` |
+| `terminateStaffMember` | Ends a staff member's employment. | Destructive | `ManageStaff`, or `ManageOwnStaff` for the people the caller manages |
+
+`terminateStaffMember` needs a staff member id, or an exact email or employee number; a name alone only lists who matches. The home base and the badge are never returned.
 
 ## Upgrading from Workforce Workers
 

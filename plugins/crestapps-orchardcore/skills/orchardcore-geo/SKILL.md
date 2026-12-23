@@ -15,12 +15,13 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension c
 
 ### Guidelines
 
+- The credentials of `GoogleMapsSettings` and `AzureMapsSettings` can reference an Orchard Core secret by name; see `orchardcore-credentials-and-secrets` for the property names, precedence and recipes.
 - Install `CrestApps.OrchardCore.Geo` and any provider package (`CrestApps.OrchardCore.Geo.AzureMaps`, `CrestApps.OrchardCore.Geo.GoogleMaps`, `CrestApps.OrchardCore.Geo.Osrm`) in the web/startup project. The `CrestApps.OrchardCore.Cms.Core.Targets` bundle includes all four.
 - Contracts are in `CrestApps.OrchardCore.Geo.Abstractions` (`GeoPoint`, providers, `IGeoService`, `ITerritoryResolver`, `IGeocodeQueue`, `IGeocodeTarget`, `ITerritoryMemberSource`); services in `CrestApps.OrchardCore.Geo.Core` (`DefaultGeoService`, `HaversineTravelTimeProvider`, `GeoMath`, `GeoShape`, `TerritoryMatcher`, `PolylineEncoding`).
 - Call `IGeoService`, never a provider directly: it picks the providers named in the settings, caches travel times, and falls back to the built-in estimate.
 - Geocode records in the background with `IGeocodeQueue.EnqueueAsync` and write results back in an `IGeocodeTarget`; don't geocode inline on save.
 - The default tile server is OpenStreetMap's, for trying things out only. A live site must use its own or a commercial tile service.
-- Provider keys are encrypted with data protection, never shown again, and never exported.
+- Provider keys are encrypted with data protection, never shown again, and never exported. With `OrchardCore.Secrets` on, a key can use a text secret instead: the settings then keep only its name (`KeySecretName`), which deployment plans do export.
 - Addresses are covered by `orchardcore-addresses`; Dispatch uses travel times and territories (see `orchardcore-dispatch`).
 - All recipe JSON must be wrapped in `{ "steps": [...] }`.
 - All C# classes must use the `sealed` modifier, except View Models.
@@ -88,19 +89,19 @@ public sealed class DepotDistanceService
 
 ## Provider Modules
 
-Each provider adds its section to **Settings > Maps and Geocoding** and is then chosen there by name. A provider throws `GeoProviderException` when it has no key or address, its key is refused, or it finds no route; `IGeoService` then falls back, and the geocoding queue retries. Each HTTP client uses the standard resilience handler.
+Each provider adds its section to **Settings > Maps and geocoding** and is then chosen there by name. A provider throws `GeoProviderException` when it has no key or address, its key is refused, or it finds no route; `IGeoService` then falls back, and the geocoding queue retries. Each HTTP client uses the standard resilience handler.
 
 | Provider name | Settings | Geocoding | Travel times | Routes |
 |---|---|---|---|---|
-| `AzureMaps` (Azure Maps) | `AzureMapsSettings.Key` (sent as `subscription-key`) | Search and reverse geocoding | Route matrix with traffic | Route directions with instructions |
-| `GoogleMaps` (Google Maps) | `GoogleMapsSettings.Key` | Geocoding API | Distance Matrix with traffic; `MaxCacheDuration` is zero, so **never cached** (Google's terms) | Directions API, polyline decoded by `PolylineEncoding` |
+| `AzureMaps` (Azure Maps) | `AzureMapsSettings.Key` or `KeySecretName` (sent as `subscription-key`) | Search and reverse geocoding | Route matrix with traffic | Route directions with instructions |
+| `GoogleMaps` (Google Maps) | `GoogleMapsSettings.Key` or `KeySecretName` | Geocoding API | Distance Matrix with traffic; `MaxCacheDuration` is zero, so **never cached** (Google's terms) | Directions API, polyline decoded by `PolylineEncoding` |
 | `Osrm` (OSRM) | `OsrmSettings.BaseUrl`, `Profile` (`driving`); no key | none | Table service | Route service with step sentences |
 
 Choosing a geocoding provider wakes requests that waited for one (`IGeocodeQueue.WakeAsync`).
 
 ## Settings
 
-**Settings > Maps and Geocoding** (site settings group `geo`, `GeoSettings`, permission `ManageGeoSettings`): `GeocodingProvider`, `TravelTimeProvider`, `RouteProvider`, `AverageSpeedKmh` (40), `RoadFactor` (1.3), `MatrixCacheMinutes` (60), `TileUrl`, `TileAttribution`, `DefaultLatitude`, `DefaultLongitude`, `DefaultZoom`. The page also shows how many addresses are waiting, geocoded and not found, and the latest problem.
+**Settings > Maps and geocoding** (site settings group `geo`, `GeoSettings`, permission `ManageGeoSettings`): `GeocodingProvider`, `TravelTimeProvider`, `RouteProvider`, `AverageSpeedKmh` (40), `RoadFactor` (1.3), `MatrixCacheMinutes` (60), `TileUrl`, `TileAttribution`, `DefaultLatitude`, `DefaultLongitude`, `DefaultZoom`. The page also shows how many addresses are waiting, geocoded and not found, and the latest problem.
 
 ```json
 {
@@ -147,7 +148,7 @@ Built-in targets: Work Orders service addresses (`WorkOrderServiceAddress`), Wor
 
 ## Map Component
 
-CrestApps Resources defines the scripts and styles `leaflet` (1.9.4), `leaflet-markercluster` (with style `leaflet-markercluster-default`), `leaflet-geoman` (2.20.4), and the `crestapps-map` script. The Geo module's `_GeoMap` partial (model `GeoSettings`, `ViewData` `MapId`, `MapHeight`, `MapLabel`) renders a map element with the site's tiles and the scripts.
+CrestApps Resources defines the scripts and styles `leaflet` (1.9.4), `leaflet-markercluster` (2.0.0, with style `leaflet-markercluster-default`), `leaflet-geoman` (2.20.4), and the `crestapps-map` script. The Geo module's `_GeoMap` partial (model `GeoSettings`, `ViewData` `MapId`, `MapHeight`, `MapLabel`) renders a map element with the site's tiles and the scripts.
 
 ```javascript
 const map = window.crestappsMap.create('my-map');           // reads data-tile-url, data-attribution, data-latitude, data-longitude, data-zoom
@@ -161,8 +162,8 @@ window.crestappsMap.editShapes(map, textarea);               // Geoman drawing k
 
 | Menu | Route | Permission |
 |---|---|---|
-| **Field Service > Territories** | `geo/territories`, `geo/territories/edit/{id?}` | `ManageGeoTerritories` |
-| **Settings > Maps and Geocoding** | site settings group `geo` | `ManageGeoSettings` |
+| **Field service > Territories** | `geo/territories`, `geo/territories/edit/{id?}` | `ManageGeoTerritories` |
+| **Settings > Maps and geocoding** | site settings group `geo` | `ManageGeoSettings` |
 
 | Permission | Display name | Default role |
 |---|---|---|
@@ -196,6 +197,21 @@ The `Geo` step (needs `OrchardCore.Recipes.Core`) creates or updates `Territorie
 
 - `Shape` is a string holding GeoJSON (longitude before latitude).
 - Deployment steps: **Service territories** (category **Geo**, `GeoDeploymentStep`, exported parents first) and **Maps and geocoding settings** (exports `GeoSettings` through the `Settings` step; provider keys stay on each site).
+
+## AI tools
+
+With `CrestApps.OrchardCore.AI.Agent` on, these tools can be ticked on an AI profile. The rule in the last column is checked before every call, and ticking a tool gives nobody its permission. Destructive, External and Security tools, and those marked "asks", wait for the person to allow the call. See `orchardcore-ai-tools`.
+
+The **Field service setup agent** (`orchardcore-work-orders`) carries them, except `findServiceTerritory`.
+
+| Tool | What it does | Kind | Who may call it |
+| --- | --- | --- | --- |
+| `deleteServiceTerritory` | Deletes a service territory. | Destructive | `ManageGeoTerritories` |
+| `findServiceTerritory` | Finds which service territory covers a street address, a latitude and longitude or a postal code. | External | `ManageGeoTerritories`, plus `ManageGeoSettings` for a street address |
+| `listServiceTerritories` | Lists the service territories with parent, postal codes, time zone, travel speed, members and whether a shape is drawn; pass an id to also get its GeoJSON shape and the member kinds that can be assigned. | Read | `ManageGeoTerritories` |
+| `saveServiceTerritory` | Creates or updates a service territory: name, parent, GeoJSON shape or postal codes, time zone, travel speed and members by kind. | Write | `ManageGeoTerritories` |
+
+A street address is geocoded with the chosen provider, which is billed and leaves the site; a point or a postal code is not.
 
 ## Gotchas
 

@@ -29,7 +29,7 @@ reach the AI.
 - It does not enable any business hours feature. Enable the Business Hours
   feature (`CrestApps.OrchardCore.BusinessHours`, which Contact Center Business
   Hours also pulls in) to define the schedules, under **Content > Business
-  Hours**, that keep background follow-ups within hours (see
+  hours**, that keep background follow-ups within hours (see
   `orchardcore-business-hours`).
 - An AI provider connection and a chat deployment must exist (see
   `orchardcore-ai` and `orchardcore-ai-connections`).

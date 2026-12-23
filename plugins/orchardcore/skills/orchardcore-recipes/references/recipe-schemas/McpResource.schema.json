@@ -148,6 +148,10 @@
                     "type": "integer",
                     "description": "Optional SFTP server port. The usual default is 22."
                   },
+                  "HostKeyFingerprint": {
+                    "type": "string",
+                    "description": "Fingerprint of the server\u0027s host key, such as \u0027SHA256:...\u0027 as \u0027ssh-keygen -lf\u0027 prints it, or several separated by commas. The connection is refused without one, and when the server shows another key."
+                  },
                   "Username": {
                     "type": "string",
                     "description": "Username used to authenticate to the SFTP server."
@@ -200,6 +204,33 @@
                   }
                 },
                 "additionalProperties": true
+              },
+              "SecretReferences": {
+                "type": "object",
+                "properties": {
+                  "Names": {
+                    "type": "object",
+                    "properties": {
+                      "Password": {
+                        "type": "string",
+                        "description": "The name of the secret (OrchardCore.Secrets feature) that holds Password. It wins over the value in the metadata. Create the secret with the \u0027Secrets\u0027 recipe step."
+                      },
+                      "Passphrase": {
+                        "type": "string",
+                        "description": "The name of the secret (OrchardCore.Secrets feature) that holds Passphrase. It wins over the value in the metadata. Create the secret with the \u0027Secrets\u0027 recipe step."
+                      },
+                      "ProxyPassword": {
+                        "type": "string",
+                        "description": "The name of the secret (OrchardCore.Secrets feature) that holds ProxyPassword. It wins over the value in the metadata. Create the secret with the \u0027Secrets\u0027 recipe step."
+                      }
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "additionalProperties": true,
+                "description": "The secrets the record uses instead of credentials of its own, by the name of the credential. The names are exported; the values never are."
               }
             },
             "additionalProperties": true
@@ -212,7 +243,6 @@
         ],
         "additionalProperties": true
       },
-      "minItems": 1,
       "description": "The MCP resources to create or update."
     }
   },

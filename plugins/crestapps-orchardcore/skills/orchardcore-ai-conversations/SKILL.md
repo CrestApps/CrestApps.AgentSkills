@@ -18,13 +18,13 @@ monitoring; guardrails, speaking styles and privacy on each profile; and a REST 
 
 | Feature ID | Adds |
 | --- | --- |
-| `CrestApps.OrchardCore.AI` + `OrchardCore.Workflows` | The **AI Conversations** workflow activities, profile versions, evaluations, simulations, contact memory, speaking styles, guardrails, privacy |
+| `CrestApps.OrchardCore.AI` + `OrchardCore.Workflows` | The **AI conversations** workflow activities, profile versions, evaluations, simulations, contact memory, speaking styles, guardrails, privacy |
 | ... + `CrestApps.OrchardCore.AI.Chat.Core` (AI Chat Services, brought by AI Chat or AI Chat Interactions) | The activities that read chat sessions: **Set Conversation Variables**, the conversation flow event and stage, **Evaluate**, **Simulate**, **Rerun AI Conversation Analysis**, **Update Contact Memory** (not registered without it) |
 | `CrestApps.OrchardCore.AI.ToolInstances` + `OrchardCore.Workflows` | The `Workflow` tool instance source |
 | `CrestApps.OrchardCore.AI.Chat` | The profile editor cards **Guardrails**, **Privacy** and **Contact memory** |
-| `CrestApps.OrchardCore.AI.Quality` (AI Quality) | **Artificial Intelligence > Tests**, **QA** (cohorts, dashboard), **Alert rules**; `ManageAIQuality` |
+| `CrestApps.OrchardCore.AI.Quality` (AI Quality) | **Artificial intelligence > Tests**, **QA** (cohorts, dashboard), **Alert rules**; `ManageAIQuality` |
 | `CrestApps.OrchardCore.AI.Webhooks` (AI Webhooks) | AI events offered to `CrestApps.OrchardCore.Webhooks`; subscriptions need **Manage webhooks** (`ManageCommerceWebhooks`) |
-| `CrestApps.OrchardCore.AI.Chat.Api` (AI Chat WebAPI) | The AI API under `/api/ai/v1` (including the AG-UI endpoint `POST /api/ai/v1/agui` for AG-UI clients, API key area `ai.chat`) and **Artificial Intelligence > API Keys** (`ManageAIApiKeys`) |
+| `CrestApps.OrchardCore.AI.Chat.Api` (AI Chat WebAPI) | The AI API under `/api/ai/v1` (including the AG-UI endpoint `POST /api/ai/v1/agui` for AG-UI clients, API key area `ai.chat`) and **Artificial intelligence > API keys** (`ManageAIApiKeys`) |
 | `CrestApps.OrchardCore.AI.Chat.Analytics` | Conversation metrics for alerts and the `ConversationEvaluations` report data set |
 
 Install the CrestApps packages in the web/startup project.
@@ -136,7 +136,7 @@ named such as *Support (version 3)*, reported as that version of the original.
   **Run 5 times** queues runs; **Create test** on a chat session replays that customer.
 - **QA**: cohorts score a sample of real conversations of chosen profiles every ten minutes (label
   `QA: <cohort name>`), optionally checking answers against the knowledge base for hallucinations. The **AI
-  QA Dashboard** report (needs Reports) shows scores, issues, sentiment and the lowest-scored sessions.
+  QA dashboard** report (needs Reports) shows scores, issues, sentiment and the lowest-scored sessions.
 - **Alert rules**: watch a metric with a threshold, window, minimum samples and check interval; notify by
   email, the `alert.triggered` / `alert.resolved` webhooks and the **AI Alert Triggered** / **AI Alert Resolved**
   events.
@@ -153,7 +153,7 @@ named such as *Support (version 3)*, reported as that version of the original.
 profile, `AIProfileContactMemorySettings.UseMemory` appends the note to the system message when the
 conversation has a contact, and `SaveMemory` rewrites it with the utility deployment when the session closes
 (`AIContactMemoryService.RememberSessionAsync`). The rewrite instructions are on the **Contact memory** card
-of **Settings > Artificial Intelligence** (`AIContactMemorySettings.Instructions`). The **Update Contact
+of **Settings > Artificial intelligence** (`AIContactMemorySettings.Instructions`). The **Update Contact
 Memory** task and `PUT /api/ai/v1/contacts/{contactId}/memory` set it explicitly; contacts with
 `OmnichannelContactPart` show it in their editor.
 
@@ -164,8 +164,8 @@ The runtime is CrestApps.Core's (`AddCoreAISpeakingStyles`, `AddCoreAIGuardrails
 
 | Profile card | Settings | Notes |
 | --- | --- | --- |
-| **Speaking style** | `AIProfileSpeakingStyleSettings.Styles` | Styles are System Prompt templates in the category `AISpeakingStyles.Category`, listed under **Artificial Intelligence > Speaking Styles**. Eight defaults (AI disclosure, scope limits, high empathy, echo verification, NATO spelling, speech normalization, fuzzy name matching, filler words) are seeded once per tenant |
-| **Guardrails** | `AIProfileGuardrailSettings`: `CheckCustomer`, `CheckReplies`, `Topics`, `OtherTopics`, `PlaceholderReply` | Topics are templates under **Guardrail Topics**. Checked on web chat, SMS and turn-based calls for both sides; realtime calls check only the caller. A refusal raises **AI Guardrail Triggered** |
+| **Speaking style** | `AIProfileSpeakingStyleSettings.Styles` | Styles are System Prompt templates in the category `AISpeakingStyles.Category`, listed under **Artificial intelligence > Speaking styles**. Eight defaults (AI disclosure, scope limits, high empathy, echo verification, NATO spelling, speech normalization, fuzzy name matching, filler words) are seeded once per tenant |
+| **Guardrails** | `AIProfileGuardrailSettings`: `CheckCustomer`, `CheckReplies`, `Topics`, `OtherTopics`, `PlaceholderReply` | Topics are templates under **Guardrail topics**. Checked on web chat, SMS and turn-based calls for both sides; realtime calls check only the caller. A refusal raises **AI Guardrail Triggered** |
 | **Privacy** | `AIProfileDataPrivacySettings`: `StorageMode` (`Everything`, `RedactPersonalData`, `MetadataOnly`), `RetentionDays`, `NamesToKeep` | `AIConversationPrivacyBackgroundTask` applies the mode to ended conversations and deletes them past retention every 10 minutes. Add `IAIConversationPrivacyHandler`s for data you own |
 
 ```json

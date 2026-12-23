@@ -63,7 +63,7 @@ Also: parent and child cookies get `__Host-`, `Path=/`, no domain and `Secure`; 
 
 ## Audit Trail Events
 
-The Parent feature records life-cycle, access and session events in the parent's audit trail (category `TenantHierarchy`, correlated by the child's registry entry id). Each stores a `HierarchyAuditEvent` with the child, the user, the session reference, authentication methods, client address and details. **Activity** opens `/Admin/AuditTrail?q=category:TenantHierarchy`; a child's **Manage > Activity** opens `/Admin/AuditTrail/{entryId}`. Events are trimmed and can be turned off under **Settings > Audit Trail** (see `orchardcore-audit-trail`).
+The Parent feature records life-cycle, access and session events in the parent's audit trail (category `TenantHierarchy`, correlated by the child's registry entry id). Each stores a `HierarchyAuditEvent` with the child, the user, the session reference, authentication methods, client address and details. **Activity** opens `/Admin/AuditTrail?q=category:TenantHierarchy`; a child's **Manage > Activity** opens `/Admin/AuditTrail/{entryId}`. Events are trimmed and can be turned off under **Settings > Audit trail** (see `orchardcore-audit-trail`).
 
 ## Database Strategies
 

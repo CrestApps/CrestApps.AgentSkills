@@ -15,16 +15,16 @@ You are an Orchard Core expert. Generate URL rewrite rules, redirect configurati
 
 ### Guidelines
 
-- Enable `OrchardCore.UrlRewriting` for URL rewrite and redirect support. Manage rules under **Tools > URL Rewriting**; this requires the `ManageUrlRewritingRules` permission (`OrchardCore.UrlRewriting.UrlRewritingPermissions.ManageUrlRewritingRules`).
+- Enable `OrchardCore.UrlRewriting` for URL rewrite and redirect support. Manage rules under **Tools > URL rewriting**; this requires the `ManageUrlRewritingRules` permission (`OrchardCore.UrlRewriting.UrlRewritingPermissions.ManageUrlRewritingRules`).
 - Rules are processed sequentially by `Order` (then creation date). Each rule is translated to an ASP.NET Core Apache mod_rewrite rule (`RewriteRule pattern substitution [NC,QSA|QSD,R=301]`).
 - Requests under the admin prefix (`/Admin` by default) are always excluded, so a bad rule cannot lock you out of the admin.
-- Use **Redirect Rules** (301/302/307/308) to send users to a new URL (browser address bar changes).
-- Use **Rewrite Rules** to serve content from a different URL without changing the browser address bar.
+- Use **Redirect rules** (301/302/307/308) to send users to a new URL (browser address bar changes).
+- Use **Rewrite rules** to serve content from a different URL without changing the browser address bar.
 - Patterns use regular expressions; use `^` and `$` for exact matches.
 - Use `$1`, `$2`, etc. in substitution patterns to reference regex capture groups.
 - Set `IsCaseInsensitive` to `true` for case-insensitive pattern matching.
 - Configure `QueryStringPolicy` to `Append` (keep query strings) or `Drop` (discard them).
-- Custom rule sources implement `IUrlRewriteRuleSource` and are registered with `services.AddRewriteRuleSource<T>()`.
+- Custom rule sources implement `IUrlRewriteRuleSource`, with static `DisplayName` and `Description` members, and are registered as singletons with `services.AddRewriteRuleSource<T>(sourceName)`.
 - Use the admin UI drag-and-drop to reorder rules. The rules list is rendered with the shared `AdminList` shape and stays drag-sortable in both the `List` and `Grid` layouts: the view sets `rows-*` attributes on the `<admin-list>` tag (`RowsAttributes`: `rows-id` is the sortable container id `UrlRewritingAdminList.SortableContainerId`, `rows-data-sort-url` the sort endpoint) so each row, a subgrid in the `Grid` layout, has its own box to drag. A sort is saved immediately through the module's sort endpoint.
 - Validation (editor and `UrlRewriting` recipe step) requires a non-empty `Pattern` and `SubstitutionPattern` that the ASP.NET Core mod_rewrite parser accepts: `Pattern` is checked as `RewriteRule {Pattern} -` and `SubstitutionPattern` as `RewriteRule ^ {SubstitutionPattern}`. A substitution is not a regular expression: `/products/$1` and `https://%{HTTP_HOST}/new-page` are valid, but a trailing `$` or `%` (`/new-page$`, `/new-page%`) is rejected, as is a pattern with a space (`^/old page$`) or an unbalanced group.
 - A stored rule that still can't be parsed (for example saved before this validation) is skipped and logged as an error (`Unable to configure the URL rewriting rule '{RuleName}'`); it no longer prevents the other rules, or the tenant, from working.
@@ -50,8 +50,8 @@ You are an Orchard Core expert. Generate URL rewrite rules, redirect configurati
 
 | Rule Type | Description | Use Case |
 |-----------|-------------|----------|
-| **Redirect Rule** | Sends an HTTP redirect response (301/302/307/308) to the client. The browser URL changes. | URL migrations, domain changes, SEO canonical URLs. |
-| **Rewrite Rule** | Modifies the request URL server-side. The browser URL stays the same. | URL aliasing, serving content from different paths. |
+| **Redirect rule** | Sends an HTTP redirect response (301/302/307/308) to the client. The browser URL changes. | URL migrations, domain changes, SEO canonical URLs. |
+| **Rewrite rule** | Modifies the request URL server-side. The browser URL stays the same. | URL aliasing, serving content from different paths. |
 
 ### Redirect Rule Properties
 
@@ -135,7 +135,8 @@ The `UrlRewriting` step (requires `OrchardCore.Recipes.Core`) updates a rule whe
 
 ```csharp
 using Microsoft.AspNetCore.Rewrite;
-using Microsoft.Extensions.Localization;
+using OrchardCore.Entities;
+using OrchardCore.Localization;
 using OrchardCore.UrlRewriting;
 using OrchardCore.UrlRewriting.Models;
 
@@ -145,17 +146,11 @@ public sealed class CustomRuleSource : IUrlRewriteRuleSource
 {
     public const string SourceName = "CustomRule";
 
-    public CustomRuleSource(IStringLocalizer<CustomRuleSource> stringLocalizer)
-    {
-        DisplayName = stringLocalizer["Custom rule"];
-        Description = stringLocalizer["Redirects requests to the www host."];
-    }
+    public static LocalizationSource DisplayName { get; } = LocalizationSource.Create<CustomRuleSource>("Custom rule");
+
+    public static LocalizationSource Description { get; } = LocalizationSource.Create<CustomRuleSource>("Redirects requests to the www host.");
 
     public string TechnicalName => SourceName;
-
-    public LocalizedString DisplayName { get; }
-
-    public LocalizedString Description { get; }
 
     public void Configure(RewriteOptions options, RewriteRule rule)
     {
@@ -174,6 +169,8 @@ public sealed class CustomRuleMetadata
     public string Host { get; set; }
 }
 ```
+
+The labels are translated at display time, so the source takes no localizer for them. Because the interface has static abstract members, C# rejects it as a type argument: resolve a source with `serviceProvider.GetKeyedRewriteRuleSource(name)` (package `OrchardCore.UrlRewriting.Core`), not `GetKeyedService<IUrlRewriteRuleSource>(name)`, and list the registered sources from `IOptions<UrlRewriteRuleSourceOptions>`.
 
 ### Populating a Custom Rule from Recipes
 
@@ -221,24 +218,14 @@ Override `ValidatingAsync` to reject invalid data with `context.Result.Fail(new 
 ### Custom Rule Display Driver
 
 ```csharp
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
-using OrchardCore.UrlRewriting;
 using OrchardCore.UrlRewriting.Models;
 
 namespace MyModule.UrlRewriting;
 
 public sealed class CustomRuleDisplayDriver : DisplayDriver<RewriteRule>
 {
-    internal readonly IStringLocalizer S;
-
-    public CustomRuleDisplayDriver(IStringLocalizer<CustomRuleDisplayDriver> stringLocalizer)
-    {
-        S = stringLocalizer;
-    }
-
     public override IDisplayResult Edit(RewriteRule model, BuildEditorContext context)
     {
         if (model.Source != CustomRuleSource.SourceName)
@@ -249,7 +236,7 @@ public sealed class CustomRuleDisplayDriver : DisplayDriver<RewriteRule>
         return Initialize<CustomRuleViewModel>("CustomRule_Fields_Edit", viewModel =>
         {
             // Populate view model from model properties.
-        }).Location(l => l.Zone("Content", "5").Card(S["Custom rule"], "20"));
+        }).Location(l => l.Zone("Content", "5").Card(CustomRuleSource.DisplayName, "20"));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(RewriteRule model, UpdateEditorContext context)
@@ -314,6 +301,7 @@ public sealed class Startup : StartupBase
 
 ### Upgrading from 3.x
 
+- `IUrlRewriteRuleSource.DisplayName` and `Description` are static `LocalizationSource` members instead of `LocalizedString` instance properties set in the constructor. The sources are no longer registered as `IEnumerable<IUrlRewriteRuleSource>`; read `UrlRewriteRuleSourceOptions`.
 - The rules list is now an `AdminList` (List or Grid layout, page size selection, breadcrumbs). A theme or module that overrides `Views/Admin/Index.cshtml` of `OrchardCore.UrlRewriting` must render the `List` context with the `<admin-list>` tag and keep the `rows-id`/`rows-data-sort-url` attributes (`RowsAttributes`), or drag sorting stops working in the `Grid` layout.
 
 ### Videos

@@ -68,7 +68,7 @@
           "name"
         ]
       },
-      "description": "The pay period calendars to create or update."
+      "description": "The pay period calendars to create or update. An entry also takes the other members of an entry of the PaySchedules step."
     },
     "PayCodes": {
       "type": "array",

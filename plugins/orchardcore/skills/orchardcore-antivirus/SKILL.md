@@ -29,7 +29,7 @@ Configure the connection before enabling the feature; until `clamd` is reachable
 {
   "steps": [
     {
-      "name": "feature",
+      "name": "Feature",
       "enable": [
         "OrchardCore.Antivirus.ClamAV"
       ]

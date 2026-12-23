@@ -18,9 +18,9 @@ You are an Orchard Core expert. Generate configuration, recipes, and extension c
 - The Claude feature depends on `CrestApps.OrchardCore.AI`; enable the feature rather than treating it as an OpenAI-compatible connection.
 - `ClaudeOptionsConfiguration` binds shell configuration from `CrestApps:AI:Claude`, then overlays tenant `ClaudeSettings`.
 - Tenant `BaseUrl` and `DefaultModel` override corresponding shell values only when populated.
-- Use the **Authentication** card of **Settings > Artificial Intelligence** to set tenant authentication, API key, base URL, and default model.
-- API-key authentication stores `ProtectedApiKey` encrypted with ASP.NET Core Data Protection. Never put a production Anthropic key in a recipe, source file, or committed configuration.
-- Claude is considered configured only when its authentication type is `ApiKey` and an encrypted API key exists.
+- Use the **Authentication** card of **Settings > Artificial intelligence** to set tenant authentication, API key, base URL, and default model.
+- API-key authentication stores `ProtectedApiKey` encrypted with ASP.NET Core Data Protection. With `OrchardCore.Secrets` on, the key can come from an Orchard Core secret, named in `ClaudeSecretSettings.ApiKeySecretName` (see `orchardcore-credentials-and-secrets`). Never put a production Anthropic key in a recipe, source file, or committed configuration.
+- Claude is considered configured only when its authentication type is `ApiKey` and an API key exists, stored encrypted or in the secret it names.
 - `ClaudeSettingsDisplayDriver` exposes the tenant settings editor and `ClaudeModelSelectListFactory` obtains models from the configured Claude endpoint.
 - Model selectors remain unavailable until the tenant has valid API-key configuration.
 - Select a Claude model and reasoning effort per AI Profile, profile-source template, or Chat Interaction as needed.
@@ -88,7 +88,7 @@ CrestApps.Core reads `ClaudeOptions` through `IOptionsSnapshot<ClaudeOptions>`, 
 ### Configure Tenant Settings
 
 1. Enable **AI Claude Orchestrator**.
-2. Go to **Settings > Artificial Intelligence** and open the **Authentication** card (Claude section).
+2. Go to **Settings > Artificial intelligence** and open the **Authentication** card (Claude section).
 3. Set **Authentication type** to **API key**.
 4. Enter the Anthropic API key, base URL, and default model.
 5. Save the settings. The editor protects the API key before it is persisted.
@@ -174,7 +174,7 @@ The module registers `ClaudePermissionProvider` and the `ManageClaudeSettings` p
 
 Assign the permission through a role only to trusted operators:
 
-1. Go to **Access Control > Roles**.
+1. Go to **Access control > Roles**.
 2. Edit the operations role.
 3. Grant **Manage Claude settings** (`ManageClaudeSettings`).
 4. Do not grant the permission to ordinary profile authors unless they must manage tenant credentials.
@@ -190,7 +190,7 @@ Assign the permission through a role only to trusted operators:
 | `AIProfileClaudeDisplayDriver` | Adds Claude settings to an AI Profile editor |
 | `AIProfileTemplateClaudeDisplayDriver` | Adds Claude settings to a profile-template editor |
 | `ChatInteractionClaudeDisplayDriver` | Adds Claude settings to a Chat Interaction editor |
-| `ClaudePermissionProvider` | Provides `ManageClaudeSettings`, which `AddSiteSettingsPermission` also accepts for the **Settings > Artificial Intelligence** group |
+| `ClaudePermissionProvider` | Provides `ManageClaudeSettings`, which `AddSiteSettingsPermission` also accepts for the **Settings > Artificial intelligence** group |
 | `ClaudeChatInteractionSettingsHandler` | CrestApps.Core handler that saves the interaction's Claude fields |
 
 ### Security Checklist

@@ -28,10 +28,10 @@ You are an Orchard Core expert. Generate accurate compliance-focused configurati
 
 | Feature | Feature ID | Admin location |
 |---|---|---|
-| DNC Registry | `CrestApps.OrchardCore.DncRegistry` | **Settings > Content Import** (global enforcement) |
-| USA FTC Do Not Call Registry | `CrestApps.OrchardCore.DncRegistry.UsaFtc` | **Settings > DNC Registries > USA FTC Registry** |
-| Canada LNNTE-DNCL Registry | `CrestApps.OrchardCore.DncRegistry.CanadaDncl` | **Settings > DNC Registries > Canada LNNTE-DNCL Registry** |
-| Local Do Not Call Registry | `CrestApps.OrchardCore.DncRegistry.Local` | **Interaction Center > Local DNC Registry** |
+| DNC Registry | `CrestApps.OrchardCore.DncRegistry` | **Settings > Content import** (global enforcement) |
+| USA FTC Do Not Call Registry | `CrestApps.OrchardCore.DncRegistry.UsaFtc` | **Settings > DNC registries > USA FTC registry** |
+| Canada LNNTE-DNCL Registry | `CrestApps.OrchardCore.DncRegistry.CanadaDncl` | **Settings > DNC registries > Canada LNNTE-DNCL registry** |
+| Local Do Not Call Registry | `CrestApps.OrchardCore.DncRegistry.Local` | **Interaction center > Local DNC registry** |
 | DNC Registry - Azure Blob Storage | `CrestApps.OrchardCore.DncRegistry.Azure` (depends on Local) | Configuration only |
 
 All screens require the **Manage DNC registry settings** permission (`DncRegistryPermissions.ManageDncRegistrySettings`). Each settings group registers that permission with `services.AddSiteSettingsPermission(...)`, so a role holding only this permission can open the pages. Provider menu items appear only when the provider feature is enabled.
@@ -68,7 +68,7 @@ Global enforcement lives in `DncRegistrySettings` (`EnforceGlobally`, `EnforcedR
 {
   "steps": [
     {
-      "name": "settings",
+      "name": "Settings",
       "DncRegistrySettings": {
         "EnforceGlobally": true,
         "EnforcedRegistryKeys": [
@@ -85,7 +85,7 @@ Global enforcement lives in `DncRegistrySettings` (`EnforceGlobally`, `EnforcedR
 }
 ```
 
-Saved API keys are protected and never redisplayed; entering a new value replaces the key. `BaseUrl` is required when saving from the admin screen.
+Saved API keys are protected and never redisplayed; entering a new value replaces the key. With `OrchardCore.Secrets` on, a registry can use a secret instead (`ApiKeySecretName`, see `orchardcore-credentials-and-secrets`). `BaseUrl` is required when saving from the admin screen.
 
 ## Where Screening Happens
 
@@ -149,7 +149,7 @@ The phone numbers themselves are not exposed. Only entries of **Completed** list
 
 ### Admin list
 
-The **Local DNC Registry** page renders through Orchard Core's `AdminList` shape (list name `LocalDncLists`, row model `LocalDncList`, grid columns `Name`, `Status` and `Actions`). Customize rows with `LocalDncList_SummaryAdmin` placement for the List layout and `SummaryAdminGrid` placement for the Grid layout, or add columns with an `IAdminListColumnsProvider` for `LocalDncLists`. See `orchardcore-admin-lists`.
+The **Local DNC registry** page renders through Orchard Core's `AdminList` shape (list name `LocalDncLists`, row model `LocalDncList`, grid columns `Name`, `Status` and `Actions`). Customize rows with `LocalDncList_SummaryAdmin` placement for the List layout and `SummaryAdminGrid` placement for the Grid layout, or add columns with an `IAdminListColumnsProvider` for `LocalDncLists`. See `orchardcore-admin-lists`.
 
 ## Azure Blob Storage Backend
 
@@ -243,7 +243,7 @@ services.AddScoped<INationalDoNotCallRegistry, MyRegistry>();
 ```
 
 - Return only numbers from the input set; skip numbers the upstream API cannot express (for example non-NANP numbers on a North American registry) rather than sending an altered number.
-- Add a settings model, a display driver, and an admin menu entry under **Settings > DNC Registries** when the provider needs credentials.
+- Add a settings model, a display driver, and an admin menu entry under **Settings > DNC registries** when the provider needs credentials.
 
 ## Monitoring
 
@@ -265,6 +265,14 @@ Spans: `crestapps.dnc.screening`, `crestapps.dnc.import.run`, `crestapps.deferre
 - Custom registries must throw `DoNotCallScreeningException` on lookup failure instead of returning an empty set.
 - The Local DNC admin page uses Orchard Core's `AdminList`; overrides of the old list markup must move to `LocalDncList_SummaryAdmin` and `SummaryAdminGrid` placement.
 - The Azure section is shell configuration, so in the root `appsettings.json` it belongs under `OrchardCore` (`OrchardCore:CrestApps:DncRegistry:AzureBlobStorage`), not at the root.
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `listLocalDncLists`, `importLocalDncList`*, `setLocalDncListImportState`*, `deleteLocalDncList`*
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
 
 ## Troubleshooting
 

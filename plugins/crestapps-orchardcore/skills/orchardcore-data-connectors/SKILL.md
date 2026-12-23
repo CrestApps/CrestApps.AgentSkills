@@ -24,7 +24,7 @@ Data Connectors connect a tenant to other systems and expose their data sets to 
 
 | Feature | ID | Adds |
 | --- | --- | --- |
-| Data Connectors | `CrestApps.OrchardCore.DataConnectors` | Connections, data sets, the live (`ConnectedData`) and imported (`ImportedData`) data sources, the refresh background task, and **Tools > Data Connectors** (**Connections**, **Data Sets**). Depends on `OrchardCore.DataPipelines.Core`. |
+| Data Connectors | `CrestApps.OrchardCore.DataConnectors` | Connections, data sets, the live (`ConnectedData`) and imported (`ImportedData`) data sources, the refresh background task, and **Tools > Data connectors** (**Connections**, **Data Sets**). Depends on `OrchardCore.DataPipelines.Core`. |
 | HTTP API Data Connector | `CrestApps.OrchardCore.DataConnectors.Http` | Any HTTP or REST API answering JSON, CSV or JSON Lines. |
 | Elasticsearch Data Connector | `CrestApps.OrchardCore.DataConnectors.Elasticsearch` | Elasticsearch 7 to 9 and OpenSearch indices, aliases and patterns. |
 | Media Files Data Connector | `CrestApps.OrchardCore.DataConnectors.Files` | CSV, JSON, JSON Lines and Excel files in the media library. Depends on `OrchardCore.Media`. |
@@ -53,6 +53,16 @@ Connections, data sets and refresh runs are YesSql documents in the `DataConnect
 - Schema change policy **Accept** adds new fields and keeps removed fields with empty values; **Fail** fails the refresh and keeps the published rows.
 - Live reads push conditions to the source only for connectors declaring `ConditionPushdown` (SQL Server ranges, number `Equals`/`In`, `TOP`; Elasticsearch number and date ranges). Text conditions are never pushed down.
 
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `listDataConnections`, `saveDataConnection`*, `testDataConnection`, `deleteDataConnection`*, `listDataConnectionResources`, `listConnectedDataSets`, `getConnectedDataSet`, `saveConnectedDataSet`, `refreshConnectedDataSet`, `previewConnectedDataSet`, `deleteConnectedDataSet`*
+
+The ready-made `data-connectors-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
+
 ## Security
 
 | Permission | Allows |
@@ -63,7 +73,7 @@ Connections, data sets and refresh runs are YesSql documents in the `DataConnect
 | `ReadAllConnectedDataSets` | Read every data set. |
 | `ReadConnectedDataSet_{Name}` | Read one data set (`DataConnectorPermissions.CreateReadPermission(name)`). |
 
-- Secrets (`Password`, `ApiKey`, `BearerToken`, `ClientSecret`) are protected with the purpose `CrestApps.DataConnectors.Secrets`, write-only in editors, and never logged.
+- Secrets (`Password`, `ApiKey`, `BearerToken`, `ClientSecret`) are protected with the purpose `CrestApps.DataConnectors.Secrets`, write-only in editors, and never logged. With `OrchardCore.Secrets` on, each can use an Orchard Core secret, named in `DataConnection.SecretNames` (see `orchardcore-credentials-and-secrets`).
 - Connectors refuse loopback, private, link-local, shared, multicast and unspecified addresses unless `Network:AllowedHosts` or `Network:AllowPrivateNetworks` allows them; redirects stay on the same origin (max three); token endpoints and OIDC issuers must be HTTPS.
 
 ## Configuration
@@ -101,8 +111,8 @@ Section `OrchardCore:CrestApps:DataConnectors` (`DataConnectorsOptions`) and `..
 
 | Recipe step | Deployment step | Matches by |
 | --- | --- | --- |
-| `DataConnection` (array `Connections`) | **Data Connections** | `ItemId`, then `Name` |
-| `ConnectedDataSet` (array `DataSets`) | **Connected Data Sets** | `ItemId`, then `Name` |
+| `DataConnection` (array `Connections`) | **Data connections** | `ItemId`, then `Name` |
+| `ConnectedDataSet` (array `DataSets`) | **Connected data sets** | `ItemId`, then `Name` |
 
 Exports leave out secrets, rows and refresh history. Pass secrets in clear text under `Secrets`; an imported data set with no rows is queued and refreshed within a minute. With **CrestApps Recipes** (`CrestApps.OrchardCore.Recipes`) enabled, both steps have JSON schemas.
 

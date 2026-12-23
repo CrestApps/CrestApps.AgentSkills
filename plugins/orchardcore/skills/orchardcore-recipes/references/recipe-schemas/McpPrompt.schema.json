@@ -123,7 +123,6 @@
         ],
         "additionalProperties": true
       },
-      "minItems": 1,
       "description": "The MCP prompts to create or update."
     }
   },

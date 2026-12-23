@@ -183,11 +183,14 @@ The driver places each editor shape in a card (card titles are sentence case):
 ```csharp
 using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement.Handlers;
+using OrchardCore.Localization;
 using OrchardCore.Mvc.ModelBinding;
 using OrchardCore.DisplayManagement.Views;
 
 public sealed class AnnouncementEditDisplayDriver : DisplayDriver<AnnouncementEditViewModel>
 {
+    private static readonly LocalizationSource s_messageCard = LocalizationSource.Create<AnnouncementEditDisplayDriver>("Message");
+
     internal readonly IStringLocalizer S;
 
     public AnnouncementEditDisplayDriver(IStringLocalizer<AnnouncementEditDisplayDriver> stringLocalizer)
@@ -202,9 +205,9 @@ public sealed class AnnouncementEditDisplayDriver : DisplayDriver<AnnouncementEd
             {
                 m.Title = model.Title;
                 m.IsActive = model.IsActive;
-            }).Location(l => l.Zone("Content", "1").Card(S["General"], "10")),
+            }).Location(l => l.Zone("Content", "1").Card(CommonLocalizationSources.General, "10")),
             Initialize<AnnouncementEditViewModel>("AnnouncementMessage_Edit", m => m.Message = model.Message)
-                .Location(l => l.Zone("Content", "2").Card(S["Message"], "20")));
+                .Location(l => l.Zone("Content", "2").Card(s_messageCard, "20")));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(AnnouncementEditViewModel model, UpdateEditorContext context)
@@ -325,7 +328,7 @@ See `orchardcore-admin-lists` for the row display driver, row templates, search,
 @model AnnouncementEditViewModel
 
 <zone Name="Title">
-    <breadcrumb name="AnnouncementsEdit" title="@T["Edit Announcement - {0}", Model.Title]">
+    <breadcrumb name="AnnouncementsEdit" title="@T["Edit announcement - {0}", Model.Title]">
         <breadcrumb-item id="Announcements" action="Index" controller="Announcement" area="MyModule"
                          permission="@AnnouncementPermissions.ManageAnnouncements.Name">@T["Announcements"]</breadcrumb-item>
     </breadcrumb>
@@ -371,14 +374,14 @@ public sealed class AdminMenu : AdminNavigationProvider
                 )
             )
             .Add(S["Settings"], settings => settings
-                .Add(S["Announcement Defaults"], S["Announcement Defaults"].PrefixPosition(), defaults => defaults
+                .Add(S["Announcement defaults"], S["Announcement defaults"].PrefixPosition(), defaults => defaults
                     .Permission(AnnouncementPermissions.ManageAnnouncementSettings)
                     .Action("Index", "Admin", new { area = "OrchardCore.Settings", groupId = "announcements" })
                     .LocalNav()
                 )
             )
             .Add(S["Tools"], tools => tools
-                .Add(S["Announcement Import"], S["Announcement Import"].PrefixPosition(), import => import
+                .Add(S["Announcement import"], S["Announcement import"].PrefixPosition(), import => import
                     .Permission(AnnouncementPermissions.ManageAnnouncements)
                     .Action("Import", "Announcement", new { area = "MyModule" })
                     .LocalNav()
@@ -392,25 +395,21 @@ public sealed class AdminMenu : AdminNavigationProvider
 
 ## Multi-Section Settings Page with Display Driver
 
-This example splits a settings page into one editor shape per card with the fluent placement API (add `.Tab(S["..."], "10")` before `.Card(...)` to also spread the cards over tabs). Tab and card names are localized sentence case strings:
+This example splits a settings page into one editor shape per card with the fluent placement API (add `.Tab(source, "10")` before `.Card(...)` to also spread the cards over tabs). Tab and card names are sentence case `LocalizationSource` values, translated when they are rendered:
 
 ```csharp
-using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement.Entities;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
+using OrchardCore.Localization;
 using OrchardCore.Settings;
 
 public sealed class EmailDeliverySettingsDisplayDriver : SiteDisplayDriver<EmailDeliverySettings>
 {
     public const string GroupId = "email-delivery";
 
-    internal readonly IStringLocalizer S;
-
-    public EmailDeliverySettingsDisplayDriver(IStringLocalizer<EmailDeliverySettingsDisplayDriver> stringLocalizer)
-    {
-        S = stringLocalizer;
-    }
+    private static readonly LocalizationSource s_senderCard = LocalizationSource.Create<EmailDeliverySettingsDisplayDriver>("Sender");
+    private static readonly LocalizationSource s_retryPolicyCard = LocalizationSource.Create<EmailDeliverySettingsDisplayDriver>("Retry policy");
 
     protected override string SettingsGroupId => GroupId;
 
@@ -421,14 +420,14 @@ public sealed class EmailDeliverySettingsDisplayDriver : SiteDisplayDriver<Email
             {
                 model.SenderAddress = settings.SenderAddress;
                 model.SenderName = settings.SenderName;
-            }).Location(l => l.Zone("Content", "1").Card(S["Sender"], "10"))
+            }).Location(l => l.Zone("Content", "1").Card(s_senderCard, "10"))
               .OnGroup(SettingsGroupId),
 
             Initialize<EmailDeliverySettingsViewModel>("EmailDeliverySettings_Edit__Retry", model =>
             {
                 model.MaxRetries = settings.MaxRetries;
                 model.RetryDelaySeconds = settings.RetryDelaySeconds;
-            }).Location(l => l.Zone("Content", "2").Card(S["Retry policy"], "20"))
+            }).Location(l => l.Zone("Content", "2").Card(s_retryPolicyCard, "20"))
               .OnGroup(SettingsGroupId)
         );
     }
@@ -610,7 +609,7 @@ Use the following recipe to configure admin panel preferences when provisioning 
 {
     "steps": [
         {
-            "name": "settings",
+            "name": "Settings",
             "AdminSettings": {
                 "DisplayMenuFilter": true,
                 "DisplayThemeToggler": true,
@@ -632,7 +631,7 @@ Enable admin features as part of site setup (`OrchardCore.Settings` and `Orchard
 {
     "steps": [
         {
-            "name": "feature",
+            "name": "Feature",
             "enable": [
                 "OrchardCore.Admin",
                 "OrchardCore.AdminDashboard",

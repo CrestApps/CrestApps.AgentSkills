@@ -28,6 +28,7 @@ Every name below matches the `CrestApps.OrchardCore.*` wildcard. The full instru
 | Workforce, dispatch, work orders, geo, solver | `CrestApps.OrchardCore.Workforce`, `.Dispatch`, `.WorkOrders`, `.Geo`, `.Solver` | Notifications, adherence alerts, payroll exports, visit events, SLA events, geocoding, OR-Tools runs |
 | Tenant hierarchy | `CrestApps.OrchardCore.TenantHierarchy` | `crestapps.tenanthierarchy.child.operation.duration`; spans `crestapps.tenanthierarchy.child.<operation>` (never a tenant name) |
 | Learning | `CrestApps.OrchardCore.Learning` | Enrollments, completions, attempts, upkeep |
+| Mailing lists | `CrestApps.OrchardCore.MailingLists`, `.MailingLists.Mailchimp` | `crestapps.mailing_lists.sign_ups` (`outcome`, `source`), `.verifications`, `.unsubscribes`, `.sync_failures` (`provider`, `retry`), `crestapps.mailing_lists.mailchimp.webhooks` |
 | NLWeb | `CrestApps.OrchardCore.NLWeb` | `crestapps.nlweb.ask.duration`, `crestapps.nlweb.ask.results` |
 
 ## Log event id ranges (`CrestAppsEventIds`)

@@ -17,7 +17,7 @@ public sealed class Migrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("Article", type => type
-            .DisplayedAs("Article")
+            .WithDisplayName("Article")
             .Creatable()
             .Listable()
             .Draftable()
@@ -187,7 +187,7 @@ public sealed class Migrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("NewsItem", type => type
-            .DisplayedAs("News Item")
+            .WithDisplayName("News Item")
             .Creatable()
             .Listable()
             .Draftable()
@@ -329,7 +329,7 @@ public sealed class Migrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("FaqPage", type => type
-            .DisplayedAs("FAQ Page")
+            .WithDisplayName("FAQ Page")
             .Creatable()
             .Listable()
             .Draftable()
@@ -354,7 +354,7 @@ public sealed class Migrations : DataMigration
         );
 
         await _contentDefinitionManager.AlterTypeDefinitionAsync("FaqItem", type => type
-            .DisplayedAs("FAQ Item")
+            .WithDisplayName("FAQ Item")
             .WithPart("TitlePart", part => part
                 .WithPosition("0")
             )

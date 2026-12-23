@@ -19,7 +19,7 @@ You are an Orchard Core expert. Generate code and configuration for creating cus
 - Custom user settings are organized in sections, each represented by a content type with the `CustomUserSettings` stereotype.
 - When creating a custom user settings content type, disable `Creatable`, `Listable`, `Draftable`, and `Securable` metadata — they do not apply.
 - Do **not** mark existing content types with the `CustomUserSettings` stereotype; this will break existing content items of that type.
-- Each section appears as a separate tab in the user editor (_Access Control → Users → Edit_).
+- Each section appears as a separate tab in the user editor (_Access control → Users → Edit_).
 - Custom user settings are composed of parts and fields like any other content type.
 - Each section gets a `ManageOwnCustomUserSettings_{ContentTypeName}` permission (implied by `ManageUsers`); a section's editor and summary render only for users holding it.
 - Access user settings in Liquid by loading the user and accessing `user.Properties`.
@@ -65,7 +65,7 @@ public sealed class Migrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("UserProfile", type => type
-            .DisplayedAs("User Profile")
+            .WithDisplayName("User Profile")
             .Stereotype("CustomUserSettings")
             .WithPart("UserProfile", part => part
                 .WithPosition("0")
@@ -101,7 +101,7 @@ public sealed class Migrations : DataMigration
 }
 ```
 
-After creation, each custom user settings section appears as a tab when editing a user under _Access Control → Users_. This field-only definition does not require a CLR `UserProfile` part or `AddContentPart` registration.
+After creation, each custom user settings section appears as a tab when editing a user under _Access control → Users_. This field-only definition does not require a CLR `UserProfile` part or `AddContentPart` registration.
 
 ### Creating via Recipe
 
@@ -247,7 +247,7 @@ var allProfiles = await _customUserSettingsService.GetSettingsAsync("UserProfile
 
 ### Importing and Exporting Values
 
-With `OrchardCore.Deployment`, the **Custom User Settings** deployment step (`IncludeAll` or selected `SettingsTypeNames`) exports every user's sections. The matching recipe step is `custom-user-settings`; each entry targets a user by `userId`, and each content item replaces that user's section of the same `ContentType`:
+With `OrchardCore.Deployment`, the **Custom user settings** deployment step (`IncludeAll` or selected `SettingsTypeNames`) exports every user's sections. The matching recipe step is `custom-user-settings`; each entry targets a user by `userId`, and each content item replaces that user's section of the same `ContentType`:
 
 ```json
 {
@@ -292,6 +292,8 @@ By default, each custom user settings section is placed in its own tab in the us
 ```
 
 The `differentiator` format is `CustomUserSettings-{ContentTypeName}`.
+
+With `OrchardCore.DataLocalization` enabled, the captions of these tabs are translated in the `Tabs and Cards` category.
 
 ### Placement Examples
 
@@ -355,12 +357,7 @@ public sealed class UserProfile
 ```csharp
 public sealed class UserProfileDisplayDriver : SectionDisplayDriver<User, UserProfile>
 {
-    internal readonly IStringLocalizer S;
-
-    public UserProfileDisplayDriver(IStringLocalizer<UserProfileDisplayDriver> stringLocalizer)
-    {
-        S = stringLocalizer;
-    }
+    private static readonly LocalizationSource s_profileCard = LocalizationSource.Create<UserProfileDisplayDriver>("Profile");
 
     public override IDisplayResult Edit(User model, UserProfile section, BuildEditorContext context)
     {
@@ -368,7 +365,7 @@ public sealed class UserProfileDisplayDriver : SectionDisplayDriver<User, UserPr
         {
             viewModel.DisplayName = section.DisplayName;
             viewModel.Location = section.Location;
-        }, section).Location(l => l.Zone("Content", "5").Card(S["Profile"], "50"));
+        }, section).Location(l => l.Zone("Content", "5").Card(s_profileCard, "50"));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(User model, UserProfile section, UpdateEditorContext context)

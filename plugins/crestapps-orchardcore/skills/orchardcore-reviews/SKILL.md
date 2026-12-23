@@ -36,7 +36,7 @@ You are an Orchard Core expert. Generate accurate setup and extension guidance f
 | Listing seams filled | `IProductSearchDocumentContributor`, `IProductListingEntryProvider` |
 | Background task | `ReviewRequestBackgroundTask` (hourly) |
 | Permissions | `ManageProductReviews` ("Moderate product reviews"; Administrator, Store manager, Marketing), `SubmitProductReviews` ("Review products bought"; Authenticated) |
-| Report | **Product Reviews** report under **Reports > Commerce** and the **Product Reviews** dashboard widget (with `CrestApps.OrchardCore.Reports`) |
+| Report | **Product reviews** report under **Reports > Commerce** and the **Product Reviews** dashboard widget (with `CrestApps.OrchardCore.Reports`) |
 | Report Builder | **Reviews** data source (`Reviews`) with `ProductReviews` (`ManageProductReviews`; review text and photos never exposed); recipe `ReviewsReportBuilderReports` adds editable copies to the **Store** group |
 | Structured data | With Advanced SEO, a product with approved reviews gets a schema.org `aggregateRating` (see [orchardcore-advanced-seo](../orchardcore-advanced-seo/SKILL.md)) |
 | Personal data | `ReviewPersonalDataContributor`: an erasure replaces the author name and scrubs the title and body; the rating stays. It does not take part in guest retention expiry |
@@ -138,6 +138,16 @@ public sealed class EcoScoreListingEntryProvider : IProductListingEntryProvider
 ```
 
 Pair it with an `IProductSearchDocumentContributor` that adds a `ProductAttributeValue` with that key, register both as scoped services in a startup with `[RequireFeatures("CrestApps.OrchardCore.Products.Listing")]`, and call `IProductSearchIndexRefresher.RefreshAsync` when the source data changes.
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `listProductReviews`, `moderateProductReview`, `deleteProductReview`*
+
+The ready-made `catalog-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
 
 ## Troubleshooting
 

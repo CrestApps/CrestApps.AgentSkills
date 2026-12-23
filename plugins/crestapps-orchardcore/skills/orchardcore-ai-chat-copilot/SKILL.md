@@ -20,7 +20,7 @@ You are an Orchard Core expert. Generate configuration, recipes, and extension c
 - Use `GitHubOAuth` for user or profile GitHub credentials and `ApiKey` for a directly configured model provider.
 - `NotConfigured` intentionally disables the Copilot orchestrator for a tenant.
 - OAuth mode requires a GitHub app (the settings card walks through creating one), a Copilot-entitled identity, and the callback URL `/copilot/OAuthCallback`.
-- OAuth settings protect the client secret; API-key settings protect the provider API key with ASP.NET Core Data Protection.
+- OAuth settings protect the client secret; API-key settings protect the provider API key with ASP.NET Core Data Protection. With `OrchardCore.Secrets` on, both can come from Orchard Core secrets, named in `CopilotSecretSettings.ClientSecretSecretName` and `ApiKeySecretName`. Save the settings page after a secret changes (see `orchardcore-credentials-and-secrets`).
 - API-key mode supports `openai`, `azure`, and `anthropic` provider types.
 - Azure API-key mode requires an Azure API version and API key. Keep the base URL at the Azure resource URL.
 - Select a model, effort `Default`, `Low`, `Medium`, or `High`, and whether to allow all tool executions per profile, template, or interaction.
@@ -92,7 +92,7 @@ Use OAuth when sessions should use models entitled to a GitHub identity:
 
 1. In GitHub, open **Settings > Developer settings > GitHub Apps > New GitHub App**, with an app name and the site's homepage URL. The Copilot section of the **Authentication** card shows these steps with the exact callback URL to copy.
 2. Set the **Callback URL** to `https://your-domain.example/copilot/OAuthCallback`, uncheck **Webhook > Active** (webhooks are not needed), and grant **Copilot Chat > Read-only** under **Account permissions** so models can be listed.
-3. Create the app, copy the **Client ID**, generate a client secret, and enter both on the **Authentication** card of **Settings > Artificial Intelligence** (the secret is stored encrypted).
+3. Create the app, copy the **Client ID**, generate a client secret, and enter both on the **Authentication** card of **Settings > Artificial intelligence** (the secret is stored encrypted).
 4. Set **Authentication type** to **GitHub signed-in user**.
 5. Ask the user to select **Sign in with GitHub**.
 6. Select an available Copilot model after authorization.
@@ -103,7 +103,7 @@ The OAuth flow requests `user:email` and `read:org`. `CopilotAuthController.Auth
 
 Use API-key mode when the Copilot orchestration API should call a configured provider without a Copilot subscription:
 
-1. Go to the **Authentication** card of **Settings > Artificial Intelligence**.
+1. Go to the **Authentication** card of **Settings > Artificial intelligence**.
 2. Set **Authentication type** to **API key (BYOK)**.
 3. Select `openai`, `azure`, or `anthropic`.
 4. Set the base URL, encrypted API key, default model, and wire API format.

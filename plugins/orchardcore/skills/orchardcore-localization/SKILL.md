@@ -16,6 +16,7 @@ metadata:
 | Translate a label or message in C#, Razor or Liquid | PO localization (`OrchardCore.Localization`) with `S`, `H` or `T` and a PO file |
 | Count-dependent text ("1 item" / "{0} items") | `Plural()` and a PO `msgid_plural` entry |
 | Text declared where no localizer or culture exists (static fields, permissions, deployment steps, descriptors) | `LocalizationSource`, see `orchardcore-localization-source` |
+| Ship default translations of data strings (content type and field names of your recipes) | PO entries whose `msgctxt` starts with `data:`, see `orchardcore-data-localization` |
 | Translate data-driven values (content type names, context-free permission descriptions, custom dynamic strings) | Data Localization (`OrchardCore.DataLocalization`), see `orchardcore-data-localization` |
 | Translate content items (a blog post in French) | Content Localization (`LocalizationPart`), see `orchardcore-content-localization` |
 | Add a supported culture or change the default one | Culture settings below |
@@ -86,7 +87,7 @@ affecting cultures. Do not invent other localization configuration sections.
 | Provider | Picks the culture from |
 |---|---|
 | `ContentRequestCultureProvider` (Content Localization) | The culture of the localized content item matched by the route; added first. |
-| `AdminCookieCultureProvider` (Admin Culture Picker) | The `admin_culture_{tenant VersionId}` cookie, on admin paths only. |
+| `AdminCookieCultureProvider` (Admin Culture Picker) | The `admin_culture_{tenant VersionId}` cookie, on admin paths only. Rename it with `Cookies:Localization:AdminCulture`, and the site culture cookie with `Cookies:Localization:Culture` (see `orchardcore-configuration`). |
 | ASP.NET Core defaults | Query string, cookie, then `Accept-Language`. |
 
 ## UI Strings
@@ -162,6 +163,11 @@ S.Plural(count, ["{0} book on {1}", "{0} books on {1}"], shelfName); // forms ar
   Portuguese gain `many` at index 2 for nonzero multiples of 1,000,000).
 - Register a custom provider with `services.AddSingleton<IPluralRuleProvider, MyPluralRuleProvider>()`;
   a negative `Order` runs it before the default provider, a positive one makes it a fallback.
+- To look up the forms a culture needs (order of `msgstr[n]`, a readable condition
+  and example counts), use `DefaultPluralRuleProvider.TryGetRuleDescriptor(culture, out var descriptor)`
+  or `DefaultPluralRuleProvider.Rules` (`PluralRuleDescriptor`, `OrchardCore.Localization.Core`);
+  `GetDescription(IStringLocalizerFactory)` translates a condition. The Localize
+  documentation lists the same table under "Plural forms of each rule".
 - `CultureDictionaryRecord.PluralRule` (set by `PoParser` from the header) and
   `CultureDictionary.GetPluralRule(key)` expose the rule applied to a translation.
 
@@ -349,8 +355,9 @@ msgstr "Le champ {0} doit être compris entre {1} et {2}."
 
 When a string is declared where no localizer or culture is available, declare
 a `LocalizationSource` and translate it at display time. `Permission.Description`,
-`DeploymentStep.Category`/`Title`, and the Data Sources and Data Pipelines
-descriptors use it in Orchard Core 4.0. Reuse `CommonLocalizationSources`
+the static metadata of deployment steps, email providers, rewrite rule sources,
+rate limiter sources and background tasks, placement tabs and cards, and the Data
+Sources and Data Pipelines descriptors use it in Orchard Core 4.0. Reuse `CommonLocalizationSources`
 (for example `CommonLocalizationSources.ContentManagement`, PO context
 `OrchardCore.Localization.CommonLocalizationSources`) for text several modules
 share, and declare the rest in an internal `{Module}LocalizationSources` class.
@@ -418,8 +425,9 @@ uses the admin culture cookie provider.
 - `OrchardCore.Localization.Permissions.ManageCultures` was removed; use
   `OrchardCore.Localization.LocalizationPermissions.ManageCultures`.
 - `Permission.Description` is a `LocalizationSource` instead of a `string`, and
-  `DeploymentStep.Category`/`Title` are `LocalizationSource` instead of
-  `LocalizedString`. Built-in permission descriptions are now translated with
+  the category and title of deployment steps are static `LocalizationSource`
+  members of `IDeploymentStepDescriptor` instead of `LocalizedString`
+  properties. Built-in permission descriptions are now translated with
   PO files instead of Data Localization. See `orchardcore-localization-source`
   for the before/after code. Recompile modules.
 - `IDataResourceStringProvider` was removed; use `ILocalizationDataProvider`.
@@ -433,6 +441,10 @@ uses the admin culture cookie provider.
   single-form `fa`, `vi`, `ka`, `kk`, `ky`, `ug`, `cgg` catalogs; `jv` and `yo` now
   use one form; review zero for `hi`, `bn`, `gu`, `tr`, `uz` and others; negative
   counts use the positive magnitude. Or add a matching `Plural-Forms` header to keep a catalog's order.
+- Many labels changed casing to sentence case (**Add widget**, **Display name**). PO
+  entries are keyed by the English text, so update the `msgid` of your translations.
+- `AdminCookieCultureProvider.CookieNamePrefix`, `MakeCookieName()` and the constructor
+  taking `ShellSettings` are obsolete; use `LocalizationCookieOptions.AdminCulture`.
 - PO contexts of built-in deployment step categories/titles and workflow
   activity categories moved to shared `*LocalizationSources` classes; update the
   `msgctxt` of PO entries that translated them (see `orchardcore-localization-source`).
@@ -446,3 +458,4 @@ Official Orchard Core videos shown on the documentation page:
 - [Translate the UI: Install and Write PO Files](https://www.youtube.com/watch?v=R6A3lFB5wyA)
 - [Localize a Module: Strings, Plurals and Extraction](https://www.youtube.com/watch?v=Vm9EqEN3KBI)
 - [JavaScript Localization: Translate Strings in Scripts](https://www.youtube.com/watch?v=SpnB7HcfK2o)
+- [Build a Multilingual Site: Cultures, Translations and a Picker](https://www.youtube.com/watch?v=MSiqqhyG7sw)

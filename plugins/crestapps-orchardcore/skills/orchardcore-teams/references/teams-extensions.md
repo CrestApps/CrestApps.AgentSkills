@@ -182,7 +182,7 @@ public sealed class RosterTeamRowDisplayDriver : DisplayDriver<Team>
 
 ## Editor Card View
 
-The driver names the card in its placement (`.Location(l => l.Zone("Content", "10").Card(S["Roster"], "40"))`), so the view renders only the fields, one per row, like the built-in **General** card:
+The driver names the card in its placement (`.Location(l => l.Zone("Content", "10").Card(_rosterSource, "40"))`), so the view renders only the fields, one per row, like the built-in **General** card:
 
 ```cshtml
 @model RosterTeamViewModel

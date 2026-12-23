@@ -1,6 +1,6 @@
 ---
 name: orchardcore-secrets
-description: Skill for the Orchard Core 4.0 Secrets module. Covers the OrchardCore.Secrets and OrchardCore.Secrets.AzureKeyVault features, ISecretManager, ISecretStore and ISecretStoreOperations, the Secret union of the TextSecret, RsaKeySecret and X509Secret types, GetSecretAsync<T>, the Database and AzureKeyVault stores, the secret-input tag helper and GetSecretValueAsync, the SecretName properties of built-in settings, the Migrate Secrets and Secret Stores screens, the Secrets recipe and deployment steps with encrypted exports, the LegacySecretConfiguration warning, and upgrading credentials of existing tenants. Use this skill when requests mention Orchard Core secrets, storing passwords or API keys securely, moving credentials to secrets, a secret store, Azure Key Vault secrets, or a module that keeps a credential in its settings. Strong matches include OrchardCore.Secrets, OrchardCore.Secrets.Abstractions, ISecretManager, TextSecret, X509Secret, RsaKeySecret, SecretInputViewModel, SecretMigration, and ManageSecrets.
+description: Skill for the Orchard Core 4.0 Secrets module. Covers the OrchardCore.Secrets and OrchardCore.Secrets.AzureKeyVault features, ISecretManager, ISecretStore and ISecretStoreOperations, the Secret union of the TextSecret, RsaKeySecret and X509Secret types, GetSecretAsync<T>, the Database and AzureKeyVault stores, the secret-input tag helper and GetSecretValueAsync, the SecretName properties of built-in settings, the Migrate secrets and Secret stores screens, the Secrets recipe and deployment steps with encrypted exports, the LegacySecretConfiguration warning, and upgrading credentials of existing tenants. Use this skill when requests mention Orchard Core secrets, storing passwords or API keys securely, moving credentials to secrets, a secret store, Azure Key Vault secrets, or a module that keeps a credential in its settings. Strong matches include OrchardCore.Secrets, OrchardCore.Secrets.Abstractions, ISecretManager, TextSecret, X509Secret, RsaKeySecret, SecretInputViewModel, SecretMigration, and ManageSecrets.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -30,8 +30,8 @@ and does not declare a dependency on the `OrchardCore.Secrets` feature.
 <PackageReference Include="OrchardCore.Secrets.Abstractions" Version="4.*" />
 ```
 
-Admin screens are under **Tools → Security**: **Secrets**, **Migrate Secrets**,
-and **Secret Stores**.
+Admin screens are under **Tools → Security**: **Secrets**, **Migrate secrets**,
+and **Secret stores**.
 
 ## Guidelines
 
@@ -126,7 +126,7 @@ both namespaces, add `using Secret = OrchardCore.Secrets.Secret;`.
 
 | Type | Members | Use |
 |---|---|---|
-| `TextSecret` | `Text` | Passwords, API keys, connection strings, client secrets. The only type that settings and the **Migrate Secrets** screen use. |
+| `TextSecret` | `Text` | Passwords, API keys, connection strings, client secrets. The only type that settings and the **Migrate secrets** screen use. |
 | `RsaKeySecret` | `PublicKey`, `PrivateKey` (Base64), `IncludesPrivateKey`, `KeySize` (2048) | Portable signing keys, encrypted deployment exports. Can be generated in the admin. |
 | `X509Secret` | `Source` (`X509SecretSource.Store` or `Pem`), `StoreLocation`, `StoreName`, `Thumbprint`, `CertificatePem`, `PrivateKeyPem`, `FromPem()`, `GetCertificate()` | A reference to the OS certificate store, or a PEM certificate plus an unencrypted PKCS#8, RSA, or EC private key (no certificate store needed, e.g. Linux or shared hosting). |
 
@@ -159,11 +159,12 @@ Secrets feature:
    `<secret-input asp-for="ApiKey" secret-name="MyService.ApiKey" />`.
    Without the Secrets feature it is a password box; with it, the user picks
    **User-specified value** or **Use a secret** (with **New secret** and a reload button).
+   A referenced secret that was deleted stays selected as *(not found)* with a warning.
 4. Read the clear value with
    `await serviceProvider.GetSecretValueAsync(secretName, protectedValue, protector, logger)`.
    It reads the secret when the feature is enabled, otherwise decrypts the
    protected value, and returns `null` (with a log entry, never the value) when neither works.
-5. Optionally list the credential on **Migrate Secrets** with a
+5. Optionally list the credential on **Migrate secrets** with a
    `DisplayDriver<SecretMigration>` registered in a
    `[RequireFeatures("OrchardCore.Secrets")]` startup, calling
    `migration.MoveToSecretAsync(...)`.
@@ -254,14 +255,14 @@ formats and the key setup.
 
 ## Moving Credentials and Stores
 
-- **Migrate Secrets** lists credentials kept in the settings of enabled
+- **Migrate secrets** lists credentials kept in the settings of enabled
   features that don't reference a secret yet. **Move to secrets** decrypts each
   with its original Data Protection purpose, saves a `TextSecret` in the chosen
   store, sets the `*SecretName` reference, and clears the old property only
   after the secret is persisted. Existing secrets are never overwritten;
   failures are reported and leave settings unchanged. Users must manage both
   the secrets and that feature's settings.
-- **Secret Stores** (or **Move** beside a secret) moves secrets between stores
+- **Secret stores** (or **Move** beside a secret) moves secrets between stores
   on the server. Names, types, descriptions, and expirations are kept, so
   references don't change. Each move rejects a destination collision, commits
   and verifies the destination, then deletes the source. Bulk moves are not
@@ -315,7 +316,7 @@ editing to keep it.
   Protection key ring, the application identity, and certificate stores.
   A database backup alone can't decrypt credentials.
 - Saved credentials keep working; nothing is migrated automatically. Moving
-  them is optional, from **Migrate Secrets** or each settings screen.
+  them is optional, from **Migrate secrets** or each settings screen.
 - Enabling `OrchardCore.OpenId.Secrets` creates `X509Secret` references named
   `OpenId.SigningCertificate` and `OpenId.EncryptionCertificate` for configured
   server certificates; it doesn't copy certificates or private keys, and
@@ -329,7 +330,7 @@ editing to keep it.
   is missing or invalid (see the log error naming the feature and tenant). The
   tenant keeps running and secrets are saved to `Database`; fix
   `OrchardCore:Secrets:AzureKeyVault` and restart.
-- A decryption failure on **Migrate Secrets** means the original key ring is
+- A decryption failure on **Migrate secrets** means the original key ring is
   missing. Restore it or re-enter the value; never delete the key ring or clear
   fields manually.
 

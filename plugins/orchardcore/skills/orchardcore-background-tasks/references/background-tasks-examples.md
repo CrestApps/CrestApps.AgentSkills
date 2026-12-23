@@ -10,14 +10,16 @@ using Microsoft.Extensions.Logging;
 using OrchardCore.BackgroundTasks;
 using OrchardCore.ContentManagement;
 using OrchardCore.ContentManagement.Records;
+using OrchardCore.Localization;
 using YesSql;
 
 [BackgroundTask(
-    Title = "Draft cleanup",
     Schedule = "0 2 * * *",
     Description = "Removes draft content items older than 30 days.")]
 public sealed class DraftCleanupTask : IBackgroundTask
 {
+    public static LocalizationSource Title { get; } = LocalizationSource.Create<DraftCleanupTask>("Draft cleanup");
+
     private readonly ILogger<DraftCleanupTask> _logger;
 
     public DraftCleanupTask(ILogger<DraftCleanupTask> logger)

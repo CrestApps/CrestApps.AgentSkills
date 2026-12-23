@@ -67,7 +67,7 @@ In 4.0, `TwilioSettings.AuthTokenSecretName` can name a `TextSecret` of the
 Secrets module instead; it takes precedence over `AuthToken`. With the
 `OrchardCore.Secrets` feature enabled, the auth token editor offers **Use a
 secret** (suggested name `Twilio.AuthToken`), and a saved token can be moved
-without retyping it from **Tools → Security → Migrate Secrets**. A recipe can
+without retyping it from **Tools → Security → Migrate secrets**. A recipe can
 create the secret with the `Secrets` step (value from the
 `OrchardCore__Secrets__Twilio.AuthToken` environment variable) and set
 `"AuthTokenSecretName": "Twilio.AuthToken"` in `TwilioSettings`. See
@@ -254,7 +254,7 @@ monitors refresh after the session commits.
 
 With `OrchardCore.Sms` and `OrchardCore.Workflows` enabled, the **SMS Task**
 activity (category **Messaging**, outcomes `Done` and `Failed`) sends a message.
-Its fields support Liquid: **Phone Number** (recipient), the optional **From
+Its fields support Liquid: **Phone number** (recipient), the optional **From
 Phone Number** (with country code, overriding the provider's number), and
 **Body**. The persisted activity properties are `PhoneNumber`, `FromNumber`, and
 `Body`; the send result is stored in `LastResult`.
@@ -306,7 +306,7 @@ reports the status of the Twilio SMS service (see `orchardcore-health-checks`).
 - `OrchardCore.Sms.SmsPermissionProvider.ManageSmsSettings` was removed; use
   `OrchardCore.Sms.SmsPermissions.ManageSmsSettings`.
 - `OrchardCore_Sms_AzureCommunicationServices` → `OrchardCore:Sms:Azure`.
-- The SMS Task gained the optional **From Phone Number** (`FromNumber`) field
+- The SMS Task gained the optional **From phone number** (`FromNumber`) field
   and now honors workflow cancellation.
 - Saved Twilio auth tokens and Azure connection strings keep working. Code
   reading `TwilioSettings.AuthToken` or `AzureSmsSettings.ConnectionString`

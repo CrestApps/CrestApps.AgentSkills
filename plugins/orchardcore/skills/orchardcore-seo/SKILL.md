@@ -1,6 +1,6 @@
 ---
 name: orchardcore-seo
-description: Skill for configuring SEO in Orchard Core. Covers SeoMetaPart for meta tags and social sharing, SeoMetaPartSettings, SeoAspect fallbacks, SocialMetaSettings site defaults, canonical URLs, absolute and CDN social image URLs, robots.txt with RobotsSettings and IRobotsProvider, the ManageSeoSettings permission, JSON-LD structured data, page titles, and SEO-friendly URL patterns, plus how sitemaps fit in. Use this skill when requests mention Orchard Core SEO, SeoMetaPart, meta descriptions, Open Graph, Twitter cards, Google schema, canonical URLs, robots.txt, or closely related Orchard Core implementation, setup, extension, or troubleshooting work. Strong matches include OrchardCore.Seo, OrchardCore.Seo.Models, SeoPermissions, SeoAspect, RobotsSettings, IRobotsProvider, OrchardCore.Sitemaps, and OrchardCore.Autoroute, plus migrations, recipes, and examples.
+description: Skill for configuring SEO in Orchard Core. Covers SeoMetaPart for meta tags and social sharing, SeoMetaPartSettings, SeoAspect fallbacks, SocialMetaSettings site defaults, canonical URLs, absolute and CDN social image URLs, robots.txt with RobotsSettings, IRobotsHandler, RobotsBuilder and its preview, the ManageSeoSettings permission, JSON-LD structured data, page titles, and SEO-friendly URL patterns, plus how sitemaps fit in. Use this skill when requests mention Orchard Core SEO, SeoMetaPart, meta descriptions, Open Graph, Twitter cards, Google schema, canonical URLs, robots.txt, or closely related Orchard Core implementation, setup, extension, or troubleshooting work. Strong matches include OrchardCore.Seo, OrchardCore.Seo.Models, SeoPermissions, SeoAspect, RobotsSettings, IRobotsHandler, IRobotsFileService, OrchardCore.Sitemaps, and OrchardCore.Autoroute, plus migrations, recipes, and examples.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -233,13 +233,13 @@ The `GoogleSchema` field accepts raw JSON-LD (an object or an array). It is rend
 
 ## Robots.txt
 
-`OrchardCore.Seo` serves a dynamic `/robots.txt` through endpoint routing (so the `OrchardCore.RateLimits` limiter applies). Edit it at **Settings > Search > Search Engine Optimization > Robots** or with the `settings` step:
+`OrchardCore.Seo` serves a dynamic `/robots.txt` through endpoint routing (so the `OrchardCore.RateLimits` limiter applies). Edit it at **Settings > Search > Search engine optimization > Robots** or with the `settings` step:
 
 ```json
 {
   "steps": [
     {
-      "name": "settings",
+      "name": "Settings",
       "RobotsSettings": {
         "AllowAllAgents": true,
         "DisallowAdmin": true,
@@ -252,31 +252,43 @@ The `GoogleSchema` field accepts raw JSON-LD (an object or an array). It is rend
 
 | Property | Purpose |
 |---|---|
-| `AllowAllAgents` | Writes `User-agent: *` (default `true`). |
-| `DisallowAdmin` | Adds `Disallow: /{AdminUrlPrefix}` (default `true`). |
-| `AdditionalRules` | Appended verbatim. |
+| `AllowAllAgents` | Writes the `User-agent: *` group (default `true`). |
+| `DisallowAdmin` | Adds `Disallow: /{AdminUrlPrefix}` to the `User-agent: *` group (default `true`). |
+| `AdditionalRules` | Text in the `robots.txt` format, merged into the groups: rules after a `User-agent` line go to that group, rules before any go to `*`, and `Sitemap` lines are listed at the end. |
 
-A physical `robots.txt` in the tenant's static files takes precedence. With Sitemaps enabled, sitemap URLs are added by its robots provider (`SitemapsRobotsSettings.IncludeSitemaps`). Add your own lines by implementing `IRobotsProvider`:
+- The **Preview** card of the settings page shows the file exactly as `/robots.txt` serves it, with an **Open robots.txt** link.
+- A physical `robots.txt` in the tenant's static files (for example with the Static File Provider feature) takes precedence, and the preview says so. Providers with a virtual path base, such as the media, are skipped.
+- With Sitemaps enabled, sitemap URLs are added by its handler (`SitemapsRobotsSettings.IncludeSitemaps`).
+- A robot follows only the most specific `User-agent` group that matches it. A group for `Googlebot` makes Googlebot ignore the `*` group, including `Disallow: /Admin`, so repeat the rules that must still apply.
+
+Add rules from a module with an `IRobotsHandler` (package `OrchardCore.Seo.Abstractions`). Handlers share the groups of one `RobotsBuilder`, and a rule a group already has is written once:
 
 ```csharp
 using OrchardCore.Seo;
 
 namespace MyModule.Seo;
 
-public sealed class AiCrawlersRobotsProvider : IRobotsProvider
+public sealed class AiCrawlersRobotsHandler : IRobotsHandler
 {
-    public Task<string> GetContentAsync()
-        => Task.FromResult("User-agent: GPTBot\nDisallow: /");
+    public Task BuildAsync(RobotsBuilder builder)
+    {
+        builder.ForAllUserAgents().Disallow("/private/");
+        builder.ForUserAgent("GPTBot").Disallow("/");
+
+        return Task.CompletedTask;
+    }
 }
 ```
 
 ```csharp
-services.AddTransient<IRobotsProvider, AiCrawlersRobotsProvider>();
+services.AddTransient<IRobotsHandler, AiCrawlersRobotsHandler>();
 ```
+
+`RobotsBuilder` also has `AddSitemap(url)`, `AddComment(text)` and `Parse(text)`, and a group `Allow(path)`, `Disallow(path)`, `AddRule(name, value)` and `AddComment(text)`. To read the served file in code, call `IRobotsFileService.GetAsync()` (scoped) and `RobotsFile.ReadContentAsync()`.
 
 ## Sitemaps
 
-Sitemaps are created under **Tools > Search Engine Optimization > Sitemaps** or with the `Sitemaps` recipe step, which uses `data` with `$type` discriminators. See `orchardcore-sitemaps` for complete recipes, sitemap indexes, and Skip/Take splitting.
+Sitemaps are created under **Tools > Search engine optimization > Sitemaps** or with the `Sitemaps` recipe step, which uses `data` with `$type` discriminators. See `orchardcore-sitemaps` for complete recipes, sitemap indexes, and Skip/Take splitting.
 
 ## SEO-Friendly URL Patterns with AutoroutePart
 
@@ -361,6 +373,7 @@ See `orchardcore-autoroute` for settings, permalink numbering, and the home rout
 ## Upgrading from 3.x
 
 - `OrchardCore.Seo.SeoPermissionProvider.ManageSeoSettings` was removed. Use `OrchardCore.Seo.SeoPermissions.ManageSeoSettings` (in `OrchardCore.Seo.Abstractions`). Role claims are unchanged.
+- `IRobotsProvider` is obsolete; its text is still merged after the handlers. A provider returning `Disallow: /private/` becomes a handler calling `builder.ForAllUserAgents().Disallow("/private/")`. `SiteSettingsRobotsProvider` and `SitemapsRobotsProvider` were replaced by `SiteSettingsRobotsHandler` and `SitemapsRobotsHandler`.
 - Social image URLs served from a CDN are now emitted as-is instead of being concatenated with the site base URL.
 
 ## Videos

@@ -159,7 +159,7 @@ The United States check line (`UnitedStatesCheckMicrFormat`): amount field posit
 
 ### Positive pay
 
-The **Checks: positive pay file** recipe (`ChecksPositivePay`) enables Checks and `OrchardCore.DataPipelines` and adds a draft pipeline that reads the `CheckRegister` data set rows changed since the last successful run (**Read only new rows** on `ModifiedUtc`), leaving out `Queued` checks (no number yet), and writes a CSV. Publish it under **Tools > Data Pipelines**, add the bank's SFTP or web API step, and schedule it from a workflow timer. A fixed-width bank layout is an `IDataFileFormat`.
+The **Checks: positive pay file** recipe (`ChecksPositivePay`) enables Checks and `OrchardCore.DataPipelines` and adds a draft pipeline that reads the `CheckRegister` data set rows changed since the last successful run (**Read only new rows** on `ModifiedUtc`), leaving out `Queued` checks (no number yet), and writes a CSV. Publish it under **Tools > Data pipelines**, add the bank's SFTP or web API step, and schedule it from a workflow timer. A fixed-width bank layout is an `IDataFileFormat`.
 
 ## Disbursements
 
@@ -181,12 +181,13 @@ The **Checks: positive pay file** recipe (`ChecksPositivePay`) enables Checks an
 |---|---|
 | `CreateAsync(DisbursementRequest)` | Records one, or returns the existing one for the key (`DisbursementResult.AlreadyExisted`). Default key `SourceKind:SourceId:Method:DestinationBankAccountId`. Same key with different payee, amount, currency, method or destination is refused. A distributed lock per key. |
 | `CancelAsync(disbursement, reason)` | Cancels a pending one. |
-| `CreateBatchAsync(provider, ids, effectiveDate[, entryDescription])` | Batches pending disbursements of the provider's method, one source account, currency, source kind and access scope; returns `(Batch, Problems)`. Arrival date can't be in the past. |
+| `CreateBatchAsync(provider, ids, effectiveDate[, entryDescription])` | Batches pending disbursements of the provider's method, one source account, currency, source kind and access scope; returns `(Batch, Problems)`. Arrival date can't be in the past. The provider checks the batch too: a bank file needs an ACH originator that is on and an arrival date that is a banking day. |
 | `ReleaseBatchAsync(batch)` | Saves `Releasing`, calls the provider, stores the file encrypted (purpose `Disbursements.Files`), keeps trace numbers and check ids. A refusal reopens; a throw leaves `Releasing`. |
 | `ReopenReleasingBatchAsync(batch, reason)` | After checking with the provider. |
-| `CancelBatchAsync`, `SettleBatchAsync`, `SettleReleasedBatchesAsync(ageInDays)` | Cancel an open batch; mark paid; settle every released batch past its age. |
+| `CancelBatchAsync`, `SettleBatchAsync`, `SettleReleasedBatchesAsync(ageInDays)` | Cancel an open batch; mark paid; settle every released batch past its age. A batch paid by a bank file waits until the file is marked sent, and disbursements a return names stay submitted until someone answers it. |
+| `CheckSettleAsync(batch)` | Why the batch can't be recorded as paid yet, or `null`. |
+| `RejectBatchAsync(batch, reason)` | Fails the disbursements of a batch whose bank file the bank refused or that was never sent. |
 | `MarkSettledAsync`, `MarkClosedAsync(disbursement, status, code, reason)` | Move one disbursement. |
-| `ApplyReturnsAsync`, `ApplyChangeNoticesAsync` | Returns mark disbursements returned (codes in `NachaReasonCodes`); notices of change (C01, C02, C03, C05, C06, C07) correct the payee's account, which becomes unverified. Overloads take a `SourceAccessFilter`. |
 
 ```csharp
 using CrestApps.OrchardCore.Banking.Disbursements;
@@ -232,18 +233,20 @@ public sealed class VendorPayoutSender
 
 | Provider (`Name`) | Display name | Method | Feature | Does |
 |---|---|---|---|---|
-| `Nacha` | Bank file (ACH) | `Ach` | Direct Deposit | Nacha file: PPD batch for people, CCD for businesses, prenotes (codes 23 and 33), optional offset debit, entry hashes, trace numbers, file id modifier per day, blocks of ten. USD only. Each account number read once per file as an audited reveal. |
+| `Nacha` | Bank file (ACH) | `Ach` | Direct Deposit | Nacha file: PPD batch for people, CCD for businesses, prenotes (codes 23 and 33), optional offset debit, entry hashes, trace numbers, file id modifier per day, blocks of ten. USD only. Each account number read once per file as an audited reveal. The file is made and recorded by ACH Origination. |
+| `PlaidTransfer` | Plaid Transfer (ACH) | `Ach` | Plaid Transfer | Sends each disbursement through Plaid instead of a file; see [plaid.md](plaid.md). |
 | `Check` | Printed check | `Check` | Disbursements, when Checks is on | One check per disbursement, dated the effective date. Cleared settles, voided or stopped cancels, reissue moves it to the new check. |
 | `Manual` | Paid outside the system | `Manual` | Disbursements | Releasing records them settled. |
+| `PlaidTransfer` | Plaid Transfer (ACH) | `Ach` | Plaid Transfer (`CrestApps.OrchardCore.Plaid.Transfer`) | One Plaid credit transfer per disbursement from the Plaid Ledger, `ppd` for people and `ccd` for businesses, the disbursement id as the idempotency key and the transfer id as the trace number. USD only, no prenotes. Settles, returns and fails disbursements from Plaid's transfer events (see [plaid.md](plaid.md#plaid-transfer)). |
 
-Add your own with `AddDisbursementProvider<T>()` (see [banking-extensions.md](banking-extensions.md)).
+Several providers may send one method: the disbursement records `Ach`, and the provider is picked when it is batched (**Batch to send by** a provider). The method filter and the disbursement editor then list **ACH** once. Add your own with `AddDisbursementProvider<T>()` (see [banking-extensions.md](banking-extensions.md)).
 
 ### Direct Deposit details
 
-- `NachaOriginSettings` (in the business account's `Properties`, card **Bank file (ACH)**): `Enabled`, `ImmediateDestination`, `ImmediateDestinationName`, `ImmediateOrigin`, `ImmediateOriginName`, `CompanyName`, `CompanyIdentification`, `CompanyEntryDescription`, `IncludeOffset`.
-- **Prenotes**: **Check with > Test entry (prenote)** (`NachaPrenoteVerifier`) records a zero-amount disbursement (`IsPrenote`, source kind `Prenote`) from the first business account set up for bank files and moves the account to `VerificationSent`. A settled batch without return verifies it; a return fails it (`NachaPrenoteObserver`).
-- **Return and change files**: **Import a return file** on **Banking > Disbursement Batches** reads type 99 (returns) and type 98 (notices of change) addenda.
-- **Read a disbursement batch file** (`ReadDisbursementBatchFile`, with Data Pipelines on): the bank files of batches released since the last successful run, for the SFTP, FTP, web API or email destinations. The publisher needs `ManageDisbursements` and must be allowed every disbursement of a batch. The watermark moves only on success. Each file sent is logged and, with Audit Trail, recorded as **Bank file sent**.
+- The values the bank gave to send files are an ACH originator of the business's account (**Banking > ACH originators**, `AchOriginatorProfiles` step). `NachaOriginSettings` kept on the account by an earlier version or recipe moves there by itself.
+- **Prenotes**: **Check with > Test entry (prenote)** (`NachaPrenoteVerifier`) records a zero-amount disbursement (`IsPrenote`, source kind `Prenote`) from the first business account with an ACH originator that is on and moves the account to `VerificationSent`. A settled batch without return verifies it; a return fails it (`NachaPrenoteObserver`).
+- **Return and change files**: **Import a return file** on **Banking > Disbursement batches**, or **Banking > ACH returns**, imports through ACH Origination (needs `ManageAchReturns`; see [ach-origination.md](ach-origination.md)).
+- **Read a disbursement batch file** (`ReadDisbursementBatchFile`, with Data Pipelines on): the bank files that wait to be sent, for an SFTP, FTP or web API destination that is the bank's own final address. Connect it straight to the step that sends. The publisher needs `ManageDisbursements`, `TransmitAchFiles` and `DownloadAchFiles`, and must be allowed every disbursement of a batch. Each file is taken first (**Being sent**) and marked sent when the run succeeds and a step recorded its upload. When a run fails, its files stay **Being sent** until someone asks the bank; the publisher is notified (`AchFileUnconfirmed`). Files e-mailed, zipped or saved to the media library are not known to be at the bank.
 
 ```json
 {
@@ -277,9 +280,9 @@ Add your own with `AddDisbursementProvider<T>()` (see [banking-extensions.md](ba
 ## Workflow event inputs
 
 - **Bank Account Changed / Status Changed**: `BankAccountId`, `Name`, `OwnerKind`, `OwnerId`, `Status`, `PreviousStatus`, `Reason`, `Changes`, `Actor`. A reveal starts neither.
-- **Check events** (Check Issued also for a queued or recorded check, Check Edited, Check Printed also for each check of a print run, Check Voided also for a spoiled sheet with `Change` = `Spoiled`, Check Cleared, Check Uncleared...): `CheckId`, `Number`, `BankAccountId`, `PayeeName`, `Amount`, `Currency`, `CheckDate`, `SourceKind`, `SourceId`, `Status`, `Change` (`Reprinted` on a reprint), `ReplacedById`, `Reason`, `Actor`, `VoidedOn`, `ClearedOn` (`yyyy-MM-dd`).
+- **Check events** (Check issued also for a queued or recorded check, Check edited, Check printed also for each check of a print run, Check voided also for a spoiled sheet with `Change` = `Spoiled`, Check cleared, Check uncleared...): `CheckId`, `Number`, `BankAccountId`, `PayeeName`, `Amount`, `Currency`, `CheckDate`, `SourceKind`, `SourceId`, `Status`, `Change` (`Reprinted` on a reprint), `ReplacedById`, `Reason`, `Actor`, `VoidedOn`, `ClearedOn` (`yyyy-MM-dd`).
 - **Disbursement events**: `DisbursementId`, `PayeeName`, `Amount`, `Currency`, `Method`, `Status`, `Change`, `SourceKind`, `SourceId`, `BatchId`, `TraceNumber`, `FailureCode`, `FailureReason`, `IsPrenote`, `EffectiveDate`, `Actor`.
 - **Batch events**: `BatchId`, `Provider`, `SourceBankAccountId`, `SourceBankAccountName`, `EffectiveDate`, `Count`, `TotalAmount`, `Currency`, `Status`, `PreviousStatus`, `SourceKind`, `AccessScope`, `FileName`, `ProviderReference`, `Change`, `Reason`, `Settled`, `Actor`.
-- **Disbursement Returns Applied**: `Returned`, `Problems`, `ProblemMessages`, `Actor`.
+- **Disbursement returns applied**: `Returned`, `Problems` (a count), `ProblemMessages` (the first 100), `Actor`. Also starts for a returns file that has only problems.
 
 Audit Trail categories **Banking** (account added, changed, number changed, status changed, removed, number shown) and the Disbursements events record masked numbers only.

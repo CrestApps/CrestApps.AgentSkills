@@ -149,7 +149,7 @@ Events fire after the save; test responses fire nothing; the correlation id is t
 
 Inputs: `ResponseId`, `Number`, `Status`, `Grading`, `VersionNumber`, `AttemptNumber`, `UserId`, `Respondent`, `Context`, `ContextId`, `CompletedUtc`, `Score`, `MaxScore`, `Percent`, `Passed`, `Answers` (name to text), `AnswerValues` (name to raw values); survey events add `SurveyId`, `SurveyName`, `SurveyTitle`, `SurveyStatus`, `PublishedVersionNumber`; score events add `From`, `To`, `Reason`, `Change`. Anonymous responses carry no identity, days only, and start no workflow while their group is too small.
 
-Task outcomes: **Create Survey Link**, **Send Survey Invitation**, **Close Survey**, **Open Survey**, **Grant Survey Accommodation** give `Done` or `Failed`; **Void Survey Response**, **Regrade Survey Response**, **Set Survey Response Property** also give `NotFound`. User settings take a user id, user name or e-mail (`UnknownUser` on failure). **Regrade Survey Response** runs no score change check.
+Task outcomes: **Create survey link**, **Send survey invitation**, **Close survey**, **Open survey**, **Grant survey accommodation** give `Done` or `Failed`; **Void survey response**, **Regrade survey response**, **Set survey response property** also give `NotFound`. User settings take a user id, user name or e-mail (`UnknownUser` on failure). **Regrade survey response** runs no score change check.
 
 ## Reports and Data Sets
 
@@ -204,7 +204,7 @@ Feature `CrestApps.OrchardCore.Surveys.AI`; prompt templates `surveys-score-answ
 | `get_survey_results` | Published-version results through each type's analyzer; written answers only with `includeWrittenAnswers`, returned as untrusted respondent text |
 | `create_survey_draft` | Builds a definition from a prompt or document, checks it against the schema, saves a draft |
 
-Pages: **Summarize Answers** (`admin/surveys/{id}/ai/summarize`, latest 200 answers to a written question), **Translate With AI** (`admin/surveys/{id}/ai/translate`, saves only if the draft didn't change meanwhile), and the **Suggest a score with AI** button on the grading page.
+Pages: **Summarize answers** (`admin/surveys/{id}/ai/summarize`, latest 200 answers to a written question), **Translate with AI** (`admin/surveys/{id}/ai/translate`, saves only if the draft didn't change meanwhile), and the **Suggest a score with AI** button on the grading page.
 
 ## Translations
 

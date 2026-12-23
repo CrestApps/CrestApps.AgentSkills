@@ -2,7 +2,7 @@
 
 `CrestApps.OrchardCore.AgenticCommerce.Feeds` (depends on Agentic Commerce and `CrestApps.OrchardCore.Products.Feeds`) publishes the store's products for AI agents from the same items as the product feed (see `orchardcore-products`).
 
-**Settings > Commerce > Agent Feeds** (settings group `agent-feeds`, permission `ManageAgentFeeds`) shows the feed addresses, how many items are in the feed and why others were left out, the SFTP push and feed API targets, the last pushes' results, and **Push now**.
+**Settings > Commerce > Agent feeds** (settings group `agent-feeds`, permission `ManageAgentFeeds`) shows the feed addresses, how many items are in the feed and why others were left out, the SFTP push and feed API targets, the last pushes' results, and **Push now**.
 
 ## The OpenAI feed
 
@@ -35,7 +35,7 @@ Each `AcpFeedTarget` in `AgentFeedSettings.FeedApiTargets` (`Id`, `Name`, https 
 
 ## Recipe
 
-`AgentFeedSettings` travels with the `Settings` step. Secrets (SFTP password, private key, passphrase, bearer tokens) are stored protected: enter them again on another site.
+`AgentFeedSettings` travels with the `Settings` step. Secrets (SFTP password, private key, passphrase, bearer tokens) are stored protected: enter them again on another site. All but the PEM private key can use Orchard Core secrets instead (see `orchardcore-credentials-and-secrets`), and then only the names travel.
 
 ```json
 {

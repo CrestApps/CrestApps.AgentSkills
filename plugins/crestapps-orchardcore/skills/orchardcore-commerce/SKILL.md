@@ -29,6 +29,7 @@ The CrestApps commerce modules (new in CrestApps.OrchardCore 3.0) let an Orchard
 | Fulfilment | Fulfillment Partners (`CrestApps.OrchardCore.Fulfillment`): send paid orders to outside fulfillment companies | Commerce, Orders, Shipping | `orchardcore-fulfillment` |
 | Selling channels | Point of Sale (`CrestApps.OrchardCore.PointOfSale`) and its Web Register | Commerce, Orders, Inventory, Checkout API | `orchardcore-point-of-sale` |
 | Selling channels | Agentic Commerce (`CrestApps.OrchardCore.AgenticCommerce`): UCP, ACP and AP2 for AI agents | Commerce, Store Profile, Checkout, Orders, Products, Webhooks, Secrets | `orchardcore-agentic-commerce` |
+| Selling channels | Marketing campaigns (`CrestApps.OrchardCore.Marketing`), newsletter sign-ups with a welcome coupon (`CrestApps.OrchardCore.MailingLists`, `CrestApps.OrchardCore.Checkout.MailingLists`) | Customers, Orders, Checkout, Email Messaging Channel | `orchardcore-marketing`, `orchardcore-mailing-lists` |
 | Money | Payments and Stripe, Pay Later, Transactions, Receipts | Checkout | `orchardcore-payments`, `orchardcore-pay-later`, `orchardcore-transactions`, `orchardcore-receipts` |
 | Billing | Invoicing, Business Documents, Exchange Rates | Transactions, Taxation | `orchardcore-invoicing`, `orchardcore-business-documents`, `orchardcore-exchange-rates` |
 | Selling plans | Subscriptions, Memberships | Products, Checkout | `orchardcore-subscriptions`, `orchardcore-memberships` |
@@ -69,7 +70,7 @@ The Commerce module is a composition shell (no persistence, indexes, migrations 
 | --- | --- | --- |
 | Feature ID | `CrestApps.OrchardCore.Commerce.Foundation` (`CommerceConstants.Features.Foundation`) | `CrestApps.OrchardCore.Commerce` (`CommerceConstants.Features.Area`) |
 | Depends on | Users My Account (`CrestApps.OrchardCore.Users.Account`) | Commerce Foundation |
-| Gives | What billing and the store share: the **Commerce** admin menu and icon, the shared admin list UI, `[CustomerAdminPage]`, personal data requests | The store layer: **Commerce > Set Up Your Store**, the `SetUpStore` permission and the staff roles |
+| Gives | What billing and the store share: the **Commerce** admin menu and icon, the shared admin list UI, `[CustomerAdminPage]`, personal data requests | The store layer: **Commerce > Set up your store**, the `SetUpStore` permission and the staff roles |
 
 A billing-only site (Invoicing and its features) has the Commerce menu and the account without the store setup guide. Commerce Foundation owns:
 
@@ -77,7 +78,7 @@ A billing-only site (Invoicing and its features) has the Commerce menu and the a
 - **The storefront account** at `account` (route `CommerceAccount`) now comes from the Users module's **My Account** feature (`CrestApps.OrchardCore.Users.Account`, see `orchardcore-crestapps-users`), which adds **Account** to the user menu on the site and in the admin. The names did not change: the `commerce-account` menu (`CommerceConstants.Account.MenuName`, kept beside `UsersConstants.Account`), the `CommerceAccountNavigation` shape and the `CommerceAccountPage` frame shape.
 - **`[CustomerAdminPage]`** (`CrestApps.OrchardCore.Commerce.CustomerAdminPageAttribute`), which lets any signed-in user open an admin page meant for customers. The marker opens the page, not the data: always check the customer's own permission and filter to their records.
 - **`ICommercePersonalDataService`** for GDPR and CCPA export, anonymize and retention expiry, composed from every `ICommercePersonalDataContributor`. `CommercePersonalDataContributor` plugs it into the site-wide `IPersonalDataService` (`CrestApps.OrchardCore.PersonalData.Abstractions`), so one privacy request reaches commerce, the CRM, Workforce and Scheduling together. New modules implement `IPersonalDataContributor` (`services.AddPersonalDataContributor<T>()`); records without a typed export list go in `CommercePersonalDataExport.Records` as `CommercePersonalDataRecord` entries.
-- **`IStoreSetupStep`** and the **Commerce > Set Up Your Store** guide (`commerce/setup`, permission `SetUpStore`) belong to the Commerce feature.
+- **`IStoreSetupStep`** and the **Commerce > Set up your store** guide (`commerce/setup`, permission `SetUpStore`) belong to the Commerce feature.
 
 **Financial document numbers.** The old `IFinancialDocumentPolicy` seam and its `ReceiptsOnlyFinancialDocumentPolicy` default (never consulted) are removed. Receipts, invoices, credit notes and refund documents take numbers from `IFinancialDocumentNumberGenerator` (`CrestApps.OrchardCore.Transactions.Abstractions`, namespace `CrestApps.OrchardCore.Transactions.FinancialDocuments`). Transactions registers `SequentialFinancialDocumentNumberGenerator`, an adapter over the shared number series (`INumberSeries`): `Financial.Receipt`, `Financial.Invoice`, `Financial.CreditNote` and `Financial.RefundDocument` (`FinancialDocumentSeries`), formatted `R-{seq}`, `INV-{seq}`, `CN-{seq}` and `RF-{seq}` from 1001 by default. The next number is taken under a lock held until the caller's unit of work is saved, so there are no duplicates and no gaps.
 
@@ -154,7 +155,7 @@ Commerce lists follow Orchard Core's `AdminList` standard (see `orchardcore-admi
 
 ## Store setup and staff roles
 
-**Commerce > Set Up Your Store** shows one step per enabled module. Add your own step:
+**Commerce > Set up your store** shows one step per enabled module. Add your own step:
 
 ```csharp
 public sealed class GiftWrapSetupStep : IStoreSetupStep
@@ -221,7 +222,7 @@ Receipts (business name, logo, address, email, phone), the Shipping ship-from ad
 
 ## Dashboard widgets and Report Builder data sources
 
-- With Orchard Core's Admin Dashboard and Reports on, the commerce modules ship ready-made report widgets (Sales Overview, Top Selling Products, Orders to Ship, Low Stock, Product Reviews, Shipping Times, Digital Downloads, Subscription Revenue and more); any report can also be a widget, and the **Sales Summary** and **Subscription Summary** widgets keep their figures for 30 minutes by default. See `orchardcore-reports`.
+- With Orchard Core's Admin Dashboard and Reports on, the commerce modules ship ready-made report widgets (Sales overview, Top selling products, Orders to ship, Low stock, Product reviews, Shipping times, Digital downloads, Subscription revenue and more); any report can also be a widget, and the **Sales summary** and **Subscription summary** widgets keep their figures for 30 minutes by default. See `orchardcore-reports`.
 - With **Data Pipelines Core** (`OrchardCore.DataPipelines.Core`) on, as the Report Builder does, each module registers its own data source: `Products`, `Carts`, `Checkout`, `Orders`, `Customers`, `Transactions`, `Inventory`, `Shipping`, `Subscriptions`, `Reviews`, `Downloads`, `Marketplace`, `PointOfSale` and `B2BAccounts`. Each data set uses the permission of the module's own screens, and identifier fields join across sources. The `CommerceReportBuilderReports`, `InventoryReportBuilderReports`, `ShippingReportBuilderReports`, `SubscriptionsReportBuilderReports`, `ReviewsReportBuilderReports` and `DownloadsReportBuilderReports` recipes add editable copies of the built-in reports to the **Store** report group. See `orchardcore-report-builder`.
 
 ## Recipes and the Storefront theme
@@ -312,7 +313,7 @@ public sealed class GiftWrapWebhookHandler : OrderEventHandlerBase
 - Checkout and refunds commit part-way through a request. Re-read a document by id after a payment or refund instead of saving a copy loaded earlier.
 - Prefix cart and order line detail keys with your module name, such as `giftwrap.message`.
 - A product whose line needs details must be added on its page: add its part name to `CartOptions.ChooseOnProductPageParts`.
-- A deployment step that overrides `Category` or `Title` must mark them `[JsonIgnore]`; otherwise saving a plan with it fails with a 500 (the Coupons and Shipping Zones steps had this bug before 3.0's #1228 fix).
+- On Orchard Core `4.0.0-preview-19272`, which CrestApps.OrchardCore uses, a deployment step that overrides `Category` or `Title` must mark them `[JsonIgnore]`; otherwise saving a plan with it fails with a 500. Later Orchard Core versions declare `Name`, `Category` and `Title` as static members of `IDeploymentStepDescriptor` instead, so nothing is serialized (see `orchardcore-deployments`).
 - Admin create and edit forms put their buttons in Orchard Core's sticky bottom action bar (`<div class="action-bar-bottom">`); theme overrides and UI tests that look for the old `ocat-wrapper` row must update. Storefront pages and modals are unchanged.
 
 ## Permissions
@@ -324,3 +325,13 @@ public sealed class GiftWrapWebhookHandler : OrderEventHandlerBase
 | `ManageStoreProfile` | Store Profile | **Settings > Commerce > Store** |
 
 Each domain module's permissions are listed in its own skill.
+
+## AI Tools
+
+With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools can be ticked on an AI profile, an agent or a chat interaction, and the ones that ask for no approval on the MCP server. Each needs the permission of the matching admin action, checked for the person chatting on every call; `*` marks the ones that ask for approval.
+
+- `getStoreSetupGuide`, `runStoreSetupStep`*
+
+The ready-made `catalog-agent` agent uses them, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+
+See `orchardcore-ai-tools` and `orchardcore-ai-agent`.

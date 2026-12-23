@@ -9,7 +9,7 @@ metadata:
 
 # CrestApps.Core Document Agents
 
-Four code-defined **system agents** work on files for the primary model. Each is always available to orchestration, hidden from AI Profile and Chat Interaction agent pickers, published through an A2A host, and runs its own hidden tools. The primary model delegates every request that produces or changes that kind of file, and every follow-up ("make the title blue"), to the agent. Base document processing is in `crestapps-core-document-processing`.
+Four code-defined **system agents** work on files for the primary model. Each is always available to orchestration, hidden from AI Profile and Chat Interaction agent pickers, open to everyone who can use the chat (each tool is still checked for the caller), and runs its own hidden tools. The primary model delegates every request that produces or changes that kind of file, and every follow-up ("make the title blue"), to the agent. Base document processing is in `crestapps-core-document-processing`.
 
 | Agent | Name | Registered by | Package |
 |---|---|---|---|
@@ -202,8 +202,9 @@ builder.Services.AddGeneratedFileWriter<SnapshotGeneratedFileWriter>(requestable
 
 ## Exposure Outside the Chat
 
-- An A2A host that builds cards from `IAIProfileManager.GetAsync(AIProfileType.Agent)` publishes these agents too (see `crestapps-core-a2a`). Filter them out if remote clients should not reach them.
-- Over MCP they are reachable only when allow-listed in `McpServerOptions.Agents` or when `ExposeAllAgents` is `true` (see `crestapps-core-mcp`).
+- These agents work on a chat's documents, which a remote client has none of. An A2A host that builds cards from `IAIProfileManager.GetAsync(AIProfileType.Agent)` gets them too, so filter out `AgentMetadata.IsSystem`, as the sample hosts do (see `crestapps-core-a2a`).
+- Over MCP they are reachable only when named in `McpServerOptions.Agents`; `ExposeAllAgents` leaves them out (see `crestapps-core-mcp`).
+- A stored agent profile with the same name replaces a built-in agent, its access rule included.
 
 ## Upgrading Within 2.0 Previews
 

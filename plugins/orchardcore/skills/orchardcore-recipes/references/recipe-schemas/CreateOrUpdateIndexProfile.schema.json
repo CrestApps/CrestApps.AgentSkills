@@ -13,19 +13,365 @@
         "properties": {
           "Id": {
             "type": "string",
-            "description": "Optional unique identifier for the index profile."
+            "description": "The identifier of the index profile. An existing profile with this identifier is updated."
           },
           "Name": {
             "type": "string",
-            "description": "Unique index profile name."
+            "description": "The unique name of the index profile. When no profile has the identifier, an existing profile with this name is updated."
+          },
+          "IndexName": {
+            "type": "string",
+            "description": "The name of the index in the provider. It can\u0027t be changed later."
           },
           "ProviderName": {
             "type": "string",
-            "description": "Index provider name, such as Lucene, Elasticsearch, or AzureAI."
+            "examples": [
+              "Lucene",
+              "Elasticsearch",
+              "AzureAISearch"
+            ],
+            "description": "The name of the index provider: \u0027Lucene\u0027, \u0027Elasticsearch\u0027 or \u0027AzureAISearch\u0027. Required to create a profile."
           },
           "Type": {
             "type": "string",
-            "description": "Index profile type used by the target feature or indexing task."
+            "examples": [
+              "Content"
+            ],
+            "description": "What the profile indexes, for example \u0027Content\u0027 for content items. Required to create a profile."
+          },
+          "CreatedUtc": {
+            "type": "string",
+            "description": "The UTC date and time when the profile was created. Exported for information only."
+          },
+          "OwnerId": {
+            "type": "string",
+            "description": "The identifier of the user who owns the profile. Exported for information only."
+          },
+          "Author": {
+            "type": "string",
+            "description": "The user name of the author of the profile. Exported for information only."
+          },
+          "Properties": {
+            "type": "object",
+            "properties": {
+              "ContentIndexMetadata": {
+                "type": "object",
+                "properties": {
+                  "IndexLatest": {
+                    "type": "boolean",
+                    "description": "Whether the latest version of the content items is indexed, drafts included, instead of the published one."
+                  },
+                  "IndexedContentTypes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The names of the indexed content types."
+                  },
+                  "Culture": {
+                    "type": "string",
+                    "description": "The culture of the indexed content items, or \u0027any\u0027 for all of them."
+                  }
+                },
+                "additionalProperties": true,
+                "description": "What a profile of the \u0027Content\u0027 type indexes."
+              },
+              "LuceneIndexMetadata": {
+                "type": "object",
+                "properties": {
+                  "AnalyzerName": {
+                    "type": "string",
+                    "description": "The name of the analyzer of the indexed text. Omit it for the default analyzer of the provider."
+                  },
+                  "StoreSourceData": {
+                    "type": "boolean",
+                    "description": "Whether the index stores the source of the documents."
+                  },
+                  "IndexMappings": {
+                    "type": "object",
+                    "properties": {
+                      "KeyFieldName": {
+                        "type": "string",
+                        "description": "The name of the field that identifies a document."
+                      },
+                      "Fields": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "The names of the indexed fields."
+                      }
+                    },
+                    "additionalProperties": true,
+                    "description": "The fields of the index. The site fills them in, so they can be omitted."
+                  }
+                },
+                "additionalProperties": true,
+                "description": "The settings of a Lucene index."
+              },
+              "LuceneIndexDefaultQueryMetadata": {
+                "type": "object",
+                "properties": {
+                  "DefaultVersion": {
+                    "type": "string",
+                    "description": "The Lucene version used to parse queries. Omit it for the default version."
+                  },
+                  "QueryAnalyzerName": {
+                    "type": "string",
+                    "description": "The name of the analyzer of the searched text."
+                  },
+                  "AllowLuceneQueries": {
+                    "type": "boolean",
+                    "description": "Whether the search page accepts the Lucene query syntax."
+                  },
+                  "DefaultSearchFields": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The names of the fields the search page searches."
+                  }
+                },
+                "additionalProperties": true,
+                "description": "How the search page queries a Lucene index."
+              },
+              "ElasticsearchIndexMetadata": {
+                "type": "object",
+                "properties": {
+                  "AnalyzerName": {
+                    "type": "string",
+                    "description": "The name of the analyzer of the indexed text. Omit it for the default analyzer of the provider."
+                  },
+                  "StoreSourceData": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Whether the index stores the source of the documents."
+                  },
+                  "IndexMappings": {
+                    "type": "object",
+                    "properties": {
+                      "KeyFieldName": {
+                        "type": "string",
+                        "description": "The name of the field that identifies a document."
+                      },
+                      "Mapping": {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "description": "The Elasticsearch type mapping of the index."
+                      }
+                    },
+                    "additionalProperties": true,
+                    "description": "The mappings of the index. The site fills them in, so they can be omitted."
+                  }
+                },
+                "additionalProperties": true,
+                "description": "The settings of an Elasticsearch index."
+              },
+              "ElasticsearchDefaultQueryMetadata": {
+                "type": "object",
+                "properties": {
+                  "QueryAnalyzerName": {
+                    "type": "string",
+                    "description": "The name of the analyzer of the searched text."
+                  },
+                  "DefaultSearchFields": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The names of the fields the search page searches."
+                  },
+                  "SearchType": {
+                    "type": "string",
+                    "examples": [
+                      "query_string",
+                      "custom"
+                    ],
+                    "description": "How the search page queries the index: \u0027query_string\u0027 (when omitted) accepts the Elasticsearch query string syntax, \u0027custom\u0027 runs \u0027DefaultQuery\u0027, and an empty value matches the searched text in the default fields."
+                  },
+                  "DefaultQuery": {
+                    "type": "string",
+                    "description": "The Elasticsearch query run when \u0027SearchType\u0027 is \u0027custom\u0027. It supports Liquid."
+                  }
+                },
+                "additionalProperties": true,
+                "description": "How the search page queries an Elasticsearch index."
+              },
+              "AzureAISearchIndexMetadata": {
+                "type": "object",
+                "properties": {
+                  "AnalyzerName": {
+                    "type": "string",
+                    "description": "The name of the analyzer of the indexed text. Omit it for the default analyzer of the provider."
+                  },
+                  "IndexMappings": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "IndexingKey": {
+                          "type": "string",
+                          "description": "The key of the indexed value."
+                        },
+                        "AzureFieldKey": {
+                          "type": "string",
+                          "description": "The name of the field in the Azure AI Search index."
+                        },
+                        "Type": {
+                          "type": "string",
+                          "enum": [
+                            "Integer",
+                            "Text",
+                            "DateTime",
+                            "Boolean",
+                            "Number",
+                            "GeoPoint",
+                            "Complex",
+                            "Vector"
+                          ],
+                          "description": "The type of the field."
+                        },
+                        "IsKey": {
+                          "type": "boolean",
+                          "description": "Whether the field identifies a document."
+                        },
+                        "IsCollection": {
+                          "type": "boolean",
+                          "description": "Whether the field holds several values."
+                        },
+                        "IsSuggester": {
+                          "type": "boolean",
+                          "description": "Whether the field is used for suggestions."
+                        },
+                        "IsFilterable": {
+                          "type": "boolean",
+                          "description": "Whether the field can be used in filters."
+                        },
+                        "IsSortable": {
+                          "type": "boolean",
+                          "description": "Whether the field can be used to sort."
+                        },
+                        "IsHidden": {
+                          "type": "boolean",
+                          "description": "Whether the field is left out of the results."
+                        },
+                        "IsFacetable": {
+                          "type": "boolean",
+                          "description": "Whether the field can be used in facets."
+                        },
+                        "IsSearchable": {
+                          "type": "boolean",
+                          "description": "Whether the field is searched as full text."
+                        },
+                        "VectorInfo": {
+                          "type": "object",
+                          "properties": {
+                            "Dimensions": {
+                              "type": "integer",
+                              "description": "The number of dimensions of the vectors."
+                            },
+                            "VectorSearchConfiguration": {
+                              "type": "string",
+                              "description": "The name of the vector search profile of the field."
+                            }
+                          },
+                          "additionalProperties": true,
+                          "description": "The settings of a vector field."
+                        },
+                        "SubFields": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          },
+                          "description": "The fields of a field of the \u0027Complex\u0027 type."
+                        }
+                      },
+                      "additionalProperties": true
+                    },
+                    "description": "The fields of the index. The site fills in those of a profile of the \u0027Content\u0027 type."
+                  },
+                  "VectorSearchMappings": {
+                    "type": "object",
+                    "properties": {
+                      "Profiles": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "Name": {
+                              "type": "string",
+                              "description": "The name of the profile."
+                            },
+                            "AlgorithmConfigurationName": {
+                              "type": "string",
+                              "description": "The name of the algorithm of the profile."
+                            },
+                            "VectorizerName": {
+                              "type": "string",
+                              "description": "The name of the vectorizer of the profile."
+                            },
+                            "CompressionName": {
+                              "type": "string",
+                              "description": "The name of the compression of the profile."
+                            }
+                          },
+                          "additionalProperties": true
+                        },
+                        "description": "The vector search profiles."
+                      },
+                      "Algorithms": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "Name": {
+                              "type": "string",
+                              "description": "The name of the algorithm."
+                            },
+                            "Kind": {
+                              "type": "string",
+                              "enum": [
+                                "hnsw",
+                                "exhaustiveKnn"
+                              ],
+                              "default": "hnsw",
+                              "description": "The kind of the algorithm."
+                            }
+                          },
+                          "additionalProperties": true
+                        },
+                        "description": "The vector search algorithms."
+                      }
+                    },
+                    "additionalProperties": true,
+                    "description": "The vector search settings of the index."
+                  }
+                },
+                "additionalProperties": true,
+                "description": "The settings of an Azure AI Search index."
+              },
+              "AzureAISearchDefaultQueryMetadata": {
+                "type": "object",
+                "properties": {
+                  "QueryAnalyzerName": {
+                    "type": "string",
+                    "description": "The name of the analyzer of the searched text."
+                  },
+                  "DefaultSearchFields": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The names of the fields the search page searches."
+                  }
+                },
+                "additionalProperties": true,
+                "description": "How the search page queries an Azure AI Search index."
+              }
+            },
+            "additionalProperties": true,
+            "description": "The settings of the index profile, under the name of their type. Set those of its provider and type."
           }
         },
         "additionalProperties": true
@@ -34,8 +380,19 @@
     }
   },
   "required": [
-    "name",
-    "Indexes"
+    "name"
+  ],
+  "anyOf": [
+    {
+      "required": [
+        "Indexes"
+      ]
+    },
+    {
+      "required": [
+        "indexes"
+      ]
+    }
   ],
   "additionalProperties": true
 }

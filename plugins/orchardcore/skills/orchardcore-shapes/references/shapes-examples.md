@@ -259,20 +259,13 @@ When `IDisplayManager<T>.BuildEditorAsync()` renders an editor for a model, Orch
 ```csharp
 public sealed class TableauExportPipelineDisplayDriver : DisplayDriver<TableauExportPipeline>
 {
-    internal readonly IStringLocalizer S;
-
-    public TableauExportPipelineDisplayDriver(IStringLocalizer<TableauExportPipelineDisplayDriver> stringLocalizer)
-    {
-        S = stringLocalizer;
-    }
-
     public override IDisplayResult Edit(TableauExportPipeline pipeline, BuildEditorContext context)
     {
         return Initialize<EditTableauExportPipelineViewModel>("TableauExportPipelineFields_Edit", model =>
         {
             model.Name = pipeline.Name;
         })
-        .Location(l => l.Zone("Content", "1").Card(S["General"], "10"));
+        .Location(l => l.Zone("Content", "1").Card(CommonLocalizationSources.General, "10"));
     }
 }
 ```

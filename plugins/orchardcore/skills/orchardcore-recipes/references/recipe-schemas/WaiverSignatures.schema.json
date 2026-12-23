@@ -1,0 +1,231 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "const": "WaiverSignatures",
+      "description": "Recipe step discriminator. Must be \u0027WaiverSignatures\u0027."
+    },
+    "Signatures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ItemId": {
+            "type": "string",
+            "description": "The signature id; omit it to create one."
+          },
+          "DocumentId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The id of the document signed."
+          },
+          "VersionNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The number of the version signed."
+          },
+          "SignedFor": {
+            "type": "object",
+            "properties": {
+              "Kind": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The kind of party, such as \u0027User\u0027 or \u0027Dependent\u0027."
+              },
+              "Id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The party\u0027s id in its kind."
+              }
+            },
+            "required": [
+              "Kind",
+              "Id"
+            ],
+            "description": "The person the signature is for."
+          },
+          "SignedForName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The full name of the person the signature is for."
+          },
+          "SignerUserId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The id of the user who signed."
+          },
+          "SignerName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The signer\u0027s full name."
+          },
+          "Relationship": {
+            "type": "string",
+            "enum": [
+              "Self",
+              "Parent",
+              "LegalGuardian",
+              "Other"
+            ],
+            "description": "Who the signer is to the person."
+          },
+          "Method": {
+            "type": "string",
+            "enum": [
+              "Typed",
+              "Drawn"
+            ],
+            "description": "How it was signed."
+          },
+          "TypedSignature": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name typed to sign."
+          },
+          "DrawnSignature": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The drawn signature, as a PNG data URL."
+          },
+          "SignedUtc": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was signed, in UTC."
+          },
+          "Evidence": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "properties": {
+              "Method": {
+                "type": "string",
+                "description": "How the person agreed, such as \u0027Typed\u0027 or \u0027Drawn\u0027."
+              },
+              "SignerName": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The name the person signed as."
+              },
+              "DocumentTitle": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The title of the document signed."
+              },
+              "DocumentVersion": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The version of the document signed."
+              },
+              "DocumentSha256": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The SHA-256 of the exact text signed, as lowercase hex."
+              },
+              "ConsentText": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The statement the person agreed to, as shown."
+              },
+              "Address": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "properties": {
+                  "Mode": {
+                    "type": "string",
+                    "enum": [
+                      "Disabled",
+                      "Hashed",
+                      "PlainText",
+                      "Encrypted"
+                    ],
+                    "description": "How the address is kept."
+                  },
+                  "Value": {
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "The address, kept that way."
+                  }
+                },
+                "description": "The network address it was signed from, kept the way the Signatures settings said then. An encrypted address can only be read on the site that encrypted it."
+              },
+              "UserAgent": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The browser it was signed with."
+              },
+              "SignedUtc": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When it was signed, in UTC."
+              }
+            },
+            "additionalProperties": true,
+            "description": "The evidence of the signature, as exported. Keep it unchanged; signatures made before it was kept have none."
+          },
+          "WithdrawnUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "When it was withdrawn, in UTC."
+          },
+          "WithdrawnByUserId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The id of the user who withdrew it."
+          },
+          "WithdrawnReason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why it was withdrawn."
+          }
+        },
+        "required": [
+          "DocumentId",
+          "VersionNumber",
+          "SignedFor",
+          "SignerName",
+          "SignedUtc"
+        ],
+        "additionalProperties": true
+      },
+      "description": "The signatures to create or update by id."
+    }
+  },
+  "required": [
+    "name",
+    "Signatures"
+  ],
+  "additionalProperties": true
+}

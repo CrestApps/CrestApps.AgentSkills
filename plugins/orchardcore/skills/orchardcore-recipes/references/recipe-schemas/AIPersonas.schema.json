@@ -74,7 +74,6 @@
         ],
         "additionalProperties": true
       },
-      "minItems": 1,
       "description": "The AI personas to create or update."
     }
   },

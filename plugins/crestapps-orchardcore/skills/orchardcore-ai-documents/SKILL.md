@@ -17,7 +17,7 @@ You are an Orchard Core expert. Generate configuration, recipes, and code that l
 
 - The base feature `CrestApps.OrchardCore.AI.Documents` is `EnabledByDependencyOnly`. It depends on `CrestApps.OrchardCore.AI.Chat.Interactions` and `OrchardCore.Indexing`, and comes along with any of the sub-features below.
 - Embeddable documents follow upload, scan, extract, chunk, embed, index, and vector search. Tabular files (`.csv`, `.tsv`, `.xlsx`, `.xls`) are non-embeddable; they are loaded into the conversation's tabular workspace instead.
-- Indexing needs an **AI Documents** index profile from `CrestApps.OrchardCore.AI.Documents.Elasticsearch` or `CrestApps.OrchardCore.AI.Documents.AzureAI` (see `orchardcore-ai-documents-elasticsearch` and `orchardcore-ai-documents-azureai`).
+- Indexing needs an **AI documents** index profile from `CrestApps.OrchardCore.AI.Documents.Elasticsearch` or `CrestApps.OrchardCore.AI.Documents.AzureAI` (see `orchardcore-ai-documents-elasticsearch` and `orchardcore-ai-documents-azureai`).
 - The AI Documents index names its embedding deployment. The picker lists deployments in the `embedding` slot, so the deployment must declare `textEmbedding`. It is locked once the index exists.
 - Pick the active index once. Changing it later loses access to documents of existing sessions.
 - PDF and Office formats need the extractor features (see `orchardcore-ai-documents-extractors`). Azure Blob Storage is optional (see `orchardcore-ai-documents-azure-storage`).
@@ -66,7 +66,7 @@ Swap in `OrchardCore.AzureAI` and `CrestApps.OrchardCore.AI.Documents.AzureAI` f
 
 1. Create an embedding deployment that declares `textEmbedding` (see `orchardcore-ai-model-capabilities`).
 2. Go to **Search > Indexes**, add **AI documents (Elasticsearch)** or **AI documents (Azure AI Search)**, and pick the embedding deployment.
-3. On the **Documents** card of **Settings > Artificial Intelligence**, select that **Index profile**.
+3. On the **Documents** card of **Settings > Artificial intelligence**, select that **Index profile**.
 4. Upload on the **Knowledge** tab of a chat interaction or AI profile, or in a chat session when the profile allows it.
 
 ### Site settings
@@ -129,7 +129,7 @@ AI Documents for Chat Sessions adds attachment to admin and front-end chat sessi
   "steps": [
     {
       "name": "AIProfile",
-      "profiles": [
+      "Profiles": [
         {
           "Name": "support-chat",
           "DisplayText": "Support Chat",
@@ -207,15 +207,15 @@ The shared pipeline (readers, chunking, figure processing) is described in `cres
 
 - Declare `textEmbedding` on embedding deployments instead of `"Purpose": "Embedding"`. Legacy records are projected automatically.
 - Uploads are now scanned through `FileCreationService`; a custom `IFileEventHandler` that rejects files now also blocks AI document uploads.
-- The profile editor's **Apply templates** card is gone. Start from a template with the **New AI Profile** picker, which now copies and indexes the template's documents.
+- The profile editor's **Apply templates** card is gone. Start from a template with the **New AI profile** picker, which now copies and indexes the template's documents.
 - Code that reads the documents settings must keep using `InteractionDocumentOptions` from CrestApps.Core; this settings screen still releases the shell on save.
 
 ### Troubleshooting
 
 | Symptom | Check |
 |---|---|
-| **Index not configured** warning | Select an index profile in **Settings > Artificial Intelligence**. |
-| No **AI Documents** index type | Enable `CrestApps.OrchardCore.AI.Documents.Elasticsearch` or `.AzureAI`. |
+| **Index not configured** warning | Select an index profile in **Settings > Artificial intelligence**. |
+| No **AI documents** index type | Enable `CrestApps.OrchardCore.AI.Documents.Elasticsearch` or `.AzureAI`. |
 | **Vector search service not available** warning | The selected index's provider feature is not enabled. |
 | Upload refused | The scan rejected it, the type has no reader, or the extracted text is over the indexable limit. |
 | No attach button in a session | Enable **Allow session document uploads** or **Allow session image uploads** on the profile. |

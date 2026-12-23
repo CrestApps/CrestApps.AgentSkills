@@ -16,6 +16,7 @@ Recipes are JSON documents that configure a tenant through ordered steps. Use a 
 - Place an extension recipe at `Recipes/<name>.recipe.json` in a module or theme. The extension's manifest makes that extension discoverable; there is no separate recipe manifest file.
 - `RecipeHarvester` iterates enabled extensions and reads each extension's `Recipes` folder. The application recipe harvester also contributes application-level recipes.
 - Set `issetuprecipe` to `true` only for recipes intended to appear during tenant setup.
+- **Tools → Recipes** groups the recipes by the feature or theme that ships them. Clicking a recipe opens its details beside the list (tags, description, **Name** to use in the `Recipes` step, **Shipped by**, categories, version, author and website). Keep `description` to a sentence or two; document what to change before a run in the module's documentation, and notes for maintainers in `//` comments.
 - Run a discovered recipe from **Tools → Recipes**, during setup, or from another recipe using the `Recipes` step. A data migration may execute a recipe in its module/theme `Migrations` folder through `IRecipeMigrator`.
 - Programmatic execution uses `IRecipeExecutor.ExecuteAsync(executionId, recipeDescriptor, environment, cancellationToken)`. A `RecipeDescriptor` carries the recipe metadata, base path, file provider, and recipe file.
 - The cancellation token also bounds the `[js: ...]` expressions of each step: cancelling while a step's script runs stops the script and fails that step with a `RecipeExecutionException` wrapping the `OperationCanceledException`. Only setup passes a cancellable token (the application stopping token). The recipe `variables()` are not bounded by cancellation.
@@ -26,7 +27,7 @@ Use `.recipe.json`, not arbitrary `.json`, for discovered extension recipes. Rec
 
 ## Authoring rules
 
-- Enable features before invoking their recipe steps, in an earlier step. A step whose handler is not registered (because its feature is not enabled yet) is silently skipped.
+- Enable features before invoking their recipe steps, in an earlier step. A step that no handler processes (a typo, or a feature that is not enabled yet) is skipped, the recipe still succeeds, and a warning naming the step and the recipe is logged. A `Feature` step skips a feature id that is not installed, and a `Themes` step doesn't save a theme that is not installed, both with a warning too. Check the log after running a new recipe.
 - Keep content definition, settings, and workflow records under source control.
 - Use variables and expressions such as `[js: uuid()]`, `[js: configuration('Section:Key', 'default')]` and `[file:text('...')]` rather than inventing stable IDs or embedding secrets (see Variables and expressions below).
 - All examples below are complete recipe fragments. Preserve the `{ "steps": [ ... ] }` root wrapper when composing a recipe.
@@ -269,7 +270,7 @@ The `command` step runs built-in commands, one per entry, as the command name fo
 {
   "steps": [
     {
-      "name": "command",
+      "name": "Command",
       "Commands": [
         "createUser /UserName:editor /Password:{{EditorPassword}} /Email:editor@example.com /Roles:Editor"
       ]
@@ -314,7 +315,7 @@ Some settings are cached at tenant start (for example CORS policies written by `
 }
 ```
 
-`DataPipelines` (Orchard Core 4.0, `OrchardCore.DataPipelines` feature) imports data pipeline definitions under a `Pipelines` array. Validate it against `references/recipe-schemas/DataPipelines.schema.json`; for anything beyond a simple pipeline, export the pipelines with the **Data Pipelines** deployment step and reuse that payload (see `orchardcore-data-pipelines`).
+`DataPipelines` (Orchard Core 4.0, `OrchardCore.DataPipelines` feature) imports data pipeline definitions under a `Pipelines` array. Validate it against `references/recipe-schemas/DataPipelines.schema.json`; for anything beyond a simple pipeline, export the pipelines with the **Data pipelines** deployment step and reuse that payload (see `orchardcore-data-pipelines`).
 
 `Secrets` (Orchard Core 4.0, `OrchardCore.Secrets` feature) creates or updates secrets. Use `references/recipe-schemas/Secrets.schema.json`: it accepts an array of `{ "Name", "Store", "Value" }` entries or the encrypted object an export produces. Settings then reference a secret through their `*SecretName` properties, which only the generic `Settings` step accepts (see `orchardcore-secrets`).
 
@@ -332,7 +333,7 @@ The PKCE recipes contain a `https://localhost:5001` origin in `RedirectUris`/`Po
 ### Content definitions and features in 4.0
 
 - `HtmlBodyPartSettings`, `HtmlFieldSettings`, `MarkdownBodyPartSettings`, and `MarkdownFieldSettings` no longer have a `RenderLiquid` setting. Use `LiquidPart` or `LiquidField` for Liquid content (see `orchardcore-liquid`).
-- Remove `OrchardCore.Media.ImageSharpV3` from `Feature` steps; the module no longer exists and a missing feature is ignored.
+- Remove `OrchardCore.Media.ImageSharpV3` from `Feature` steps; the module no longer exists, and a missing feature is skipped with a warning.
 
 ## Define workflow types and deployment plans
 
@@ -348,7 +349,16 @@ The PKCE recipes contain a `https://localhost:5001` origin in `RedirectUris`/`Po
           "WorkflowTypeId": "[js: uuid()]",
           "Name": "Example workflow",
           "IsEnabled": true,
-          "Activities": [],
+          "Activities": [
+            {
+              "ActivityId": "example-start",
+              "Name": "ContentPublishedEvent",
+              "X": 0,
+              "Y": 0,
+              "IsStart": true,
+              "Properties": { "ContentTypeFilter": [ "Article" ] }
+            }
+          ],
           "Transitions": []
         }
       ]
@@ -371,8 +381,7 @@ The lowercase `deployment` step creates deployment plans. Its `Type` values must
             {
               "Type": "AllFeaturesDeploymentStep",
               "Step": {
-                "Id": "[js: uuid()]",
-                "Name": "AllFeatures"
+                "Id": "[js: uuid()]"
               }
             }
           ]
@@ -385,7 +394,7 @@ The lowercase `deployment` step creates deployment plans. Its `Type` values must
 
 ## Write a custom recipe step
 
-Implement `IRecipeStepHandler` when a handler must inspect several names. For one named step, derive from `NamedRecipeStepHandler`; it compares `context.Name` case-insensitively and invokes `HandleAsync` only when the name matches. There is no `[RecipeStep]` attribute for handler discovery: registration is explicit.
+Implement `IRecipeStepHandler` when a handler must inspect several names. For one named step, derive from `NamedRecipeStepHandler`; it compares `context.Name` case-insensitively and invokes `HandleAsync` only when the name matches, after marking the step handled. A direct `IRecipeStepHandler` sets `context.IsHandled = true` itself when it processes a step, so unprocessed steps can be reported. There is no `[RecipeStep]` attribute for handler discovery: registration is explicit.
 
 `RecipeExecutionContext` provides `ExecutionId`, `Name`, `Step` as a `JsonObject`, `RecipeDescriptor`, nested recipes, and an `Errors` collection. Add a user-actionable error to `context.Errors` when input cannot be applied; do not silently ignore malformed required data.
 
@@ -451,6 +460,8 @@ The exact API is `AddRecipeExecutionStep<TImplementation>()`; it registers the h
 
 - A recipe script that is running when the `IRecipeExecutor` token is cancelled now stops and fails the step with a `RecipeExecutionException`; previously the script finished and the recipe stopped before the next step.
 - Drop `RenderLiquid` from Html and Markdown part and field settings and `OrchardCore.Media.ImageSharpV3` from feature lists.
+- A handler that implements `IRecipeStepHandler` directly must set `context.IsHandled = true` for the steps it processes, or a warning reports them as unknown.
+- The `RecipeEntry_DefaultTags_SummaryAdmin` shape was removed; tags are shown in the `RecipeDetails` partial view.
 - `OrchardCore.Recipes.RecipesPermissionProvider.ManageReCaptchaSettings` was removed; use `OrchardCore.Recipes.RecipePermissions.ManageRecipes`.
 
 ## Videos
@@ -459,3 +470,4 @@ Official Orchard Core videos shown on the documentation page:
 
 - [Recipes: Set Up and Update Sites From a File](https://www.youtube.com/watch?v=nBSha86Fk8c)
 - [Write a Recipe: Steps, Variables and Content](https://www.youtube.com/watch?v=hVMj_NCehak)
+- [Write a Recipe Step](https://www.youtube.com/watch?v=7s9VnL0rDbI)

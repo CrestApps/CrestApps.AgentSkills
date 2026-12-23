@@ -144,4 +144,4 @@ await _stageManager.CreateAsync(stage);
 
 ## Contact Center Stages
 
-With the Contact Center Time Tracker feature (`CrestApps.OrchardCore.Workforce.ContactCenter.TimeTracker`), the `ContactCenterTimeStages` site setting maps each agent presence status, and each break reason (which wins), to a stage by name. When turned on, it seeds Available, On a call, Wrap-up, Meeting and Training into `Paid` and `Worked`, and Break and Away into no category; Do not disturb, after hours and offline have no stage and aren't tracked. It is exported with the **Contact Center time stages** deployment step.
+With the Contact Center Time Tracker feature (`CrestApps.OrchardCore.Workforce.ContactCenter.TimeTracker`), the `ContactCenterTimeStages` site setting maps each agent presence status, and each break reason (which wins), to a stage by name. When turned on, it seeds Available, On a call, Wrap-up, Meeting and Training into `Paid` and `Worked`, and Break and Away into no category; Do not disturb, after hours and offline have no stage and aren't tracked. It is exported with the **Contact center time stages** deployment step.

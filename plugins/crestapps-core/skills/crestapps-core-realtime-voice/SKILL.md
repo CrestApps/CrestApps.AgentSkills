@@ -280,6 +280,7 @@ The shared browser client is `realtime-audio.js` (`@crestapps/ai-chat-ui`, globa
 
 ## Upgrading Within 2.0 Previews
 
+- A session gets only the tools the access gate offers its caller, and each call is checked against the rule a tool instance or connection has at that moment, so a long call can lose a tool whose permission was taken away (see `crestapps-core-tool-access`).
 - Realtime sessions cannot ask for tool approvals, so a tool that requires an approval does not run in a realtime session: the model gets a "was not run" result, unless the profile's `AIToolApprovalSettings` lets that tool kind run without asking. Starting a voice conversation (`StartConversation`, `StartRealtimeConversation`, `StartRealtimeWebRtc`), transcribing audio and `SynthesizeSpeech` count against the per-message rate limit, and `SynthesizeSpeech` refuses text over 10,000 characters and, on the AI chat hub, profiles without text-to-speech playback or Conversation mode.
 
 - `DefaultRealtimeOrchestrator` takes `IRealtimeVoiceResolver` as a new constructor dependency (no change when resolved from the container). A voice the native realtime deployment does not list is now dropped, so a session that used to fail its set-up now opens with the provider's default voice.
