@@ -65,6 +65,8 @@ You are an Orchard Core expert. CrestApps Content Transfer bulk imports and expo
 | `ExportContentFromFile` | **Content > Export** menu and exporting any type |
 | `ExportContentFromFile_{ContentType}` | The same for one type (implied by `ExportContentFromFile`) |
 
+Listing alone deletes nothing: `ListContentTransferEntries` is implied by `DeleteContentTransferEntries`, never the other way round. (They were declared the wrong way round in earlier 3.0 previews, so a role that could list entries could also delete them; a role that should remove entries now needs **Delete content transfer entries**.)
+
 Build a typed permission with `ContentTransferPermissions.CreateDynamicPermission(ContentTransferPermissions.ImportContentFromFileOfType, "Product")`.
 
 ## Import processing
@@ -165,7 +167,7 @@ The module emits OpenTelemetry traces and metrics on the meter and activity sour
 
 ## Import targets and multi-type rows
 
-- **Import targets.** `IContentTransferImportTargetResolver.FindAsync(name)` returns a `ContentTypeImportTarget` for a content type that allows bulk import, or a registered `IContentTransferRecordImporter` (for example the Skills module's skills and frameworks). A record importer gets each batch as a `ContentTransferImportBatch` of `ContentTransferImportRow`s, saves them to its own store and calls `row.Fail(error, category)` for rows it rejects. Its import page is `/Admin/import/contents/{Name}`, and the Bulk Import list's **Import** menu offers the targets the user may import.
+- **Import targets.** `IContentTransferImportTargetResolver.FindAsync(name)` returns a `ContentTypeImportTarget` for a content type that allows bulk import, or a registered `IContentTransferRecordImporter` (for example the Skills module's skills and frameworks, or Mailing Lists' members, `MailingLists.MailingListMember`). A record importer gets each batch as a `ContentTransferImportBatch` of `ContentTransferImportRow`s, saves them to its own store and calls `row.Fail(error, category)` for rows it rejects. Its import page is `/Admin/import/contents/{Name}`, and the Bulk Import list's **Import** menu offers the targets the user may import.
 - **Rows of several types.** `IContentImportRowTypeProvider` lets one file create items of related types; each row names its type in the `ContentType` column (`ContentTransferColumns.ContentType`). Allowed types are kept in `ImportContentOptionsPart.RowContentTypes` at upload.
 - **Import-only formats.** `IContentTransferFileFormatProvider.CanExport`, `CanImport(contentType)` and `DescribeImport(contentType)` (default `true`, `true`, `null`) let a format read only, or only for some types, as the Learning QTI `.zip` and `.xml` formats do.
 

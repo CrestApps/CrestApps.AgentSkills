@@ -94,7 +94,7 @@ Payroll uses the provider named in **Settings > Payroll** (`PayrollSettings.TaxP
 | `ExemptionAllowance` | Flat rate rules: each `Exemptions` claimed on the election lowers a year's income by this amount, never below zero |
 | `DeductedTaxCodes` | A withholding method that deducts the employee's other taxes of the same pay (the state certificate method's Social Security and Medicare) |
 | `WageBase`, `WageThreshold`, `YearlyExemption`, `YearlyMaximum` | Year limits |
-| `ShareOfTaxCode`, `ShareMultiplier` | A share of another tax (1.4 times EI) |
+| `ShareOfTaxCode`, `ShareMultiplier` | A share of another tax (1.4 times EI), or the payer's own multiplier with `PayerValue` `Multiplier` |
 | `Tables`, `Parameters` | A withholding method's tables (by key) and numbers |
 | `Annualize`, `UsesElections`, `AllowanceAmount` | Year tables; the person's election |
 | `SupplementalRate`, `SupplementalExcessRate`, `SupplementalExcessThreshold` | Flat rates on supplemental income |
@@ -103,7 +103,7 @@ Payroll uses the provider named in **Settings > Payroll** (`PayrollSettings.TaxP
 
 Contributions and flat taxes are worked out first, then withholding methods that use them (`UsesOtherTaxes`), then shares. Each source owns its amount fields (`IncomeTaxRuleSources.FlatRateFields` and others); the handler clears the rest on save or import and validates what the source needs. A rule without a source gets one on load (`IncomeTaxRuleSources.Infer`).
 
-**Add income tax rule** opens a dialog of sources (`IncomeTaxRuleSource_Link` shape, alternate `IncomeTaxRuleSource_Link__{Name}`). The editor shows the shared fields (`IncomeTaxRuleDisplayDriver`, including `Residency`, `ExclusiveGroup`, `GroupPriority` and `ElectionsFrom`) and the source's card (`IncomeTaxFlatRateDisplayDriver` with `ExemptionAllowance`, `IncomeTaxShareOfTaxDisplayDriver`, `IncomeTaxTableDisplayDriver`, `IncomeTaxFixedAmountDisplayDriver`, or `IncomeTaxWithholdingDisplayDriver` for a pack's method, with `DeductedTaxCodes` when the source lists it).
+**Add income tax rule** opens a dialog of sources (`IncomeTaxRuleSource_Link` shape, alternate `IncomeTaxRuleSource_Link__{Name}`). The editor shows the shared fields (`IncomeTaxRuleDisplayDriver`, including `Residency`, `ExclusiveGroup`, `GroupPriority` and `ElectionsFrom`) and the source's card (`IncomeTaxFlatRateDisplayDriver` with `ExemptionAllowance` and **Each payer has its own rate**, `IncomeTaxShareOfTaxDisplayDriver` with **Each payer has its own multiplier**, `IncomeTaxTableDisplayDriver`, `IncomeTaxFixedAmountDisplayDriver`, or `IncomeTaxWithholdingDisplayDriver` for a pack's method, with `DeductedTaxCodes` when the source lists it).
 
 **Verifying rules.** The list shows a **Verified** or **Not verified** badge; **Verify** in a row's actions (`IncomeTaxRulesController.Verify`, optional `source`) marks the rule checked by the signed-in user now, with `VerifyIncomeTaxRules` (security critical, Administrator by default). Any edit clears the mark: `IncomeTaxRuleHandler` keeps it only when the values handed to the manager carry `VerifiedUtc` (the Verify action, or an import of a rule exported verified).
 
@@ -173,7 +173,7 @@ public sealed class RuritaniaWithholdingMethod : IIncomeTaxWithholdingMethod
 | Feature | Election forms | Methods | Recipe |
 | --- | --- | --- | --- |
 | United States Income Tax | Form W-4 (`US`, with **Nonresident alien**), state withholding certificate (`US-*`) | `UnitedStatesFormW4` (Publication 15-T, Worksheet 1A), `UnitedStatesStateCertificate` (a state's annualized method) | `IncomeTaxUnitedStatesFederal2026`: `US-FIT`, `US-SS-EE`, `US-SS-ER`, `US-MED-EE`, `US-MED-ER`, `US-MED-ADD`, `US-FUTA`, `US-BWH` |
-| Canada Income Tax | TD1 (`CA`), provincial TD1 (`CA-*`), TP-1015.3 (`CA-QC`) | `CanadaFederal`, `CanadaProvincial` (CRA T4127 Option 1 with the bonus method), `QuebecTP1015` | `IncomeTaxCanada2026`: every province and territory with the July 1, 2026 changes, CPP, CPP2, EI (employer 1.4 times), QPP, QPP2, QPIP |
+| Canada Income Tax | TD1 (`CA`), provincial TD1 (`CA-*`), TP-1015.3 (`CA-QC`) | `CanadaFederal`, `CanadaProvincial` (CRA T4127 Option 1 with the bonus method), `QuebecTP1015` | `IncomeTaxCanada2026`: every province and territory with the July 1, 2026 changes, CPP, CPP2, EI (employer 1.4 times, or the employer's own reduced multiplier: `CA-EI-ER` and `CA-EI-QC-ER` take a `Multiplier`), QPP, QPP2, QPIP, and the Quebec health services fund (`CA-QC-HSF`, the employer's own `Rate`, 1.65% when it has none) |
 
 For a Form W-4 from 2020 or later marked **Nonresident alien**, the rule's `NonresidentAlienAddition` parameter (16,100 in the 2026 recipe) is added to the year's wages before withholding.
 

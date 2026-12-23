@@ -20,6 +20,7 @@ Related skills: `orchardcore-commerce` (suite map and API conventions), `orchard
 | `CrestApps.OrchardCore.Checkout` | Checkout | Engine, public checkout pages, payment endpoints, coupons, tenders, refund and reconciliation services, **Settings > Commerce > Checkout** | `CrestApps.OrchardCore.Commerce` |
 | `CrestApps.OrchardCore.Checkout.TestProvider` | Test payments | Provider key `test` that confirms every payment without moving money | Checkout |
 | `CrestApps.OrchardCore.Checkout.Api` | Checkout API | Checkout endpoints in the commerce JSON API (`api/commerce/v1`) | Checkout |
+| `CrestApps.OrchardCore.Checkout.MailingLists` | Mailing List Welcome Coupon (separate bridge module **Checkout for Mailing Lists**) | A **Welcome coupon** card on mailing lists and one code per new subscriber through `ICouponIssuer` (see `orchardcore-mailing-lists`) | Checkout, `CrestApps.OrchardCore.MailingLists` |
 
 Feature IDs are constants on `CheckoutConstants.Features` (`Area`, `TestProvider`, `Api`). Install `CrestApps.OrchardCore.Checkout` and at least one provider module (Stripe, Pay Later) in the web/startup project. A module that only builds on checkout references `CrestApps.OrchardCore.Checkout.Abstractions` (contracts) and, for step drivers, `CrestApps.OrchardCore.Checkout.Core`.
 

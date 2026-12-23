@@ -95,6 +95,7 @@ Helpers: `MembershipsOn(date)`, `HasCapability(name)`, `IsEmployedOn(date)` (act
 - The list has a search and filters for status, capability and (with Teams) team. A manager sees the staff of the teams where they are `Manager` or `Scheduler`, else their direct and indirect reports.
 - The profile is the hub for a person: a header with picture, job title, main team and status, and side sections other modules fill (Overview, Teams, Skills, Work, Pay, Employment history). The selected section is kept in the URL hash (`#staff-teams`).
 - The user editor gets a **Staff** card that makes the user a staff member or links to their profile.
+- The staff editor's own cards are **Person** (`StaffMemberPerson_Edit`: the name first, then the user account, then the work email), **Employment** (`StaffMemberEmployment_Edit`) and **Capabilities**, plus **Place of work** (`StaffMemberPlace_Edit`: work location, home base, time zone) only when **Settings > Staff > Show where each person works** (`StaffSettings.ShowPlaceOfWork`, off by default) is on, a module asks for it, or the person already has one of those values. The seniority date and contracted hours a week show only when a module asks for them (Workforce) or the person has a value. A field that wasn't shown is never cleared on save.
 - A user linked to a staff member who isn't terminated and holds `ViewOwnStaffProfile` may open the admin without an admin role (`StaffAdminAccessAuthorizationHandler`); every page still checks its own permission.
 - The organization chart draws the reporting line with the `d3-org-chart` resource (pictures from User Avatars, else initials).
 
@@ -103,9 +104,19 @@ Helpers: `MembershipsOn(date)`, `HasCapability(name)`, `IsEmployedOn(date)` (act
 Capabilities put people in pools: who the dispatch board offers, who takes calls, who can be booked, who runs a register.
 
 - **Built in** ones are registered in code with `services.AddStaffCapability(name, displayName, description, position)`: Contact Center `Agent` (10), Dispatch `Technician` (20), Scheduling `Bookable` (30), Point of Sale `Cashier` (40), Learning `Instructor` (60). Admins can relabel, reorder or turn them off, but not delete or rename them; **Reset to defaults** drops the changes.
-- **Custom** ones are added by admins with a key (letters, digits, dots, dashes, underscores, fixed once saved).
+- **Custom** ones are added by admins with **Add capability** on **Staff > Capabilities** (a list with a search box), each with a **Technical name** (letters, digits, dots, dashes, underscores, fixed once saved).
 - Screens read capabilities through `IStaffCapabilityService` (`ListAsync`, `FindAsync`, `SaveAsync`, `DeleteAsync`, `GetDefinitionsAsync`), never the code registrations. A capability turned off isn't offered in editors, filters or pickers; people who have it keep it.
 - How good someone is at something belongs in Skills; capabilities only decide the pools.
+
+## Pay (Staff Compensation)
+
+`StaffPayRates` (in the staff member's `Properties`) is the one record of what a person is paid; Payroll, the time clock, time off and labor costing read it.
+
+- `PayBasis` (`StaffPayBasis`): `Hourly` or `Salary`. The older `PerUnit` is still read and paid as hourly; the editor shows and saves it as `Hourly`.
+- `Rates` (`StaffPayRate`: `EffectiveFrom`, `HourlyRate`, optional `ActivityCodeId` for one kind of work; `RateOn(date, activityCodeId)`), `Salaries` (`StaffSalary`: `EffectiveFrom`, `AnnualAmount`; `SalaryOn(date)` falls back to the undated `AnnualSalary`), `HourlyCost` (`CostOn(date)`) and `CommissionRate` (a percent; Orders pays it through Payroll).
+- No currency: Payroll pays in the employer's currency. `Currency` stays on the model for records and recipes that carry it, and nothing reads it.
+- The **Pay** card (`StaffMemberPay_Edit`, `ManageStaffPay` and a confirmed password through `StaffPayPrivacy`) is the only editor: **Pay type** (**Hourly** or **Salary**) shows the rate rows or the salary rows. Rows stay dated (a raise is a new row from its first day, so earlier statements keep their rate), listed newest first; a person with none starts with one empty row, and **Add new rate** or **Add new salary** adds another. A row typed without a start day starts today. The **For work** column shows only with `StaffEditorOptions.ShowRatesByKindOfWork` (Workforce) or when a rate already has a kind of work. Amounts use the invariant culture (a dot for decimals).
+- Every change writes a `Pay` entry to the staff history, whose values only people who manage staff pay see.
 
 ## Permissions
 

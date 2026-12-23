@@ -226,6 +226,8 @@ if (refusal is not null)
 }
 ```
 
+`RefuseAccountNumbers` ignores blank texts and returns `null` when all are clean, so `Wire ref 2025-11-20-0001` and `Paid from the account ending 4321` pass. `ContainsCardNumber`, `ContainsIban`, `ContainsBankDetails` and `ContainsAccountNumber` run one check each. A pattern that times out counts as a match.
+
 ## Choose the Right Extension Point
 
 | Need | Use |

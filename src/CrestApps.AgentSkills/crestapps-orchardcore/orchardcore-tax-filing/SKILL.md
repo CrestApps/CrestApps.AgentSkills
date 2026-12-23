@@ -104,7 +104,7 @@ A `MerchantTaxRegistration` has a `Filing` schedule (`TaxFilingSchedule`), or no
 | `Form` | The return form of the periodic returns; empty for the generic form (`Generic`) |
 | `AnnualForm`, `AnnualDueMonthsAfterYear`, `AnnualDueDay` | A yearly reconciliation return filed besides the monthly or quarterly ones |
 
-`TaxReturnPeriod` (`Frequency`, `Start`, `End`, keys such as `2026-10`, `2026-Q3`, `2026`; `Parse`, `For`, `Between`) and `TaxFilingSchedule.DueDateOf(period, annualReconciliation)` work out periods and due dates. `ITaxReturnService.ListPeriodsAsync(from, to)` lists, for every active registration with a schedule, the periods that end in the span, each with its due date and current return (`TaxReturnPeriodSummary`).
+`TaxReturnPeriod` (`Frequency`, `Start`, `End`, keys such as `2026-10`, `2026-Q3`, `2026`; `Parse`, `For`, `Between`) and `TaxFilingSchedule.DueDateOf(period, annualReconciliation)` work out periods and due dates. `ITaxReturnService.ListPeriodsAsync(from, to)` lists, for every active registration with a schedule, the periods that end in the span, each with its due date and current return (`TaxReturnPeriodSummary`). The **Tax returns** page shows one year at a time with a search, marks amendments (**Amendment 1**...) and yearly returns (**Annual return**), and shows only the latest amendment of a period; the return it corrects opens from the amendment's page.
 
 ```json
 {

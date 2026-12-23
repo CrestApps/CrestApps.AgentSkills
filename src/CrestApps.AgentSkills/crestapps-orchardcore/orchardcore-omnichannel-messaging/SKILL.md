@@ -44,7 +44,7 @@ through its contracts instead of changing the workspace.
 |---|---|---|
 | Omnichannel Messaging Workspace | `CrestApps.OrchardCore.Omnichannel.Messaging` | `CrestApps.OrchardCore.Omnichannel.ChannelEndpoints`, `CrestApps.OrchardCore.ContactCenter.AgentServices`, `CrestApps.OrchardCore.ContactCenter.EntryPoints`, `OrchardCore.SignalR`, `CrestApps.OrchardCore.Teams` (routing rules pick through it), `CrestApps.OrchardCore.Outreach` (sends broadcasts) |
 | SMS Messaging Channel | `CrestApps.OrchardCore.Omnichannel.Messaging.Sms` | the workspace, `CrestApps.OrchardCore.ContactCenter.ProviderInbox` (the **Provider Webhook Inbox** of the Webhooks module), `OrchardCore.Sms` |
-| Email Messaging Channel | `CrestApps.OrchardCore.Omnichannel.Messaging.Email` | the workspace, `CrestApps.OrchardCore.ContactCenter.ProviderInbox`, `OrchardCore.Email` |
+| Email Messaging Channel | `CrestApps.OrchardCore.Omnichannel.Messaging.Email` | the workspace, `CrestApps.OrchardCore.ContactCenter.ProviderInbox`, E-mail Preferences (`CrestApps.OrchardCore.Consent`, its unsubscribe page; see `orchardcore-consent`), `OrchardCore.Email` |
 | Email Omnichannel Automation | `CrestApps.OrchardCore.Omnichannel.Email` | `CrestApps.OrchardCore.AI`, `CrestApps.OrchardCore.AI.Chat.Core`, `CrestApps.OrchardCore.Omnichannel.Managements`, the Email Messaging Channel, `CrestApps.OrchardCore.ContactCenter.BusinessHours` |
 | Omnichannel Messaging Routed Distribution | `CrestApps.OrchardCore.Omnichannel.Messaging.RoutedDistribution` | the workspace, `CrestApps.OrchardCore.ContactCenter.Queues` |
 | Omnichannel Messaging - Azure Blob Storage | `CrestApps.OrchardCore.Omnichannel.Messaging.Azure` | the workspace. Keeps pictures in Azure Blob Storage (see Pictures below) |

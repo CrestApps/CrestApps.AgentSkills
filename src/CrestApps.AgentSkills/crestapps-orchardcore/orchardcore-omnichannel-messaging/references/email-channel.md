@@ -11,7 +11,7 @@ comes in.
 
 | Feature | ID | Depends on |
 |---|---|---|
-| Email Messaging Channel | `CrestApps.OrchardCore.Omnichannel.Messaging.Email` (`MessagingConstants.Feature.Email`) | `CrestApps.OrchardCore.Omnichannel.Messaging`, `CrestApps.OrchardCore.ContactCenter.ProviderInbox`, `OrchardCore.Email` |
+| Email Messaging Channel | `CrestApps.OrchardCore.Omnichannel.Messaging.Email` (`MessagingConstants.Feature.Email`) | `CrestApps.OrchardCore.Omnichannel.Messaging`, `CrestApps.OrchardCore.ContactCenter.ProviderInbox`, `CrestApps.OrchardCore.Consent` (E-mail Preferences, turned on once by a migration on upgraded sites), `OrchardCore.Email` |
 | Email Omnichannel Automation | `CrestApps.OrchardCore.Omnichannel.Email` (`OmnichannelConstants.Features.EmailAutomation`) | `CrestApps.OrchardCore.AI`, `CrestApps.OrchardCore.AI.Chat.Core`, `CrestApps.OrchardCore.Omnichannel.Managements`, the Email Messaging Channel, `CrestApps.OrchardCore.ContactCenter.BusinessHours` |
 
 Both are in the **Contact Center** category. The channel's contracts live in

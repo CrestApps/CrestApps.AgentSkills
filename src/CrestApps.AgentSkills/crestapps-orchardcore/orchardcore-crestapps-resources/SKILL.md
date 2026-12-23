@@ -265,7 +265,7 @@ Add `SetCdn(...)` and `SetCdnIntegrity(...)` only when a published artifact with
 - Built scripts are bundled per source file. A top-level `var` no longer becomes a page global; assign page APIs to `window` explicitly.
 - The AI chat resources moved to `@crestapps/ai-chat-ui` 2.0 previews and gained `chat-markers`, `chat-image-carousel`, `realtime-audio` and `medium-zoom`.
 - FullCalendar moved to 7.1.4. The local `fullcalendar`, `fullcalendar-locales` and `fullcalendar-theme` scripts are now `.min.js` files built by the asset build (the readable file in debug mode); the CDN serves the published readable files with SRI hashes.
-- New: `file-drop`, `d3`, `d3-flextree`, `d3-org-chart`, the `PartyPicker` and `RecordPicker` view components with their endpoints, and the `FileDropInput`, `PageSections` and `TemplatedEmailTemplatesEditor` shapes.
+- New: `file-drop`, `email-html-editor`, `d3`, `d3-flextree`, `d3-org-chart`, the `PartyPicker` and `RecordPicker` view components with their endpoints, and the `FileDropInput`, `EmailHtmlEditor`, `PageSections` and `TemplatedEmailTemplatesEditor` shapes.
 - Payroll's `data-confirm-submit` partial (`ConfirmSubmitScript`) was removed; confirm buttons use Orchard Core's `data-url-af="RemoveUrl UnsafeUrl"` anchors.
 
 ## Troubleshooting

@@ -124,11 +124,21 @@ Plaid is Banking's first link provider, and a tenant's one Plaid setup that othe
 ```json
 {
   "steps": [
-    { "name": "Feature", "enable": [ "OrchardCore.Secrets", "CrestApps.OrchardCore.Plaid" ], "disable": [] },
+    {
+      "name": "Feature",
+      "enable": [
+        "OrchardCore.Secrets",
+        "CrestApps.OrchardCore.Plaid",
+        "CrestApps.OrchardCore.Banking.DirectDeposit",
+        "CrestApps.OrchardCore.Plaid.Transfer"
+      ],
+      "disable": []
+    },
     { "name": "Secrets", "Secrets": [ { "Name": "Plaid.Secret", "Store": "Database" } ] },
     {
       "name": "Settings",
-      "PlaidSettings": { "Environment": "Sandbox", "ClientId": "your-client-id", "SecretName": "Plaid.Secret" }
+      "PlaidSettings": { "Environment": "Sandbox", "ClientId": "your-client-id", "SecretName": "Plaid.Secret" },
+      "PlaidTransferSettings": { "SameDayAch": false, "SendToAccountsEnteredByNumber": true, "MaxDaysEarly": 3, "LedgerId": null }
     }
   ]
 }
@@ -233,7 +243,7 @@ Administrators get all of them by default.
 }
 ```
 
-More step samples (layouts, register, disbursements) and the **Checks: positive pay file** recipe (`ChecksPositivePay`) are in [references/checks-and-disbursements.md](references/checks-and-disbursements.md).
+`PlaidSettings` and `PlaidTransferSettings` travel in Orchard's `Settings` step; with CrestApps Recipes on, `PlaidSettingsSchema` and `PlaidTransferSettingsSchema` describe them. More step samples (layouts, register, disbursements) and the **Checks: positive pay file** recipe (`ChecksPositivePay`) are in [references/checks-and-disbursements.md](references/checks-and-disbursements.md).
 
 ## Data Sets
 
@@ -273,3 +283,8 @@ Nothing marks checks stale or settles batches by itself: schedule **Mark Stale C
 | A batch paid by bank file won't settle | Its ACH file isn't marked sent, or a return names one of its payments and nobody answered it. |
 | Plaid button missing | Plaid settings not configured (`IsAvailableAsync` false), or the secret has no value for the environment. |
 | Plaid Link doesn't open | The site's CSP blocks `https://cdn.plaid.com` (scripts) or `https://*.plaid.com` (frames). |
+| No **Batch to send by Plaid Transfer (ACH)** | The Plaid Transfer feature is off. Payroll's net pay disbursements also need Direct Deposit on. |
+| Plaid Transfer release refused: "wasn't linked through Plaid" | Only a tokenized account keeps its Plaid item after linking, so most payee accounts need **Pay accounts entered by number** on (and Plaid's account migration enabled). |
+| Plaid Transfer release refused before the arrival date | Plaid sends at once, so a batch can't be released more than `MaxDaysEarly` days before its arrival date; a date in the past is refused too. |
+| Plaid Transfer refuses a batch with a test entry | Prenotes go only in bank files; batch them by **Bank file (ACH)**. Plaid Transfer also pays United States dollars only. |
+| Plaid Transfer disbursements stay `Submitted` | The Transfer webhook isn't set in the Plaid dashboard (the 30-minute task still catches up), or Plaid has no keys on the site, so the event sync does nothing. |

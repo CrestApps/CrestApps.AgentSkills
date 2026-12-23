@@ -137,6 +137,7 @@ public sealed class NewsletterSignup
 ```
 
 - An address with a `Marketing` opt-out on file always confirms first, also on a single opt-in list. An opt-out of every purpose refuses the sign-up.
+- An address that left the list or bounced always confirms again, also on a single opt-in list, unless the signed-in person's confirmed account proves it. Aliases of one mailbox share the confirmation cap.
 - Confirming records a `Marketing` opt-in, which clears the address's earlier marketing opt-out.
 - The confirmation link opens `mailing-lists/verify?token=...`; only the **Confirm** button's POST verifies, so mail scanners never subscribe anyone.
 - `Silent = true` sends no e-mail and gives no welcome offer. `Status` sets the state without confirmation (admin additions and imports).
@@ -231,7 +232,19 @@ The deployment steps are **Mailing lists** and **Mailing list members** (persona
 
 Related skills: `orchardcore-consent`, `orchardcore-email-outbox`, `orchardcore-marketing`, `orchardcore-omnichannel-messaging`, `orchardcore-checkout` (coupons) and `orchardcore-content-transfer`.
 
-See [providers and extensions](references/providers-and-extensions.md) for Mailchimp, the welcome coupon, custom providers and observers.
+## Extension Points
+
+| Contract | Register with | Use |
+|---|---|---|
+| `IMailingListProvider` (optional `IMailingListBatchProvider`, `IMailingListProfileFieldMapping` on the same class) | `services.AddMailingListProvider<T>()` | A place a list lives |
+| `IMailingListMemberObserver`, or the base class `MailingListMemberObserverBase` | `services.AddMailingListMemberObserver<T>()` | React to sign-up, subscribe, verify, unsubscribe and erase, and give welcome offers |
+| `IMailingListProfileFieldProvider` | `TryAddEnumerable(ServiceDescriptor.Scoped<...>())` | Names the values you write to `MailingListMember.Fields` |
+| `IMailingListSettingsValidator` | `TryAddEnumerable(ServiceDescriptor.Scoped<...>())` | Checks settings you keep in `MailingList.Properties`, in the editor and recipes |
+| `DisplayDriver<MailingList>` | `services.AddDisplayDriver<MailingList, T>()` | Adds a card to the list editor |
+
+- [Providers and Mailchimp](references/providers-and-mailchimp.md): the provider contract, the outbox, a complete custom provider, and Mailchimp's setup, pushes and webhooks.
+- [Welcome offers](references/welcome-offers.md): observers, profile fields and the welcome coupon.
+- [Recipes and integrations](references/recipes-and-integrations.md): Mailchimp and member recipes, workflows, campaigns, broadcasts, reports, imports, unsubscribing, privacy and telemetry.
 
 ## Troubleshooting
 

@@ -237,8 +237,9 @@ public sealed class VendorPayoutSender
 | `PlaidTransfer` | Plaid Transfer (ACH) | `Ach` | Plaid Transfer | Sends each disbursement through Plaid instead of a file; see [plaid.md](plaid.md). |
 | `Check` | Printed check | `Check` | Disbursements, when Checks is on | One check per disbursement, dated the effective date. Cleared settles, voided or stopped cancels, reissue moves it to the new check. |
 | `Manual` | Paid outside the system | `Manual` | Disbursements | Releasing records them settled. |
+| `PlaidTransfer` | Plaid Transfer (ACH) | `Ach` | Plaid Transfer (`CrestApps.OrchardCore.Plaid.Transfer`) | One Plaid credit transfer per disbursement from the Plaid Ledger, `ppd` for people and `ccd` for businesses, the disbursement id as the idempotency key and the transfer id as the trace number. USD only, no prenotes. Settles, returns and fails disbursements from Plaid's transfer events (see [plaid.md](plaid.md#plaid-transfer)). |
 
-Add your own with `AddDisbursementProvider<T>()` (see [banking-extensions.md](banking-extensions.md)).
+Several providers may send one method: the disbursement records `Ach`, and the provider is picked when it is batched (**Batch to send by** a provider). The method filter and the disbursement editor then list **ACH** once. Add your own with `AddDisbursementProvider<T>()` (see [banking-extensions.md](banking-extensions.md)).
 
 ### Direct Deposit details
 

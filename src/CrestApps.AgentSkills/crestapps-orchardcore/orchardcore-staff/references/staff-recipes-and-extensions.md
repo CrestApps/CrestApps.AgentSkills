@@ -189,7 +189,7 @@ Create the table in a migration with `SchemaBuilder.CreateMapIndexTableAsync<Sta
 |---|---|
 | `Capabilities` | `name`, `displayName`, `description`, `position`, `enabled` (custom capabilities, or label and order changes to built-in ones). |
 | `Staff` | `itemId`, `userName`, `displayName`, `email`, `phone`, `employeeNumber`, `externalId`, `jobTitle`, `employmentType`, `status`, `hireDate`, `seniorityDate`, `terminationDate`, `timeZoneId`, `workLocation`, `homeBase` (`address`, `latitude`, `longitude`), `contractedHoursPerWeek`, `capabilities`, `teams` (`teamName` or `teamId`, `role`, `effectiveFrom`, `effectiveTo`), `managerId` or `managerEmployeeNumber`, `pay`. |
-| `pay` | `payBasis` (`Hourly`, `Salary`, `PerUnit`), `currency`, `rates` (`effectiveFrom`, `hourlyRate`, optional `activityCodeId`), `salaries` (`effectiveFrom`, `annualAmount`), `hourlyCost`, `commissionRate` (0 to 100). Negative amounts are refused. |
+| `pay` | `payBasis` (`Hourly` or `Salary`; `PerUnit` is still read and paid as hourly), `rates` (`effectiveFrom`, `hourlyRate`, optional `activityCodeId`), `salaries` (`effectiveFrom`, `annualAmount`), `hourlyCost`, `commissionRate` (0 to 100). Negative amounts are refused. `currency` is still accepted and kept, but nothing reads it: payroll pays in the employer's currency. |
 
 - Enums are names; dates are `yyyy-MM-dd`.
 - A field left out keeps the stored value. `capabilities` and `teams`, when given, replace the lists; the first team becomes the main team.

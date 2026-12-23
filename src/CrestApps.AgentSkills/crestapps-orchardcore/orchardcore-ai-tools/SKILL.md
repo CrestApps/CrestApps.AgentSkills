@@ -207,6 +207,8 @@ Never grant a manage permission to Anonymous or Authenticated to make a tool wor
 
 Pickers list only the selectable tools the editing user may access, grouped by category, and saving keeps only names the user may access.
 
+Each checkbox posts its tool's name as `SelectedToolNames` (`SelectedPostSessionToolNames` for post-session tools), so only ticked tools are posted. A view that overrides `EditProfileTools_Edit`, `ChatInteractionTools_Edit` or `AIProfilePostSession_Edit` should post the names the same way: posting two values for every tool passes ASP.NET Core's limit of 1,024 form values on a site with many modules, and the save fails with a 400.
+
 ## Permissions
 
 | Permission | Meaning |
@@ -259,7 +261,27 @@ services.AddAIRecordKind<TaxType>("taxType", kind => kind
 
 - `WithDescription`, `WithPermission` and `WithProjection` are required. The projection is an allow-list: never return the record itself, its `Properties` or a secret.
 - The permission is the kind's access rule: `WithReadPermission` sets a different one for reading.
-- `UseEditorReplay()` saves through the record's display drivers. `ReadOnly(saveWith, deleteWith)` names the tools that write it instead. `WithInUseCheck` keeps a record in use from being deleted.
+
+| Member | What it does |
+|---|---|
+| `UseEditorReplay(groupId)` | Saves through the record's display drivers (the default); give the editor group when the page uses one |
+| `ReadOnly(saveWith, deleteWith)` | The generic tools only list and read the record; refusals name the dedicated tools you pass. Use it when the page binds its own view model or posts a list of objects |
+| `WithSecretFields(...)` | Editor fields that hold a secret, besides those named like one (password, secret, token, API key, connection string, private key) |
+| `WithInUseCheck(...)` | Returns why a record can't be deleted, or `null` |
+| `UseCatalogManager<TManager>()` | Another `ICatalogManager<T>`, such as `INamedCatalogManager<T>`, when the admin pages use it |
+| `FindUsing`, `NewUsing`, `ListUsing`, `ValidateUsing`, `SaveUsing`, `DeleteUsing`, `CopyUsing` | Replace one default operation; `ListUsing` gets an `AIRecordQuery` |
+
+- The kind's name is camelCase. A missing description, permission or projection throws at startup.
+- Mark an editor view-model property `[SensitiveValue]` (`CrestApps.OrchardCore`) when its name doesn't give away that it is sensitive, such as bank transfer instructions: `saveRecord` and `updateSiteSettings` then only say whether it is set.
+- `AIRecordKindOptions.Kinds` holds the registered kinds; `kind.Accept(visitor)` with an `IAIRecordKindVisitor<TResult>` gives the typed `AIRecordKind<T>`.
+
+The kinds the modules register are in [record kinds](references/record-kinds.md).
+
+## Tools that move money
+
+- **Preview, then act.** The preview tool issues a token that works once, and the acting tool runs only with it (`previewRefund`, then `refundOrder`). Use `AIActionPreviewTokens` (`CrestApps.OrchardCore.AI.Core`): `IssueAsync` returns the token and its end (10 minutes), and `TakeAsync` returns `AIActionPreviewTokenResult.Taken`, `Unknown`, `Expired`, `Mismatch` or `Busy`. The scope names the tenant and caller, and the fingerprint names the record, amount and currency, written the same way by both tools.
+- **No account numbers.** Run free text (reference, note, reason) through `AIMoneyArguments.RefuseAccountNumbers` (see `crestapps-core-prompt-security`).
+- Register the acting tool `.AsExternal()` so each call asks for approval.
 
 ## Troubleshooting
 
@@ -273,4 +295,5 @@ services.AddAIRecordKind<TaxType>("taxType", kind => kind
 | An editor cannot see a tool in the picker | The editing user lacks the permission of the tool's rule (or `AccessAITool_{toolName}` for a tool instance). |
 | A tool is missing for MCP clients | Only selectable tools can be exposed, and they must be opted in on the MCP Server card. |
 | A channel-only tool shows up in every chat | It is registered as a system tool. Register it `.Hidden()` and name it in `AICompletionContext.ToolNames` where it applies. |
+| Saving a profile with many tools fails with a 400 | A view that overrides a picker posts every tool. Post `SelectedToolNames`. |
 | A tool resolves stale tenant data | Do not inject scoped services into the singleton tool; resolve them from `arguments.Services`. |

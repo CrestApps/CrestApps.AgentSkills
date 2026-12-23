@@ -275,6 +275,11 @@ var sameVisitor = remoteAddressProtector.Matches("MyFeature.SignUpAddress", stor
 
 The modes are `Disabled`, `Hashed`, `PlainText` and `Encrypted`; `Reveal` reads an address back and `Convert` changes how it is kept. The key is random, kept by the YesSql or EntityCore store (or your `IKeyedHashKeyStore`, registered with `services.Replace(...)`) and protected by Data Protection, so persist and share the key ring.
 
+- The purpose separates features: a hash or cipher made for one purpose never matches or decrypts for another.
+- A `Hashed` record stays a hash when you `Convert` it, because a hash can't give the address back.
+- A hosted service loads the key at startup. A host without hosted services calls `IKeyedHasher.EnsureKeyAsync()`. While the key can't be loaded `Hash` throws, and the store is tried again after 30 seconds.
+- `AddCoreKeyedHasher()` registers only the hasher. A key store of your own must add the key in one atomic step (`AddProtectedKeyAsync`) and replace it only while the unreadable key is still the one kept (`ReplaceProtectedKeyAsync`).
+
 ## OData Filters
 
 Validate user-supplied filters with `IODataValidator.IsValidFilter(filter)` before handing them to an `IODataFilterTranslator`. The validator checks syntax only; the search backend performs full validation. Replace it with `services.AddScoped<IODataValidator, MyValidator>()` for stricter rules such as a field allow-list.

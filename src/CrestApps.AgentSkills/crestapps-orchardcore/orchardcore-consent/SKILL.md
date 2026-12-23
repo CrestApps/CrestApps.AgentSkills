@@ -19,6 +19,7 @@ You are an Orchard Core expert. Generate accurate code and recipes for the Crest
 - An opt-out **with** a purpose blocks questions for that purpose only. An opt-out **without** a purpose blocks every question. A question without a purpose asks only whether every purpose is blocked.
 - Put an unsubscribe link from `IUnsubscribeLinks` in every marketing e-mail. Don't build your own unsubscribe page or token.
 - Set the site's base URL. Without it `CreateUrlAsync` returns `null`.
+- A link is a key to the person's preferences: never log it or show it to anyone else.
 - Never delete an opt-out to "clean up" an erased person: it is what honors their objection.
 - All recipe JSON must be wrapped in `{ "steps": [...] }`.
 - All C# classes must use the `sealed` modifier, except View Models.
@@ -65,6 +66,8 @@ await consentService.RecordAsync("Email", "john.smith@contoso.com", new ConsentC
 | `address-opt-outs` (this module) | One opt-out per channel, address and purpose, for anyone, also people with no record |
 | `do-not-call-lists` | The site's do-not-call lists, phone only |
 | `mailing-lists` (Mailing Lists) | Nothing; a marketing or every-purpose e-mail opt-out unsubscribes the address from every list |
+| `email-suppression-list` (Email Messaging Channel) | Hard bounces, repeated soft bounces and complaints, read only |
+| `survey-invitations` (Surveys) | Opt-outs of survey invitations |
 
 Ticking **Do not email** in a contact's editor sets the flag directly, without the consent service, so mailing lists don't hear it.
 
@@ -79,7 +82,7 @@ Ticking **Do not email** in a contact's editor sets the flag directly, without t
 | `POST email-preferences/save?token=` | **Save preferences** for the switches under **Your subscriptions** |
 | `POST email-preferences?token=` | The one-click unsubscribe (`List-Unsubscribe=One-Click`), no antiforgery token |
 
-Themes override the view `EmailPreferences/Index`. E-mail sent through Orchard Core's e-mail service carries the link in the body only, because its `MailMessage` can't set the `List-Unsubscribe` headers.
+The route names, the token and the address opt-outs are in [the e-mail preferences page](references/email-preferences-page.md). Themes override the view `EmailPreferences/Index` (see [sending marketing e-mail](references/sending-marketing-email.md#override-the-page-in-a-theme)). E-mail sent through Orchard Core's e-mail service carries the link in the body only, because its `MailMessage` can't set the `List-Unsubscribe` headers.
 
 | Scope kind | Id | Stops |
 |---|---|---|
@@ -124,6 +127,8 @@ services.AddUnsubscribeScope<WebinarUnsubscribeScopeHandler>();
 // When sending:
 var url = await unsubscribeLinks.CreateUrlAsync(attendee.Email, new UnsubscribeScope { Kind = "Webinar", Id = webinar.Id });
 ```
+
+[Sending marketing e-mail](references/sending-marketing-email.md) has a complete sender, a preference source and bulk sends through Outreach.
 
 Return `true` from `StopsAllMarketing` when the scope stops every e-mail, so the page doesn't also offer **Stop all marketing e-mail**.
 

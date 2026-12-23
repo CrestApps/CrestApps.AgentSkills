@@ -75,7 +75,7 @@ An agent is never offered to itself (`AgentOfferExtensions.OffersAgent`). `AICom
 - **Tools disabled (default)**: builds the agent's completion context with `IAICompletionContextBuilder`, sets `DisableTools = true`, labels usage with `AIUsagePurposes.SubAgent`, resolves `ResolveSlotAsync(AIDeploymentSlotNames.Chat, context.ChatDeploymentName)` and calls `IAICompletionService.CompleteAsync` with the prompt.
 - **`AllowToolInvocation = true`**: increments `AIInvocationContext.AgentInvocationDepth`, builds an orchestration context for the agent with `AgentNames` cleared, resolves `IOrchestratorResolver.Resolve(agent.OrchestratorName)` and collects the streamed text. Tool-capable agents only run while the depth is below one, so an agent can use its tools but never call another agent.
 
-`AgentProxyTool` adds every tool the agent's profile names to `OrchestrationContext.MustIncludeTools`, so tool scoping (over 30 tools) never drops one. The budget then applies only to the run's other tools. Keep an agent's tools to what its job needs, because each definition is sent with every request.
+`AgentProxyTool` adds every tool the agent's profile names to `OrchestrationContext.MustIncludeTools`, so tool scoping (over 30 tools) never drops one. The budget then applies only to the run's other tools: an agent that names 40 tools in a run of 80 gets its 40 plus the 20 best of the rest. Tool instances, MCP connections and A2A connections are scoped as before. Keep an agent's tools to what its job needs, because each definition is sent with every request.
 
 A missing agent or a failure returns a descriptive message to the primary model instead of throwing. Without an `AIInvocationScope` the depth is unknown and the agent runs with tools disabled.
 
@@ -114,6 +114,7 @@ builder.Services.AddAIAgent("inventory-agent", agent =>
 - The name holds only letters, digits, `-` and `_`; anything else throws. Profiles store it, so never change it.
 - An agent without a `Description`, or with none of its `AddTools` tools registered, is left out. `AddSupportingTools` tools never list an agent by themselves. Unregistered tools are left out.
 - `Callers` defaults to the default permission; `agent.Permissions.Add("...")` goes with `AIToolCallers.Permissions`.
+- Calling `AddAIAgent` again with the same name configures the same agent, and `AIAgentOptions.GetOrAdd(name)` does so from options. Supporting tools count toward `MaxToolCount`; extra tools are dropped in the order the agent names them.
 - `AIAgentOptions.MaxToolCount` (20; less than 1 means no limit) caps an agent's tools, and `AIAgentOptions.SharedInstructions` words the rules added after every such agent's instructions (empty leaves them out).
 
 ## System Agents
