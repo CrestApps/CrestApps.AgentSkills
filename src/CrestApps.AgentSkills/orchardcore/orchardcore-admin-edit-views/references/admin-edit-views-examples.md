@@ -442,4 +442,4 @@ public sealed class WorkflowsStartup : StartupBase
 | `ocat-*` classes in a front-end theme view | Front-end themes use their own markup |
 | `<div class="card">` or a `<fieldset>` written in a settings or page editor view | `.Card(S["..."], "10")` in the shape's placement location |
 | Fields written directly in a module page view | `@await DisplayAsync(Model.Editor)` built by `IDisplayManager<TViewModel>` |
-| Title Case labels, buttons or card titles (`Save Draft`, `Retry Policy`) | Sentence case (`Save draft`, `Retry policy`); Title Case only for menu items, breadcrumbs, page titles and activity or step names |
+| Title Case or `&` in labels, buttons, card titles, menu items or page titles (`Save Draft`, `Retry Policy`, `Save & Configure`) | Sentence case and "and" (`Save draft`, `Retry policy`, `Save and configure`); Title Case only for workflow activity and event names |

@@ -28,8 +28,8 @@ Changing the environment needs that environment's secret.
 
 | Page | Route | Permission |
 |---|---|---|
-| **Banking > My Bank Accounts**, **Add**: **Link your bank with Plaid** (new account) | `banking/my-accounts/link/{provider}` | `ManageOwnBankAccounts` |
-| **Banking > My Bank Accounts**, **Edit**: **Link your bank with Plaid instead** (replaces the numbers) | `banking/my-accounts/link/{provider}/{id}` | `ManageOwnBankAccounts`, own accounts |
+| **Banking > My bank accounts**, **Add**: **Link your bank with Plaid** (new account) | `banking/my-accounts/link/{provider}` | `ManageOwnBankAccounts` |
+| **Banking > My bank accounts**, **Edit**: **Link your bank with Plaid instead** (replaces the numbers) | `banking/my-accounts/link/{provider}/{id}` | `ManageOwnBankAccounts`, own accounts |
 | Admin account page action bar (secondary): **Link with Plaid** | `banking/accounts/link/{id}/{provider}` | `ManageBankAccounts` |
 
 ## The flow

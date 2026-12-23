@@ -8,11 +8,11 @@ cadence never follows up.
 
 | Item | Value |
 |---|---|
-| Admin | **Interaction Center > Management > Cadences** |
+| Admin | **Interaction center > Management > Cadences** |
 | Permission | `ManageCadences` |
 | Model | `Cadence` (`DisplayText`, `Description`, `Enabled`, `Steps`) with `CadenceStep` (`DelayMinutes`, `IsAiGenerated`, `Message`) |
 | Recipe step | `OmnichannelCadence` |
-| Deployment step | **Omnichannel Cadences** |
+| Deployment step | **Omnichannel cadences** |
 | Sender | `SmsReEngagementBackgroundTask` (**Automated SMS Re-Engagement**, `*/5 * * * *`) from `CrestApps.OrchardCore.Omnichannel.Sms` |
 
 ## How Steps Work
@@ -36,7 +36,7 @@ cadence never follows up.
 1. Create the cadence under **Management > Cadences**.
 2. On an **Automatic** activity load, pick it in **Re-engagement** and,
    optionally, a **Business hours** schedule (shown when one exists; schedules
-   are edited under **Content > Business Hours**, see
+   are edited under **Content > Business hours**, see
    `orchardcore-business-hours`). Without one the cadence runs at any hour.
 3. The cadence is snapshotted onto each activity at load time, so later edits
    or deletion do not affect conversations in flight.

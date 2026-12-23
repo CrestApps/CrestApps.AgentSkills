@@ -202,7 +202,7 @@ Clients from `IAIClientFactory` stream tool calls through `FunctionInvokingChatC
 
 ## Try It
 
-Both sample hosts map `MapAGUIChat<AIChatHub>()` and register `sendEmail` with `.AsExternal()`, so the chat asks before it sends, also inside an agent. On the **WebMCP Playground** with a profile that allows page tools, "Place the order" waits for **Allow** or **Deny** (`store.place_order` is consequential), and "Write a gift message for my sister" fills the shared **Order details** card.
+Both sample hosts map `MapAGUIChat<AIChatHub>()` and register `sendEmail` with `.AsExternal()`, so the chat asks before it sends, also inside an agent. On the **WebMCP playground** with a profile that allows page tools, "Place the order" waits for **Allow** or **Deny** (`store.place_order` is consequential), and "Write a gift message for my sister" fills the shared **Order details** card.
 
 ```bash
 curl -N -X POST https://localhost:5100/api/ai/agui -H "Content-Type: application/json" \

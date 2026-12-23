@@ -192,7 +192,7 @@ explicitly requires it.
 
 ## Export Features with a Deployment Plan
 
-Add the **All Features** deployment step (`AllFeatures`, category
+Add the **All features** deployment step (`AllFeatures`, category
 **Infrastructure**) to a deployment plan to export a `Feature` recipe step with
 the enabled features, and the disabled ones unless **Ignore disabled features**
 (`IgnoreDisabledFeatures`) is checked.

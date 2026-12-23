@@ -5,7 +5,7 @@
 | Experience | Activates when | What the agent gets |
 |---|---|---|
 | Soft-phone projection | Voice + Real-Time + Telephony soft phone | **Work** tab (sign in to queues and campaigns), presence dropdown, Contact Center call state and offers inside the soft phone |
-| Agent Workspace (**Interaction Center → My Workspace**) | Agents + Real-Time + Voice + `CrestApps.OrchardCore.Telephony.SoftPhone.Core` | Full-screen desktop: offers, active interaction, customer context, recent activity, completion handoff |
+| Agent Workspace (**Interaction center → My workspace**) | Agents + Real-Time + Voice + `CrestApps.OrchardCore.Telephony.SoftPhone.Core` | Full-screen desktop: offers, active interaction, customer context, recent activity, completion handoff |
 | Docked agent bar | Same as the Agent Workspace | Collapsed presence tab in the admin `Footer` zone of every admin page for users with `ContactCenterSignIntoQueues` |
 
 Soft Phone Core is dependency-only; enable `CrestApps.OrchardCore.Telephony.SoftPhone` (floating widget) or `CrestApps.OrchardCore.Telephony.SoftPhone.Extension` (standalone `/softphone` for the browser extension and desktop app). Agents also need the Telephony soft-phone permission (see `orchardcore-telephony`).
@@ -58,7 +58,7 @@ Hub conventions: work that changes durable state or group membership runs under 
 
 ## Live Dashboard (Supervision)
 
-**Interaction Center → Live Dashboard** (`MonitorContactCenter`) shows summary metrics, a tile per queue (waiting, signed-in, available, busy, longest wait, SLA amber and red), an agent board, the dialer banner (`GET Admin/contact-center/dashboard/dialer`, 204 without Paced Dialing) and the **Why isn't this dialing?** card (`.../dashboard/dispatch`). It re-reads state every 10 seconds. A supervisor sees only queues and campaigns on their own agent entitlement record; without one the dashboard is empty.
+**Interaction center → Live dashboard** (`MonitorContactCenter`) shows summary metrics, a tile per queue (waiting, signed-in, available, busy, longest wait, SLA amber and red), an agent board, the dialer banner (`GET Admin/contact-center/dashboard/dialer`, 204 without Paced Dialing) and the **Why isn't this dialing?** card (`.../dashboard/dispatch`). It re-reads state every 10 seconds. A supervisor sees only queues and campaigns on their own agent entitlement record; without one the dashboard is empty.
 
 | Action | Requires |
 |---|---|
@@ -66,7 +66,7 @@ Hub conventions: work that changes durable state or group membership runs under 
 | **Message…** (500 characters) | `MonitorContactCenter` |
 | **Take over** | `ContactCenterInterveneInCalls`, provider `IContactCenterVoiceSupervisorInterventionProvider`, supervisor has an agent profile |
 | **End call…**, **Transfer…** (needs `CallTransfer`), **Start/Stop recording** (needs `Recording`) | `ContactCenterInterveneInCalls` |
-| **Set Available**, **Set Not ready**, **Set Break**, **Sign out of queues** | `ContactCenterInterveneInCalls` |
+| **Set available**, **Set not ready**, **Set break**, **Sign out of queues** | `ContactCenterInterveneInCalls` |
 | **Free agent** (stale Busy or Reserved) | `ContactCenterInterveneInCalls`; never ends a call the provider confirms alive |
 | **Open activity** (agent reserved, busy or wrapping up) | **Complete activity** for other users' activities. Opens the activity of their live call, or else the newest work routing or the dialer gave them, on its Complete screen and returns to the dashboard; completing it ends the agent's work |
 

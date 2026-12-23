@@ -2,7 +2,7 @@
 
 ## Example 1: End-to-end `ssn` filter
 
-A single-value `ssn:` token that filters users on a custom `UserProfileIndex.Ssn`, documented with a card in the **Available Filters** dialog.
+A single-value `ssn:` token that filters users on a custom `UserProfileIndex.Ssn`, documented with a card in the **Available filters** dialog.
 
 ### Index
 
@@ -127,7 +127,7 @@ public sealed class Startup : StartupBase
         // Filter logic: adds the `ssn:` token to the users admin search box.
         services.AddScoped<IUsersAdminListFilterProvider, SsnUsersAdminListFilterProvider>();
 
-        // Filter card: documents the token in the Available Filters dialog.
+        // Filter card: documents the token in the Available filters dialog.
         services.AddDisplayDriver<UserIndexOptions, SsnUsersAdminListDisplayDriver>();
     }
 }

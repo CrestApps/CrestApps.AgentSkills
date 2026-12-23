@@ -314,7 +314,7 @@ Some settings are cached at tenant start (for example CORS policies written by `
 }
 ```
 
-`DataPipelines` (Orchard Core 4.0, `OrchardCore.DataPipelines` feature) imports data pipeline definitions under a `Pipelines` array. Validate it against `references/recipe-schemas/DataPipelines.schema.json`; for anything beyond a simple pipeline, export the pipelines with the **Data Pipelines** deployment step and reuse that payload (see `orchardcore-data-pipelines`).
+`DataPipelines` (Orchard Core 4.0, `OrchardCore.DataPipelines` feature) imports data pipeline definitions under a `Pipelines` array. Validate it against `references/recipe-schemas/DataPipelines.schema.json`; for anything beyond a simple pipeline, export the pipelines with the **Data pipelines** deployment step and reuse that payload (see `orchardcore-data-pipelines`).
 
 `Secrets` (Orchard Core 4.0, `OrchardCore.Secrets` feature) creates or updates secrets. Use `references/recipe-schemas/Secrets.schema.json`: it accepts an array of `{ "Name", "Store", "Value" }` entries or the encrypted object an export produces. Settings then reference a secret through their `*SecretName` properties, which only the generic `Settings` step accepts (see `orchardcore-secrets`).
 

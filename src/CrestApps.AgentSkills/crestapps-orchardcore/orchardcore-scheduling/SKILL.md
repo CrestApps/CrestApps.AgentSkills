@@ -72,8 +72,8 @@ You are an Orchard Core expert. Generate accurate setup, recipes, API calls and 
 | Menu | Route | Permission |
 |---|---|---|
 | **Calendars > Appointments** | `scheduling/appointments`, `scheduling/appointments/new`, `scheduling/appointments/{id}` (actions post to `{id}/do`) | `ViewAppointments` (list, detail), `ManageAppointments` (book, act) |
-| **Calendars > Appointment Types** | `scheduling/types`, `scheduling/types/edit/{id?}` | `ManageScheduling` |
-| **Calendars > Scheduling Resources** | `scheduling/resources`, `scheduling/resources/edit/{id?}` | `ManageScheduling` |
+| **Calendars > Appointment types** | `scheduling/types`, `scheduling/types/edit/{id?}` | `ManageScheduling` |
+| **Calendars > Scheduling resources** | `scheduling/resources`, `scheduling/resources/edit/{id?}` | `ManageScheduling` |
 | **Calendars > Waitlist** | `scheduling/waitlist`, `scheduling/waitlist/add` | `ManageAppointments` |
 
 ## Permissions

@@ -211,7 +211,7 @@ Register with `services.AddScoped<IBuyerPriceProvider, MemberPriceProvider>();`.
 
 ## Product Listing
 
-Create a **Product Listing** content item (`ProductListing` type) from **Commerce > Product Listings**. Fields on a product type gain **Product listing** settings (Filterable, Sortable, Searchable, Show on product cards, Show in specifications, labels, units, swatch colors). Filters are GET query values, so every state is a bookmarkable URL; `q`, `sort`, `view`, `page` and `page-size` are reserved. Each published product has one search record in the tenant database; a listing can instead search a Lucene, Elasticsearch or Azure AI Search index of the `ProductSearch` type, with database fallback.
+Create a **Product Listing** content item (`ProductListing` type) from **Commerce > Product listings**. Fields on a product type gain **Product listing** settings (Filterable, Sortable, Searchable, Show on product cards, Show in specifications, labels, units, swatch colors). Filters are GET query values, so every state is a bookmarkable URL; `q`, `sort`, `view`, `page` and `page-size` are reserved. Each published product has one search record in the tenant database; a listing can instead search a Lucene, Elasticsearch or Azure AI Search index of the `ProductSearch` type, with database fallback.
 
 Extension points:
 
@@ -253,7 +253,7 @@ The samples need a Bootstrap 5 front-end theme such as TheTheme.
 
 ## Permissions
 
-Products use Orchard Core content permissions. `ManageProductFeeds` (Product Feeds) opens **Settings > Commerce > Product Feeds**.
+Products use Orchard Core content permissions. `ManageProductFeeds` (Product Feeds) opens **Settings > Commerce > Product feeds**.
 
 For other modules' line editors (such as an invoice's product picker), `GET {admin}/api/crestapps/products/{contentItemId}/line` (route `CrestApps.Products.ProductLine`, needs **Edit content**) returns the product as a document line: `id`, `name`, `sku`, `price`, `currency` and `taxCategoryCode` (when the Taxation part is taxable).
 

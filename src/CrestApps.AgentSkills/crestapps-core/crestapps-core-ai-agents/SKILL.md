@@ -51,7 +51,7 @@ await profileManager.UpdateAsync(chatProfile);
 
 The names flow to `AICompletionContext.AgentNames`; `AgentToolRegistryProvider` returns those agents plus every `AlwaysAvailable` agent as `ToolRegistryEntrySource.Agent` entries.
 
-An agent is never offered to itself. `AICompletionContext.RunningAgentName` names the agent profile a context was built for (when an agent runs directly, such as on the sample **Test** page, and in every sub-agent run), and `AgentToolRegistryProvider`, the agent list in the system message and the A2A `listAvailableAgents` and `findAgentForTask` tools skip it through `context.IsRunningAgent(name)`, even when it is `AlwaysAvailable` or its own `AgentInvocationMetadata` names it. Inside a sub-agent the two A2A tools list no local agent. The sample profile editors also leave the edited agent out of its own **AI Agents** list.
+An agent is never offered to itself. `AICompletionContext.RunningAgentName` names the agent profile a context was built for (when an agent runs directly, such as on the sample **Test** page, and in every sub-agent run), and `AgentToolRegistryProvider`, the agent list in the system message and the A2A `listAvailableAgents` and `findAgentForTask` tools skip it through `context.IsRunningAgent(name)`, even when it is `AlwaysAvailable` or its own `AgentInvocationMetadata` names it. Inside a sub-agent the two A2A tools list no local agent. The sample profile editors also leave the edited agent out of its own **AI agents** list.
 
 ## How an Agent Runs
 

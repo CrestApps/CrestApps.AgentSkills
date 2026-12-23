@@ -137,7 +137,7 @@ Workforce's `WorkforceTimeClock` step still reads its older `PayPeriods` and `Pa
 - `TaxId` is given in clear and protected by the step. Other profile keys: `StaffMemberId`, `EmployerId`, `PayScheduleId`, `BackupWithholding`, `Tipped`, `LegalName`, `WorkSiteTeamId`, `DefaultAllocation`, `RetroPayFrom`.
 - Pay item keys: `PayCodeId` or `PayCode`, `Amount` or `Percent`, `StartDate`, `EndDate`, `Goal`, `PaidTowardGoal`, `PeriodMaximum`, `YearMaximum`, `ArrearsBalance`, `Note`.
 - Without Multiple Employers, a profile (and a pay run) may leave out `EmployerId` and `EmployerName`: the company is filled in. A state or city election uses the state certificate fields (`Exemptions`, `SpecialExemptions`, `HeadOfHousehold`, `Allowances`, `ExtraWithholding`, `Exempt`).
-- The **Pay Profiles** deployment step writes both steps, nothing when run without a user, and tax ids only with **Include the tax ids** and `ViewTaxIds` (each recorded as a reveal).
+- The **Pay profiles** deployment step writes both steps, nothing when run without a user, and tax ids only with **Include the tax ids** and `ViewTaxIds` (each recorded as a reveal).
 
 ## Garnishments, deposits, filings and history
 
@@ -173,8 +173,8 @@ Workforce's `WorkforceTimeClock` step still reads its older `PayPeriods` and `Pa
 ```
 
 - Garnishment `Type`: `Support`, `FederalTaxLevy`, `StateTaxLevy`, `Bankruptcy`, `StudentLoan`, `Creditor`, `Other`; `Status`: `Active`, `Suspended`, `Completed`, `Released`; `PaymentMethod`: `Check`, `BankAccount` (with `PayeeBankAccountId`), `Outside`. Also `Percent`, `LimitPercent`, `ProtectedWeeklyAmount`, `ExemptAmount`, `TotalOwed`, `Priority`, `EndDate`, `PayeeAddress`, `Notes`. Required: `ProfileId`, `PayCodeId`, `StartDate`.
-- `PayrollFilings` (`Filings`: `EmployerId`, `Form`, `Year`, `Quarter`, `Status`, `Boxes`, `People`, `FiledOn`, `Reference`, `AmendsId`) is written by the **Tax Deposits and Filings** deployment step; people's wage statements only with **Include people's wage statements** and `ViewTaxIds`.
-- `PayrollPayHistory` (`Statements`) imports final statements into a paid, read-only historical run per employer and pay date; tax lines need `TaxableWages`. The opt-in **Pay History** deployment step exports them.
+- `PayrollFilings` (`Filings`: `EmployerId`, `Form`, `Year`, `Quarter`, `Status`, `Boxes`, `People`, `FiledOn`, `Reference`, `AmendsId`) is written by the **Tax deposits and filings** deployment step; people's wage statements only with **Include people's wage statements** and `ViewTaxIds`.
+- `PayrollPayHistory` (`Statements`) imports final statements into a paid, read-only historical run per employer and pay date; tax lines need `TaxableWages`. The opt-in **Pay history** deployment step exports them.
 
 ### Importing pay history from code
 
@@ -237,7 +237,7 @@ Run one from **Tools > Recipes**, or from another recipe:
 }
 ```
 
-No recipe adds pay inputs: open a run under **Payroll > Pay Runs**, add hours as run inputs, then calculate.
+No recipe adds pay inputs: open a run under **Payroll > Pay runs**, add hours as run inputs, then calculate.
 
 ## Data pipeline steps
 

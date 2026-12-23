@@ -14,7 +14,7 @@ Supporting detail for `orchardcore-learning`. Module `CrestApps.OrchardCore.Lear
 
 ## The Tutor
 
-1. Create an AI profile from the **Learning tutor** profile template (id `learning-tutor`) under **Artificial Intelligence > Profiles**. `LearningTutorTemplateApplicationHandler` marks it with `LearningTutorProfileMetadata { IsTutor = true }`; the **Learning tutor: answer only from the learner's own courses** checkbox in the **Learning tutor** card of the profile's **Knowledge** tab sets the same mark. In a recipe, the `CreateAIProfileFromTemplate` step runs the handler; otherwise set `Properties.LearningTutorProfileMetadata.IsTutor`.
+1. Create an AI profile from the **Learning tutor** profile template (id `learning-tutor`) under **Artificial intelligence > Profiles**. `LearningTutorTemplateApplicationHandler` marks it with `LearningTutorProfileMetadata { IsTutor = true }`; the **Learning tutor: answer only from the learner's own courses** checkbox in the **Learning tutor** card of the profile's **Knowledge** tab sets the same mark. In a recipe, the `CreateAIProfileFromTemplate` step runs the handler; otherwise set `Properties.LearningTutorProfileMetadata.IsTutor`.
 2. Give the profile an AI data source over a content index holding `PageLesson`, `VideoLesson` and `FileLesson`.
 3. Turn on the learning assistant switch (`LearningAssistantPart.Enabled`) on each course; it is off by default and a tutor retrieves nothing from a course while it is off.
 4. Show the profile with the AI Chat widget, for example in a layer on the learner pages.
@@ -53,7 +53,7 @@ Staff scope: everyone for **View learner records**; otherwise learners of the pe
 
 ## Author Prompts
 
-**Learning > Authoring Assistant** (`/Admin/learning/ai/authoring`, feature Learning Authoring Assistant) saves drafts only, never publishes.
+**Learning > Authoring assistant** (`/Admin/learning/ai/authoring`, feature Learning Authoring Assistant) saves drafts only, never publishes.
 
 | Prompt | Template | Needs | Saves |
 |---|---|---|---|

@@ -147,7 +147,7 @@ public sealed class AdminMenu : AdminNavigationProvider
     {
         builder
             .Add(S["Settings"], settings => settings
-                .Add(S["Social Media"], S["Social Media"].PrefixPosition(), entry => entry
+                .Add(S["Social media"], S["Social media"].PrefixPosition(), entry => entry
                     .Id("socialMediaSettings")
                     .Action("Index", "Admin", s_routeValues)
                     .Permission(SocialMediaPermissions.ManageSocialMediaSettings)

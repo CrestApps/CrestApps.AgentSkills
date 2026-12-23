@@ -16,12 +16,12 @@ Use deployment plans to export configuration or content as a recipe package, the
 1. Enable `OrchardCore.Deployment` and the features that contribute the required steps.
 2. In **Tools → Deployments → Plans**, select **Add deployment plan**, then open the plan and use **Add step**. The step picker groups steps by category and can be filtered by category.
 3. Configure each step and arrange the steps in the order they should be written to `Recipe.json`.
-4. Select **Execute**, then a deployment target. **File Download** generates a `.zip` package; `OrchardCore.Deployment.Remote` adds remote instances as targets.
-5. On the target site, go to **Tools → Deployments** and use **Package Import** (`.zip` package or `.json` recipe) or **JSON Import** (recipe JSON in an editor). Importing executes the recipe immediately.
+4. Select **Execute**, then a deployment target. **File download** generates a `.zip` package; `OrchardCore.Deployment.Remote` adds remote instances as targets.
+5. On the target site, go to **Tools → Deployments** and use **Package import** (`.zip` package or `.json` recipe) or **JSON import** (recipe JSON in an editor). Importing executes the recipe immediately.
 
 Order steps deliberately. For example, enable features first, define content types before content, configure indexes before requesting a rebuild, and create workflow definitions only after their activity-providing features are enabled.
 
-The **Custom File** step rejects a file name that is rooted (`/...`), fully qualified (`C:\...`) or that escapes the package folder (`../...`), and `TemporaryFileBuilder.SetFileAsync()` throws `InvalidOperationException` for such paths, so a custom deployment source must pass package-relative paths to `result.FileBuilder`. When a plan fails while exporting to a file, the error is logged and an error notification is shown on the plan page instead of an unhandled exception.
+The **Custom file** step rejects a file name that is rooted (`/...`), fully qualified (`C:\...`) or that escapes the package folder (`../...`), and `TemporaryFileBuilder.SetFileAsync()` throws `InvalidOperationException` for such paths, so a custom deployment source must pass package-relative paths to `result.FileBuilder`. When a plan fails while exporting to a file, the error is logged and an error notification is shown on the plan page instead of an unhandled exception.
 
 Package export and import extract and build archives in the tenant-scoped temporary directory provided by `ITempDirectoryProvider`, configured with `OrchardCore:TempDirectory:Path` (see `orchardcore-temp-file-storage`). On hosts with a small system temp volume, point it at a larger mounted file share.
 
@@ -82,7 +82,7 @@ The deployment recipe step is named lowercase `deployment`. Its `Type` must be t
 }
 ```
 
-The `deployment` recipe step creates or updates plans; it does **not** export their package. Export or execute the resulting plan from the Deployment Plans UI. The **Deployment Plans** step (`DeploymentPlanDeploymentStep`) exports plan definitions in this format.
+The `deployment` recipe step creates or updates plans; it does **not** export their package. Export or execute the resulting plan from the Deployment Plans UI. The **Deployment plans** step (`DeploymentPlanDeploymentStep`) exports plan definitions in this format.
 
 ## Built-in deployment steps
 
@@ -108,7 +108,7 @@ Do not guess step JSON. Create the plan in the admin UI and use its export as th
 
 ## Remote deployment
 
-Enable `OrchardCore.Deployment.Remote` on the source and target along with `OrchardCore.Deployment`. On the source, register the target under **Remote Instances**; on the target, create a matching entry under **Remote Clients**. Executing a plan to a remote instance pushes the package to the target's import endpoint, which imports it. See `orchardcore-deployment-remote` for the full setup. Treat the API keys as production secrets, use HTTPS, and ensure the target has every feature required by the imported steps.
+Enable `OrchardCore.Deployment.Remote` on the source and target along with `OrchardCore.Deployment`. On the source, register the target under **Remote instances**; on the target, create a matching entry under **Remote clients**. Executing a plan to a remote instance pushes the package to the target's import endpoint, which imports it. See `orchardcore-deployment-remote` for the full setup. Treat the API keys as production secrets, use HTTPS, and ensure the target has every feature required by the imported steps.
 
 ```json
 {
@@ -151,7 +151,7 @@ namespace MyModule;
 
 internal static class MyModuleLocalizationSources
 {
-    public static readonly LocalizationSource MySettings = LocalizationSource.Create("My Settings", typeof(MyModuleLocalizationSources));
+    public static readonly LocalizationSource MySettings = LocalizationSource.Create("My settings", typeof(MyModuleLocalizationSources));
 }
 ```
 
@@ -271,7 +271,7 @@ public sealed class DeploymentStartup : StartupBase
 ## Upgrading from 3.x
 
 - `DeploymentStep.Category` and `DeploymentStep.Title` are read-only virtual `LocalizationSource` properties instead of settable `LocalizedString` ones, and `Name` is virtual:
-  - Before: `public MyStep(IStringLocalizer<MyStep> S) { Name = "MyStep"; Category = S["Content"]; Title = S["My Step"]; }`
+  - Before: `public MyStep(IStringLocalizer<MyStep> S) { Name = "MyStep"; Category = S["Content"]; Title = S["My step"]; }`
   - After: `public override string Name => "MyStep";`, `[JsonIgnore] public override LocalizationSource Category => CommonLocalizationSources.Content;` and `[JsonIgnore] public override LocalizationSource Title => MyModuleLocalizationSources.MyStep;`.
   - Assigning `Category` or `Title` in a constructor no longer compiles.
 - Remove constructors that took an `IStringLocalizer<TStep>` only to set the labels; built-in steps no longer have them.

@@ -259,7 +259,7 @@ Register it with `services.AddDisplayDriver<YourViewModel, YourViewModelDisplayD
 @model YourViewModel
 
 <zone Name="Title">
-    <breadcrumb name="YourModuleCreate" title="@T["New Item"]">
+    <breadcrumb name="YourModuleCreate" title="@T["New item"]">
         <breadcrumb-item id="YourModule" action="Index" controller="Admin" area="Contoso.YourModule" permission="@YourModulePermissions.ManageYourFeature.Name">@T["Your Module"]</breadcrumb-item>
     </breadcrumb>
 </zone>

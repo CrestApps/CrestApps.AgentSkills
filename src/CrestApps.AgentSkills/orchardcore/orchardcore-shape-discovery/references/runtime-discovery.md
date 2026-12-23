@@ -92,7 +92,7 @@ Goal: restyle the branding shape in the admin header.
 
 1. Capture an admin page, not a frontend page, with shape debugging enabled.
 2. Locate the `AdminBranding` marker and confirm the active admin theme binding.
-3. Enable `OrchardCore.AdminTemplates` and use the Design → Admin Templates UI.
+3. Enable `OrchardCore.AdminTemplates` and use the Design → Admin templates UI.
 4. Override only the discovered `AdminBranding` shape. Do not create a generic `Layout` override unless the whole admin shell must change.
 5. Refresh an admin page and verify the new binding and the required navigation/accessibility markup.
 

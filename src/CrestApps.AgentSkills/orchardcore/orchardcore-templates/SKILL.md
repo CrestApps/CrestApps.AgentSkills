@@ -24,7 +24,7 @@ You are an Orchard Core expert. Generate template overrides and explain template
 - For custom model display drivers, Orchard also resolves root shapes like `CampaignAction_Edit` and `CampaignAction_SummaryAdmin`, which map to `CampaignAction.Edit.cshtml` and `CampaignAction.SummaryAdmin.cshtml`.
 - If child shapes are placed into zones such as `Content`, `Actions`, `Meta`, or `Description`, the root template must render those zones explicitly.
 - Use `ConsoleLog` (Razor) or `console_log` (Liquid) to inspect available alternates for any shape, or enable **Shape Tracing** and use **Inspect content** (see `orchardcore-assisted-templates`).
-- To customize a theme template, enable **Assisted Templates** and **Clone** it from **Theme Templates** instead of copying its source by hand (see `orchardcore-assisted-templates`).
+- To customize a theme template, enable **Assisted Templates** and **Clone** it from **Theme templates** instead of copying its source by hand (see `orchardcore-assisted-templates`).
 - All C# classes must use the `sealed` modifier except View Models.
 - Use file-scoped namespaces in C# examples.
 
@@ -33,8 +33,8 @@ You are an Orchard Core expert. Generate template overrides and explain template
 | Feature | Admin menu | Permission |
 |---|---|---|
 | `OrchardCore.Templates` (depends on `OrchardCore.Liquid`) | **Design > Templates** | `ManageTemplates` (Administrator, Editor) |
-| `OrchardCore.AdminTemplates` | **Design > Admin Templates** | `ManageAdminTemplates` (Administrator) |
-| `OrchardCore.Templates.Assisted` (depends on `OrchardCore.Templates`) | **Theme Templates** and **Feature Templates** buttons on both pages | Same as the page |
+| `OrchardCore.AdminTemplates` | **Design > Admin templates** | `ManageAdminTemplates` (Administrator) |
+| `OrchardCore.Templates.Assisted` (depends on `OrchardCore.Templates`) | **Theme templates** and **Feature templates** buttons on both pages | Same as the page |
 | `OrchardCore.Templates.ShapeTracing` (depends on Assisted Templates, `OrchardCore.Contents`, `OrchardCore.ContentFields`) | **Inspect content** button, content type alternates, **Inspect templates** content item action | Same as the page, plus `ViewContent` on the inspected item |
 
 Every template action, including previews, also requires the security-critical
@@ -81,7 +81,7 @@ Templates are keyed by shape name; `Content` is the Liquid source:
 }
 ```
 
-The **All Templates** (`AllTemplates`) and **All Admin Templates**
+The **All templates** (`AllTemplates`) and **All admin templates**
 (`AllAdminTemplates`) deployment steps export these steps. With
 `ExportAsFiles`, each template is written to `Templates/{Name}.liquid` or
 `AdminTemplates/{Name}.liquid` (`__` becomes `-`, `_` becomes `.`) and

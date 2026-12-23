@@ -15,11 +15,11 @@ You are an Orchard Core expert. Generate URL rewrite rules, redirect configurati
 
 ### Guidelines
 
-- Enable `OrchardCore.UrlRewriting` for URL rewrite and redirect support. Manage rules under **Tools > URL Rewriting**; this requires the `ManageUrlRewritingRules` permission (`OrchardCore.UrlRewriting.UrlRewritingPermissions.ManageUrlRewritingRules`).
+- Enable `OrchardCore.UrlRewriting` for URL rewrite and redirect support. Manage rules under **Tools > URL rewriting**; this requires the `ManageUrlRewritingRules` permission (`OrchardCore.UrlRewriting.UrlRewritingPermissions.ManageUrlRewritingRules`).
 - Rules are processed sequentially by `Order` (then creation date). Each rule is translated to an ASP.NET Core Apache mod_rewrite rule (`RewriteRule pattern substitution [NC,QSA|QSD,R=301]`).
 - Requests under the admin prefix (`/Admin` by default) are always excluded, so a bad rule cannot lock you out of the admin.
-- Use **Redirect Rules** (301/302/307/308) to send users to a new URL (browser address bar changes).
-- Use **Rewrite Rules** to serve content from a different URL without changing the browser address bar.
+- Use **Redirect rules** (301/302/307/308) to send users to a new URL (browser address bar changes).
+- Use **Rewrite rules** to serve content from a different URL without changing the browser address bar.
 - Patterns use regular expressions; use `^` and `$` for exact matches.
 - Use `$1`, `$2`, etc. in substitution patterns to reference regex capture groups.
 - Set `IsCaseInsensitive` to `true` for case-insensitive pattern matching.
@@ -50,8 +50,8 @@ You are an Orchard Core expert. Generate URL rewrite rules, redirect configurati
 
 | Rule Type | Description | Use Case |
 |-----------|-------------|----------|
-| **Redirect Rule** | Sends an HTTP redirect response (301/302/307/308) to the client. The browser URL changes. | URL migrations, domain changes, SEO canonical URLs. |
-| **Rewrite Rule** | Modifies the request URL server-side. The browser URL stays the same. | URL aliasing, serving content from different paths. |
+| **Redirect rule** | Sends an HTTP redirect response (301/302/307/308) to the client. The browser URL changes. | URL migrations, domain changes, SEO canonical URLs. |
+| **Rewrite rule** | Modifies the request URL server-side. The browser URL stays the same. | URL aliasing, serving content from different paths. |
 
 ### Redirect Rule Properties
 

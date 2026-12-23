@@ -80,7 +80,7 @@ The deprecated HTTP+SSE transport (`GET /mcp/sse` plus `POST /mcp/message`) is n
 
 ## Tool exposure
 
-Configure exposure under **Settings > Artificial Intelligence** (permission `ManageMcpServerSettings`, granted to Administrator by default). The MCP server fields sit in the shared **Authentication** card and the **Exposed tools** card, which the WebMCP settings also use:
+Configure exposure under **Settings > Artificial intelligence** (permission `ManageMcpServerSettings`, granted to Administrator by default). The MCP server fields sit in the shared **Authentication** card and the **Exposed tools** card, which the WebMCP settings also use:
 
 - **Authentication** card: **Authentication type**, **API key**, and **Require access permission**.
 - **Exposed tools** card: **Expose all tools** - exposes every selectable tool and every tool instance, and hides the selectors.
@@ -126,7 +126,7 @@ An exposed agent runs its whole profile (system message, tools, data sources) fo
 ### Example - expose documentation search only
 
 1. Enable `CrestApps.OrchardCore.AI.ToolInstances`.
-2. Under **Artificial Intelligence > Tool Instances**, add one **Documentation search (sitemap)** instance per public site (for example `orchardcore-docs` with base URL `https://docs.orchardcore.net`). See `orchardcore-ai-tool-instances`.
+2. Under **Artificial intelligence > Tool instances**, add one **Documentation search (sitemap)** instance per public site (for example `orchardcore-docs` with base URL `https://docs.orchardcore.net`). See `orchardcore-ai-tool-instances`.
 3. Enable the MCP Server and configure authentication.
 4. On the **Exposed tools** card, leave **Expose all tools** off and tick only those instances under **Tool instances**.
 
@@ -164,7 +164,7 @@ Send `Accept: application/json, text/event-stream` on `POST /mcp`.
 
 ## MCP prompts
 
-Managed under **Artificial Intelligence > Model Context Protocol > Prompts** (permission `ManageMcpPrompts`). A prompt has a **Title**, unique **Name**, optional **Description**, optional **Arguments** (name, title, description, required) referenced in content as `{{argName}}`, and one or more **Messages** with role `user` or `assistant`. Clients call `ListPrompts` and `GetPrompt`.
+Managed under **Artificial intelligence > Model Context Protocol > Prompts** (permission `ManageMcpPrompts`). A prompt has a **Title**, unique **Name**, optional **Description**, optional **Arguments** (name, title, description, required) referenced in content as `{{argName}}`, and one or more **Messages** with role `user` or `assistant`. Clients call `ListPrompts` and `GetPrompt`.
 
 ```json
 {
@@ -193,7 +193,7 @@ Managed under **Artificial Intelligence > Model Context Protocol > Prompts** (pe
 
 ## MCP resources
 
-Managed under **Artificial Intelligence > Model Context Protocol > Resources** (permission `ManageMcpResources`). **Add resource** lists the registered resource types. The editor takes **Display text**, **Name**, **Path**, **Description**, **MIME type**, and type-specific fields. The URI is built as `{source}://{itemId}/{path}`, and a path with `{variable}` placeholders becomes a templated resource listed by `ListResourceTemplates`.
+Managed under **Artificial intelligence > Model Context Protocol > Resources** (permission `ManageMcpResources`). **Add resource** lists the registered resource types. The editor takes **Display text**, **Name**, **Path**, **Description**, **MIME type**, and type-specific fields. The URI is built as `{source}://{itemId}/{path}`, and a path with `{variable}` placeholders becomes a templated resource listed by `ListResourceTemplates`.
 
 | Type | Variables | Registered when |
 |---|---|---|
@@ -301,7 +301,7 @@ The base class also offers `SanitizePath` (rejects traversal sequences) and `IsT
 
 ## Deployment
 
-With `OrchardCore.Deployment` enabled, the **MCP Prompts** and **MCP Resources** export steps appear under the **Artificial Intelligence** category of the deployment-plan editor. With **CrestApps Recipes** (`CrestApps.OrchardCore.Recipes`) enabled, the `McpPrompt` and `McpResource` recipe steps have JSON schemas.
+With `OrchardCore.Deployment` enabled, the **MCP prompts** and **MCP resources** export steps appear under the **Artificial intelligence** category of the deployment-plan editor. With **CrestApps Recipes** (`CrestApps.OrchardCore.Recipes`) enabled, the `McpPrompt` and `McpResource` recipe steps have JSON schemas.
 
 ## Related features
 

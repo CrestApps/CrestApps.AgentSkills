@@ -17,7 +17,7 @@ You are an Orchard Core expert. Generate secure configuration and code for the O
 
 - Enable the `OrchardCore.Cors` feature. The module has no declared feature dependencies.
 - The module calls `app.UseCors()` at Orchard Core's CORS pipeline order and configures ASP.NET Core `CorsOptions` from tenant site settings.
-- Configure policies from **Settings → Security → Cross-Origin Resource Sharing**. The page requires the security-critical `ManageCorsSettings` permission (Administrator by default).
+- Configure policies from **Settings → Security → Cross-origin resource sharing**. The page requires the security-critical `ManageCorsSettings` permission (Administrator by default).
 - Policies are tenant site settings (`CorsSettings`). There is no `appsettings.json` configuration section for CORS; use the admin UI or the `settings` recipe step.
 - Each `CorsPolicySetting` has a name, origin, header, method, credentials, default-policy, and exposed-header settings.
 - The admin rejects a policy that combines **Allow credentials** with **Allow any origin** or an `AllowedOrigins` entry of `*`. At runtime, `CorsOptionsConfiguration` skips a policy that has both `AllowCredentials` and `AllowAnyOrigin` (for example one imported by a recipe) and logs a warning.
@@ -46,7 +46,7 @@ You are an Orchard Core expert. Generate secure configuration and code for the O
 
 ### Configuring Policies in the Admin
 
-Create a policy under **Settings → Security → Cross-Origin Resource Sharing** and configure:
+Create a policy under **Settings → Security → Cross-origin resource sharing** and configure:
 
 | Setting | Guidance |
 |---|---|

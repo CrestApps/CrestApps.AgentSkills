@@ -27,7 +27,7 @@ The Webhooks module is the one webhooks system of CrestApps.OrchardCore: **outbo
 
 Permission **Manage webhooks** keeps its technical name `ManageCommerceWebhooks` (security critical), so existing roles keep it.
 
-`CrestApps.OrchardCore.Commerce.Webhooks` and `CrestApps.OrchardCore.AI.Webhooks` keep their feature IDs and now depend on `CrestApps.OrchardCore.Webhooks`; neither keeps subscriptions, signing or retries of its own. The admin moved from **Commerce > Webhooks** to **Settings > Webhooks**, and the old **Artificial Intelligence > Webhooks** page and **Manage AI webhooks** permission are gone. Stored subscriptions and deliveries keep their YesSql type names and the `Webhooks` collection, so nothing is rewritten on upgrade.
+`CrestApps.OrchardCore.Commerce.Webhooks` and `CrestApps.OrchardCore.AI.Webhooks` keep their feature IDs and now depend on `CrestApps.OrchardCore.Webhooks`; neither keeps subscriptions, signing or retries of its own. The admin moved from **Commerce > Webhooks** to **Settings > Webhooks**, and the old **Artificial intelligence > Webhooks** page and **Manage AI webhooks** permission are gone. Stored subscriptions and deliveries keep their YesSql type names and the `Webhooks` collection, so nothing is rewritten on upgrade.
 
 ## Outbound webhooks
 

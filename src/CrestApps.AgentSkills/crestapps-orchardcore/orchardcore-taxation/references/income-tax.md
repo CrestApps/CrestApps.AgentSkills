@@ -75,7 +75,7 @@ Payroll uses the provider named in **Settings > Payroll** (`PayrollSettings.TaxP
 
 ## Income tax rules
 
-`IncomeTaxRule` (catalog entry, `IncomeTax` collection, **Commerce > Taxation > Income Tax Rules**). A rule applies when the payer is registered in the jurisdiction that collects it, it covers the income kind, the person is in its jurisdiction (for one below a country) and its residency, and in none of its excepted jurisdictions.
+`IncomeTaxRule` (catalog entry, `IncomeTax` collection, **Commerce > Taxation > Income tax rules**). A rule applies when the payer is registered in the jurisdiction that collects it, it covers the income kind, the person is in its jurisdiction (for one below a country) and its residency, and in none of its excepted jurisdictions.
 
 | Field | Use |
 | --- | --- |

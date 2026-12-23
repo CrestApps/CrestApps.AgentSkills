@@ -2,7 +2,7 @@
 
 **Subscriptions - Installment Plans** (`CrestApps.OrchardCore.Subscriptions.Installments`, in the Subscriptions module) lets a balance be paid in a down payment plus a fixed number of equal payments. It depends on Transactions, Checkout and `OrchardCore.Users` only; it needs neither the Subscriptions feature nor Products (without Products the admin form asks for the currency code). It owns no payment code: every payment is a [transaction](#data) with source `installment-plan`, and every charge goes through `ICheckoutEngine`.
 
-A plan is created three ways: by an administrator (**Subscriptions > Installment Plans**, card taken on the plan's page), by another module (`IInstallmentPlanService.CreateAsync` with a reference), or by the customer on a **Choose how to pay** checkout step when paying an outstanding transaction.
+A plan is created three ways: by an administrator (**Subscriptions > Installment plans**, card taken on the plan's page), by another module (`IInstallmentPlanService.CreateAsync` with a reference), or by the customer on a **Choose how to pay** checkout step when paying an outstanding transaction.
 
 ## Requirements
 
@@ -13,7 +13,7 @@ A plan is created three ways: by an administrator (**Subscriptions > Installment
 
 ## Settings
 
-**Settings > Installment Plans** (group `installment-plans`), permission `ManageInstallmentPlans` (*Manage subscriptions settings* still works). Stored as `InstallmentPlanSettings` in site settings; not read from `appsettings.json`.
+**Settings > Installment plans** (group `installment-plans`), permission `ManageInstallmentPlans` (*Manage subscriptions settings* still works). Stored as `InstallmentPlanSettings` in site settings; not read from `appsettings.json`.
 
 ```json
 {
@@ -165,6 +165,6 @@ Only the option id is posted (never `full`, at most 64 characters) and it is mat
 | Symptom | Check |
 | --- | --- |
 | Plan stuck in `Draft` | The first payment was never completed; take it again or cancel. Checkout-created drafts close when their checkout ends |
-| Nothing is charged | Background tasks running, `InstallmentPlanBackgroundTask` enabled under **Tools > Background Tasks**, plan history for declines |
+| Nothing is charged | Background tasks running, `InstallmentPlanBackgroundTask` enabled under **Tools > Background tasks**, plan history for declines |
 | Reminders without a pay link | Set **Base URL** |
 | Auto-charge plan switched to invoicing | The provider did not keep the card |

@@ -170,7 +170,7 @@ Create profiles under **Media → Profiles** (`ManageMediaProfiles`) or with the
 }
 ```
 
-Profiles are exported with the **All Media Profiles** deployment step.
+Profiles are exported with the **All media profiles** deployment step.
 
 ## Rendering Media
 

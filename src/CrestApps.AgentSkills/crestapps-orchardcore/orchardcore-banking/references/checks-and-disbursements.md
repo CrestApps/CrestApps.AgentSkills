@@ -159,7 +159,7 @@ The United States check line (`UnitedStatesCheckMicrFormat`): amount field posit
 
 ### Positive pay
 
-The **Checks: positive pay file** recipe (`ChecksPositivePay`) enables Checks and `OrchardCore.DataPipelines` and adds a draft pipeline that reads the `CheckRegister` data set rows changed since the last successful run (**Read only new rows** on `ModifiedUtc`), leaving out `Queued` checks (no number yet), and writes a CSV. Publish it under **Tools > Data Pipelines**, add the bank's SFTP or web API step, and schedule it from a workflow timer. A fixed-width bank layout is an `IDataFileFormat`.
+The **Checks: positive pay file** recipe (`ChecksPositivePay`) enables Checks and `OrchardCore.DataPipelines` and adds a draft pipeline that reads the `CheckRegister` data set rows changed since the last successful run (**Read only new rows** on `ModifiedUtc`), leaving out `Queued` checks (no number yet), and writes a CSV. Publish it under **Tools > Data pipelines**, add the bank's SFTP or web API step, and schedule it from a workflow timer. A fixed-width bank layout is an `IDataFileFormat`.
 
 ## Disbursements
 
@@ -242,7 +242,7 @@ Add your own with `AddDisbursementProvider<T>()` (see [banking-extensions.md](ba
 
 - `NachaOriginSettings` (in the business account's `Properties`, card **Bank file (ACH)**): `Enabled`, `ImmediateDestination`, `ImmediateDestinationName`, `ImmediateOrigin`, `ImmediateOriginName`, `CompanyName`, `CompanyIdentification`, `CompanyEntryDescription`, `IncludeOffset`.
 - **Prenotes**: **Check with > Test entry (prenote)** (`NachaPrenoteVerifier`) records a zero-amount disbursement (`IsPrenote`, source kind `Prenote`) from the first business account set up for bank files and moves the account to `VerificationSent`. A settled batch without return verifies it; a return fails it (`NachaPrenoteObserver`).
-- **Return and change files**: **Import a return file** on **Banking > Disbursement Batches** reads type 99 (returns) and type 98 (notices of change) addenda.
+- **Return and change files**: **Import a return file** on **Banking > Disbursement batches** reads type 99 (returns) and type 98 (notices of change) addenda.
 - **Read a disbursement batch file** (`ReadDisbursementBatchFile`, with Data Pipelines on): the bank files of batches released since the last successful run, for the SFTP, FTP, web API or email destinations. The publisher needs `ManageDisbursements` and must be allowed every disbursement of a batch. The watermark moves only on success. Each file sent is logged and, with Audit Trail, recorded as **Bank file sent**.
 
 ```json

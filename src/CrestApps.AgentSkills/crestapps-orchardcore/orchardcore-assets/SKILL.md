@@ -163,7 +163,7 @@ Asset owner kinds themselves are a fixed enum; a new party kind is useful to oth
 | Menu | Route | Permission |
 |---|---|---|
 | **Assets > Assets** | `assets` (filters `q`, `category`, `typeId`, `status`, `ownerKind`, `ownerId`), `assets/view/{id}`, `assets/edit/{id?}`, `assets/delete/{id}` (POST) | `ViewAssets` (list, page), `ManageAssets` (edit, delete, readings) |
-| **Assets > Asset Types** | `assets/types`, `assets/types/edit/{id?}` | `ManageAssets` |
+| **Assets > Asset types** | `assets/types`, `assets/types/edit/{id?}` | `ManageAssets` |
 
 The asset list offers a **Category** filter once types of more than one category exist. The asset type editor is built with `IDisplayManager<AssetTypeEditViewModel>` (`AssetTypeEditDisplayDriver`) in the **Details**, **Attributes** and **Meters** cards; the asset editor's cards are listed under [Extending the asset editor, page and list](#extending-the-asset-editor-page-and-list).
 
@@ -224,7 +224,7 @@ The `Assets` step (needs `OrchardCore.Recipes.Core`) creates or updates `Types` 
 ```
 
 - Use 26-character lowercase Orchard Core ids for `ItemId` so `AssetTypeId` and `ParentAssetId` references survive reruns.
-- The **Asset Types and Assets** deployment step (category **Asset**, `AssetsDeploymentStep`, `IncludeAssets` true by default) exports types and, unless unticked, assets parents first. Meter readings are never exported.
+- The **Asset types and assets** deployment step (category **Asset**, `AssetsDeploymentStep`, `IncludeAssets` true by default) exports types and, unless unticked, assets parents first. Meter readings are never exported.
 
 ## Extending the Asset Editor, Page and List
 

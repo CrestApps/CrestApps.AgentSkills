@@ -36,9 +36,9 @@ You are an Orchard Core expert. Generate accurate feature selections, recipes, c
 | Contact Center Agent Services | `CrestApps.OrchardCore.ContactCenter.AgentServices` | none | Dependency-only agent profile directory (also used by the messaging workspace) |
 | Contact Center Agents | `CrestApps.OrchardCore.ContactCenter.Agents` | Contact Center, Agent Services, `CrestApps.OrchardCore.Users`, `CrestApps.OrchardCore.Skills` | Agent profiles, presence, reason codes, sessions, heartbeat, after-call recovery. Agent skills come from the shared Skills catalog (Skills module) |
 | Contact Center Agent Entitlements | `CrestApps.OrchardCore.ContactCenter.AgentEntitlements` | Agents | Restricts which queues and campaigns an agent may join. Disabled means any agent may join any queue |
-| Contact Center Business Hours | `CrestApps.OrchardCore.ContactCenter.BusinessHours` | `CrestApps.OrchardCore.BusinessHours` | The open-hours gate (`IBusinessHoursService`, `IBusinessHoursGate`) that queues, entry points, the dialer and automated Omnichannel sends use to read Business Hours schedules (edited under **Content → Business Hours**). It keeps no calendars of its own |
+| Contact Center Business Hours | `CrestApps.OrchardCore.ContactCenter.BusinessHours` | `CrestApps.OrchardCore.BusinessHours` | The open-hours gate (`IBusinessHoursService`, `IBusinessHoursGate`) that queues, entry points, the dialer and automated Omnichannel sends use to read Business Hours schedules (edited under **Content → Business hours**). It keeps no calendars of its own |
 | Contact Center Work Distribution | `CrestApps.OrchardCore.ContactCenter.Queues` | Agents, Business Hours | Queues, queue groups, skills, reservations, routing strategies |
-| Contact Center Interval Statistics | `CrestApps.OrchardCore.ContactCenter.IntervalStatistics` | Queues | 15-minute queue and agent statistics (`IIntervalStatisticsReader`), the **Queue intervals** and **Agent intervals** report data sets, and **Interaction Center → Management → Interval Statistics** |
+| Contact Center Interval Statistics | `CrestApps.OrchardCore.ContactCenter.IntervalStatistics` | Queues | 15-minute queue and agent statistics (`IIntervalStatisticsReader`), the **Queue intervals** and **Agent intervals** report data sets, and **Interaction center → Management → Interval statistics** |
 | Contact Center Outbound Dialer | `CrestApps.OrchardCore.ContactCenter.Dialer` | Voice, Queues | Dialer profiles, callbacks, Preview batches, mandatory compliance gate, manual soft-phone screening |
 | Contact Center Paced Dialing | `CrestApps.OrchardCore.ContactCenter.Dialer.Paced` | Dialer | Power, Progressive and Predictive pacing, pacing cycle records, dialer health |
 | Provider Webhook Inbox | `CrestApps.OrchardCore.ContactCenter.ProviderInbox` | none | Dependency-only durable at-least-once webhook inbox, shipped by the `CrestApps.OrchardCore.Webhooks` module (category Webhooks) |
@@ -56,7 +56,7 @@ Activated automatically (no feature ID):
 
 | Capability | Active when |
 |---|---|
-| Agent Workspace (**My Workspace**) and docked agent bar | Agents + Real-Time + Voice + `CrestApps.OrchardCore.Telephony.SoftPhone.Core` |
+| Agent Workspace (**My workspace**) and docked agent bar | Agents + Real-Time + Voice + `CrestApps.OrchardCore.Telephony.SoftPhone.Core` |
 | Contact Center soft-phone projection (**Work** tab, presence menu) | Voice + Real-Time + Telephony soft phone |
 | Provider voice adapter (Telnyx, Asterisk) | Provider module + Contact Center Voice |
 | Provider media adapter | Provider module + Voice Media |
@@ -176,21 +176,21 @@ Every change is an immutable `InteractionEvent` published through `IContactCente
 
 | Menu | Feature |
 |---|---|
-| **Interaction Center → Management → Agent States** | Agents |
-| **Interaction Center → Management → Agent Entitlements** | Agent Entitlements |
-| **Content → Business Hours** (schedules from the Business Hours module; the old **Interaction Center → Management → Business Hours** page is gone) | Business Hours (`CrestApps.OrchardCore.BusinessHours`) |
-| **Interaction Center → Management → Queues**, **Queue Groups** | Queues |
+| **Interaction center → Management → Agent states** | Agents |
+| **Interaction center → Management → Agent entitlements** | Agent Entitlements |
+| **Content → Business hours** (schedules from the Business Hours module; the old **Interaction center → Management → Business hours** page is gone) | Business Hours (`CrestApps.OrchardCore.BusinessHours`) |
+| **Interaction center → Management → Queues**, **Queue groups** | Queues |
 | **Content → Skills** (the old Contact Center skills page redirects there; `ManageContactCenterSkills` still manages them) | Skills catalog |
-| **Interaction Center → Management → Interval Statistics** | Interval Statistics |
-| **Interaction Center → Management → Dialer Profiles** | Dialer |
-| **Interaction Center → Management → Inbound Entry Points** (channels **Voice calls**, **Text messages**, **Email**) | Entry Points |
-| **Interaction Center → Management → Voice Media** | Contact Center |
-| **Interaction Center → My Workspace**, **My Voicemail Greeting** | Agent Workspace glue |
-| **Interaction Center → Live Dashboard** (with the **Live AI calls** panel) | Supervision |
-| **Interaction Center → Shared Voicemail** | Inbound Voice |
-| **Interaction Center → Call Recordings** | Call Recording |
-| **Settings → Contact Center** (group `contactcenter`) | Tabs **External transfer destinations** (Voice), **Recording governance** (cards **Recording**, **Recording disclosure**, **Retention**, **Agent secure pause**), **Secure data capture** and **Default numbers** (Channel Endpoints) |
-| **Reports** (Executive, Operations, Queue & Routing, Agent Performance, Workforce & Payroll, CRM & Campaigns, Compliance & Audit) | Queues + Reports |
+| **Interaction center → Management → Interval statistics** | Interval Statistics |
+| **Interaction center → Management → Dialer profiles** | Dialer |
+| **Interaction center → Management → Inbound entry points** (channels **Voice calls**, **Text messages**, **Email**) | Entry Points |
+| **Interaction center → Management → Voice media** | Contact Center |
+| **Interaction center → My workspace**, **My voicemail greeting** | Agent Workspace glue |
+| **Interaction center → Live dashboard** (with the **Live AI calls** panel) | Supervision |
+| **Interaction center → Shared voicemail** | Inbound Voice |
+| **Interaction center → Call recordings** | Call Recording |
+| **Settings → Contact center** (group `contactcenter`) | Tabs **External transfer destinations** (Voice), **Recording governance** (cards **Recording**, **Recording disclosure**, **Retention**, **Agent secure pause**), **Secure data capture** and **Default numbers** (Channel Endpoints) |
+| **Reports** (Executive, Operations, Queue and routing, Agent performance, Workforce and payroll, CRM and campaigns, Compliance and audit) | Queues + Reports |
 
 Campaigns, channel endpoints, subject flows and dispositions are Omnichannel screens (see `orchardcore-omnichannel-management`).
 
@@ -201,8 +201,8 @@ Campaigns, channel endpoints, subject flows and dispositions are Omnichannel scr
 | `ManageContactCenter` | Administrator | Implies every manage permission below |
 | `ManageInteractions`, `ViewInteractions` | Agent and Supervisor get `ViewInteractions` | Interaction access, generic voice ingress, recording erasure |
 | `ManageContactCenterAgents`, `ManageContactCenterQueues`, `ManageContactCenterQueueGroups`, `ManageContactCenterSkills`, `ManageContactCenterDialer`, `ManageContactCenterVoiceMedia` | Administrator | Configuration screens |
-| `ManageBusinessHoursSchedules` (`BusinessHoursPermissions`, Business Hours module) | Administrator | **Content → Business Hours**. Replaces the removed `ManageContactCenterBusinessHours`; the upgrade grants it to roles that held that permission or `ManageContactCenter` |
-| `ContactCenterSignIntoQueues` | Agent | Sign in, presence, **My Workspace**, **My Voicemail Greeting** |
+| `ManageBusinessHoursSchedules` (`BusinessHoursPermissions`, Business Hours module) | Administrator | **Content → Business hours**. Replaces the removed `ManageContactCenterBusinessHours`; the upgrade grants it to roles that held that permission or `ManageContactCenter` |
+| `ContactCenterSignIntoQueues` | Agent | Sign in, presence, **My workspace**, **My voicemail greeting** |
 | `ContactCenterSecurePauseRecording`, `ContactCenterInitiateSecureCapture` | Agent | Pause recording or start a secure capture on own live interaction |
 | `MonitorContactCenter` | Supervisor | Live dashboard, listen, whisper, barge, message, dependency probe |
 | `ContactCenterInterveneInCalls` | Supervisor | Take over, end, transfer, record, set agent state, Free agent |
@@ -283,7 +283,7 @@ Contact Center is new in 3.0. Code from 3.0 previews or neighboring modules must
 - Dialpad was removed; use Telnyx (`orchardcore-telephony-telnyx`) or Asterisk (`orchardcore-telephony-asterisk`). Remove `CrestApps.OrchardCore.Telephony.Admin` from recipes.
 - Play voice media through `IVoiceMediaProvisioningService.ResolveAsync(...)` instead of reading `VoiceMediaItem.MediaReference`. `VoiceMediaItem` gains `MasterStorageReference`, `ContentType` and `ProviderReferences`.
 - Admin lists render through Orchard Core `AdminList`. A driver that adds a shape to a Contact Center row must also place it for `SummaryAdminGrid` (see `orchardcore-admin-lists`).
-- `crestapps-bootstrap-select` was removed; views use Orchard Core's `bootstrap-select` resource (also for the **Call Recordings** list filters).
+- `crestapps-bootstrap-select` was removed; views use Orchard Core's `bootstrap-select` resource (also for the **Call recordings** list filters).
 - Admin create and edit forms (queues, entry points, dialer profiles, and the rest) render their actions in Orchard Core's sticky bottom action bar (`<div class="action-bar-bottom">`) instead of an `ocat-wrapper` row: **Cancel** first, then secondary actions such as **Delete** (`action-bar-secondary`), and **Save** (`btn-primary`) last. Buttons that only had a confirm message now ask through the confirm dialog. Update theme overrides and UI tests. Less used buttons move into the bar's ellipsis menu when **Actions layout** (under **Appearance** on **Settings → Admin**) is **Menu**.
 - Contact Center business-hours calendars became Business Hours schedules (`orchardcore-business-hours`). A data migration copies each calendar to a schedule with the same id, so queues, entry points, dialer profiles and loads keep their hours. `BusinessHoursCalendar`, `IBusinessHoursCalendarManager`, `IBusinessHoursCalendarStore`, the calendar index, the admin page and `ManageContactCenterBusinessHours` are gone; the `ContactCenterBusinessHoursCalendar` recipe step is read only for older recipes, so write `BusinessHoursSchedules` instead.
 - `RoutingDecisionMade` repeats are coalesced. Sum `ActivityRoutingDecisionEventData.OccurrenceCount` and read `LastSeenUtc`.

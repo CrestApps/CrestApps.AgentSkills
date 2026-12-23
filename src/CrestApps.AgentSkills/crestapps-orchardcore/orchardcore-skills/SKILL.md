@@ -63,7 +63,7 @@ All live in the `Skills` YesSql collection. Names are unique ignoring case and s
 | Record | Key properties |
 |---|---|
 | `Skill` | `Name`, `Category`, `Description`, `RequiredCertificationId`, `Enabled` |
-| `Certification` (shown as **Certification Types**) | `Name`, `Issuer`, `Description`, `ValidityMonths`, `RequiresDocument`, `ReminderDays` (for example `[60, 30, 7]`), `Enabled`, `GenerateNumbers`, `NumberPrefix` (default `CERT-`), `CertificateTemplateId` |
+| `Certification` (shown as **Certification types**) | `Name`, `Issuer`, `Description`, `ValidityMonths`, `RequiresDocument`, `ReminderDays` (for example `[60, 30, 7]`), `Enabled`, `GenerateNumbers`, `NumberPrefix` (default `CERT-`), `CertificateTemplateId` |
 | `SkillAssignment` | `SubjectKind`, `SubjectId`, `SkillId`, `Proficiency`, `EffectiveFrom`, `EffectiveTo`, `AssignedBy`, `AssignedUtc` |
 | `CertificationRecord` (a certificate) | `SubjectKind`, `SubjectId`, `SubjectName`, `CertificationId`, `Number`, `IssuedOn`, `ExpiresOn`, `DocumentPath` (media library), `Status` (`Pending`, `Valid`, `Expired`, `Revoked`), `VerifiedBy`, `VerifiedUtc`, `Notes`; for issued certificates `Source`, `SourceId`, `Evidence`, `VerificationCode`, `PreviousRecordId`, `RenewedByRecordId`; on revocation `RevokedReason`, `RevokedBy`, `RevokedUtc` |
 
@@ -147,7 +147,7 @@ The **Skills: Issued Certificates** feature prints and proves them: the `Certifi
 | Menu | Routes | Permission |
 |---|---|---|
 | **Content > Skills** | `Admin/skills`, `Admin/skills/edit/{id?}`, `Admin/skills/delete/{id}`; **Import** (`Admin/import/contents/Skills.Skill`) when Content Transfer is on | `ManageSkills` |
-| **Content > Certification Types** | `Admin/certifications`, `Admin/certifications/edit/{id?}`, `Admin/certifications/delete/{id}`; the editor is built with `IDisplayManager<Certification>` (`CertificationFields_Edit` card plus module cards) | `ManageSkills` |
+| **Content > Certification types** | `Admin/certifications`, `Admin/certifications/edit/{id?}`, `Admin/certifications/delete/{id}`; the editor is built with `IDisplayManager<Certification>` (`CertificationFields_Edit` card plus module cards) | `ManageSkills` |
 | **Content > Certificates** | `Admin/certificates` (filters include expiring in the next 60 days), `Admin/certificates/edit/{id?}`, `.../verify/{id}`, `.../revoke/{id}`, `.../delete/{id}`; an issued certificate has a **Certificate** (PDF) button and no edit or delete | `ViewSkills` to list; `AssignSkills` to add, verify, revoke |
 | User editor **Skills** section | `UserSkills_Edit` at `Content:12` | `AssignSkills` |
 | Staff editor **Skills** section (Staff module) | `StaffMemberSkills_Edit` | `AssignSkills` |

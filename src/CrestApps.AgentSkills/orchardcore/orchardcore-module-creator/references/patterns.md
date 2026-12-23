@@ -240,7 +240,7 @@ public sealed class AdminMenu : AdminNavigationProvider
     {
         builder
             .Add(S["Tools"], tools => tools
-                .Add(S["Your Item"], S["Your Item"].PrefixPosition(), item => item
+                .Add(S["Your item"], S["Your item"].PrefixPosition(), item => item
                     .Id("yourModule")
                     .Action("Index", "Admin", "Contoso.YourModule")
                     .Permission(YourModulePermissions.ManageYourFeature)

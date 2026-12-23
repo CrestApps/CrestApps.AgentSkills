@@ -38,7 +38,7 @@ routing, agents and the dialer belong to the Contact Center
 | Feature | ID | Notes |
 |---|---|---|
 | Omnichannel Activities | `CrestApps.OrchardCore.Omnichannel.Activities` | Headless: catalogs, stores, managers, parts, indexes, migrations, permissions, recipe and deployment steps, `api/omnichannel/subject-disposition-actions`. |
-| Omnichannel Channel Endpoints | `CrestApps.OrchardCore.Omnichannel.ChannelEndpoints` | Dependency only. **Interaction Center > Management > Omnichannel Addresses**. Enabled by Management, Messaging Workspace, Contact Center Voice and Inbound Entry Points. |
+| Omnichannel Channel Endpoints | `CrestApps.OrchardCore.Omnichannel.ChannelEndpoints` | Dependency only. **Interaction center > Management > Omnichannel addresses**. Enabled by Management, Messaging Workspace, Contact Center Voice and Inbound Entry Points. |
 | Omnichannel Management | `CrestApps.OrchardCore.Omnichannel.Managements` | Admin screens, display drivers, menus, reports. |
 | Omnichannel CRM | `CrestApps.OrchardCore.Omnichannel.Crm` | Leads, opportunities, and contacts and opportunities inside accounts. The `Account` type, `AccountPart` and the account picker now come from the Accounts feature (`CrestApps.OrchardCore.Accounts`), which the CRM depends on. See [references/crm.md](references/crm.md). |
 
@@ -63,19 +63,19 @@ The `OmnichannelCrmStarter` recipe enables Management and CRM and adds `Lead`,
 
 | Menu | Purpose | Permission |
 |---|---|---|
-| Interaction Center > Activities | Your own **Not started** manual activities (`Admin/omnichannel/activities`) | `ListActivities` |
-| Interaction Center > Contacts | Content list filtered to every type with `OmnichannelContactPart` | `ListContent` |
-| Management > Manage Activities | Bulk assign, reschedule, change subject, source, dialer profile, purge (`Admin/omnichannel/manage-activities`) | `ManageActivities` |
-| Management > Load Activities | Activity batches (Manual, Automatic, Dialer sources) | `ManageActivityBatches` |
-| Management > Subject Flows | Read-only overview with **Edit content type**, **Edit settings**, **Manage flow** | `ManageSubjectFlows` |
-| Management > Campaigns, Campaign Groups, Dispositions | Catalogs | `ManageCampaigns`, `ManageCampaignGroups`, `ManageDispositions` |
+| Interaction center > Activities | Your own **Not started** manual activities (`Admin/omnichannel/activities`) | `ListActivities` |
+| Interaction center > Contacts | Content list filtered to every type with `OmnichannelContactPart` | `ListContent` |
+| Management > Manage activities | Bulk assign, reschedule, change subject, source, dialer profile, purge (`Admin/omnichannel/manage-activities`) | `ManageActivities` |
+| Management > Load activities | Activity batches (Manual, Automatic, Dialer sources) | `ManageActivityBatches` |
+| Management > Subject flows | Read-only overview with **Edit content type**, **Edit settings**, **Manage flow** | `ManageSubjectFlows` |
+| Management > Campaigns, Campaign groups, Dispositions | Catalogs | `ManageCampaigns`, `ManageCampaignGroups`, `ManageDispositions` |
 | Management > Cadences | Re-engagement follow-ups | `ManageCadences` |
-| Management > Numbers Not In Service | Dead numbers | `ManageActivities` |
-| Management > Omnichannel Addresses | Owned numbers and email addresses and their capabilities | `ManageChannelEndpoints` |
-| Management > Email Suppressions | Addresses nothing is emailed to (Email Messaging Channel, `orchardcore-omnichannel-messaging`) | `ManageChannelEndpoints` |
+| Management > Numbers not in service | Dead numbers | `ManageActivities` |
+| Management > Omnichannel addresses | Owned numbers and email addresses and their capabilities | `ManageChannelEndpoints` |
+| Management > Email suppressions | Addresses nothing is emailed to (Email Messaging Channel, `orchardcore-omnichannel-messaging`) | `ManageChannelEndpoints` |
 
-All are under **Interaction Center**, for example **Interaction Center >
-Management > Load Activities**.
+All are under **Interaction center**, for example **Interaction center >
+Management > Load activities**.
 
 Admin list names, for `IAdminListColumnsProvider` or
 `AdminListCell-{List}-{Column}.cshtml` overrides, include
@@ -97,8 +97,8 @@ do not rename or replace it.
 
 `OmnichannelContactPartSettings`: **Auto detect time zone**
 (`AutoDetectTimeZone`), **Require time zone** (`RequireTimeZone`, enforced only
-when auto detect is off), **Use Do not call**, **Use Do not SMS**, **Use Do not
-email**.
+when auto detect is off), **Use 'Do not call'**, **Use 'Do not SMS'**, **Use 'Do not
+email'**.
 
 Contacts are parties: Managements registers `ContactPartySource` for
 `PartyKinds.Contact` (gated by `ListContent`), so party pickers and lists in
@@ -310,7 +310,7 @@ Each can set `SetDoNotCall`, `SetDoNotSms`, `SetDoNotEmail`, and carries
 activity's subject and disposition, ordered by the handler's `Order`.
 
 - Actions wait until the activity has a contact. On an automated activity (a
-  call or text the AI concluded) **New Activity** actions run anyway, carrying
+  call or text the AI concluded) **New activity** actions run anyway, carrying
   the caller's number and the unmatched contact to the owner; other actions
   still wait.
 - On an automated activity with no preparation notes, the new activity takes
@@ -320,7 +320,7 @@ activity's subject and disposition, ordered by the handler's `Order`.
 
 ### Who Works a Follow-Up
 
-**Try Again** and **New Activity** have a follow-up section on their **Action**
+**Try again** and **New activity** have a follow-up section on their **Action**
 card (`FollowUpRoutingSubjectActionDisplayDriver`):
 
 | Field | Values |
@@ -330,7 +330,7 @@ card (`FollowUpRoutingSubjectActionDisplayDriver`):
 | **Assign to** (`AssignmentType`, `SubjectActionOwnerAssignmentType`) | `SameOwner` (**The user who completed the activity**; when the dialer completed it, the agent the dialer called for), `CallAgent` (**The agent the dialer called for**: the agent a Power or Progressive dial reserved or a Predictive call connected to), `SpecificOwner` (**A specific user**), `Pool` (**A pool of agents**: `FollowUpOwnerPoolMetadata` with `Source` `Team`, `Roles` or `Users` and `Strategy` `RoundRobin` or `FewestOpenActivities`, needs Teams) |
 
 When nobody is found, any agent can take the follow-up. To have an agent call
-back a contact the dialer reached, give the disposition a **Try Again** with
+back a contact the dialer reached, give the disposition a **Try again** with
 **Dial with** set to manual and **Assign to** the agent the dialer called for.
 Replies to texts are routed by messaging routing rules instead
 (`orchardcore-omnichannel-messaging`).
@@ -652,7 +652,7 @@ records.
   `ocat-wrapper` row: **Cancel** first, secondary actions next, the primary
   **Save** last; update theme overrides and UI tests.
 - Load and cadence business hours are Business Hours schedules (edited under
-  **Content > Business Hours**, `orchardcore-business-hours`); the load's
+  **Content > Business hours**, `orchardcore-business-hours`); the load's
   calendar id is a schedule id. SMS automation does not enable the Business
   Hours feature; enable it to define schedules.
 - A data migration flags the seeded *Working - Contacted* lead status as the

@@ -1,6 +1,6 @@
 ---
 name: orchardcore-contents-admin-list-filters
-description: Skill for adding custom filters to the Orchard Core content items admin list. Covers IContentsAdminListFilterProvider search terms, ContentsAdminListFilterOptions default terms per content type or stereotype and exact match, scoping the list to several content types or stereotypes with the contentTypeId and stereotype query string values, and documenting filters in the redesigned Available Filters dialog with a DisplayDriver<ContentOptionsViewModel> Thumbnail card. Use this skill when requests mention custom content admin list filters, IContentsAdminListFilterProvider, QueryEngineBuilder<ContentItem>, WithNamedTerm, WithDefaultTerm, ContentsAdminListFilterOptions, DefaultTermNames, UseExactMatch, the Filter syntax dialog, ContentOptionsViewModel filter cards, ContentsAdminFilters Thumbnail views, upgrading filter cards to Orchard Core 4.0, or closely related content admin list search work. Strong matches include OrchardCore.Contents, ContentsAdminList, and ContentsAdminFilters-*.Thumbnail.cshtml.
+description: Skill for adding custom filters to the Orchard Core content items admin list. Covers IContentsAdminListFilterProvider search terms, ContentsAdminListFilterOptions default terms per content type or stereotype and exact match, scoping the list to several content types or stereotypes with the contentTypeId and stereotype query string values, and documenting filters in the redesigned Available filters dialog with a DisplayDriver<ContentOptionsViewModel> Thumbnail card. Use this skill when requests mention custom content admin list filters, IContentsAdminListFilterProvider, QueryEngineBuilder<ContentItem>, WithNamedTerm, WithDefaultTerm, ContentsAdminListFilterOptions, DefaultTermNames, UseExactMatch, the Filter syntax dialog, ContentOptionsViewModel filter cards, ContentsAdminFilters Thumbnail views, upgrading filter cards to Orchard Core 4.0, or closely related content admin list search work. Strong matches include OrchardCore.Contents, ContentsAdminList, and ContentsAdminFilters-*.Thumbnail.cshtml.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -11,7 +11,7 @@ metadata:
 
 ## Add a custom filter to the content items admin list
 
-You are an Orchard Core expert. The content items admin list (**Content → Content Items**) has a search box that parses tokens such as `text:`, `type:`, `status:`, and `sort:`. Add your own token by implementing a filter provider, then document it for end users by adding a card to the **Available Filters** dialog. These are two independent extension points: the filter **logic** and the filter **card**. A filter still works without a card, but users will not discover it; a card without a matching provider documents a filter that does nothing.
+You are an Orchard Core expert. The content items admin list (**Content → Content items**) has a search box that parses tokens such as `text:`, `type:`, `status:`, and `sort:`. Add your own token by implementing a filter provider, then document it for end users by adding a card to the **Available filters** dialog. These are two independent extension points: the filter **logic** and the filter **card**. A filter still works without a card, but users will not discover it; a card without a matching provider documents a filter that does nothing.
 
 ### Guidelines
 
@@ -170,7 +170,7 @@ If you also override the dialog's grid container (`ContentOptionsViewModel.Thumb
 
 ## Upgrading from 3.x
 
-- The **Available Filters** dialog is now a `modal-xl` grid of cards, and a Thumbnail template renders only the card's inner content. Old cards still render but look out of place.
+- The **Available filters** dialog is now a `modal-xl` grid of cards, and a Thumbnail template renders only the card's inner content. Old cards still render but look out of place.
 - Before (3.x):
 
 ```html
@@ -196,7 +196,7 @@ If you also override the dialog's grid container (`ContentOptionsViewModel.Thumb
 
 - If typing `product:...` returns unfiltered results, confirm the `IContentsAdminListFilterProvider` is registered with `AddScoped` and the term name matches the token exactly (case-insensitive).
 - If Enter applies the filter but the magnifying-glass button reloads the list unfiltered, an overridden `ContentsAdminListSearch.cshtml` renders the search button without `value="submit.Filter"`; `[FormValueRequired("submit.Filter")]` ignores an empty value (fixed in the shipped templates in 4.0).
-- If the term filters but no card appears in the **Available Filters** dialog, register the `DisplayDriver<ContentOptionsViewModel>` with `AddDisplayDriver` and verify the view path is `Views/Items/ContentsAdminFilters-<Name>.Thumbnail.cshtml`.
+- If the term filters but no card appears in the **Available filters** dialog, register the `DisplayDriver<ContentOptionsViewModel>` with `AddDisplayDriver` and verify the view path is `Views/Items/ContentsAdminFilters-<Name>.Thumbnail.cshtml`.
 - If the card renders but the token line is empty, ensure the `TermName` passed to `FilterResult.FirstOrDefault` matches the token used in `WithNamedTerm`/`WithDefaultTerm`.
 - If bare text is not matched by your term, map the content type or stereotype to it in `ContentsAdminListFilterOptions.DefaultTermNames` and open the list scoped to that type, or replace the default `text` term with `WithDefaultTerm`.
 - Filter against a persisted YesSql index. Predicates over in-memory content properties are not translated to SQL and will not filter.

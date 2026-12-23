@@ -20,37 +20,33 @@ The Orchard Core admin panel is the back-office interface for content management
 
 ## UI Text Casing
 
-Every label, button, title and message in the admin follows the Orchard Core UI text standard. Apply it to every `S["..."]`, `T["..."]`, `H["..."]`, `LocalizationSource.Create(...)`, Razor or Liquid string you add.
+Every label, button, title and message follows the Orchard Core UI text standard (`src/docs/contributing/writing-ui-text.md`, OrchardCMS/OrchardCore#20392). Apply it to every `S["..."]`, `T["..."]`, `H["..."]`, `LocalizationSource.Create(...)`, Razor or Liquid string you add, and to the labels you quote in docs.
 
-| Use Title Case for | Use sentence case for |
-|---|---|
-| Admin menu items | Buttons and submit actions (**Save**, **Add widget**) |
-| Breadcrumb items | Links and dropdown actions (**Edit nodes**) |
-| Page titles and headings, including modal and dialog titles | Field, checkbox and radio labels (**Display name**) |
-| Names acting as titles: workflow activities and events, deployment steps | Select options, tab names and card titles (**Sender**) |
-| | Table column headers (**Content item ID**) |
-| | Tooltips, placeholders, hints, descriptions, messages, validation errors |
-| | Permission descriptions (**Manage admin settings**) |
-
-- Title Case capitalizes every word except *a, an, the, and, but, or, nor, as, at, by, for, from, in, of, on, to, with, vs* (unless first or last), and both halves of a hyphenated word (`Two-Factor Authentication`). Sentence case capitalizes only the first word, proper nouns, product names and acronyms.
-- Acronyms and product names keep their casing in both: `URL`, `API`, `HTML`, `JSON`, `SQL`, `HTTP`, `ID`, `SMS`, `OpenID Connect`, `JavaScript`, `GitHub`, `Elasticsearch`, `Liquid`, `Orchard Core`. Write **API key**, **Link URL**, **Client ID**, never *Api key* or *Client Id*.
-- Whole sentences (hints, descriptions, messages) end with a period; labels, buttons, menu items and titles don't. Placeholders (`{0}`) keep their position: `Edit Content Type - {0}`.
-- A menu item, its breadcrumb and its page title use the same words. When the same words appear in two places, each follows its own rule: the **Content Types** menu item, the **Content types** field label.
+- **Write everything in sentence case**: only the first word, proper nouns, product names and acronyms start with a capital letter. That covers admin menu items, breadcrumb items, page titles and headings (including modal and dialog titles), deployment steps, buttons and submit actions, links and dropdown actions, field, checkbox and radio labels, select options, tab names and card titles, table column headers, tooltips, placeholders, hints, descriptions, messages, notifications, validation errors and permission descriptions.
+- **The only exception is the name of a workflow activity or event**, which stays in Title Case (**Create Content Task**, **Content Created Event**): every word capitalized except *a, an, the, and, but, or, nor, as, at, by, for, from, in, of, on, to, with, vs* unless first or last, and both halves of a hyphenated word. A placeholder keeps its position: `Set {0} Property`.
+- **Acronyms and product names keep their casing**: `URL`, `API`, `HTML`, `JSON`, `SQL`, `HTTP`, `ID`, `SMS`, `OpenID Connect`, `JavaScript`, `GitHub`, `Elasticsearch`, `Liquid`, `Orchard Core`. Write **API key**, **Link URL**, **Client ID**, never *Api key*, *Link Url* or *Client Id*.
+- **Write "and", never an ampersand** (`&`, `&amp;`): **Save and configure**, not *Save & Configure*. A product or proper name that contains one (`Q&A`) is the only exception.
+- **Quote the names of other parts of the screen in single quotes.** When a text names a menu, tab, button, page, card, field, option, outcome or feature, write its exact on-screen text in single quotes, so a word such as *New* isn't read as ordinary text: `Display 'New' menu`, `Enable it on the 'Workflow' tab.` Quote only names; a generic noun stays lowercase and unquoted (`the admin menu`, `The display name can't be empty.`), and capitalizing it mid-sentence is wrong. Don't add quotes around text that is already a link, bold or code.
+- Whole sentences (hints, descriptions, messages) end with a period; labels, buttons, menu items and titles don't. Leave placeholders (`{0}`), HTML and format strings in place.
+- A menu item, its breadcrumb and the title of the page it opens use the same words.
+- After changing a string, regenerate the `.pot` translation templates and update the docs, tests and Playwright selectors that quote it.
 
 | Place | Don't | Do |
 |---|---|---|
-| Admin menu item | `Remote clients` | `Remote Clients` |
-| Breadcrumb | `Create a new scope` | `Create a New Scope` |
-| Page heading | `Change password` | `Change Password` |
-| Button | `Add Widget` | `Add widget` |
+| Admin menu item | `Remote Clients` | `Remote clients` |
+| Breadcrumb | `Create a New Scope` | `Create a new scope` |
+| Page title and heading | `Change Password` | `Change password` |
+| Button | `Add Widget`, `Save & Configure` | `Add widget`, `Save and configure` |
 | Link | `Edit Nodes` | `Edit nodes` |
 | Field label | `Display All Content Types` | `Display all content types` |
 | Select option | `Checkbox List` | `Checkbox list` |
 | Column header | `Content Item Id` | `Content item ID` |
 | Permission | `Manage Media Profiles` | `Manage media profiles` |
 | Workflow activity | `Create content task` | `Create Content Task` |
-
-Regenerate the `.pot` files after changing strings in Orchard Core itself (`dotnet build OrchardCore.slnx -p:UpdateLocalizationCatalogs=true`).
+| Field label naming a menu | `Display New menu` | `Display 'New' menu` |
+| Hint naming a tab | `Enable it on the Workflow tab.` | `Enable it on the 'Workflow' tab.` |
+| Validation error | `The Display Name can't be empty.` | `The display name can't be empty.` |
+| Acronym in a hint | `The url of the link.` | `The URL of the link.` |
 
 ## TheAdmin Theme
 
@@ -203,7 +199,7 @@ An admin page with a form renders an editor built by the display drivers of its 
 @model PersonEditViewModel
 
 <zone Name="Title">
-    <breadcrumb name="PersonEdit" title="@T["Edit Person"]">
+    <breadcrumb name="PersonEdit" title="@T["Edit person"]">
         <breadcrumb-item id="People" action="Index" controller="Person" area="MyModule">@T["People"]</breadcrumb-item>
     </breadcrumb>
 </zone>
@@ -266,7 +262,7 @@ internal sealed class AdminMenu : AdminNavigationProvider
 services.AddNavigationProvider<AdminMenu>();
 ```
 
-- Standard top-level groups are **Content**, **Design**, **Search**, **Settings**, **Tools**, and **Access Control**. Positions that remain in `NavigationConstants` are `AdminMenuContentPosition`, `AdminMenuDesignPosition`, `AdminMenuSearchPosition`, and `AdminMenuAccessControlPosition`. Settings pages go under **Settings** (often in a sub-group such as **Communication**), utilities under **Tools**.
+- Standard top-level groups are **Content**, **Design**, **Search**, **Settings**, **Tools**, and **Access control**. Positions that remain in `NavigationConstants` are `AdminMenuContentPosition`, `AdminMenuDesignPosition`, `AdminMenuSearchPosition`, and `AdminMenuAccessControlPosition`. Settings pages go under **Settings** (often in a sub-group such as **Communication**), utilities under **Tools**.
 - `PrefixPosition()` sorts items alphabetically by their localized text. Nest `Add` calls for sub-groups.
 - `Permission(...)` hides an item from users who lack it (chain several for "any of"); hiding a parent also hides its children. Use `.Resource(...)` for resource-based checks.
 - Use `INavigationProvider` directly only for providers that contribute to several named menus.
@@ -604,7 +600,7 @@ The same pattern can require an admin stylesheet defined in a resource manifest 
 
 ## Upgrading from 3.x
 
-- Remove `AppContext.SetSwitch("LegacyAdminMenuNavigation", true)`; the legacy admin menu layout is gone. `NavigationHelper.UseLegacyFormat()`, `NavigationConstants.AdminMenuSecurityPosition`, `AdminMenuAuditTrailPosition`, `AdminMenuWorkflowsPosition`, and `AdminMenuConfigurationPosition` were removed; use the **Settings**, **Tools**, and **Access Control** groups.
+- Remove `AppContext.SetSwitch("LegacyAdminMenuNavigation", true)`; the legacy admin menu layout is gone. `NavigationHelper.UseLegacyFormat()`, `NavigationConstants.AdminMenuSecurityPosition`, `AdminMenuAuditTrailPosition`, `AdminMenuWorkflowsPosition`, and `AdminMenuConfigurationPosition` were removed; use the **Settings**, **Tools**, and **Access control** groups.
 - `OrchardCore.Admin.PermissionsAdminSettings.ManageAdminSettings` was removed; use `OrchardCore.Admin.AdminPermissions.ManageAdminSettings`.
 - Replace `<zone Name="Title"><h1>@RenderTitleSegments(...)</h1></zone>` with the `<breadcrumb>` tag helper.
 - Re-check overrides of the admin menu templates and custom menu CSS against the new markup and color variables; require `bootstrap-select` styles explicitly.

@@ -111,8 +111,8 @@ For the full provider walkthrough, event normalization rules, and transport mode
 Settings live under **Settings > Communication > Telephony** (group `TelephonyConstants.SettingsGroupId`, value `telephony`) and require `ManageTelephonySettings`. The **Soft phone** tab selects the default provider and lists **Allowed short codes**; every enabled provider adds its own tab through a `SiteDisplayDriver<TSettings>` whose `SettingsGroupId` is `TelephonyConstants.SettingsGroupId`.
 
 - Enabling the only configured provider makes it the default. Disabling the default provider clears `TelephonySettings.DefaultProviderName` and the soft phone is disabled until a new default is chosen.
-- The **Costs** tab (`TelephonyCostSettings` in `CrestApps.OrchardCore.Telephony.Abstractions`: `Currency`, default `USD`, and `PerMinute`, the carrier's price of a phone-call minute) feeds the AI voice usage report's per-call cost estimate: the call's minutes at this price plus the AI deployment's prices. It replaces the removed **Costs** card and `AICostSettings` of **Settings > Artificial Intelligence**; a Telephony migration moves an existing per-minute price and currency once. There is no per-text price.
-- Settings export through the **Telephony Settings** and **Soft Phone Widget Settings** deployment steps and import through the built-in `Settings` recipe step. Provider credentials travel through each provider's own step. No deployment step exports `TelephonyCostSettings`; set it with the `Settings` step, which stores any named site setting.
+- The **Costs** tab (`TelephonyCostSettings` in `CrestApps.OrchardCore.Telephony.Abstractions`: `Currency`, default `USD`, and `PerMinute`, the carrier's price of a phone-call minute) feeds the AI voice usage report's per-call cost estimate: the call's minutes at this price plus the AI deployment's prices. It replaces the removed **Costs** card and `AICostSettings` of **Settings > Artificial intelligence**; a Telephony migration moves an existing per-minute price and currency once. There is no per-text price.
+- Settings export through the **Telephony settings** and **Soft phone widget settings** deployment steps and import through the built-in `Settings` recipe step. Provider credentials travel through each provider's own step. No deployment step exports `TelephonyCostSettings`; set it with the `Settings` step, which stores any named site setting.
 
 ```json
 {
@@ -208,7 +208,7 @@ public sealed class CustomerIncomingCallContextProvider : IIncomingCallContextPr
 }
 ```
 
-Register it with `services.AddScoped<IIncomingCallContextProvider, CustomerIncomingCallContextProvider>()`. Each card renders **Answer & open** and **Open** actions. Setting `context.Properties["acceptUrl"]` and `context.Properties["declineUrl"]` makes the modal post to those URLs as the agent answers or ignores the call.
+Register it with `services.AddScoped<IIncomingCallContextProvider, CustomerIncomingCallContextProvider>()`. Each card renders **Answer and open** and **Open** actions. Setting `context.Properties["acceptUrl"]` and `context.Properties["declineUrl"]` makes the modal post to those URLs as the agent answers or ignores the call.
 
 ## Call History
 
@@ -216,7 +216,7 @@ Register it with `services.AddScoped<IIncomingCallContextProvider, CustomerIncom
 
 ## Extensions
 
-The tenant-scoped extension registry maps a dialed number to an Orchard user, managed under **Interaction Center > Management > Extensions** when Contact Center is enabled, otherwise **Settings > Communication > Extensions**, with `ManageTelephonyExtensions`. With `CrestApps.OrchardCore.Staff` enabled, the staff editor shows a **Phone** card and a person who leaves has their extension freed (`TelephonyStaffLifecycleObserver`, see `orchardcore-staff`). The editor picks the user with the searchable user picker, which searches on the server instead of listing every user. The list is an Orchard Core `AdminList` named `TelephonyExtensions` with `Name`, `Number`, and `User` grid columns, so other modules can add columns through `IAdminListColumnsProvider` (see `orchardcore-admin-lists`). Extensions import through the `TelephonyExtension` recipe step. Details, the provider contract, and the recipe shape are in [references/extension-dialing.md](references/extension-dialing.md).
+The tenant-scoped extension registry maps a dialed number to an Orchard user, managed under **Interaction center > Management > Extensions** when Contact Center is enabled, otherwise **Settings > Communication > Extensions**, with `ManageTelephonyExtensions`. With `CrestApps.OrchardCore.Staff` enabled, the staff editor shows a **Phone** card and a person who leaves has their extension freed (`TelephonyStaffLifecycleObserver`, see `orchardcore-staff`). The editor picks the user with the searchable user picker, which searches on the server instead of listing every user. The list is an Orchard Core `AdminList` named `TelephonyExtensions` with `Name`, `Number`, and `User` grid columns, so other modules can add columns through `IAdminListColumnsProvider` (see `orchardcore-admin-lists`). Extensions import through the `TelephonyExtension` recipe step. Details, the provider contract, and the recipe shape are in [references/extension-dialing.md](references/extension-dialing.md).
 
 ## Recording Storage
 

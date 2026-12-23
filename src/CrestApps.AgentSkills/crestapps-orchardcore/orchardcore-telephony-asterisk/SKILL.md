@@ -75,7 +75,7 @@ Audio: the provider reports `TelephonyAudioCapabilities.Browser` with the `sipjs
 
 ### Recipe
 
-Settings export through the **Asterisk Settings** deployment step and import through the `AsteriskSettings` recipe step. `Password`, `TurnSharedSecret`, and `PjsipRealtimeConnectionString` are never exported; a hand-written recipe may supply them in clear text and they are encrypted on import. Members the step omits keep their stored values.
+Settings export through the **Asterisk settings** deployment step and import through the `AsteriskSettings` recipe step. `Password`, `TurnSharedSecret`, and `PjsipRealtimeConnectionString` are never exported; a hand-written recipe may supply them in clear text and they are encrypted on import. Members the step omits keep their stored values.
 
 ```json
 {

@@ -65,7 +65,7 @@ support. These processor features are not required by Elasticsearch itself.
 4. Select the embedding deployment. It is stored in
    `DataSourceIndexProfileMetadata.EmbeddingDeploymentName` and locked once the index exists.
 5. Select the profile as the **Index profile** on the **Documents** card of
-   **Settings > Artificial Intelligence**.
+   **Settings > Artificial intelligence**.
 6. Upload or reindex documents and test a query that is unique to an uploaded source.
 
 Changing embeddings after data has been indexed can make existing vectors incompatible.

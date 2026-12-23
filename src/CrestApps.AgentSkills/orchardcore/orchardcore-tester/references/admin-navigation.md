@@ -30,15 +30,15 @@ First-level items that hold children render as **groups** (a small caption above
 ```
 Dashboard
 Content
-├── Content Items
+├── Content items
 Media
 ├── Library
 Design
 ├── Themes
-├── Content Definition (Content Types, Content Parts)
+├── Content definition (Content types, Content parts)
 ├── Templates / Workflows (when enabled)
 Search
-Access Control
+Access control
 ├── Users
 ├── Roles
 Multi-Tenancy
@@ -50,7 +50,7 @@ Tools
 Settings
 ├── General
 ├── Admin
-├── Security, User Login, Media, ...
+├── Security, User login, Media, ...
 ```
 
 ### Menu Markup and Behavior

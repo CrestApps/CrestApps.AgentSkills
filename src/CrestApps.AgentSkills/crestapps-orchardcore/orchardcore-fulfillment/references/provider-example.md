@@ -73,7 +73,7 @@ public sealed class ContosoPrintSettingsDisplayDriver : SiteDisplayDriver<Contos
         S = stringLocalizer;
     }
 
-    // Shown on Settings > Commerce > Fulfillment Partners, in its own card after Partners and Sending orders.
+    // Shown on Settings > Commerce > Fulfillment partners, in its own card after Partners and Sending orders.
     protected override string SettingsGroupId
         => FulfillmentConstants.SettingsGroupId;
 

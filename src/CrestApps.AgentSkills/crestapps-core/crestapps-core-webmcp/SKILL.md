@@ -1,6 +1,6 @@
 ---
 name: crestapps-core-webmcp
-description: Skill for WebMCP in CrestApps.Core 2.0, the proposed W3C standard that lets a page give tools to browser AI agents through document.modelContext. Covers AddWebMcp and AddCoreAIWebMcp, MapWebMcpTools endpoints, WebMcpOptions, IWebMcpAccessEvaluator, the webmcp.js, webmcp-page-tools.js and webmcp-polyfill.js scripts with the crestapps-webmcp-config block, the page tools (page_get_info, page_read_content, page_list_links, page_navigate, page_list_form_fields, page_set_form_field with previousValue), the AI chat as a WebMCP agent with AddPageTools, AllowPageTools and AllowConsequentialPageTools, consequentialHint tools that wait for approval in AG-UI runs, untrustedContentHint, page tool failure messages, function-name mapping, pageToolOrigins, SetPageTools and ExecutePageTool, and the WebMCP Playground. Use it when exposing AI tools to browser agents, letting the chat drive the page a user has open, or troubleshooting page tools that never reach the model.
+description: Skill for WebMCP in CrestApps.Core 2.0, the proposed W3C standard that lets a page give tools to browser AI agents through document.modelContext. Covers AddWebMcp and AddCoreAIWebMcp, MapWebMcpTools endpoints, WebMcpOptions, IWebMcpAccessEvaluator, the webmcp.js, webmcp-page-tools.js and webmcp-polyfill.js scripts with the crestapps-webmcp-config block, the page tools (page_get_info, page_read_content, page_list_links, page_navigate, page_list_form_fields, page_set_form_field with previousValue), the AI chat as a WebMCP agent with AddPageTools, AllowPageTools and AllowConsequentialPageTools, consequentialHint tools that wait for approval in AG-UI runs, untrustedContentHint, page tool failure messages, function-name mapping, pageToolOrigins, SetPageTools and ExecutePageTool, and the WebMCP playground. Use it when exposing AI tools to browser agents, letting the chat drive the page a user has open, or troubleshooting page tools that never reach the model.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -168,7 +168,7 @@ profile.AlterSettings<WebMcpProfileSettings>(settings =>
 
 ## Sample Hosts
 
-The MVC host renders the scripts in `Views/Shared/_WebMcp.cshtml` and the Blazor host in `Components/App.razor`. Both add a **WebMCP** card to the settings page (stored with `SiteSettingsConfigureStoredOptions<WebMcpOptions>`), **Allow page tools** and **Allow consequential page tools** to the profile editor, and a **WebMCP Playground** page (`/webmcp/playground`): a fake store whose `wwwroot/js/webmcp-playground.js` registers `store.search_products`, `store.get_order`, `store.read_reviews` (untrusted), `store.add_to_cart` and `store.place_order` (consequential) with the standard API only.
+The MVC host renders the scripts in `Views/Shared/_WebMcp.cshtml` and the Blazor host in `Components/App.razor`. Both add a **WebMCP** card to the settings page (stored with `SiteSettingsConfigureStoredOptions<WebMcpOptions>`), **Allow page tools** and **Allow consequential page tools** to the profile editor, and a **WebMCP playground** page (`/webmcp/playground`): a fake store whose `wwwroot/js/webmcp-playground.js` registers `store.search_products`, `store.get_order`, `store.read_reviews` (untrusted), `store.add_to_cart` and `store.place_order` (consequential) with the standard API only.
 
 ## Troubleshooting
 

@@ -18,7 +18,7 @@ You are an Orchard Core expert. Generate rate-limit policies, recipes, and modul
 - Enable `OrchardCore.RateLimits` (category Security) per tenant. It registers ASP.NET Core rate limiting and calls `UseRateLimiter()` in the tenant pipeline.
 - Rejected requests return `429 Too Many Requests`. With `OrchardCore.Diagnostics` enabled, browsers see the `HttpError__429` / `HttpError__TooManyRequests` page.
 - Static files are not limited, because static-file middleware runs before the limiter. Media files are served after it, so the Media module excludes its request path (`/media` by default) from **Global** policies; an `Endpoint` policy can still target it.
-- Policies are stored per tenant and managed under **Tools → Rate Limits**, which requires the `ManageRateLimits` permission (Administrator by default).
+- Policies are stored per tenant and managed under **Tools → Rate limits**, which requires the `ManageRateLimits` permission (Administrator by default).
 - Each policy has a target (`Global`, `Endpoint`, or `Group`), an enabled flag, and one or more limiters. Every limiter of every matching enabled policy is applied.
 - A disabled policy can be edited freely without reloading the tenant. An enabled policy only allows name and description edits. Enabling, disabling, or deleting an enabled policy reloads the tenant shell once.
 - The first time the feature runs, it seeds an enabled **Default Global Policy** with a fixed window of 1000 requests per 60 seconds per client and a queue limit of 0. Tenants seeded by an earlier 4.0 preview keep their stored policy (150 per IP); raise it if users share an IP address.
@@ -144,7 +144,7 @@ Use a `QueueLimit` of `0` to reject excess requests immediately instead of queui
 }
 ```
 
-Add **All Rate Limit Policies** to a deployment plan to export every stored policy. Setup-style exports stamp `OwnerId` and `Author` with the tenant admin parameters.
+Add **All rate limit policies** to a deployment plan to export every stored policy. Setup-style exports stamp `OwnerId` and `Author` with the tenant admin parameters.
 
 ### Tagging Endpoints with a Rate-Limit Group
 

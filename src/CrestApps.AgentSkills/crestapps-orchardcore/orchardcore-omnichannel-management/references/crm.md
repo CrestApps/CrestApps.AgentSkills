@@ -5,7 +5,7 @@
 | Feature | **Omnichannel CRM** `CrestApps.OrchardCore.Omnichannel.Crm` |
 | Depends on | `CrestApps.OrchardCore.Omnichannel.Managements`, `CrestApps.OrchardCore.Accounts`, `OrchardCore.ContentFields`, `OrchardCore.Lists`, `OrchardCore.Title` |
 | Starter recipe | `OmnichannelCrmStarter` (adds `Lead`, `Contact`, `SalesOpportunity` types and lead sources) |
-| Menus | **Interaction Center > Leads**, **Accounts**, **Opportunities**; **Management > Lead Statuses**, **Lead Sources**, **Opportunity Stages** |
+| Menus | **Interaction center > Leads**, **Accounts**, **Opportunities**; **Management > Lead statuses**, **Lead sources**, **Opportunity stages** |
 
 None of the records is a new storage model; each is an ordinary content type
 recognized by its parts (`OmnichannelRecordKinds`). With the feature off, every

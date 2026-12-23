@@ -19,7 +19,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension c
 - The data source contract, formula language and share links are Orchard Core 4.0's **Data Pipelines Core** (`OrchardCore.DataPipelines.Core`); see `orchardcore-data-sources`, `orchardcore-data-formulas` and `orchardcore-data-pipelines`. Enabling the builder enables it.
 - A saved report reads data with its **owner's** current access, whoever runs it. Data sources are the security boundary: they must hide every data set `DataSourceContext.User` may not read.
 - Technical names of data sources, data sets and fields are stored in designs; never rename them.
-- Move designs between sites with the **Designed Reports and Views** deployment step and the `ReportDesigns` recipe step; build the report on a working site and export it to get an exact shape.
+- Move designs between sites with the **Designed reports and views** deployment step and the `ReportDesigns` recipe step; build the report on a working site and export it to get an exact shape.
 - All recipe JSON must be wrapped in `{ "steps": [...] }`.
 - All C# classes must use the `sealed` modifier, except View Models. Mark any instance `LocalizationSource` property `[JsonIgnore]`.
 
@@ -190,7 +190,7 @@ Orchard Core shared links (`ISharedLinkManager`) of kind `Reports.Report`, opene
 
 - Recipients are named users (user name or email); only a signed-in recipient with the token opens it. Wrong token `404`, expired, used-up or revoked `410`, non-recipient `403`. The report must be published.
 - Tokens hold 256 random bits, only their SHA-256 hash is stored, and the URL is shown once. `ExpiresAfterDays` is at least 1; `MaxUses` (`0` no limit) counts opens, filter changes and exports; `Note` and `AllowExport` are stored on the link. `NotifyByEmail` (default) needs the Email feature.
-- **Tools → Shared Links** (Orchard Core `ManageSharedLinks`) lists and revokes links of every module. Deleting a report deletes its links; deployments never export them.
+- **Tools → Shared links** (Orchard Core `ManageSharedLinks`) lists and revokes links of every module. Deleting a report deletes its links; deployments never export them.
 
 ## Admin menu and pages
 
@@ -198,9 +198,9 @@ Everything sits under the top-level **Reports** menu (from `ReportDesignerAdminM
 
 | Menu item | Shown to |
 | --- | --- |
-| **Reports → Report Builder** | Designers (`ManageOwnReportDesigns`); people who can only run reports see it as **Reports → Shared Reports** once one is shared with them |
-| **Reports → Report Views** | Designers |
-| **Reports → Report Groups** | `ManageReportGroups` |
+| **Reports → Report builder** | Designers (`ManageOwnReportDesigns`); people who can only run reports see it as **Reports → Shared reports** once one is shared with them |
+| **Reports → Report views** | Designers |
+| **Reports → Report groups** | `ManageReportGroups` |
 | **Reports → {group} → … → {report}** | Each report with `ShowInAdminMenu` the user may run, under its nested group path (directly under **Reports** when it has no group); a group shows only when it leads to such a report |
 
 | URL | Purpose |
@@ -292,7 +292,7 @@ With Orchard Core's **Admin Dashboard** enabled, `DesignWidgetsStartup` adds the
 
 - The `ReportDesigns` step imports `Groups`, then `Views`, then `Reports`, matched by `itemId` and replaced. Owners match by `OwnerUserName`, else `ownerId`. An item that names no owner the site knows goes to the step's `DefaultOwnerUserName` (a user name; one that is not a user logs warning 14113 and is skipped), else, with `OwnedBySuperUser: true`, the site's super user (during setup, the one setup is creating: Orchard Core runs the setup recipe before creating that user, and the step reads its id and user name from the recipe environment; after setup, the enabled super user the site settings name, else warning 14114), else the person running the recipe. With none of these (a setup recipe without `OwnedBySuperUser`) the item has no owner and cannot run. An item given a default owner and no `author` takes the owner's user name as its author. Code that seeds reports outside a request, such as a feature-enabled handler, sets `DefaultOwnerUserName` or `OwnedBySuperUser` instead of writing `ownerId` into each item.
 - A report names its group by `groupId`, a `group` path such as `"Sales / Regional"` (created when missing) or a legacy `category`. Designs carry `runOnRequest`, column `link`, filter `optionSource` and `allowExclude`, and visual `allowSorting`.
-- The **Designed Reports and Views** deployment step (`ReportDesignsDeploymentStep`: `IncludeAll` default `true`, `ReportIds`, `ViewIds`) writes a `ReportDesigns` step with the views their queries read and the groups they sit in (parents first), and each owner's user name.
+- The **Designed reports and views** deployment step (`ReportDesignsDeploymentStep`: `IncludeAll` default `true`, `ReportIds`, `ViewIds`) writes a `ReportDesigns` step with the views their queries read and the groups they sit in (parents first), and each owner's user name.
 - With `OrchardCore.Workflows`: events `ReportRunEvent`, `ReportExportedEvent`, `ReportPublishedEvent`; tasks `RunReportTask`, `ExportReportTask`, `CreateReportShareLinkTask`, and (with `OrchardCore.Email`) `EmailReportTask`. Tasks run with the owner's access. The **Email Report** task is the way to email a designed report on a schedule; Report Subscriptions cover coded reports only. Code reacts without Workflows through `IReportEventHandler` (`ReportEventHandlerBase`).
 
 The sample reads the **Orders** data set's `Channel`, `ItemId` (order id), `CreatedUtc` and `UserId` fields, and lists the customer choices from Orchard Core's **Users** data set (`UserId`, `UserName`); take other field names from the builder's **Data** pane. Full shapes, the deployment plan JSON, every workflow activity and an `IReportEventHandler` sample are in [references/designs-recipes-and-workflows.md](references/designs-recipes-and-workflows.md).
@@ -349,7 +349,7 @@ Large data in short: keep a date filter on the data set's main date, let sources
 ## Troubleshooting
 
 - **A data source or data set is missing in the builder**: its feature or Data Pipelines Core is off, its startup lacks `[RequireFeatures("OrchardCore.DataPipelines.Core")]`, or the designer lacks the source's permission.
-- **No Report Builder under Reports**: the feature is off or the user lacks `ManageOwnReportDesigns`; people who only run reports see **Shared Reports** once a report is shared with them.
+- **No Report Builder under Reports**: the feature is off or the user lacks `ManageOwnReportDesigns`; people who only run reports see **Shared reports** once a report is shared with them.
 - **A shared report says it can no longer run**: the owner was deleted, disabled or lost access; clone it (the clone belongs to the person cloning) and share again.
 - **A field of an older design is not found**: a field removed with the switch to Orchard Core's content and users sources; replace it in the builder.
 - **Warning that a data set has more rows**: `MaxRowsPerDataSet` was hit; add a date filter, push down conditions, or schedule a view before raising the limit.

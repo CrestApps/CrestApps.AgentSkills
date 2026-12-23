@@ -139,7 +139,7 @@ namespace MyModule;
 
 internal static class MyModuleLocalizationSources
 {
-    public static readonly LocalizationSource ExportMyData = LocalizationSource.Create("Export My Data", typeof(MyModuleLocalizationSources));
+    public static readonly LocalizationSource ExportMyData = LocalizationSource.Create("Export my data", typeof(MyModuleLocalizationSources));
 }
 ```
 
@@ -149,7 +149,7 @@ msgid "Content Management"
 msgstr "Gestion du contenu"
 
 msgctxt "MyModule.MyModuleLocalizationSources"
-msgid "Export My Data"
+msgid "Export my data"
 msgstr "Exporter mes données"
 ```
 
@@ -260,7 +260,7 @@ The category is translated with `msgctxt "OrchardCore.Localization.CommonLocaliz
 ### Data Localization Interaction
 
 - A permission description with a `Type` is translated only with PO files. `PermissionsLocalizationDataProvider` no longer lists it in Data Localization, and translations of it entered there are ignored.
-- A context-free description is still listed in Data Localization (**Settings → Localization → Dynamic Translations**) and translated there. That covers the obsolete `new Permission(name, "plain string")`, which wraps the string in a source without a `Type`, and the permissions created by a `PermissionTemplate`, such as "Edit Article" (`CreateDynamicPermission` formats the template into a context-free source). Values still containing `{0}` are not listed.
+- A context-free description is still listed in Data Localization (**Settings → Localization → Dynamic translations**) and translated there. That covers the obsolete `new Permission(name, "plain string")`, which wraps the string in a source without a `Type`, and the permissions created by a `PermissionTemplate`, such as "Edit Article" (`CreateDynamicPermission` formats the template into a context-free source). Values still containing `{0}` are not listed.
 - Permission categories are plain strings and stay in Data Localization.
 - To move a description from Data Localization to PO files, give it a `Type` and add a PO entry with the matching `msgctxt`. See `orchardcore-data-localization`.
 

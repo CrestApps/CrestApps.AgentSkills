@@ -57,7 +57,7 @@ You are an Orchard Core expert. CrestApps Content Transfer bulk imports and expo
 
 | Permission | Grants |
 |---|---|
-| `ListContentTransferEntries` | **Content > Import** menu and the **Bulk Import** list |
+| `ListContentTransferEntries` | **Content > Import** menu and the **Bulk import** list |
 | `DeleteContentTransferEntries` | Deleting entries (implies list) |
 | `ImportContentFromFile` | Importing any type, templates, error files, pause and resume |
 | `ImportContentFromFile_{ContentType}` | The same for one type (implied by `ImportContentFromFile`) |

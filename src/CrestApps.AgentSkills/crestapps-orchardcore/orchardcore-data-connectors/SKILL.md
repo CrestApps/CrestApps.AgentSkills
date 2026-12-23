@@ -24,7 +24,7 @@ Data Connectors connect a tenant to other systems and expose their data sets to 
 
 | Feature | ID | Adds |
 | --- | --- | --- |
-| Data Connectors | `CrestApps.OrchardCore.DataConnectors` | Connections, data sets, the live (`ConnectedData`) and imported (`ImportedData`) data sources, the refresh background task, and **Tools > Data Connectors** (**Connections**, **Data Sets**). Depends on `OrchardCore.DataPipelines.Core`. |
+| Data Connectors | `CrestApps.OrchardCore.DataConnectors` | Connections, data sets, the live (`ConnectedData`) and imported (`ImportedData`) data sources, the refresh background task, and **Tools > Data connectors** (**Connections**, **Data Sets**). Depends on `OrchardCore.DataPipelines.Core`. |
 | HTTP API Data Connector | `CrestApps.OrchardCore.DataConnectors.Http` | Any HTTP or REST API answering JSON, CSV or JSON Lines. |
 | Elasticsearch Data Connector | `CrestApps.OrchardCore.DataConnectors.Elasticsearch` | Elasticsearch 7 to 9 and OpenSearch indices, aliases and patterns. |
 | Media Files Data Connector | `CrestApps.OrchardCore.DataConnectors.Files` | CSV, JSON, JSON Lines and Excel files in the media library. Depends on `OrchardCore.Media`. |
@@ -101,8 +101,8 @@ Section `OrchardCore:CrestApps:DataConnectors` (`DataConnectorsOptions`) and `..
 
 | Recipe step | Deployment step | Matches by |
 | --- | --- | --- |
-| `DataConnection` (array `Connections`) | **Data Connections** | `ItemId`, then `Name` |
-| `ConnectedDataSet` (array `DataSets`) | **Connected Data Sets** | `ItemId`, then `Name` |
+| `DataConnection` (array `Connections`) | **Data connections** | `ItemId`, then `Name` |
+| `ConnectedDataSet` (array `DataSets`) | **Connected data sets** | `ItemId`, then `Name` |
 
 Exports leave out secrets, rows and refresh history. Pass secrets in clear text under `Secrets`; an imported data set with no rows is queued and refreshed within a minute. With **CrestApps Recipes** (`CrestApps.OrchardCore.Recipes`) enabled, both steps have JSON schemas.
 

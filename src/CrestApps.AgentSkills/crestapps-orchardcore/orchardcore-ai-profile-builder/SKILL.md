@@ -16,7 +16,7 @@ You are an Orchard Core expert. Help set up, use and troubleshoot the CrestApps 
 ### Guidelines
 
 - Enable `CrestApps.OrchardCore.AI.Chat.Interactions.ProfileBuilder` (**AI Profile Builder**). It ships in the `CrestApps.OrchardCore.AI.Chat.Interactions` package and depends on `CrestApps.OrchardCore.AI.Chat.Interactions`.
-- A user needs both `ManageAIProfiles` and `EditChatInteractions`. The menu item **Artificial Intelligence > Profile Builder** is guarded by `ManageAIProfiles`.
+- A user needs both `ManageAIProfiles` and `EditChatInteractions`. The menu item **Artificial intelligence > Profile builder** is guarded by `ManageAIProfiles`.
 - The builder suits conversation-driven profiles, such as automated SMS conversations or phone calls, whose behavior depends on the system message.
 - A builder session is a chat interaction, so role-play gets everything an interaction has: streaming, tools, data sources, documents, the speech-to-text plus text-to-speech conversation mode and realtime voice. See `orchardcore-ai-chat-interactions`.
 - Choose a capable **Coach deployment**: it rewrites the instructions. By default it is the session's chat deployment.
@@ -49,7 +49,7 @@ A chat deployment that declares `textGeneration` must exist. See `orchardcore-ai
 2. Pick the **Chat deployment** in **Settings** and, optionally, a first system message.
 3. Type what the person the profile serves would say.
 4. Under a reply, click **Feedback** and describe what was wrong:
-   - **Feedback & regenerate** (latest reply only) rewrites the instructions, deletes the reply and the message it answered, and sends that message again so the new reply has no trace of the rejected one.
+   - **Feedback and regenerate** (latest reply only) rewrites the instructions, deletes the reply and the message it answered, and sends that message again so the new reply has no trace of the rejected one.
    - **Feedback only** rewrites the instructions and keeps the reply.
 5. Click **Looks good** on replies to keep; the coach preserves that behavior in later rewrites.
 6. **Revisions** lists every version of the instructions with the coach's summary; **Restore** makes one current. Manual edits in **Settings** become revisions too.
@@ -106,7 +106,7 @@ Coach calls are recorded under the usage purpose `ProfileBuilderCoaching` and re
 
 ### Troubleshooting
 
-- **No Profile Builder menu**: the user lacks `ManageAIProfiles`, or the feature is off.
+- **No Profile builder menu**: the user lacks `ManageAIProfiles`, or the feature is off.
 - **Session opens but feedback fails**: the user also needs `EditChatInteractions` on the interaction.
 - **New instructions ignored in a voice session**: end and restart the realtime session.
 - **Replay never calls a tool**: expected; tools are withheld during replay.

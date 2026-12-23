@@ -112,10 +112,10 @@ The feature adds recurring visits to agreements of the shared **Agreements** mod
 
 | Menu | Route | Permission |
 |---|---|---|
-| **Field Service > Work Orders** | `work-orders`, `work-orders/new/{typeId}`, `work-orders/edit/{id}`, `work-orders/view/{id}` | `ViewWorkOrders` (list, page), `ManageWorkOrders` (edit) |
-| **Field Service > Service Agreements** (Service Agreements feature) | `work-orders/agreements` redirects to the Agreements list; visits page `work-orders/agreements/view/{id}` (`.../run` to make visits now) | `ViewAgreements` (list, visits), `ManageAgreements` (run, edit) |
-| **Field Service > Work Order Types**, **Checklists**, **Sub-statuses** | `work-orders/settings/{kind}` (`types`, `checklists`, `sub-statuses`); editors `work-orders/types/edit/{id?}`, `work-orders/checklists/edit/{id?}`, `work-orders/sub-statuses/edit/{id?}` | `ManageWorkOrderSettings` |
-| **Content > Service Levels** (Service Levels module) | the shared policy list and editor; pick the `WorkOrders` scope | `ManageServiceLevelPolicies` |
+| **Field service > Work orders** | `work-orders`, `work-orders/new/{typeId}`, `work-orders/edit/{id}`, `work-orders/view/{id}` | `ViewWorkOrders` (list, page), `ManageWorkOrders` (edit) |
+| **Field service > Service agreements** (Service Agreements feature) | `work-orders/agreements` redirects to the Agreements list; visits page `work-orders/agreements/view/{id}` (`.../run` to make visits now) | `ViewAgreements` (list, visits), `ManageAgreements` (run, edit) |
+| **Field service > Work order types**, **Checklists**, **Sub-statuses** | `work-orders/settings/{kind}` (`types`, `checklists`, `sub-statuses`); editors `work-orders/types/edit/{id?}`, `work-orders/checklists/edit/{id?}`, `work-orders/sub-statuses/edit/{id?}` | `ManageWorkOrderSettings` |
+| **Content > Service levels** (Service Levels module) | the shared policy list and editor; pick the `WorkOrders` scope | `ManageServiceLevelPolicies` |
 | **Content > Agreements** (Agreements module) | the agreement list and editor with the **Visits** panel | `ManageAgreements` |
 
 The customer and contact pickers call `Admin/api/crestapps/work-orders/customers/search?kind=&query=` (requires `ManageWorkOrders`); the account picker uses the Accounts search.
