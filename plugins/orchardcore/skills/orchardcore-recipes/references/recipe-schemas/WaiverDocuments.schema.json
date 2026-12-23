@@ -1,0 +1,150 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "const": "WaiverDocuments",
+      "description": "Recipe step discriminator. Must be \u0027WaiverDocuments\u0027."
+    },
+    "Documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ItemId": {
+            "type": "string",
+            "description": "The document id; omit it to create one."
+          },
+          "Name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The name, unique among the documents."
+          },
+          "Description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A short description shown to the people asked to sign it."
+          },
+          "IsActive": {
+            "type": "boolean",
+            "description": "Whether it is in use; a retired document is not offered for signing."
+          },
+          "SignatureMethods": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "The ways it may be signed: \u0027Typed\u0027, \u0027Drawn\u0027 or \u0027Typed, Drawn\u0027."
+          },
+          "AllowSigningOnBehalf": {
+            "type": "boolean",
+            "description": "Whether a parent or guardian may sign it for someone in their care."
+          },
+          "ResignInterval": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "properties": {
+              "Kind": {
+                "type": "string",
+                "enum": [
+                  "Never",
+                  "Days",
+                  "Months",
+                  "Season"
+                ],
+                "description": "How often it is signed again."
+              },
+              "Value": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The days or months a signature counts for."
+              },
+              "SeasonStartMonth": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12,
+                "description": "The month a season starts in."
+              },
+              "SeasonStartDay": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 31,
+                "description": "The day of the month a season starts on."
+              }
+            },
+            "description": "How often it must be signed again."
+          },
+          "Versions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "Number": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "The version number, higher than the one before."
+                },
+                "Body": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The text, as HTML; it is sanitized."
+                },
+                "RequiresResign": {
+                  "type": "boolean",
+                  "description": "Whether everyone who signed an earlier version must sign this one."
+                },
+                "ChangeNote": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "description": "What changed from the version before."
+                },
+                "PublishedUtc": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When it was published, in UTC."
+                },
+                "PublishedByUserId": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "description": "The id of the user who published it."
+                }
+              },
+              "required": [
+                "Number",
+                "Body"
+              ]
+            },
+            "description": "The published versions of the text, oldest first."
+          },
+          "Properties": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "description": "The settings other modules keep, by name."
+          }
+        },
+        "required": [
+          "Name",
+          "Versions"
+        ],
+        "additionalProperties": true
+      },
+      "description": "The waiver documents to create or update by id."
+    }
+  },
+  "required": [
+    "name",
+    "Documents"
+  ],
+  "additionalProperties": true
+}

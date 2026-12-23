@@ -29,12 +29,12 @@ Related skills: `orchardcore-admin` (admin settings, menu, branding), `orchardco
 
 | Task | Where |
 |---|---|
-| List, add, edit, delete schemes | **Design → Themes**, **Schemes** button on TheAdmin's card (route `Admin/TheAdmin/Schemes`), shown while TheAdmin (or a theme built on it) is the current admin theme |
+| List, add, edit, delete schemes | **Design → Themes**, **Schemes** button on the cards of TheAdmin and of the themes built on it (route `Admin/TheAdmin/Schemes`), shown while TheAdmin (or a theme built on it) is the current admin theme |
 | Permission | `ApplyTheme` (OrchardCore.Themes) for every action of the schemes controller |
 | Default scheme | **Set as default** in the actions menu of a row; the list marks it **Default**. The default scheme can't be deleted. |
 | User pick | Theme menu of the top bar (**Toggle theme**), under **Mode** (**Auto**, **Light**, **Dark**) and **Scheme**; the default scheme reads "{name} (default)" and picking it follows the site's choice again |
 
-- The user's pick is kept in a `{tenant}-TheAdmin-scheme` cookie. The theme menu is shown when **Settings → Admin → Enable theme toggler** (`AdminSettings.DisplayThemeToggler`) is on.
+- The user's pick is kept in a `{TenantName}-TheAdmin-scheme` cookie (renamed with `OrchardCore:Cookies:TheAdmin:Scheme`). The theme menu is shown when **Settings → Admin → Enable theme toggler** (`AdminSettings.DisplayThemeToggler`) is on.
 - The editor has the **Scheme**, **Typography and shape** and **Advanced** sections and a live light and dark **Preview**. Colors are typed as `#rrggbb` or picked; a color too faint for its text is deepened, and the preview shows the result.
 - TheAdmin starts with seven schemes: **Gray** (`gray`, the default, the colors of the previous TheAdmin with a light menu), **Blue**, **Ocean**, **Forest**, **Plum**, **Sunset** and **Graphite**. The `AdminSchemesMigrations` migration imports them once from `Migrations/admin-schemes.recipe.json` (at setup, or on the first start after the upgrade). They are ordinary records afterwards: a deleted one doesn't come back. With no scheme left, the admin falls back to Gray.
 
@@ -94,7 +94,7 @@ An entry whose `ItemId` matches a stored scheme replaces it; any other is added.
 }
 ```
 
-The **Admin Schemes** deployment step (category Theming, needs `OrchardCore.Deployment`) exports every scheme and the default one in the same format.
+The **Admin schemes** deployment step (category Theming, needs `OrchardCore.Deployment`) exports every scheme and the default one in the same format.
 
 ## Stylesheet and Design Tokens
 
@@ -147,13 +147,13 @@ A site keeps TheAdmin, and gets the new look, until it switches:
 {
   "steps": [
     {
-      "name": "feature",
+      "name": "Feature",
       "enable": [
         "TheOldAdmin"
       ]
     },
     {
-      "name": "themes",
+      "name": "Themes",
       "admin": "TheOldAdmin"
     }
   ]

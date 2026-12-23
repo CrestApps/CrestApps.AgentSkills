@@ -20,7 +20,7 @@ You are an Orchard Core expert. Generate code and configuration for reading site
 - Read a section with `site.TryGet<TSettings>(out var settings)` or `site.GetOrCreate<TSettings>()`; `site.As<T>()` is obsolete. `ISiteService.GetSettingsAsync<T>()` is a shortcut.
 - A code-defined settings group is a plain POCO class (not a `ContentPart`) edited by a `SiteDisplayDriver<TSettings>` with a unique `SettingsGroupId`.
 - Register a permission for the group with `AddSiteSettingsPermission(groupId, permission)` **and** check that permission in both `EditAsync` and `UpdateAsync` of the driver.
-- Place every editor shape of a settings group in a card with a localized, sentence case title: `.Location(l => l.Zone("Content", "5").Card(S["Social links"], "10"))`. Return one shape per card with `Combine(...)` for a longer form; views render rows only, never card markup (see `orchardcore-admin-edit-views`).
+- Place every editor shape of a settings group in a card named with a sentence case `LocalizationSource`: `.Location(l => l.Zone("Content", "5").Card(CommonLocalizationSources.General, "10"))`. A localized `S["..."]` name doesn't compile. Return one shape per card with `Combine(...)` for a longer form; views render rows only, never card markup (see `orchardcore-admin-edit-views`).
 - When services consume the settings through options, prefer the 4.0 `IOptionsMonitor<TOptions>` refresh pipeline over a shell release: register `AddSignalOptionsChangeTokenSource<TOptions>()`, call `IOptionsUpdateNotifier.RequestUpdate<TOptions>()` from the driver, and read `IOptionsMonitor<TOptions>.CurrentValue`.
 - Use `IShellReleaseManager.RequestRelease()` plus `context.AddTenantReloadWarningWrapper()` only when the change affects service registration, middleware, or other state that is built once per shell. Do not gate `RequestRelease()` on `ModelState.IsValid`; the settings controller only releases after a successful save.
 - Admin-defined (no code) settings sections use the `CustomSettings` stereotype; see `orchardcore-custom-settings`.
@@ -179,19 +179,17 @@ public sealed class SocialMediaSettingsDisplayDriver : SiteDisplayDriver<SocialM
 {
     public const string GroupId = "social-media";
 
+    private static readonly LocalizationSource s_socialLinksCard = LocalizationSource.Create<SocialMediaSettingsDisplayDriver>("Social links");
+
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IAuthorizationService _authorizationService;
 
-    internal readonly IStringLocalizer S;
-
     public SocialMediaSettingsDisplayDriver(
         IHttpContextAccessor httpContextAccessor,
-        IAuthorizationService authorizationService,
-        IStringLocalizer<SocialMediaSettingsDisplayDriver> stringLocalizer)
+        IAuthorizationService authorizationService)
     {
         _httpContextAccessor = httpContextAccessor;
         _authorizationService = authorizationService;
-        S = stringLocalizer;
     }
 
     protected override string SettingsGroupId
@@ -208,7 +206,7 @@ public sealed class SocialMediaSettingsDisplayDriver : SiteDisplayDriver<SocialM
         {
             model.FacebookUrl = settings.FacebookUrl;
             model.ShowSocialLinks = settings.ShowSocialLinks;
-        }, settings).Location(l => l.Zone("Content", "5").Card(S["Social links"], "10"))
+        }, settings).Location(l => l.Zone("Content", "5").Card(s_socialLinksCard, "10"))
         .OnGroup(SettingsGroupId);
     }
 
@@ -287,7 +285,7 @@ public sealed class AdminMenu : AdminNavigationProvider
     {
         builder
             .Add(S["Settings"], settings => settings
-                .Add(S["Social Media"], S["Social Media"].PrefixPosition(), entry => entry
+                .Add(S["Social media"], S["Social media"].PrefixPosition(), entry => entry
                     .Id("socialMediaSettings")
                     .Action("Index", "Admin", s_routeValues)
                     .Permission(SocialMediaPermissions.ManageSocialMediaSettings)
@@ -373,22 +371,20 @@ public sealed class WeatherSettingsDisplayDriver : SiteDisplayDriver<WeatherSett
 {
     public const string GroupId = "weather";
 
+    private static readonly LocalizationSource s_weatherServiceCard = LocalizationSource.Create<WeatherSettingsDisplayDriver>("Weather service");
+
     private readonly IOptionsUpdateNotifier _optionsUpdateNotifier;
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IAuthorizationService _authorizationService;
 
-    internal readonly IStringLocalizer S;
-
     public WeatherSettingsDisplayDriver(
         IOptionsUpdateNotifier optionsUpdateNotifier,
         IHttpContextAccessor httpContextAccessor,
-        IAuthorizationService authorizationService,
-        IStringLocalizer<WeatherSettingsDisplayDriver> stringLocalizer)
+        IAuthorizationService authorizationService)
     {
         _optionsUpdateNotifier = optionsUpdateNotifier;
         _httpContextAccessor = httpContextAccessor;
         _authorizationService = authorizationService;
-        S = stringLocalizer;
     }
 
     protected override string SettingsGroupId
@@ -405,7 +401,7 @@ public sealed class WeatherSettingsDisplayDriver : SiteDisplayDriver<WeatherSett
         {
             model.ApiKey = settings.ApiKey;
             model.Units = settings.Units;
-        }, settings).Location(l => l.Zone("Content", "5").Card(S["Weather service"], "10"))
+        }, settings).Location(l => l.Zone("Content", "5").Card(s_weatherServiceCard, "10"))
         .OnGroup(SettingsGroupId);
     }
 
@@ -482,7 +478,7 @@ public override async Task<IDisplayResult> EditAsync(ISite site, MySettings sett
     return Initialize<MySettingsViewModel, MySettings>("MySettings_Edit", static (model, settings) =>
     {
         model.Enabled = settings.Enabled;
-    }, settings).Location(l => l.Zone("Content", "5").Card(S["General"], "10"))
+    }, settings).Location(l => l.Zone("Content", "5").Card(CommonLocalizationSources.General, "10"))
     .OnGroup(SettingsGroupId);
 }
 
@@ -565,7 +561,7 @@ The `Settings` step sets built-in properties; any other key is stored as a secti
 }
 ```
 
-Use the **Site Settings** deployment step to export the built-in settings, and `AddSiteSettingsPropertyDeploymentStep<TSettings, TLocalizer>()` to export one section into the same `Settings` step.
+Use the **Site settings** deployment step to export the built-in settings, and `AddSiteSettingsPropertyDeploymentStep<TSettings, TLocalizer>()` to export one section into the same `Settings` step.
 
 ### Upgrading from 3.x
 
@@ -575,7 +571,7 @@ Use the **Site Settings** deployment step to export the built-in settings, and `
 - Permission descriptions: `new Permission("Name", "Description")` is `[Obsolete]`; use `LocalizationSource.Create("Description", typeof(DeclaringType))` so the roles editor shows PO translations.
 - Liquid: the site salt was removed from Liquid output, so `{{ Site.SiteSalt }}` now only returns `[REDACTED]`, and `{{ Site.Properties.X }}` is empty until `X` is listed in `OrchardCore:Liquid:PermittedSiteProperties`.
 - `site.As<T>()` is obsolete; use `TryGet<T>()` or `GetOrCreate<T>()`.
-- Settings editors are grouped in cards: add `.Card(S["..."], "10")` to the location of each editor shape and remove any card or heading markup from the views. Overrides of the general settings must target the split `Settings_Edit__*` shapes.
+- Settings editors are grouped in cards: add `.Card(source, "10")`, with a `LocalizationSource`, to the location of each editor shape and remove any card or heading markup from the views. Overrides of the general settings must target the split `Settings_Edit__*` shapes.
 - `BaseUrl` and `CdnBaseUrl` are validated: the editor rejects relative URLs, a `BaseUrl` that isn't `http`/`https`, and any query string or fragment. Both are normalized through `Uri.AbsoluteUri`, so a host-only value gains a trailing `/`; build URLs with `new Uri(new Uri(site.BaseUrl), path)` or trim the slash instead of concatenating `site.BaseUrl + "/path"`. A recipe or code that sets a non-absolute value now throws.
 
 See `references/site-settings-examples.md` for complete examples.

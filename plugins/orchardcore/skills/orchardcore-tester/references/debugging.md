@@ -6,7 +6,7 @@ Sites created with `dotnet new occms` (and the Orchard Core repository's `Orchar
 
 ### Log Location
 
-```
+```text
 $webProject/App_Data/logs/orchard-log-YYYY-MM-DD.log
 ```
 
@@ -53,7 +53,7 @@ Default configuration logs `Warning` and above.
 ### Internal NLog Logs
 
 If NLog itself has issues, check:
-```
+```text
 $webProject/App_Data/logs/internal-nlog.txt
 ```
 

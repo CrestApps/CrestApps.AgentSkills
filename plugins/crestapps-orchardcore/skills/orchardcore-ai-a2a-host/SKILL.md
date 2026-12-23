@@ -46,7 +46,7 @@ Create an AI profile with **Profile type** set to **Agent** in the admin, or imp
   "steps": [
     {
       "name": "AIProfile",
-      "profiles": [
+      "Profiles": [
         {
           "Name": "research-agent",
           "DisplayText": "Research Agent",
@@ -142,7 +142,7 @@ The older `OrchardCore:CrestApps:A2AHost` section is still read first for backwa
 
 ## Usage analytics
 
-Completions run for A2A requests are labelled with the **A2A** usage category, so they appear under that category in **AI Usage Analytics** (`orchardcore-ai-usage-analytics`).
+Completions run for A2A requests are labelled with the **A2A** usage category, so they appear under that category in **AI usage analytics** (`orchardcore-ai-usage-analytics`).
 
 ## Upgrading from 2.x
 

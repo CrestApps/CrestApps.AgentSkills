@@ -268,7 +268,6 @@
         },
         "additionalProperties": true
       },
-      "minItems": 1,
       "description": "The customers to add or update."
     }
   },

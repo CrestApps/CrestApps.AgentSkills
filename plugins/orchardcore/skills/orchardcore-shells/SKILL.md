@@ -33,7 +33,7 @@ You are an Orchard Core expert. Generate configuration and code for Azure Blob s
 Add the `OrchardCore.Shells.Azure` package to the web project:
 
 ```xml
-<PackageReference Include="OrchardCore.Shells.Azure" Version="3.*" />
+<PackageReference Include="OrchardCore.Shells.Azure" Version="4.0.0-*" />
 ```
 
 #### Configuration in appsettings.json
@@ -84,7 +84,7 @@ app.Run();
 
 The blob container mirrors the `App_Data` structure:
 
-```
+```text
 orchardcore-shells/
 ├── tenants.json
 ├── appsettings.json              (optional root config)
@@ -213,7 +213,7 @@ Store shell provider settings in environment variables to avoid committing secre
 
 #### Azure Blob via Environment Variables
 
-```
+```text
 OrchardCore__Shells__Azure__ConnectionString=DefaultEndpointsProtocol=https;AccountName=myaccount;AccountKey=mykey;EndpointSuffix=core.windows.net
 OrchardCore__Shells__Azure__ContainerName=orchardcore-shells
 OrchardCore__Shells__Azure__MigrateFromFiles=true
@@ -221,7 +221,7 @@ OrchardCore__Shells__Azure__MigrateFromFiles=true
 
 #### Database via Environment Variables
 
-```
+```text
 OrchardCore__Shells__Database__DatabaseProvider=SqlConnection
 OrchardCore__Shells__Database__ConnectionString=Server=db-server;Database=OrchardShells;Trusted_Connection=True;
 OrchardCore__Shells__Database__MigrateFromFiles=true

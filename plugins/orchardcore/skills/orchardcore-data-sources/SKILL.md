@@ -65,7 +65,7 @@ Each is part of Data Pipelines Core and available when the feature owning its da
 | Name | Requires | Data sets and access |
 |------|----------|----------------------|
 | `Contents` | `OrchardCore.Contents` | One per content type, grouped by stereotype, for users with `ViewContent` on the type. With `EditContent` the latest version (drafts included) is read, otherwise the published version. |
-| `Users` | `OrchardCore.Users` | `Users` (`UserId`, `UserName`, `Email`, `EmailConfirmed`, `PhoneNumber`, `PhoneNumberConfirmed`, `IsEnabled`, `TwoFactorEnabled`, `IsLockoutEnabled`, `LockoutEndUtc`, `AccessFailedCount`, `Roles` as comma-separated text) and `UserRoles` (`UserId`, `UserName`, `RoleName`), for users with `ViewUsers`. Passwords, security stamps and other secrets are never exposed. |
+| `Users` | `OrchardCore.Users` | `Users` (`UserId`, `UserName`, `Email`, `EmailConfirmed`, `PhoneNumber`, `PhoneNumberConfirmed`, `IsEnabled`, `TwoFactorEnabled`, `IsLockoutEnabled`, `LockoutEndUtc`, `AccessFailedCount`, `Roles` as comma-separated text) and `UserRoles` (`UserId`, `UserName`, `RoleName`), for users with `ViewUsers`. Passwords, security stamps and other secrets are never exposed. Other modules can [add fields](#adding-fields-to-another-modules-data-set) to `Users`. |
 | `Queries` | `OrchardCore.Queries` | One per saved query, grouped by source (`Sql`, `Lucene`, ...), for users with `ExecuteApi_{QueryName}` (implied by `ExecuteApiAll` and `ManageQueries`). Parameters via `DataSourceQuery.Parameters` (the **Parameters** of the pipeline step). |
 
 - A query returning content items has the common content fields below, without part and field values; other queries' fields are inferred from a sample executed without parameters.
@@ -337,6 +337,48 @@ Answer one row per group (group values then measure values), only with rows the 
 ### Adding a data source
 
 Implement `IDataSource` directly for data sets listed dynamically or batches built by hand: `GetDataSetsAsync(context)`, `GetSchemaAsync(dataSet, context)` (return `null` for unreadable data sets) and `ReadAsync(query)` (check access again; one value per field in field order with the field type's CLR type; honor `MaxRows` and `BatchSize`). Register with `AddDataSource<T>()`; data sources are scoped, names must be unique, and data set and field names must stay stable (saved pipelines store them). Example in [references/data-sources-examples.md](references/data-sources-examples.md).
+
+### Adding fields to another module's data set
+
+Register an `IDataSetFieldProvider` to add fields, such as a display name, to a data set another module reads. The data source must accept providers; `Users` does. It still decides who may read the data set, and the provider only fills its fields for records already read for the caller.
+
+```csharp
+using OrchardCore.DataSources;
+using OrchardCore.Users;
+using OrchardCore.Users.Models;
+
+namespace MyModule.DataSources;
+
+public sealed class UserDomainFieldProvider : IDataSetFieldProvider
+{
+    public ValueTask<IReadOnlyList<DataField>> GetFieldsAsync(string source, string dataSet, DataSourceContext context, CancellationToken cancellationToken = default)
+    {
+        IReadOnlyList<DataField> fields = source == "Users" && dataSet == "Users"
+            ? [new DataField("EmailDomain", "Email domain", DataFieldType.Text)]
+            : [];
+
+        return ValueTask.FromResult(fields);
+    }
+
+    public ValueTask FillAsync(DataSetFieldBatch batch, CancellationToken cancellationToken = default)
+    {
+        for (var index = 0; index < batch.Records.Count; index++)
+        {
+            batch.SetValue(index, "EmailDomain", (batch.Records[index] as User)?.Email?.Split('@').LastOrDefault());
+        }
+
+        return ValueTask.CompletedTask;
+    }
+}
+```
+
+```csharp
+services.AddScoped<IDataSetFieldProvider, UserDomainFieldProvider>();
+```
+
+- Provided fields follow the source's own fields. A name the source or an earlier provider already uses is ignored.
+- `FillAsync` runs once per batch, and only when the consumer uses one of the provider's fields, so load what it needs for the whole batch in one query.
+- To accept providers in your own data source, call `DataSetProvidedFields.LoadAsync(fieldProviders, Name, dataSet, ownFieldNames, query.Context, cancellationToken)`, add its `Fields` to the schema, and call `ReadAsync(records, query.Fields, query.Context, cancellationToken)` for each batch.
 
 ### Adding a file format
 

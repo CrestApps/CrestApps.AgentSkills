@@ -20,7 +20,7 @@ on each deployment.
 | Item | Value |
 | --- | --- |
 | Feature | AI Usage Analytics, `CrestApps.OrchardCore.AI.UsageAnalytics` (in the `CrestApps.OrchardCore.AI.Chat` package; depends on `CrestApps.OrchardCore.AI.Chat` and `CrestApps.OrchardCore.Reports`) |
-| Report | **Reports > Billing & Usage > AI Usage Analytics** (`/Admin/Reports/view/ai-usage-analytics`, `AIUsageAnalyticsReport`) |
+| Report | **Reports > Billing and usage > AI usage analytics** (`/Admin/Reports/view/ai-usage-analytics`, `AIUsageAnalyticsReport`) |
 | Permission | `ViewChatAnalytics` (granted to Administrator by default) |
 | Exports | CSV, Excel with **Reports (OpenXml)**, PDF with **Reports (PDF)** |
 
@@ -174,7 +174,7 @@ review that concludes a call runs on the call's chat session, so its tokens coun
 
 ## Deployment pricing and estimated cost
 
-Each deployment carries its prices on a **Pricing** card (the deployment editor under **Artificial Intelligence > Deployments**),
+Each deployment carries its prices on a **Pricing** card (the deployment editor under **Artificial intelligence > Deployments**),
 stored as CrestApps.Core's `AIDeploymentPricing`: a `Currency` (default `USD`) and `Prices`, each an
 `AIDeploymentPrice` with `Meter`, `Amount`, `Per` (the base units the amount is for), optional `CountName`
 (for `AdditionalCount`), `AboveInputTokens` (a long-context price that replaces the regular one above that
@@ -195,7 +195,7 @@ only when the deployment has one, otherwise at the token price. Prices for the s
 to a deployment without prices have no cost.
 
 The `AIDeployment` recipe step imports a `Pricing` section per deployment (also read from
-`Properties.AIDeploymentPricing`), and the **AI Deployments** deployment step exports it. Omit `Pricing` to
+`Properties.AIDeploymentPricing`), and the **AI deployments** deployment step exports it. Omit `Pricing` to
 keep a deployment's prices, or set it to `null` to remove them.
 
 ```json
@@ -279,7 +279,7 @@ your own price. Count distinct `ActivityId` values of `VoiceUsage` to count call
   **Pricing** card; prices already entered are moved onto the matching deployments once at startup
   (`AIDeploymentPricingMigrations`). `AICallMetrics.EstimateCost` now takes the carrier prices and the
   deployment's `AIDeploymentPricing` and returns the cost with its currency.
-- The **Costs** card is removed from **Settings > Artificial Intelligence**, with `AICostSettings` and its recipe
+- The **Costs** card is removed from **Settings > Artificial intelligence**, with `AICostSettings` and its recipe
   schema. The carrier's **Currency** and **Phone call, per minute** price moved to `TelephonyCostSettings` on the
   **Costs** tab of the telephony settings; a stored price is moved there once at startup when **Telephony** is
   enabled (`TelephonyCostSettingsMigrations`). The **Text message, each** price is dropped (no estimate used it),

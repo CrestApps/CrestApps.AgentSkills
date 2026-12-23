@@ -22,7 +22,7 @@ public sealed class Migrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("ImageGallery", type => type
-            .DisplayedAs("Image Gallery")
+            .WithDisplayName("Image Gallery")
             .Creatable()
             .Listable()
             .Draftable()

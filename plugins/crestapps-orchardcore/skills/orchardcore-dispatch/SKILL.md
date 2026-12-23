@@ -58,9 +58,9 @@ You are an Orchard Core expert. Generate accurate setup, recipes, API calls and 
 | `CrestApps.OrchardCore.Skills` | Required skills (lowest level) and certifications checked on the day, read from the staff member (`SkillSubject.Staff`). |
 | `CrestApps.OrchardCore.Assets.Fleet` | Required equipment (asset types) booked on Equipment calendars (`FleetDispatchEquipmentService`). |
 | `OrchardCore.Sms`, `OrchardCore.Email` | Customer notices by text when the contact has a phone, else email. |
-| `CrestApps.OrchardCore.AI` | The seven field service AI tools. |
-| `OrchardCore.DataPipelines.Core` | The **Field Service** report data source. |
-| `CrestApps.OrchardCore.Reports` | The **Reports > Field Service > KPIs** menu item (`FieldServiceReportsAdminMenu`). |
+| `CrestApps.OrchardCore.AI.Agent` | The field service AI tools and the **Dispatch agent**. |
+| `OrchardCore.DataPipelines.Core` | The **Field service** report data source. |
+| `CrestApps.OrchardCore.Reports` | The **Reports > Field service > KPIs** menu item (`FieldServiceReportsAdminMenu`). |
 | `CrestApps.OrchardCore.Staff.Compensation` | The **Labor cost** column of the Visits data set (each crew member's `StaffPayRates.CostOn(day)` times the time on site). |
 | `CrestApps.OrchardCore.Scheduling` | Booking capacity (`DispatchCapacitySlotFilter`). |
 | `CrestApps.OrchardCore.Inventory` with Technician Mobile | Stock locations for parts used, the technician's van first (`IFieldStockSource`). |
@@ -72,6 +72,7 @@ Dispatch registers the **Technician** staff capability (`DispatchConstants.Techn
 - A worker's time zone comes from `IStaffTimeZoneResolver` (the staff member's own), then their team's or a parent team's, then the dispatch time zone. The day's route starts at the staff member's geocoded `HomeBase`, else their team's location.
 - The board has a capability filter beside the team filter (`dispatch/board?capability=Inspector`); the optimizer works with the people the board shows.
 - When a staff member is terminated, `DispatchStaffLifecycleObserver` (an `IStaffLifecycleObserver`) unassigns their scheduled and dispatched visits for the coming year.
+- Dispatch shows the **Place of work** card on the staff editor (`StaffEditorOptions.ShowPlaceOfWork`), since travel starts at the home base.
 - On upgrade, staff members that were Workforce workers (they carry `WorkforceStaffSettings`) get the Technician capability once; untick it for anyone who isn't a technician. New staff members never get it automatically.
 - Dispatch adds a **Technicians** card (`WorkOrderTechnicians_Edit`, `Content:6`) to the work order editor with staff pickers for `PreferredWorkerIds` and `ExcludedWorkerIds` (staff member ids); a person in both lists is kept away.
 
@@ -108,7 +109,7 @@ Give technicians the capability in a recipe through the Workforce `Workers` sect
 
 ## Board, Optimizer, Notices and Risk
 
-- **Dispatch Board** (`dispatch/board`): a row per technician with shift bands, time off and visits, the unscheduled list, and a Leaflet map. Drag to assign (quarter-hour steps), **Find technician**, and **Optimize the day**.
+- **Dispatch board** (`dispatch/board`): a row per technician with shift bands, time off and visits, the unscheduled list, and a Leaflet map. Drag to assign (quarter-hour steps), **Find technician**, and **Optimize the day**.
 - **Optimizer**: `IDispatchOptimizationService.ProposeAsync(day, workerIds, includeUnscheduled)` builds a `DispatchProblem` and runs the **last registered** `IDispatchOptimizer` (`DefaultDispatchOptimizer` by default: cheapest insertion plus move, swap and reverse within `OptimizerSeconds`). Nothing changes until `ApplyAsync(moves, actor)`, which assigns each move through `AssignAsync`.
 - **Notices**: with `NoticesEnabled`, `VisitNoticeService` sends Scheduled, Reminder (from `ReminderHour`), EnRoute, Completed and Canceled texts with `{Company}`, `{Number}`, `{Date}`, `{Window}`, `{Technician}`, `{Eta}` and `{TrackingUrl}`. The tracking page `track/{token}` needs no sign-in, is signed with data protection, lasts a week and stops when the visit is over.
 - **At risk**: the **Dispatch: visits at risk** task (every five minutes) flags today's visits running over, not started, arriving late or with the technician on time off (`AtRiskMinutes`).
@@ -140,9 +141,9 @@ Give technicians the capability in a recipe through the Workforce `Workers` sect
 
 | Menu | Route | Permission |
 |---|---|---|
-| **Field Service > Dispatch Board** | `dispatch/board` (data from `dispatch/board/data`, moves to `dispatch/board/move`) | `ViewDispatch` |
-| **Field Service > Visits** | `dispatch/visits`, `dispatch/visits/{id}` | `ViewDispatch` |
-| **Reports > Field Service > KPIs** (with `CrestApps.OrchardCore.Reports` on) | `dispatch/kpis` | `ViewDispatch` |
+| **Field service > Dispatch board** | `dispatch/board` (data from `dispatch/board/data`, moves to `dispatch/board/move`) | `ViewDispatch` |
+| **Field service > Visits** | `dispatch/visits`, `dispatch/visits/{id}` | `ViewDispatch` |
+| **Reports > Field service > KPIs** (with `CrestApps.OrchardCore.Reports` on) | `dispatch/kpis` | `ViewDispatch` |
 | **Settings > Dispatch** | site settings group `dispatch` | `ManageDispatchSettings` |
 | Get started (not in the menu, linked from the board; checks for staff with the Technician capability and linked users) | `dispatch/get-started` | `ManageDispatchSettings` |
 | My Work **Field** page (Technician Mobile) | `~/Admin/my-work/field` | Use the My Work portal, and a staff member linked to the user |
@@ -159,7 +160,7 @@ Give technicians the capability in a recipe through the Workforce `Workers` sect
 
 - Dispatch has no recipe step of its own. Its settings travel in Orchard Core's `Settings` step (above); the **Dispatch settings** deployment step exports them.
 - Visits, the technician app's command receipts, consent and positions are never exported.
-- The **Field service sample** recipe (`FieldServiceSample`, not a setup recipe) enables Geo, Assets with Fleet, Work Orders, Workforce with Shift Planning and My Work, Dispatch and Technician Mobile, and adds a team with a dispatcher and three technicians, a shift template, two territories, asset types and assets, a shared `WorkOrders` service level policy (`ServiceLevelPolicies` step), a checklist, a sub-status and two work order types with fixed ids. Give the technicians the **Technician** capability and publish a schedule before dispatching. Its full shape is in [references/field-service-sample.md](references/field-service-sample.md).
+- The **Field service sample** recipe (`FieldServiceSample`, not a setup recipe) enables Geo, Assets with Fleet, Work Orders, Workforce with Shift Planning and My Work, Dispatch and Technician Mobile, and adds a team with a dispatcher and three technicians, a shift template, two territories, asset types and assets, a shared `WorkOrders` service level policy (`ServiceLevelPolicies` step), a checklist, a sub-status and two work order types with fixed ids. The three technicians already have the **Technician** capability; publish a schedule before dispatching. Its full shape is in [references/field-service-sample.md](references/field-service-sample.md).
 
 ## Workflow Events
 
@@ -171,19 +172,31 @@ Category **Dispatch**. Each receives `VisitId`, `Number`, `WorkOrderId`, `WorkOr
 | `VisitStatusChangedEvent` | Visit Status Changed (can be limited to statuses) | `VisitStatusChanged` | `PreviousStatus` |
 | `VisitAtRiskEvent` | Visit At Risk | `VisitAtRisk` | `Reason` |
 
-## AI Tools
+## AI tools
 
-With `CrestApps.OrchardCore.AI` on, these are selectable on an AI profile under **Field Service**; all but the last run as the signed-in user with the admin page's permission.
+With `CrestApps.OrchardCore.AI.Agent` on, these tools can be ticked on an AI profile under **Field service**. The rule in the last column is checked before every call, and ticking a tool gives nobody its permission. Destructive, External and Security tools, and those marked "asks", wait for the person to allow the call. See `orchardcore-ai-tools`.
 
-| Tool name | Title | Permission |
-|---|---|---|
-| `workOrderCreate` | Create a work order | `ManageWorkOrders` |
-| `workOrderStatus` | Work order status | `ViewWorkOrders` |
-| `workOrderSummarize` | Summarize a work order | `ViewWorkOrders` |
-| `dispatchFindTechnician` | Find a technician | `ViewDispatch` |
-| `dispatchOptimizeAndExplain` | Optimize and explain a day (call again with `apply` and approved visit numbers) | `ManageDispatch` |
-| `dispatchRescheduleVisit` | Reschedule a visit | `ManageDispatch` |
-| `dispatchWhereIsMyTechnician` | Where is my technician (customer-facing; finds visits only by the caller's phone or tracking token) | none |
+The **Dispatch agent** (`dispatch-agent`) carries them, except `workOrderCreate`, `workOrderSummarize` and `dispatchWhereIsMyTechnician`.
+
+| Tool | What it does | Kind | Who may call it |
+| --- | --- | --- | --- |
+| `closeVisit` | Ends a visit as Completed, Incomplete or Canceled, with a note (required for Incomplete and Canceled). | Destructive | `ManageDispatch` |
+| `createVisits` | Makes one more visit for a work order, or a visit for every open work order that has none, as the work order page's "Add a visit" and the Visits page's "Make missing visits" do. | Write | `ManageDispatch` |
+| `dispatchFindTechnician` | Who can do a visit on a day, best first, and who is ruled out and why. | Read | `ViewDispatch` |
+| `dispatchOptimizeAndExplain` | Proposes a better day; called again with `apply` and the approved visit numbers, applies only those. | Write | `ManageDispatch` |
+| `dispatchRescheduleVisit` | Moves a visit to another time or technician, with the board's checks. | Write | `ManageDispatch` |
+| `dispatchWhereIsMyTechnician` | The caller's own visits, found by their phone number or tracking token, with status, window, ETA and first name. | Read | Anyone |
+| `getDispatchBoard` | A day of the dispatch board. | Read | `ViewDispatch` |
+| `getFieldServiceKpis` | The field service KPIs for a range of days. | Read | `ViewDispatch` |
+| `getVisit` | Gets one visit with its work order, technicians, times and history. | Read | `ViewDispatch` |
+| `listVisits` | Lists visits by status, day, team or technician. | Read | `ViewDispatch` |
+| `setVisitStatus` | Moves a visit to Dispatched, En route, On site or Paused along the visit's allowed statuses, with an optional note kept in its history. | External | `ManageDispatch` |
+| `updateVisit` | Pins a visit so the optimizer leaves its technician and time alone, unpins it, or takes a scheduled visit that hasn't started off its technicians and time, back to the unscheduled visits. | Write | `ManageDispatch` |
+| `workOrderCreate` | Creates a work order and gives its number. | Write | `ManageWorkOrders` |
+| `workOrderStatus` | A work order's status, priority, target times and visits. | Read | `ViewWorkOrders` |
+| `workOrderSummarize` | The details and history of a work order, for a briefing. | Read | `ViewWorkOrders` |
+
+`dispatchWhereIsMyTechnician` is for assistants and voice lines that talk to customers. It finds visits only by the caller's own phone number or tracking token.
 
 ## Field Service API and Technician Mobile
 
@@ -217,7 +230,7 @@ With Scheduling on, `DispatchCapacitySlotFilter` (an `IAppointmentSlotFilter`) n
 
 ## Reports and KPIs
 
-**Reports > Field Service > KPIs** (`FieldServiceKpiService`, last 30 days by default, at most a year, at most 5,000 visits and 5,000 work orders) shows first-time fix, on-time arrival, jobs per technician a day, return visits, travel against time on site, response and resolution compliance, time to repair, revenue per work order, repeat work and parts used by stock location.
+**Reports > Field service > KPIs** (`FieldServiceKpiService`, last 30 days by default, at most a year, at most 5,000 visits and 5,000 work orders) shows first-time fix, on-time arrival, jobs per technician a day, return visits, travel against time on site, response and resolution compliance, time to repair, revenue per work order, repeat work and parts used by stock location.
 
 With `OrchardCore.DataPipelines.Core`, the `FieldService` report data source offers `FieldServiceWorkOrders` (`ViewWorkOrders`) and `FieldServiceVisits` (`ViewDispatch`, with the lead **Technician** name and a **Labor cost** column from staff pay rates), and with Assets `FieldServiceAssets`, `FieldServiceMeterReadings` and `FieldServiceServiceHistory`. Add data sets with `IFieldServiceReportDataSet`. See `orchardcore-report-builder`.
 
@@ -291,7 +304,7 @@ public sealed class LogVisitNoticeSender : IVisitNoticeSender
 |---|---|
 | Board shows no technicians | Give staff members a capability listed in **Settings > Dispatch** (**Technician** by default), make them active, and clear the board's capability filter. |
 | Every technician is ruled out | Publish a schedule for the team; check skills, certifications, territory (`StrictTerritory`) and time off. |
-| Field page refuses the user | The user must be linked to a staff member (`UserId`) and hold **Use the My Work portal**. |
+| Field page refuses the user | The user must be linked to a staff member (`UserId`) and hold **Use the My work portal**. |
 | Assign refused with "This job needs 2 people." | The type's `CrewSize`; pass enough `WorkerIds`. |
 | Assign refused "No ... is free then." | Fleet has no free active schedulable asset of the required type. |
 | Two dispatchers, one wins | Expected: the lock per worker re-checks; the loser is told who is in the way. |

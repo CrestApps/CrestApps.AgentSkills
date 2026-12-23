@@ -1,6 +1,6 @@
 ---
 name: orchardcore-exchange-rates
-description: Skill for the CrestApps Orchard Core Exchange Rates module (CrestApps.OrchardCore.ExchangeRates), dated exchange rates to the store's reporting currency entered by hand or fetched daily by a provider. Covers the feature and its Commerce Foundation dependency, the ExchangeRate model and validation, ExchangeRateSettings, IExchangeRateService rate lookup with inverse pairs, IExchangeRateManager, writing an IExchangeRateProvider, the Exchange Rate Update background task, the ExchangeRates recipe and deployment step, the admin pages, the ManageExchangeRates permission, and how Invoicing records rates on invoices and ledger transactions. Use it when requests mention exchange rates, currency conversion, a reporting or base currency, multi-currency invoices or a central bank rate feed. Strong matches include ExchangeRatesConstants, ExchangeRateQuote, ExchangeRateUpdater, AddExchangeRates and ExchangeRateIndex.
+description: Skill for the CrestApps Orchard Core Exchange Rates module (CrestApps.OrchardCore.ExchangeRates), dated exchange rates to the store's reporting currency entered by hand or fetched daily by a provider. Covers the feature and its Commerce Foundation dependency, the ExchangeRate model and validation, ExchangeRateSettings, IExchangeRateService rate lookup with inverse pairs, IExchangeRateManager, writing an IExchangeRateProvider, the Exchange rate update background task, the ExchangeRates recipe and deployment step, the admin pages, the ManageExchangeRates permission, and how Invoicing records rates on invoices and ledger transactions. Use it when requests mention exchange rates, currency conversion, a reporting or base currency, multi-currency invoices or a central bank rate feed. Strong matches include ExchangeRatesConstants, ExchangeRateQuote, ExchangeRateUpdater, AddExchangeRates and ExchangeRateIndex.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -122,7 +122,7 @@ public sealed class CentralBankExchangeRateProvider : IExchangeRateProvider
 // services.AddScoped<IExchangeRateProvider, CentralBankExchangeRateProvider>();
 ```
 
-Choose it under **Settings > Commerce > Exchange Rates** with the currencies to fetch. The **Exchange Rate Update** background task (`ExchangeRateUpdateBackgroundTask`, `20 * * * *`, hourly at twenty past) calls `ExchangeRateUpdater.UpdateAsync` for the site's day: a pair the day already has, entered by hand or fetched earlier, is never replaced, and a rate that fails validation is logged and skipped. Nothing runs without a provider, a base currency and at least one currency.
+Choose it under **Settings > Commerce > Exchange rates** with the currencies to fetch. The **Exchange rate update** background task (`ExchangeRateUpdateBackgroundTask`, `20 * * * *`, hourly at twenty past) calls `ExchangeRateUpdater.UpdateAsync` for the site's day: a pair the day already has, entered by hand or fetched earlier, is never replaced, and a rate that fails validation is logged and skipped. Nothing runs without a provider, a base currency and at least one currency.
 
 ## Who uses the rates
 
@@ -132,12 +132,12 @@ Invoicing copies the issue day's rate to the reporting currency onto an invoice,
 
 | Location | Permission |
 | --- | --- |
-| **Commerce > Exchange Rates** (list, add, edit, delete; both list layouts) | `ManageExchangeRates` (Manage exchange rates) |
-| **Settings > Commerce > Exchange Rates** (group `exchangeRates`) | `ManageExchangeRates` |
+| **Commerce > Exchange rates** (list, add, edit, delete; both list layouts) | `ManageExchangeRates` (Manage exchange rates) |
+| **Settings > Commerce > Exchange rates** (group `exchangeRates`) | `ManageExchangeRates` |
 
 ## Recipes and deployment
 
-The `ExchangeRates` step (entries under `Rates`, matched by `ItemId`) and the **Exchange Rates** deployment step move the rates. `ExchangeRateSettings` moves with the `Settings` step. With CrestApps Recipes, both have schemas.
+The `ExchangeRates` step (entries under `Rates`, matched by `ItemId`) and the **Exchange rates** deployment step move the rates. `ExchangeRateSettings` moves with the `Settings` step. With CrestApps Recipes, both have schemas.
 
 ```json
 {

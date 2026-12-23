@@ -1,0 +1,67 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "const": "BankDebitSettings",
+      "description": "Recipe step discriminator. Must be \u0027BankDebitSettings\u0027."
+    },
+    "ClearingDays": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 60,
+      "description": "How many banking days after the money moved a debit counts as paid."
+    },
+    "MaxRepresentments": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2,
+      "description": "How often a debit returned for missing funds is presented again."
+    },
+    "RepresentmentDelayDays": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 30,
+      "description": "How many banking days pass before it is presented again."
+    },
+    "MaxAmount": {
+      "type": [
+        "null",
+        "number"
+      ],
+      "exclusiveMinimum": 0,
+      "description": "The largest debit in US dollars, or null for no limit besides those of the ACH originator."
+    },
+    "EntryDescription": {
+      "type": "string",
+      "maxLength": 10,
+      "description": "What the payer\u0027s bank statement calls the debits, in letters, digits and spaces."
+    },
+    "KeepAuthorizationAfterCorrection": {
+      "type": "boolean",
+      "description": "Whether an authorization goes on after the payer\u0027s bank corrected the account\u0027s numbers. Ask your bank before turning it on."
+    },
+    "CheckTries": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "How often the amounts of the small deposits can be entered."
+    },
+    "CheckDays": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 60,
+      "description": "How many days there are to enter them."
+    },
+    "MaxChecksPerAccount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "How often one account number is checked within thirty days."
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "additionalProperties": true
+}

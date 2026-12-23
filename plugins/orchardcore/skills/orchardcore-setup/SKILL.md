@@ -48,7 +48,7 @@ dotnet new web -n {{ProjectName}}
 cd {{ProjectName}}
 
 # Add the Orchard Core CMS package
-dotnet add package OrchardCore.Application.Cms.Targets --version 3.*
+dotnet add package OrchardCore.Application.Cms.Targets --version 4.0.0-*
 ```
 
 ### Program.cs Configuration
@@ -103,7 +103,7 @@ Add NuGet packages for the modules you need. **All modules** — whether from Or
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="OrchardCore.Application.Cms.Targets" Version="3.*" />
+    <PackageReference Include="OrchardCore.Application.Cms.Targets" Version="4.0.0-*" />
 
     <!-- Third-party modules are also added to the web project -->
     <PackageReference Include="Lombiq.HelpfulExtensions.OrchardCore" Version="1.*" />

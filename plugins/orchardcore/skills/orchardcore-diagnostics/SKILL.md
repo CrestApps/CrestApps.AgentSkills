@@ -23,6 +23,7 @@ module maps the `Error/{status?}` route to `DiagnosticsController.Error`.
 - Static-file paths are excluded from status page rendering when their extension maps to a content type.
 - Override error rendering through theme shapes rather than changing the module controller.
 - Use `IConfigureOptions` for your own options registration, not to replace the diagnostic middleware order.
+- The error page renders in a fresh tenant service scope, so scoped state of the failed request (page title segments, the theme layout) is not available. Read what you need from `HttpContext`, not from a scoped service filled by the failed request.
 - Error templates must tolerate an absent status code because `/Error` also handles exceptions.
 - Responses that opt out of the HTML pages are not re-executed: `401`/`403` challenges from the `Api` authentication scheme and errors from endpoints marked `[SkipStatusCodePages]` get an RFC 9457 Problem Details JSON body instead (Orchard Core 4.0).
 - `429 Too Many Requests` from `orchardcore-rate-limits` renders through `HttpError__429` / `HttpError__TooManyRequests`.
@@ -57,6 +58,13 @@ application manually adding duplicate middleware.
 | Development environment exception | The exception handler is not registered by this filter. |
 | Missing static asset | Status page rendering is disabled for known file extensions. |
 | `Api` scheme `401`/`403`, or endpoint with `[SkipStatusCodePages]` | No HTML page; an `application/problem+json` body is written through `IProblemDetailsService`. |
+
+Both `HttpContext.RequestServices` and `ShellScope.Services` resolve from the
+new scope while `/Error` runs; the scope of the request is restored afterward,
+even when the error page fails. When a view or a zone fails to render,
+`ThemeLayout` clears the zones of a layout deriving from `ZoneHolding` before
+rethrowing, so an error page never shows partially rendered zones or duplicate
+layer widgets.
 
 Avoid calling `UseExceptionHandler` or `UseStatusCodePagesWithReExecute` again
 for the same tenant unless you deliberately replace this behavior and have

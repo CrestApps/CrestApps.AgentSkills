@@ -41,7 +41,7 @@ instance and persona management, AI site settings, recipes, deployment steps and
 | `CrestApps.OrchardCore.AI.ToolInstances` | AI Tool Instances | See `orchardcore-ai-tool-instances` |
 | `CrestApps.OrchardCore.AI.Personas` | AI Personas | See `orchardcore-ai-personas` |
 | `CrestApps.OrchardCore.AI.UsageAnalytics` | AI Usage Analytics | Records AI usage and adds the AI Usage Analytics report. See `orchardcore-ai-usage-analytics` |
-| `CrestApps.OrchardCore.AI.Quality` | AI Quality | Simulation test cases, QA cohorts, the AI QA Dashboard report and alert rules. See `orchardcore-ai-conversations` |
+| `CrestApps.OrchardCore.AI.Quality` | AI Quality | Simulation test cases, QA cohorts, the AI QA dashboard report and alert rules. See `orchardcore-ai-conversations` |
 | `CrestApps.OrchardCore.AI.Webhooks` | AI Webhooks | Offers AI events to the Webhooks feature (`CrestApps.OrchardCore.Webhooks`). See `orchardcore-ai-conversations` |
 | `CrestApps.OrchardCore.AI.CustomLlm` | Custom LLM (WebSocket) | A provider that streams turns from your own WebSocket server. See `orchardcore-ai-providers` |
 
@@ -65,17 +65,17 @@ instance and persona management, AI site settings, recipes, deployment steps and
 
 | Screen | Permission |
 | --- | --- |
-| **Artificial Intelligence > Provider Connections** | `ManageProviderConnections` |
-| **Artificial Intelligence > Deployments** | `ManageAIDeployments` |
-| **Artificial Intelligence > Profiles** | `ManageAIProfiles` |
-| **Artificial Intelligence > Templates** | `ManageAIProfileTemplates` |
-| **Artificial Intelligence > Tool Instances** | `ManageAIToolInstances` |
-| **Artificial Intelligence > Personas** | `ManageAIPersonas` |
-| **Artificial Intelligence > Speaking Styles**, **Guardrail Topics** | `ManageAIProfileTemplates` (they are System Prompt templates in their own categories) |
-| **Artificial Intelligence > Voice Library** | `ManageAIDeployments` |
-| **Artificial Intelligence > API Keys** (AI Chat WebAPI) | `ManageAIApiKeys` |
-| **Artificial Intelligence > Tests**, **QA**, **Alert rules** (AI Quality) | `ManageAIQuality` |
-| **Settings > Artificial Intelligence** (group `ai-settings`) | `ManageAIProfiles`, plus the permission each feature's card registers |
+| **Artificial intelligence > Provider connections** | `ManageProviderConnections` |
+| **Artificial intelligence > Deployments** | `ManageAIDeployments` |
+| **Artificial intelligence > Profiles** | `ManageAIProfiles` |
+| **Artificial intelligence > Templates** | `ManageAIProfileTemplates` |
+| **Artificial intelligence > Tool instances** | `ManageAIToolInstances` |
+| **Artificial intelligence > Personas** | `ManageAIPersonas` |
+| **Artificial intelligence > Speaking styles**, **Guardrail topics** | `ManageAIProfileTemplates` (they are System Prompt templates in their own categories) |
+| **Artificial intelligence > Voice library** | `ManageAIDeployments` |
+| **Artificial intelligence > API keys** (AI Chat WebAPI) | `ManageAIApiKeys` |
+| **Artificial intelligence > Tests**, **QA**, **Alert rules** (AI Quality) | `ManageAIQuality` |
+| **Settings > Artificial intelligence** (group `ai-settings`) | `ManageAIProfiles`, plus the permission each feature's card registers |
 
 AI Webhooks subscriptions are managed on **Settings > Webhooks** with the Webhooks module's **Manage webhooks** permission (stored name `ManageCommerceWebhooks`); the old **Manage AI webhooks** permission is no longer registered, and `AIWebhookIndexMigrations` carries roles that held it over to `ManageCommerceWebhooks`. Every saved profile is a version under the profile's
 **Versions** page (see `orchardcore-ai-conversations`).
@@ -150,7 +150,7 @@ Per-provider connection keys are in `orchardcore-ai-providers`.
 
 ## AI site settings
 
-**Settings > Artificial Intelligence** is built from cards contributed by enabled features.
+**Settings > Artificial intelligence** is built from cards contributed by enabled features.
 
 | Settings class (recipe key) | Holds | Read through |
 | --- | --- | --- |
@@ -218,7 +218,7 @@ Saving **General** no longer reloads the tenant: `GeneralAIOptions` is refreshed
 ```
 
 - An existing deployment is matched by `ItemId`, or by `Name` plus `ClientName`.
-- The step reads `Deployments` (and the legacy `deployments`); the **AI Deployments** deployment step now
+- The step reads `Deployments` (and the legacy `deployments`); the **AI deployments** deployment step now
   writes `Deployments`, so an exported plan validates against the recipe schema.
 - A capability list in `Properties` replaces the stored list on re-import instead of being appended.
 - A `Pricing` section (`Currency`, `Prices`) sets the deployment's prices; omit it to keep them, `null` removes
@@ -426,7 +426,7 @@ CrestApps Recipes feature publishes the JSON schemas of these steps (see `orchar
 - `ChatMode.Realtime` and `RealtimeDeploymentName` are removed; a spoken conversation uses
   `ChatModeProfileSettings.ConversationDeploymentName` with `ChatMode.Conversation`.
 - Read `GeneralAIOptions` through `IOptionsMonitor<GeneralAIOptions>`; `IOptions<T>` never sees a settings change.
-- The profile editor's **Apply templates** card is gone; **Add profile** opens the **New AI Profile** picker.
+- The profile editor's **Apply templates** card is gone; **Add profile** opens the **New AI profile** picker.
 - Admin list overrides must target the `AdminList` shapes; a driver that adds a row shape must also give it a
   `SummaryAdminGrid` location.
 - Admin create and edit forms render their buttons in Orchard Core's sticky `<div class="action-bar-bottom">`

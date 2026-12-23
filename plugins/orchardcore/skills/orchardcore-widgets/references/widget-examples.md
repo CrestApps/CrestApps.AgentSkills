@@ -8,7 +8,7 @@
 public async Task<int> CreateAsync()
 {
     await _contentDefinitionManager.AlterTypeDefinitionAsync("HeroBanner", type => type
-        .DisplayedAs("Hero Banner")
+        .WithDisplayName("Hero Banner")
         .Stereotype("Widget")
         .WithPart("HeroBanner", part => part
             .WithPosition("0")

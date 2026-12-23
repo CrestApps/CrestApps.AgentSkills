@@ -171,7 +171,8 @@ The workspace stores and validates the channel's addresses through the channel
 (`MessagingChannelEndpointAddressPolicy`) and adds the inbound routing editor.
 Add per-address settings with a `DisplayDriver<OmnichannelChannelEndpoint>`
 whose shape root carries `data-address-capability="WhatsApp"`, placed on a card
-(`.Location(l => l.Zone("Content", "1").Card(S["WhatsApp"], "3"))`); validate
+(`.Location(l => l.Zone("Content", "1").Card(_whatsAppSource, "3"))`, with
+`private static readonly LocalizationSource _whatsAppSource = LocalizationSource.Create<TDriver>("WhatsApp");`); validate
 or prepare them on save with an `IChannelEndpointRule`. A channel that paces
 bulk sends implements `IOmnichannelSendPacer` (email does).
 

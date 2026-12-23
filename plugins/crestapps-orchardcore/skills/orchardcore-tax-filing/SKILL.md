@@ -15,7 +15,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension c
 
 - Install `CrestApps.OrchardCore.Taxation` in the web/startup project. Your modules reference `CrestApps.OrchardCore.Taxation.Abstractions` (models, `ITaxReturnService`, `IEFilingService`, the `Add*` helpers) or `CrestApps.OrchardCore.Taxation.Core` (`TaxFormEvaluator`, `ITaxFormFunctionProvider`, `TaxFormRecipeSeeder`).
 - Tax Returns never reads sales itself and ships no data provider: a module (or the app's own ledger) gives each period's figures through an `ITaxReturnDataProvider`.
-- Prefer a tax form (formulas, editable under **Commerce > Taxation > Tax Forms**, carried by recipes) over an `ITaxReturnForm` class; write code only for what a formula can't do. A tax form of the same name wins over a class.
+- Prefer a tax form (formulas, editable under **Commerce > Taxation > Tax forms**, carried by recipes) over an `ITaxReturnForm` class; write code only for what a formula can't do. A tax form of the same name wins over a class.
 - A used form keeps its name: turn it off instead of deleting it.
 - An observer of a return runs before the change commits: throwing cancels the whole change (the person sees *The change was not saved*).
 - E-filing services check who may file through the target provider; a test submission never marks a return filed.
@@ -52,9 +52,9 @@ Sales Tax depends only on Tax Tables, so a site that keeps its own books files r
 
 | Location | Feature | Permission |
 | --- | --- | --- |
-| **Commerce > Taxation > Tax Registrations** (the **Returns** card holds the filing schedule) | Sales Tax | `ManageTaxation` |
-| **Commerce > Taxation > Tax Forms** | Tax Forms | `ManageTaxForms` (security critical) |
-| **Commerce > Taxation > Tax Returns** | Tax Returns | `ManageTaxReturns` |
+| **Commerce > Taxation > Tax registrations** (the **Returns** card holds the filing schedule) | Sales Tax | `ManageTaxation` |
+| **Commerce > Taxation > Tax forms** | Tax Forms | `ManageTaxForms` (security critical) |
+| **Commerce > Taxation > Tax returns** | Tax Returns | `ManageTaxReturns` |
 
 | Permission | Grants |
 | --- | --- |
@@ -104,7 +104,7 @@ A `MerchantTaxRegistration` has a `Filing` schedule (`TaxFilingSchedule`), or no
 | `Form` | The return form of the periodic returns; empty for the generic form (`Generic`) |
 | `AnnualForm`, `AnnualDueMonthsAfterYear`, `AnnualDueDay` | A yearly reconciliation return filed besides the monthly or quarterly ones |
 
-`TaxReturnPeriod` (`Frequency`, `Start`, `End`, keys such as `2026-10`, `2026-Q3`, `2026`; `Parse`, `For`, `Between`) and `TaxFilingSchedule.DueDateOf(period, annualReconciliation)` work out periods and due dates. `ITaxReturnService.ListPeriodsAsync(from, to)` lists, for every active registration with a schedule, the periods that end in the span, each with its due date and current return (`TaxReturnPeriodSummary`).
+`TaxReturnPeriod` (`Frequency`, `Start`, `End`, keys such as `2026-10`, `2026-Q3`, `2026`; `Parse`, `For`, `Between`) and `TaxFilingSchedule.DueDateOf(period, annualReconciliation)` work out periods and due dates. `ITaxReturnService.ListPeriodsAsync(from, to)` lists, for every active registration with a schedule, the periods that end in the span, each with its due date and current return (`TaxReturnPeriodSummary`). The **Tax returns** page shows one year at a time with a search, marks amendments (**Amendment 1**...) and yearly returns (**Annual return**), and shows only the latest amendment of a period; the return it corrects opens from the amendment's page.
 
 ```json
 {
@@ -178,7 +178,7 @@ public sealed class LedgerTaxReturnDataProvider : ITaxReturnDataProvider
 
 ### Return forms
 
-A tax form of the `SalesTax` source is a return form (`TaxFormReturnForm`): it has filing fields only, its formulas read the return's lines, and the field named by `SalesTaxFormSettings.AmountDueField` (the **Sales tax return** card, `AmountDue` when empty) becomes `AmountDue`. Every field becomes a box and a failed check a note. `SalesTaxFormHandler` refuses an amount due field that isn't a filing field. The generic form ships as **Tax Returns: generic return form** (`TaxReturnsGenericForm`, fields `GrossSales`, `ExemptSales`, `TaxableSales`, `SalesTax`, `UseTaxPurchases`, `UseTax`, `Withholding`, `ExcessCollected`, `TotalTax`, `Credits`, `AmountDue`), seeded by Tax Returns' migration. `TaxReturnTaxFormUsage` keeps a form with returns or registrations.
+A tax form of the `SalesTax` source is a return form (`TaxFormReturnForm`): it has filing fields only, its formulas read the return's lines, and the field named by `SalesTaxFormSettings.AmountDueField` (the **Sales tax return** card, `AmountDue` when empty) becomes `AmountDue`. Every field becomes a box and a failed check a note. `SalesTaxFormHandler` refuses an amount due field that isn't a filing field. The generic form ships as **Tax returns: generic return form** (`TaxReturnsGenericForm`, fields `GrossSales`, `ExemptSales`, `TaxableSales`, `SalesTax`, `UseTaxPurchases`, `UseTax`, `Withholding`, `ExcessCollected`, `TotalTax`, `Credits`, `AmountDue`), seeded by Tax Returns' migration. `TaxReturnTaxFormUsage` keeps a form with returns or registrations.
 
 ```json
 {
@@ -206,7 +206,7 @@ A tax form of the `SalesTax` source is a return form (`TaxFormReturnForm`): it h
 }
 ```
 
-The `TaxForms` step (`Forms`, matched by id then name, fields replaced with the recipe's) and the **Tax Forms** deployment step carry forms; a source's settings ride in `Properties`.
+The `TaxForms` step (`Forms`, matched by id then name, fields replaced with the recipe's) and the **Tax forms** deployment step carry forms; a source's settings ride in `Properties`.
 
 ### The payment form
 
@@ -227,13 +227,13 @@ An `EFileSubmission` (collection `TaxReturns`) is one attempt: `TargetType`, `Ta
 - **Test submissions.** A submission marked `IsTest` (the **Test submission** box, shown when a channel offered takes tests) or answered with `EFileTransportResult.IsTest` is recorded with the agency's answer, but its acceptance never calls the target provider: the return stays ready to file.
 - **Submit options.** The **Electronic filing** card is built through `IDisplayManager<EFileSubmissionRequest>`; a pack's driver edits its choices into `request.Options` (checking `request.Target`), which the format and channel read from `submission.Options`.
 
-A state's own XML schema and gateway are an `IEFileFormat` and an `IEFileTransport` in a pack; a sample transport is in [references/formulas-and-extensions.md](references/formulas-and-extensions.md). The `TaxReturns` step (entries `TaxReturns`, matched by `ItemId`) with the **Tax Returns** deployment step, and the `EFileSubmissions` step (entries `Submissions`) with the **E-File Submissions** deployment step, move returns and submissions between sites.
+A state's own XML schema and gateway are an `IEFileFormat` and an `IEFileTransport` in a pack; a sample transport is in [references/formulas-and-extensions.md](references/formulas-and-extensions.md). The `TaxReturns` step (entries `TaxReturns`, matched by `ItemId`) with the **Tax returns** deployment step, and the `EFileSubmissions` step (entries `Submissions`) with the **E-file submissions** deployment step, move returns and submissions between sites.
 
 ## Troubleshooting
 
 | Symptom | Check |
 | --- | --- |
-| No periods on **Tax Returns** | No active registration has a filing schedule (**Files no return here**), or none is effective in the year shown |
+| No periods on **Tax returns** | No active registration has a filing schedule (**Files no return here**), or none is effective in the year shown |
 | A return has no figures | No `ITaxReturnDataProvider` is registered: Tax Returns ships none |
 | Return shows a note and no boxes | The form's formulas don't compile, or a check failed (the note names it) |
 | **Mark as filed** refused | The filed day is before the period ends, or the return isn't ready |

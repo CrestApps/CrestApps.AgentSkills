@@ -62,6 +62,39 @@
           "Properties": {
             "type": "object",
             "description": "Additional provider-specific data source metadata. No built-in metadata objects are currently exported here, but extra keys are allowed for future extensions.",
+            "properties": {
+              "SecretReferences": {
+                "type": "object",
+                "properties": {
+                  "Names": {
+                    "type": "object",
+                    "properties": {
+                      "ApiKey": {
+                        "type": "string",
+                        "description": "The name of the secret (OrchardCore.Secrets feature) that holds ApiKey. It wins over the value in the metadata. Create the secret with the \u0027Secrets\u0027 recipe step."
+                      },
+                      "Password": {
+                        "type": "string",
+                        "description": "The name of the secret (OrchardCore.Secrets feature) that holds Password. It wins over the value in the metadata. Create the secret with the \u0027Secrets\u0027 recipe step."
+                      },
+                      "Base64ApiKey": {
+                        "type": "string",
+                        "description": "The name of the secret (OrchardCore.Secrets feature) that holds Base64ApiKey. It wins over the value in the metadata. Create the secret with the \u0027Secrets\u0027 recipe step."
+                      },
+                      "ConnectionString": {
+                        "type": "string",
+                        "description": "The name of the secret (OrchardCore.Secrets feature) that holds ConnectionString. It wins over the value in the metadata. Create the secret with the \u0027Secrets\u0027 recipe step."
+                      }
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "additionalProperties": true,
+                "description": "The secrets the record uses instead of credentials of its own, by the name of the credential. The names are exported; the values never are."
+              }
+            },
             "additionalProperties": true
           }
         },
@@ -70,7 +103,6 @@
         ],
         "additionalProperties": true
       },
-      "minItems": 1,
       "description": "The AI data sources to create or update."
     }
   },

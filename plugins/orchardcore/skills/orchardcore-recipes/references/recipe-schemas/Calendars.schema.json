@@ -177,7 +177,14 @@
           },
           "capacity": {
             "type": "integer",
-            "description": "With LimitConcurrent: how many events may overlap."
+            "description": "With LimitConcurrent: how many places it has, such as 1 for a room or the number of desks of an office."
+          },
+          "parentCalendarId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For a room or equipment calendar: the itemId of the room or equipment calendar it is a part of, such as the ground a field belongs to. Booking the parent blocks every part; booking a part blocks the parent."
           },
           "enabled": {
             "type": "boolean",
@@ -288,6 +295,10 @@
                   ],
                   "description": "Whether it takes the time. One of: Busy, Free (or its number)."
                 },
+                "capacityUnits": {
+                  "type": "integer",
+                  "description": "How many places it takes of a calendar that limits overlapping events and of each resource it books. Defaults to 1."
+                },
                 "visibility": {
                   "type": [
                     "string",
@@ -355,6 +366,10 @@
                           "string"
                         ],
                         "description": "A room or equipment calendar booked for the event."
+                      },
+                      "capacityUnits": {
+                        "type": "integer",
+                        "description": "For a resource: how many of its places the event takes; leave out for the event\u0027s capacityUnits."
                       },
                       "role": {
                         "type": [

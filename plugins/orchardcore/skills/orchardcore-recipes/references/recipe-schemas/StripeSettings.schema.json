@@ -28,12 +28,26 @@
           ],
           "description": "The live secret key. It must start with \u0027sk_live_\u0027, or the step fails and nothing is stored. Secret: supply it in clear text and it is data-protected before it is stored. It is never exported, and when it is omitted or empty the destination keeps the value it already stores."
         },
+        "LivePrivateSecretSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the live Stripe secret key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
+        },
         "LiveWebhookSecret": {
           "type": [
             "null",
             "string"
           ],
           "description": "The live webhook signing secret. It must start with \u0027whsec_\u0027, or the step fails and nothing is stored. Secret: supply it in clear text and it is data-protected before it is stored. It is never exported, and when it is omitted or empty the destination keeps the value it already stores."
+        },
+        "LiveWebhookSecretSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the live Stripe webhook signing secret. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         },
         "TestPublishableKey": {
           "type": [
@@ -49,12 +63,26 @@
           ],
           "description": "The test secret key. It must start with \u0027sk_test_\u0027, or the step fails and nothing is stored. Secret: supply it in clear text and it is data-protected before it is stored. It is never exported, and when it is omitted or empty the destination keeps the value it already stores."
         },
+        "TestPrivateSecretSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the test Stripe secret key. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
+        },
         "TestWebhookSecret": {
           "type": [
             "null",
             "string"
           ],
           "description": "The test webhook signing secret. It must start with \u0027whsec_\u0027, or the step fails and nothing is stored. Secret: supply it in clear text and it is data-protected before it is stored. It is never exported, and when it is omitted or empty the destination keeps the value it already stores."
+        },
+        "TestWebhookSecretSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the test Stripe webhook signing secret. When it is set, it takes precedence over the protected value. Create the secret with the \u0027Secrets\u0027 recipe step."
         }
       },
       "additionalProperties": true

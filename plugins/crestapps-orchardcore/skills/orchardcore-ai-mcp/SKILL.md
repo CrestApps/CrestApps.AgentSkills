@@ -27,22 +27,22 @@ All MCP features depend on `CrestApps.OrchardCore.AI`. The client feature also d
 ## Guidelines
 
 - Client and server are independent. Enable only the side you need.
-- The server exposes **no tools by default**. Opt tools and tool instances in on the **Exposed tools** card of **Settings > Artificial Intelligence**, or with `McpServerOptions.Tools` / `ExposeAllTools`.
+- The server exposes **no tools by default**. Opt tools and tool instances in on the **Exposed tools** card of **Settings > Artificial intelligence**, or with `McpServerOptions.Tools` / `ExposeAllTools`.
 - Use `OpenId` authentication for the server in production; `None` is for local development only.
-- Credentials on client connections and FTP/SFTP resources are encrypted at rest and blanked in deployment exports.
-- Tool calls, from either direction, still go through Orchard Core permission checks (`AccessAITool_{name}` or `AccessAnyAITool`).
+- Credentials on client connections and FTP/SFTP resources are encrypted at rest and blanked in deployment exports. With `OrchardCore.Secrets` on, use an Orchard Core secret instead: exports then carry only its name.
+- Every tool of the server declares who may call it, checked for the user the client signs in as. A client with the server's API key, or with no authentication, has no roles and can't call a tool that needs a manage permission. The tools of a remote server have no such rule (see `orchardcore-ai-tools`).
 
 ## Admin screens
 
-Under **Artificial Intelligence > Model Context Protocol**:
+Under **Artificial intelligence > Model context protocol**:
 
 | Screen | Feature | Permission |
 |---|---|---|
-| **MCP Hosts** | MCP Client | `ManageMcpConnections` |
+| **MCP hosts** | MCP Client | `ManageMcpConnections` |
 | **Prompts** | MCP Server | `ManageMcpPrompts` |
 | **Resources** | MCP Server | `ManageMcpResources` |
 
-The MCP server fields of **Settings > Artificial Intelligence** (its section of the **Authentication** card and the **Exposed tools** card) need `ManageMcpServerSettings`. Calling the server in `OpenId` mode needs `AccessMcpServer` when `RequireAccessPermission` is `true`. All three lists render through Orchard Core's `AdminList` shape (`McpConnections`, `McpPrompts`, `McpResources`); see `orchardcore-admin-lists`.
+The MCP server fields of **Settings > Artificial intelligence** (its section of the **Authentication** card and the **Exposed tools** card) need `ManageMcpServerSettings`. Calling the server in `OpenId` mode needs `AccessMcpServer` when `RequireAccessPermission` is `true`. All three lists render through Orchard Core's `AdminList` shape (`McpConnections`, `McpPrompts`, `McpResources`); see `orchardcore-admin-lists`.
 
 ## Recipe and deployment steps
 
@@ -52,7 +52,7 @@ The MCP server fields of **Settings > Artificial Intelligence** (its section of 
 | `McpPrompt` | `Prompts` | `Prompt.Name` is the key; messages use role `user` or `assistant` |
 | `McpResource` | `Resources` | `Source` is the resource type; `Resource.Uri` may be the path portion |
 
-With `OrchardCore.Deployment` enabled, the **MCP Connections**, **MCP Prompts** and **MCP Resources** deployment steps appear under **Artificial Intelligence** in the deployment-plan editor and export in the same shape the recipe steps import (secrets blanked). With **CrestApps Recipes** (`CrestApps.OrchardCore.Recipes`) enabled, all three recipe steps have JSON schemas, so the JSON import editor and the `recipe-step-schema` MCP resource validate them.
+With `OrchardCore.Deployment` enabled, the **MCP connections**, **MCP prompts** and **MCP resources** deployment steps appear under **Artificial intelligence** in the deployment-plan editor and export in the same shape the recipe steps import (secrets blanked). With **CrestApps Recipes** (`CrestApps.OrchardCore.Recipes`) enabled, all three recipe steps have JSON schemas, so the JSON import editor and the `recipe-step-schema` MCP resource validate them.
 
 ## Combined setup
 

@@ -67,7 +67,7 @@ When the record keeps an `Address`, note that its properties are init-only: buil
 
 ## Add a Geocoding or Travel-Time Provider
 
-A provider is chosen by `Name` in **Settings > Maps and Geocoding**. Throw `GeoProviderException` for a missing key, a refused key or no route, so `IGeoService` falls back to the built-in estimate (travel times, routes) or the queue retries (geocoding).
+A provider is chosen by `Name` in **Settings > Maps and geocoding**. Throw `GeoProviderException` for a missing key, a refused key or no route, so `IGeoService` falls back to the built-in estimate (travel times, routes) or the queue retries (geocoding).
 
 ```csharp
 public sealed class ContosoGeoProvider : IGeocodingProvider, ITravelTimeProvider
@@ -130,7 +130,7 @@ services.AddScoped<IGeocodingProvider>(sp => sp.GetRequiredService<ContosoGeoPro
 services.AddScoped<ITravelTimeProvider>(sp => sp.GetRequiredService<ContosoGeoProvider>());
 ```
 
-Keep the provider's key in your own site settings section on the **Maps and Geocoding** group (`GeoConstants.SettingsGroupId`, `geo`), protected with data protection as the built-in providers do, and register `services.AddSiteSettingsPermission(GeoConstants.SettingsGroupId, GeoPermissions.ManageGeoSettings)`.
+Keep the provider's key in your own site settings section on the **Maps and geocoding** group (`GeoConstants.SettingsGroupId`, `geo`), protected with data protection as the built-in providers do, and register `services.AddSiteSettingsPermission(GeoConstants.SettingsGroupId, GeoPermissions.ManageGeoSettings)`.
 
 ## List Territory Members From Your Module
 

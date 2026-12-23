@@ -19,7 +19,7 @@ and use the provider-managed profile mappings.
 
 - Enable the exact feature ID `CrestApps.OrchardCore.AI.Memory.AzureAI`.
 - Its manifest depends on `CrestApps.OrchardCore.AI.Memory`, `OrchardCore.Indexing`, and `OrchardCore.AzureAI`; the base AI Memory feature is enabled by dependency.
-- Create **AI memory (Azure AI Search)** from **Search > Indexes**, select its embedding deployment, then choose it on the **Memory** card of **Settings > Artificial Intelligence**.
+- Create **AI memory (Azure AI Search)** from **Search > Indexes**, select its embedding deployment, then choose it on the **Memory** card of **Settings > Artificial intelligence**.
 - Memory remains authenticated-user scoped even though all users can occupy a shared external index.
 - The backend registers `AzureAISearchMemoryVectorSearchService` as a keyed `IMemoryVectorSearchService` using `AzureAISearchConstants.ProviderName`.
 - Install the package in the web or startup project and store Azure endpoint and credential configuration securely.

@@ -19,7 +19,7 @@ You are an Orchard Core expert. Generate configuration and code for managing lay
 - A Layer has a name, description, and one or more **conditions** (rules) that determine when its widgets are visible.
 - Widgets placed in a zone must be associated with a Layer; the widget renders only when the Layer's rules evaluate to `true`.
 - Layers are managed from **Design > Widgets** in the admin panel. The layers list is an admin list named `Layers` with an **Add layer** button at its top (the `LayersCreateButton` shape, passed as `AdminListContext.Actions`); the old **Add** button under the list is gone. Checking a layer highlights its widgets in the zones beside the list.
-- The widgets in the zones render their **Edit**/**Delete** buttons through `AdminListActions`, so they follow **Settings → Admin → Appearance → Actions layout** (Buttons or one ellipsis Menu), like admin list rows.
+- The widgets in the zones render their **Edit**/**Delete** buttons through `AdminListActions`, so they follow **Settings → Admin → Appearance → Actions layout** (buttons, one ellipsis menu or a split button), like admin list rows. A widget's summary has no checkbox and its content type badge has no link (`ContentsType_SummaryAdmin_NoLink`).
 - The layer Create/Edit pages render `Model.Editor` built by `LayerEditDisplayDriver` (`DisplayDriver<LayerEditViewModel>`): a **General** card and, on edit, a **Rules** card; another module can add a card with its own driver of `LayerEditViewModel`. They and the condition editor put **Cancel** first and **Create**/**Save** (`btn-primary`) last in the bottom action bar.
 - The zones setting (`LayerSiteSettingsDisplayDriver`) is in a **Zones** card.
 - Available zones are configured in **Settings > Zones** and must match theme layout sections.
@@ -28,6 +28,7 @@ You are an Orchard Core expert. Generate configuration and code for managing lay
 - Enable `OrchardCore.Layers` and `OrchardCore.Widgets` features for full widget/layer support; Layers enables `OrchardCore.Rules`.
 - Creating, editing, deleting, and reordering layers and their conditions requires the `ManageLayers` permission.
 - A rule (and an `All`/`Any` group) with no conditions evaluates to `false`; use a `Boolean` condition set to `true` for "always".
+- When a request is re-executed to show an error page, the layer rules are evaluated for that page and its widgets replace the ones added before, without duplicates.
 - Always wrap recipe JSON in `{ "steps": [...] }`.
 - All C# classes must use the `sealed` modifier except View Models.
 - Use file-scoped namespaces in C# examples.
@@ -135,7 +136,7 @@ Set available zone names in **Settings > Zones** in the admin. Common zone names
 `Name` must match the registered condition factory name (the condition class
 name). Conditions nested inside an `All`/`Any` group also need `$type`
 (for example `"OrchardCore.Rules.Models.UrlCondition, OrchardCore.Rules"`),
-which the **All Layers** deployment step emits. Supplying `LayerRule` for an
+which the **All layers** deployment step emits. Supplying `LayerRule` for an
 existing layer replaces its whole condition list, and an unknown condition name
 fails the step without saving.
 

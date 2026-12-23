@@ -33,7 +33,7 @@ You are an Orchard Core expert. CrestApps Users extends Orchard Core Users with 
 | `CrestApps.OrchardCore.Users.DisplayName` | `OrchardCore.ContentFields` | `UserFullNamePart`, `DisplayNameSettings`, display-name search, picker labels, `display_name` filter |
 | `CrestApps.OrchardCore.Users.Avatars` | `OrchardCore.Media` | `UserAvatarPart`, `UserAvatarOptions`, avatar styles |
 | `CrestApps.OrchardCore.Users.EmailCodeSignIn` | `OrchardCore.Users`, `OrchardCore.Email` | **Email me a sign-in code** on the login form |
-| `CrestApps.OrchardCore.Users.Audiences` | `OrchardCore.Users`, `OrchardCore.Roles` | Rule-based audiences, **Content > User Audiences**, `UserAudiences` step, **In a user audience** rule condition |
+| `CrestApps.OrchardCore.Users.Audiences` | `OrchardCore.Users`, `OrchardCore.Roles` | Rule-based audiences, **Content > User audiences**, `UserAudiences` step, **In a user audience** rule condition |
 | `CrestApps.OrchardCore.Users.Cohorts` | `OrchardCore.Users`, `CrestApps.OrchardCore.Users.Audiences` | Hand-kept cohorts, **Content > Cohorts**, `CohortMember` audience rule, `UserCohorts` step |
 | `CrestApps.OrchardCore.Users.Account` | `OrchardCore.Users` | Dependency only. The `/account` area, its `commerce-account` menu and page frame |
 
@@ -61,9 +61,9 @@ With Orchard Core `OrchardCore.Notifications` enabled, the core feature also add
 
 | Permission | Opens |
 |---|---|
-| `ManageDisplaySettings` | **Settings > User Display Name** |
-| `ManageAvatarSettings` | **Settings > User Avatars** |
-| `ManageUserAudiences` | **Content > User Audiences** |
+| `ManageDisplaySettings` | **Settings > User display name** |
+| `ManageAvatarSettings` | **Settings > User avatars** |
+| `ManageUserAudiences` | **Content > User audiences** |
 | `ManageCohorts` | **Content > Cohorts** |
 
 ## Reusable user picker
@@ -100,10 +100,10 @@ The picker calls `GET Admin/api/crestapps/users/search` (route name `CrestApps.U
 The Users abstractions (`CrestApps.OrchardCore.Users.Abstractions`) hold contracts other modules reuse instead of querying users themselves:
 
 - `IUserSearchService` (registered by the core feature with `services.AddUserSearchService()`): `SearchAsync(UserSearchQuery)` finds enabled users by `Text` (optionally `MatchEmail`), `Roles`, `Audience` and `MaxResults` (default 50), ordered by user name; `GetAsync(userIds)` loads users by id, enabled or not. Results are `UserSearchResult` (`UserId`, `UserName`, `NormalizedUserName`, `Email`, `PhoneNumber`, `DisplayName`, `IsEnabled`, `AvatarUrl`). The service does not authorize; an endpoint that exposes it checks `UserSearchPermissions.SearchUsers` or its own permission first.
-- `IRoleGrantService` (register with `services.AddRoleGrants()` from Users.Core): `GrantAsync(userId, roleName, source, sourceId)`, `RevokeAsync(...)` and `ListAsync(userId)` put users in roles on behalf of a source and record each grant (`RoleGrant`). A role is removed only when no source still grants it, and never when the user had it before any grant. Implement `IRoleGrantSource` (`Source`, `ListExistingGrantsAsync`) so grants made before recording are kept. Memberships and Subscriptions use it.
+- `IRoleGrantService` (register with `services.AddRoleGrants()` from Users.Core): `GrantAsync(userId, roleName, source, sourceId)`, `RevokeAsync(...)` and `ListAsync(userId)` put users in roles on behalf of a source and record each grant (`RoleGrant`). A role is removed only when no source still grants it, and never when the user had it before any grant. Implement `IRoleGrantSource` (`Source`, `ListExistingGrantsAsync`) so grants made before recording are kept. Memberships, Subscriptions and Accounts (a role for account admins) use it.
 - `IUserAudienceProvider` defines a named code audience by roles: `Name`, `GetRoleNamesAsync()` (role names; empty means no members; `null` means not limited right now) and optional `GetExcludedUserIdsAsync(foundUserIds)` that drops users from a search result (it only receives the users the search found). `UserSearchQuery.Audience` matches only these providers, not the audiences administrators define (those are read through `IUserAudienceService`). The audience's roles are added to `Roles`, so pass one or the other.
 - `IUserAvatarProvider.GetAvatarUrlAsync(user)` returns a user's picture URL or `null`. The User Avatar feature registers one; the search fills `UserSearchResult.AvatarUrl` from the first provider that answers.
-- The core feature registers `UserPartySource` for the `User` party kind of the shared parties building block (`CrestApps.OrchardCore.Parties.Abstractions`, `IPartyDirectory`), plus `UserBillingProfileSource` (a user is billed under the display name at the user's email) and `UserPartyMemberSource` (a user acts for themselves).
+- The core feature registers `UserPartySource` for the `User` party kind of the shared parties building block (`CrestApps.OrchardCore.Parties.Abstractions`, `IPartyDirectory`), plus `UserBillingProfileSource` (a user is billed under the display name at the user's email) and `UserPartyMemberSource` (a user acts for themselves). When a party of your own kind is a person with an e-mail address, implement `IPartySource.FindIdsByEmailAsync` too, so personal data requests find the records kept for them. `IPartyDirectory.FindOneAsync(kind, text)` (an extension) finds the one party an id or an exact name means, and says when several match.
 
 ```csharp
 public sealed class PlanRoleSync
@@ -139,7 +139,7 @@ public sealed class VolunteersAudienceProvider : IUserAudienceProvider
 }
 ```
 
-Register it with `services.TryAddEnumerable(ServiceDescriptor.Scoped<IUserAudienceProvider, VolunteersAudienceProvider>());`, then pass `audience = "Volunteers"` to the `UserPicker`. It is also listed on **Content > User Audiences** when that feature is on.
+Register it with `services.TryAddEnumerable(ServiceDescriptor.Scoped<IUserAudienceProvider, VolunteersAudienceProvider>());`, then pass `audience = "Volunteers"` to the `UserPicker`. It is also listed on **Content > User audiences** when that feature is on.
 
 ## User audiences and cohorts
 
@@ -198,7 +198,7 @@ A display driver checks `IsConfirmedAsync(user)` and links to `GetConfirmationUr
 
 ## User display names
 
-`DisplayNameSettings` (namespace `CrestApps.OrchardCore.Users.Core.Models`) is edited at **Settings > User Display Name**.
+`DisplayNameSettings` (namespace `CrestApps.OrchardCore.Users.Core.Models`) is edited at **Settings > User display name**.
 
 | `Type` (`DisplayNameType`) | Result |
 |---|---|
@@ -266,7 +266,7 @@ Without the Display Name feature, the core feature's basic provider returns the 
 
 ## User avatars
 
-Configure **Settings > User Avatars**. `UserAvatarOptions` has `Required` and `UseDefaultStyle` (default `true`). `UserAvatarPart` holds a `MediaField` named `Avatar`; the editor accepts only image extensions from `MediaOptions.AllowedFileExtensions` and is shown only to users with `ManageMedia`.
+Configure **Settings > User avatars**. `UserAvatarOptions` has `Required` and `UseDefaultStyle` (default `true`). `UserAvatarPart` holds a `MediaField` named `Avatar`; the editor accepts only image extensions from `MediaOptions.AllowedFileExtensions` and is shown only to users with `ManageMedia`.
 
 ```csharp
 using CrestApps.OrchardCore.Users.Models;
@@ -331,9 +331,21 @@ public sealed class AvatarReader
 }
 ```
 
+## AI tools
+
+With `CrestApps.OrchardCore.AI.Agent` on, these tools can be ticked on an AI profile. The rule in the last column is checked before every call, and ticking a tool gives nobody its permission. Destructive, External and Security tools, and those marked "asks", wait for the person to allow the call. See `orchardcore-ai-tools`.
+
+| Tool | What it does | Kind | Who may call it |
+| --- | --- | --- | --- |
+| `findParty` | Finds people and organizations by name across every party kind (users, customers, business accounts, CRM contacts, staff) in one search, and says which kind each one is. | Read | the search permission of every party kind searched |
+| `setUserAvatar` | Sets a user's avatar from an image already in the media library (a path such as `people/ana.png`, or its `/media/` address), or clears it. | Write | who may edit that user |
+| `setUserDisplayName` | Sets a user's first, middle, last and display name. | Write | who may edit that user |
+
+`findParty` needs the search permission of every kind it searches (`SearchUsers`, `ViewCustomers`, `ViewStaff`, and `ListContent` for accounts and contacts); pass `kind` to search one. `setUserAvatar` also needs `ManageMediaContent`, and takes an image already in the media library.
+
 ## Upgrading from 2.x
 
-- `UserAvatarOptions` is refreshed through `IOptionsMonitor` and the options update notifier; saving **User Avatars** no longer reloads the tenant. Code that injected `IOptions<UserAvatarOptions>` keeps the first value until restart and must switch to `IOptionsMonitor<UserAvatarOptions>` (or `IOptionsSnapshot` in a scoped service).
+- `UserAvatarOptions` is refreshed through `IOptionsMonitor` and the options update notifier; saving **User avatars** no longer reloads the tenant. Code that injected `IOptions<UserAvatarOptions>` keeps the first value until restart and must switch to `IOptionsMonitor<UserAvatarOptions>` (or `IOptionsSnapshot` in a scoped service).
 - Permission descriptions use `LocalizationSource`, so translate them from PO files with the declaring type as context.
 - The display name and avatar settings groups now register their permission, so roles with only `ManageDisplaySettings` or `ManageAvatarSettings` can open those pages.
 - New: the `UserPicker` view component (over the existing user search endpoint) and the Email Code Sign-in feature.
@@ -351,7 +363,7 @@ public sealed class AvatarReader
 - A custom Liquid format will not save: fix the template validation errors.
 - Email code limits seem per instance: configure a shared distributed cache.
 - The user picker returns 403: grant `SearchUsers` (or the admin panel permission) to the role.
-- The picker `audience` has no effect: the name must match an `IUserAudienceProvider` (such as `Staff`); audiences defined on **Content > User Audiences** are not used by the search.
-- **Content > User Audiences** or **Content > Cohorts** is missing: enable the feature and grant `ManageUserAudiences` or `ManageCohorts`.
+- The picker `audience` has no effect: the name must match an `IUserAudienceProvider` (such as `Staff`); audiences defined on **Content > User audiences** are not used by the search.
+- **Content > User audiences** or **Content > Cohorts** is missing: enable the feature and grant `ManageUserAudiences` or `ManageCohorts`.
 - An audience will not delete: something registered as `IUserAudienceUsage` still uses it. A cohort will not delete while an `ICohortUsage` (such as a Learning course) uses it.
 - `/notifications` returns 404: enable Orchard Core `OrchardCore.Notifications`.

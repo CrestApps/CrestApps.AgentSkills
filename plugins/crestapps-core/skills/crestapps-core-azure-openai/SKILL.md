@@ -228,7 +228,8 @@ The `AzureSpeech` text-to-speech client is wrapped in `SpeechMarkupTextToSpeechC
 - A chat request with function tools and a reasoning effort other than `None` goes to `/openai/v1/responses` (with `store: false`); every other request stays on Chat Completions. Set the connection's `ChatApi` to `ChatCompletions` to turn this off, for example in a region without the Responses API. The routing uses a temporary built-in client (`CrestApps.Core.AI.OpenAI.Azure.Responses`) because the pinned `Azure.AI.OpenAI` SDK throws `MissingMethodException` on its own Responses client.
 - A reasoning effort is sent only when the deployment declares `reasoning` and `reasoningEffort`. `None` is sent as `"none"`; `ExtraHigh` is clamped to `High` with a log entry.
 - Both the Chat Completions and Responses paths stream `FunctionCallContent` and `FunctionResultContent`, pause for approval-required tools in AG-UI runs (also `CompleteAsync` without streaming, which a streaming request falls back to when the deployment does not declare `streaming`), resume approved calls, offer AG-UI client tool declarations, and send replayed tool calls and results back to the service (see `crestapps-core-ag-ui`).
-- A resumed run on the Responses API sends the tool calls and results between the last user message and the approval request, in complete pairs, so the model does not repeat what the paused turn did.
+- The Responses path sends every stored tool call that has a result, in complete pairs, as Chat Completions does, so a chat remembers what it read in earlier turns and a resumed run does not repeat work. They do not count toward the past messages count, but they cost tokens.
+- A call the access gate refuses never shows an approval request.
 - The Chat Completions loop sets `AIToolInvocation.CallIdContextKey` in `AIFunctionArguments.Context` and ends the turn when `AIToolLoop.ShouldEndTurn` says so (a tool asked, or an agent paused for an approval).
 - Realtime deployments connect to `/openai/v1/realtime` through a temporary WebSocket transport (`CrestApps.Core.AI.OpenAI.Azure.Realtime`) that supports API keys and Microsoft Entra ID. Voices are `OpenAIRealtimeVoices.All`. Add a speech-to-text deployment (for example `gpt-4o-transcribe`) on the same Azure provider so the user's realtime turns are transcribed.
 
@@ -244,6 +245,7 @@ The `AzureSpeech` text-to-speech client is wrapped in `SpeechMarkupTextToSpeechC
 
 - Two connections on the same endpoint no longer share one client: the cache key now includes a hash of the API key, so each connection, and a rotated key, uses its own key.
 - `AzureOpenAIClientProvider` and `AzureOpenAICompletionClient` take an `IHttpClientFactory` and an `AIProviderClientCache`; classes resolved from the container need no change.
+- Responses API requests now carry the tool calls and results of earlier turns, so conversations that used tools send more tokens.
 - `CompleteAsync` without streaming now pauses on approval-required tools instead of running them.
 
 ## Upgrading from 1.x

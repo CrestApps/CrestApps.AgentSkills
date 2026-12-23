@@ -16,9 +16,9 @@ You are an Orchard Core expert. Generate code, configuration, and recipes for AI
 ### Guidelines
 
 - `CrestApps.OrchardCore.AI.Chat.Analytics` (`AIConstants.Feature.ChatAnalytics`) ships in the `CrestApps.OrchardCore.AI.Chat` package and depends on `CrestApps.OrchardCore.AI.Chat`, `CrestApps.OrchardCore.AI.Chat.Core` and `CrestApps.OrchardCore.Reports` (enabled with it).
-- Session metrics are **off by default**. Turn on **Enable session metrics** per chat profile (`AnalyticsMetadata.EnableSessionMetrics`) on the **Data processing & metrics** tab. The analytics fields only appear on **Chat** profiles.
-- The three reports are ordinary reports of the Reports framework (see `orchardcore-reports`) under **Reports > Artificial Intelligence Reports**. They use the shared date range selector (applied to the session start), open on **All time** (`DefaultDateRange => ReportDefaultDateRange.AllTime`), accept a single bound as "on or after" or "on or before", and add an AI profile filter. Extracted Data and Conversion Goals require a profile.
-- **AI Usage Analytics** is not part of this feature. It belongs to the separate **AI Usage Analytics** feature (`CrestApps.OrchardCore.AI.UsageAnalytics`), is listed under **Reports > Billing & Usage**, and is covered by `orchardcore-ai-usage-analytics`.
+- Session metrics are **off by default**. Turn on **Enable session metrics** per chat profile (`AnalyticsMetadata.EnableSessionMetrics`) on the **Data processing and metrics** tab. The analytics fields only appear on **Chat** profiles.
+- The three reports are ordinary reports of the Reports framework (see `orchardcore-reports`) under **Reports > Artificial intelligence reports**. They use the shared date range selector (applied to the session start), open on **All time** (`DefaultDateRange => ReportDefaultDateRange.AllTime`), accept a single bound as "on or after" or "on or before", and add an AI profile filter. Extracted Data and Conversion Goals require a profile.
+- **AI Usage Analytics** is not part of this feature. It belongs to the separate **AI Usage Analytics** feature (`CrestApps.OrchardCore.AI.UsageAnalytics`), is listed under **Reports > Billing and usage**, and is covered by `orchardcore-ai-usage-analytics`.
 - The former dashboard display drivers on `AIChatAnalyticsReport` and filters on `AIChatAnalyticsFilter` are gone; add your own figures as another report (see below).
 - Session data is stored as `AIChatSessionEvent` documents indexed by `AIChatSessionMetricsIndex`.
 - Install CrestApps packages in the web/startup project. Recipe JSON uses `{ "steps": [...] }` and C# classes are `sealed`, except view models.
@@ -54,7 +54,7 @@ Both permissions are granted to the Administrator role. Without **Export AI chat
 
 ### Dashboard Sections
 
-**AI Chat Session Analytics** shows these sections, each with a description, a tooltip per figure (`ReportMetric.Description`) and an empty-state message saying how to start collecting the data: the overview (sessions, unique visitors, containment and abandonment rate, average duration, messages per session, returning users, steps to resolve), sessions by time of day and by day of week (site time zone, 24-hour clock where the culture uses one), who chats (authenticated versus anonymous), performance (latency and average total, input and output tokens per session), resolution and conversion, and feedback.
+**AI chat session analytics** shows these sections, each with a description, a tooltip per figure (`ReportMetric.Description`) and an empty-state message saying how to start collecting the data: the overview (sessions, unique visitors, containment and abandonment rate, average duration, messages per session, returning users, steps to resolve), sessions by time of day and by day of week (site time zone, 24-hour clock where the culture uses one), who chats (authenticated versus anonymous), performance (latency and average total, input and output tokens per session), resolution and conversion, and feedback.
 
 Exports (CSV, Excel with Reports (OpenXml), PDF with Reports (PDF)) of these three reports are one flat table, the only section in `ReportRunMode.Export`, with the old invariant CSV columns so parsing scripts keep working:
 
@@ -131,7 +131,7 @@ profile.Put(new AnalyticsMetadata
 
 ### Data Extraction and Post-Session Processing
 
-Both are on the same **Data processing & metrics** tab and come with AI Chat.
+Both are on the same **Data processing and metrics** tab and come with AI Chat.
 
 ```json
 {
@@ -246,7 +246,7 @@ public sealed class LongSessionsReport : IReport, IReportFilterMetadata
 
 Register it with `services.AddReport<LongSessionsReport>()` in a startup marked `[RequireFeatures(ReportsConstants.Feature)]`. `IAIChatSessionEventReader` and `AIChatSessionEventQuery` (`ProfileId`, `FromUtc`, `ToUtc`, both bounds nullable) are in `CrestApps.OrchardCore.AI.Chat.Services`; `AIChatReportFilters` (`Profile`, `RequiredProfile`, `ProfileId`) is in `CrestApps.OrchardCore.AI.Chat.Reports`.
 
-Dates a report shows (and its CSV, Excel and PDF exports) are in the local time zone, never UTC: inject Orchard Core's `ILocalClock` and call `ConvertToLocalAsync(DateTime.SpecifyKind(utc, DateTimeKind.Utc))`, and group rows by the local day or hour. The built-in **Extracted Data** and **Conversion Goals** reports label their column **Session started** (no longer "(UTC)").
+Dates a report shows (and its CSV, Excel and PDF exports) are in the local time zone, never UTC: inject Orchard Core's `ILocalClock` and call `ConvertToLocalAsync(DateTime.SpecifyKind(utc, DateTimeKind.Utc))`, and group rows by the local day or hour. The built-in **Extracted data** and **Conversion Goals** reports label their column **Session started** (no longer "(UTC)").
 
 ### Key Services (CrestApps.Core)
 
@@ -259,7 +259,7 @@ Dates a report shows (and its CSV, Excel and PDF exports) are in the local time 
 
 ### Upgrading from 2.x
 
-- The reports moved from **Artificial Intelligence > Reports** to **Reports > Artificial Intelligence Reports**, and **AI Usage Analytics** moved to **Reports > Billing & Usage**.
+- The reports moved from **Artificial intelligence > Reports** to **Reports > Artificial intelligence reports**, and **AI usage analytics** moved to **Reports > Billing and usage**.
 - Separate **From** and **To** fields became the shared date range selector. A custom filter driver should read `AIChatAnalyticsFilter.StartDateUtc` and `EndDateUtc`.
 - Permission descriptions use `LocalizationSource`; the permission names are unchanged.
 - The analytics pages became reports of the Reports framework: the old `AI/ChatAnalytics/Index`-style routes, `AIChatAnalyticsReport` and `AIChatAnalyticsFilter` are gone. Move a `DisplayDriver<AIChatAnalyticsReport>` section into its own `IReport` (above); a filter driver becomes a `DisplayDriver<ReportFilter>` gated by `IReportFilterMetadata`.

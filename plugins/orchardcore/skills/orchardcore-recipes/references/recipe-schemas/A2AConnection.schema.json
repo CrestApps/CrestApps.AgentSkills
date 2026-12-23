@@ -121,6 +121,41 @@
                   }
                 },
                 "additionalProperties": true
+              },
+              "SecretReferences": {
+                "type": "object",
+                "properties": {
+                  "Names": {
+                    "type": "object",
+                    "properties": {
+                      "ApiKey": {
+                        "type": "string",
+                        "description": "The name of the secret (OrchardCore.Secrets feature) that holds ApiKey. It wins over the value in the metadata. Create the secret with the \u0027Secrets\u0027 recipe step."
+                      },
+                      "BasicPassword": {
+                        "type": "string",
+                        "description": "The name of the secret (OrchardCore.Secrets feature) that holds BasicPassword. It wins over the value in the metadata. Create the secret with the \u0027Secrets\u0027 recipe step."
+                      },
+                      "OAuth2ClientSecret": {
+                        "type": "string",
+                        "description": "The name of the secret (OrchardCore.Secrets feature) that holds OAuth2ClientSecret. It wins over the value in the metadata. Create the secret with the \u0027Secrets\u0027 recipe step."
+                      },
+                      "OAuth2ClientCertificate": {
+                        "type": "string",
+                        "description": "The name of the secret (OrchardCore.Secrets feature) that holds OAuth2ClientCertificate. It wins over the value in the metadata. Create the secret with the \u0027Secrets\u0027 recipe step."
+                      },
+                      "OAuth2ClientCertificatePassword": {
+                        "type": "string",
+                        "description": "The name of the secret (OrchardCore.Secrets feature) that holds OAuth2ClientCertificatePassword. It wins over the value in the metadata. Create the secret with the \u0027Secrets\u0027 recipe step."
+                      }
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "additionalProperties": true,
+                "description": "The secrets the record uses instead of credentials of its own, by the name of the credential. The names are exported; the values never are."
               }
             },
             "additionalProperties": true
@@ -132,7 +167,6 @@
         ],
         "additionalProperties": true
       },
-      "minItems": 1,
       "description": "The A2A connections to create or update."
     }
   },

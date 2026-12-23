@@ -60,7 +60,7 @@ public sealed class Migrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("{{WidgetName}}", type => type
-            .DisplayedAs("{{WidgetDisplayName}}")
+            .WithDisplayName("{{WidgetDisplayName}}")
             .Stereotype("Widget")
             .WithPart("{{WidgetName}}", part => part
                 .WithPosition("0")
@@ -254,7 +254,7 @@ If the part is attached as a named part, replace `WidgetsListPart` with the part
 
 ### Widgets in the Admin Zones
 
-On **Design → Widgets**, each widget in a zone renders as `Widget.SummaryAdmin`. Since 4.0 that template renders its `Actions` and `ActionsMenu` zones through `@await DisplayAsync(await Factory.CreateAdminListActionsAsync((IShape)Model))`, so the widget's buttons follow **Settings → Admin → Appearance → Actions layout** (Buttons, or one ellipsis Menu) like admin list rows. An override of `Widget.SummaryAdmin.cshtml` must render the actions the same way instead of a hand-written `btn-group` with an "Actions" dropdown, and place extra buttons as shapes in `Actions`/`ActionsMenu` (see `orchardcore-admin-lists`).
+On **Design → Widgets**, each widget in a zone renders with the shared `Content.SummaryAdmin` template (through `Stereotype.SummaryAdmin`, unless a theme provides `Widget.SummaryAdmin.cshtml`; the Widgets module no longer ships one). The layers page removes the row's `Checkbox` and shows the content type badge without a link, through the `ContentsType_SummaryAdmin_NoLink` alternate. The buttons follow **Settings → Admin → Appearance → Actions layout** (buttons, one ellipsis menu or a split button) like admin list rows. An override of `Widget.SummaryAdmin.cshtml` must render the actions with `@await DisplayAsync(await Factory.CreateAdminListActionsAsync((IShape)Model))` instead of a hand-written `btn-group`, and extra buttons are shapes placed in `Actions`/`ActionsMenu` (see `orchardcore-admin-lists`).
 
 ### Built-in Widget Content Types
 

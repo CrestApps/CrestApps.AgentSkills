@@ -207,7 +207,7 @@ public sealed partial record MyRecordArgs(string Title, int Count);
 
 ### Decision Guide
 
-```
+```text
 Production code with reusable types?
 ├─ Yes → Use [GenerateArguments] ✅ RECOMMENDED
 └─ No

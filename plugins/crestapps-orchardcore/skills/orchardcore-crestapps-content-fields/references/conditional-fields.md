@@ -1,6 +1,6 @@
 # Conditional Fields
 
-Feature `CrestApps.OrchardCore.ContentFields.ConditionalFields` (`ContentFieldsConstants.Features.ConditionalFields`), category **Content**, depends on `OrchardCore.Contents` and `OrchardCore.ContentTypes`. It adds **Show this field when** to the settings of every content field of every content type (edited under **Design > Content Definition**).
+Feature `CrestApps.OrchardCore.ContentFields.ConditionalFields` (`ContentFieldsConstants.Features.ConditionalFields`), category **Content**, depends on `OrchardCore.Contents` and `OrchardCore.ContentTypes`. It adds **Show this field when** to the settings of every content field of every content type (edited under **Design > Content definition**).
 
 ## The rule
 
@@ -32,15 +32,17 @@ The rule is a field setting, so it travels with `ContentDefinition`. With `Crest
           "Name": "Ticket",
           "ContentPartFieldDefinitionRecords": [
             {
+              "FieldName": "BooleanField",
               "Name": "Outage",
-              "DisplayName": "Is this an outage?",
-              "ContentFieldDefinition": { "Name": "BooleanField" }
+              "Settings": {
+                "ContentPartFieldSettings": { "DisplayName": "Is this an outage?" }
+              }
             },
             {
+              "FieldName": "TextField",
               "Name": "AffectedUsers",
-              "DisplayName": "Who else is affected?",
-              "ContentFieldDefinition": { "Name": "TextField" },
               "Settings": {
+                "ContentPartFieldSettings": { "DisplayName": "Who else is affected?" },
                 "ConditionalFieldSettings": {
                   "ShowWhen": {
                     "Match": "All",

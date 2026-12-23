@@ -11,7 +11,7 @@ metadata:
 
 ## Module Overview
 
-The `OrchardCore.OpenId` module provides OpenID Connect and OAuth 2.0 on top of OpenIddict (7.8 in Orchard Core 4.0). Enable the features your scenario needs:
+The `OrchardCore.OpenId` module provides OpenID Connect and OAuth 2.0 on top of OpenIddict (7.10 in Orchard Core 4.0). Enable the features your scenario needs:
 
 | Feature | ID | Purpose |
 |---|---|---|
@@ -24,14 +24,15 @@ The `OrchardCore.OpenId` module provides OpenID Connect and OAuth 2.0 on top of 
 
 Admin locations:
 
-- **Settings → OpenID Connect → Authorization Server** (`ManageServerSettings`)
-- **Settings → OpenID Connect → Token Validation** (`ManageValidationSettings`)
-- **Settings → OpenID Connect → Authentication Client** (`ManageClientSettings`)
-- **Access Control → OpenID Connect → Applications** and **Scopes** (`ManageApplications`, `ManageScopes`)
+- **Settings → OpenID Connect → Authorization server** (`ManageServerSettings`)
+- **Settings → OpenID Connect → Token validation** (`ManageValidationSettings`)
+- **Settings → OpenID Connect → Authentication client** (`ManageClientSettings`)
+- **Access control → OpenID Connect → Applications** and **Scopes** (`ManageApplications`, `ManageScopes`)
 
 ### Guidelines
 
 - The authorization server validates tokens sent to its own `/connect/userinfo` endpoint; enable `OrchardCore.OpenId.Validation` to accept its tokens on API endpoints.
+- A successful response of the revocation endpoint (`/connect/revoke`) means the revocation is committed to the database; a failed commit is reported as an error.
 - Use authorization code + PKCE for browser and native apps, client credentials for services. Avoid the password and implicit flows for new clients.
 - Always use HTTPS in production for every redirect URI and the authority.
 - Secure API endpoints with `[Authorize(AuthenticationSchemes = OrchardCoreConstants.AuthenticationSchemes.Api)]` (the `"Api"` scheme) rather than the raw OpenIddict scheme; the token's roles then drive Orchard permission checks.
@@ -49,7 +50,7 @@ The dedicated step toggles endpoints with `Enable*Endpoint` booleans (the paths 
 {
   "steps": [
     {
-      "name": "feature",
+      "name": "Feature",
       "enable": [
         "OrchardCore.OpenId.Server",
         "OrchardCore.OpenId.Validation"
@@ -94,11 +95,11 @@ Enable `OrchardCore.OpenId.Secrets` to pick the server keys from the Secrets mod
 {
   "steps": [
     {
-      "name": "feature",
+      "name": "Feature",
       "enable": [ "OrchardCore.Secrets", "OrchardCore.OpenId.Server", "OrchardCore.OpenId.Secrets" ]
     },
     {
-      "name": "settings",
+      "name": "Settings",
       "OpenIdSecretSettings": {
         "SigningKeySecretName": "OpenId.SigningKey",
         "EncryptionKeySecretName": "OpenId.EncryptionKey"
@@ -435,7 +436,8 @@ The `OrchardCore.OpenId.Client` feature signs users in with an external provider
       "ResponseType": "code",
       "ResponseMode": "form_post",
       "Scopes": "email profile",
-      "StoreExternalTokens": false
+      "StoreExternalTokens": false,
+      "PushedAuthorizationBehavior": "UseIfAvailable"
     }
   ]
 }
@@ -443,7 +445,9 @@ The `OrchardCore.OpenId.Client` feature signs users in with an external provider
 
 `Scopes` is a space- or comma-separated string of extra scopes.
 
-In 4.0, `OpenIdClientSettings.ClientSecretSecretName` can name a `TextSecret` of the Secrets module; it takes precedence over `ClientSecret`. With `OrchardCore.Secrets` enabled, the **Authentication Client** settings offer **Use a secret** (suggested name `OpenIdClient.ClientSecret`), and a saved client secret can be moved without retyping it from **Tools → Security → Migrate Secrets**. The `OpenIdClientSettings` step has no secret-name property and leaves an existing reference unchanged; set it in the admin or with the generic `settings` step. See [orchardcore-secrets](../orchardcore-secrets/SKILL.md).
+`PushedAuthorizationBehavior` (**Pushed authorization** in the admin) controls the pushed authorization request (PAR) sent to the provider before the redirect: `UseIfAvailable` (default, when the provider advertises a PAR endpoint), `Disable`, or `Require` (fails the sign-in when the provider has no PAR). Set `Disable` when every sign-in fails with an HTTP 500 because the provider's PAR endpoint doesn't work.
+
+In 4.0, `OpenIdClientSettings.ClientSecretSecretName` can name a `TextSecret` of the Secrets module; it takes precedence over `ClientSecret`. With `OrchardCore.Secrets` enabled, the **Authentication client** settings offer **Use a secret** (suggested name `OpenIdClient.ClientSecret`), and a saved client secret can be moved without retyping it from **Tools → Security → Migrate secrets**. The `OpenIdClientSettings` step has no secret-name property and leaves an existing reference unchanged; set it in the admin or with the generic `settings` step. See [orchardcore-secrets](../orchardcore-secrets/SKILL.md).
 
 For Microsoft Entra ID, Google, GitHub, Facebook, or X, prefer the dedicated modules (`orchardcore-microsoft-auth`, `orchardcore-google`, `orchardcore-github-authentication`, `orchardcore-facebook`, `orchardcore-twitter`).
 
@@ -468,3 +472,4 @@ Official Orchard Core videos shown on the documentation page:
 - [OpenID Connect Client: Sign In With Another Identity Provider](https://www.youtube.com/watch?v=K1jIAxzrB3U)
 - [OpenID Connect Token Validation: Protect Your APIs](https://www.youtube.com/watch?v=7FoqN91h4fE)
 - [OpenID Connect Signing and Encryption Keys as Secrets](https://www.youtube.com/watch?v=-jL4PsIxIfk)
+- [Headless: Serve Content to Any Front End](https://www.youtube.com/watch?v=Kv9_JD4QIj8)

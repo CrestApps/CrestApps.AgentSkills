@@ -26,6 +26,7 @@ You are an Orchard Core expert. Generate configuration and code for Serilog inte
 - Use the `{RequestId}` token to correlate log entries across a single HTTP request.
 - Use `restrictedToMinimumLevel` on individual sinks to control per-sink log verbosity.
 - The Console sink is useful for development; the File sink with rolling intervals is recommended for production.
+- If you stay on NLog, protect the file target against forged entries by replacing `${message}` with `${replace-newlines:inner=${message}}` in `NLog.config`; the 4.0 templates do it for new sites, existing sites keep their file.
 - To ship logs (with traces and metrics) to an OTLP backend such as the Aspire dashboard, Grafana or Azure Monitor, add `OrchardCore.OpenTelemetry` (see `orchardcore-opentelemetry`). Its logger runs next to Serilog or NLog and tags tenant log records with `orchardcore.tenant.name`.
 - All C# classes must use the `sealed` modifier.
 
@@ -34,8 +35,8 @@ You are an Orchard Core expert. Generate configuration and code for Serilog inte
 ```xml
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
-    <PackageReference Include="OrchardCore.Application.Cms.Targets" Version="3.*" />
-    <PackageReference Include="OrchardCore.Logging.Serilog" Version="3.*" />
+    <PackageReference Include="OrchardCore.Application.Cms.Targets" Version="4.0.0-*" />
+    <PackageReference Include="OrchardCore.Logging.Serilog" Version="4.0.0-*" />
   </ItemGroup>
 </Project>
 ```
@@ -170,7 +171,7 @@ The `UseSerilogTenantNameLogging()` middleware enriches every log entry with the
 
 The `{TenantName}` token in the output template renders the tenant name:
 
-```
+```text
 14:32:05|Default|0HN4K5...|MyApp.Services.ProductService|INF|Product created: Widget
 14:32:06|Tenant2|0HN4K5...|MyApp.Services.ProductService|INF|Product created: Gadget
 ```

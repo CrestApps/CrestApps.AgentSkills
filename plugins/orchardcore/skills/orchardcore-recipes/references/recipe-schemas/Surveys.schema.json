@@ -14,14 +14,292 @@
           "object"
         ],
         "properties": {
-          "ItemId": {
-            "type": "string",
-            "description": "A 26-character unique id; omit it to make one. Never a readable name."
-          },
           "Name": {
             "type": "string",
             "minLength": 1,
             "description": "The unique technical name: lowercase letters, digits and dashes. A survey on the site with the same name is updated."
+          },
+          "Title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "Description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "Kind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "Status": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "One of: Draft, Open, Closed, Archived."
+          },
+          "DraftModifiedUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "An ISO 8601 date and time in UTC."
+          },
+          "HasUnpublishedChanges": {
+            "type": "boolean"
+          },
+          "PublishedVersionNumber": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The number of the published version, set once every version exists; 0 before the first publish."
+          },
+          "Owner": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A reference written as Kind:Id."
+          },
+          "NoDefaultWebLink": {
+            "type": "boolean"
+          },
+          "Tags": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          },
+          "Access": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "properties": {
+              "Audience": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "description": "One of: Anyone, SignedIn, Audiences, InvitationOnly."
+              },
+              "AudienceIds": {
+                "type": [
+                  "null",
+                  "array"
+                ],
+                "items": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                }
+              },
+              "Anonymity": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "description": "One of: Identified, Anonymous."
+              },
+              "CollectIpAddress": {
+                "type": "boolean"
+              },
+              "OpensUtc": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "format": "date-time",
+                "description": "An ISO 8601 date and time in UTC."
+              },
+              "ClosesUtc": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "format": "date-time",
+                "description": "An ISO 8601 date and time in UTC."
+              },
+              "Schedule": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "properties": {
+                  "Days": {
+                    "type": [
+                      "null",
+                      "object"
+                    ],
+                    "additionalProperties": {
+                      "type": [
+                        "null",
+                        "object"
+                      ],
+                      "properties": {
+                        "Mode": {
+                          "type": [
+                            "string",
+                            "integer"
+                          ],
+                          "description": "One of: AllowAll, PreventAll, Between."
+                        },
+                        "From": {
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "description": "A time of day, HH:mm:ss."
+                        },
+                        "To": {
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "description": "A time of day, HH:mm:ss."
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                },
+                "additionalProperties": true
+              },
+              "Limits": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "properties": {
+                  "Counts": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ],
+                    "description": "One of: Completed, Started."
+                  },
+                  "Total": {
+                    "type": [
+                      "null",
+                      "integer"
+                    ]
+                  },
+                  "PerDay": {
+                    "type": [
+                      "null",
+                      "integer"
+                    ]
+                  },
+                  "PerWeek": {
+                    "type": [
+                      "null",
+                      "integer"
+                    ]
+                  },
+                  "PerMonth": {
+                    "type": [
+                      "null",
+                      "integer"
+                    ]
+                  },
+                  "CooldownMinutes": {
+                    "type": [
+                      "null",
+                      "integer"
+                    ]
+                  },
+                  "Uniqueness": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ],
+                    "description": "One of: SignedInUser, Invitation, Cookie, None."
+                  }
+                },
+                "additionalProperties": true
+              },
+              "MaxResponses": {
+                "type": [
+                  "null",
+                  "integer"
+                ]
+              },
+              "RequireCaptcha": {
+                "type": "boolean"
+              },
+              "Statement": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "IncompleteExpiryHours": {
+                "type": "integer"
+              },
+              "MinimumGroupSize": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": true
+          },
+          "Retention": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "properties": {
+              "Days": {
+                "type": [
+                  "null",
+                  "integer"
+                ]
+              },
+              "Action": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "description": "One of: Delete, Anonymize."
+              }
+            },
+            "additionalProperties": true
+          },
+          "ClosedUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "An ISO 8601 date and time in UTC."
+          },
+          "ItemId": {
+            "type": "string",
+            "description": "A 26-character unique id; omit it to make one. Never a readable name."
+          },
+          "Properties": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
           },
           "Draft": {
             "type": [
@@ -4419,11 +4697,6 @@
               "string"
             ],
             "description": "The user name of the owner; set when the record is created, or on one that has no owner yet."
-          },
-          "PublishedVersionNumber": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "The number of the published version, set once every version exists; 0 before the first publish."
           },
           "Versions": {
             "type": "array",

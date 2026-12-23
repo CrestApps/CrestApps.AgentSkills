@@ -202,3 +202,21 @@ The **Calendars** deployment step (category **Calendar**, title **Calendars**, n
 Export first to get the exact shape for a site, then trim it. With **CrestApps Recipes** on, the step is described by `CalendarsRecipeStepSchema` and its settings by `CalendarsDeploymentStepSchema`.
 
 Treat an export as secret until checked: it is meant to drop each calendar's feed token and booking version, but review the file for `feedToken` and attendees' `responseToken` values before sharing it.
+
+## Resource Hierarchy
+
+A resource calendar names the calendar it is a part of with `parentCalendarId`. The parent may be in the same step, in any order. An event takes `capacityUnits` places of a calendar that limits overlaps (1 when left out).
+
+```json
+{
+  "steps": [
+    {
+      "name": "Calendars",
+      "Calendars": [
+        { "itemId": "4groundma1n000000000000001", "name": "Main ground", "type": "Room", "timeZoneId": "America/New_York", "visibility": "Shared", "conflictPolicy": "LimitConcurrent", "capacity": 1, "enabled": true },
+        { "itemId": "4groundf1e1dnorth000000001", "name": "North field", "type": "Room", "timeZoneId": "America/New_York", "visibility": "Shared", "conflictPolicy": "LimitConcurrent", "capacity": 1, "enabled": true, "parentCalendarId": "4groundma1n000000000000001" }
+      ]
+    }
+  ]
+}
+```

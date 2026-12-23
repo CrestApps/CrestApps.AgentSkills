@@ -82,18 +82,23 @@ playwright-cli snapshot
 playwright-cli fill [search-ref] "Media"
 playwright-cli snapshot
 
-# Click Enable button next to feature
-playwright-cli click [enable-button-ref]
+# Turn the feature's switch on, then apply the change
+playwright-cli click [feature-switch-ref]
+playwright-cli click [apply-button-ref]
 playwright-cli snapshot
 
-# Verify feature is now enabled (button changes to Disable)
+# Click 'Apply and restart' in the dialog, which lists what will change
+playwright-cli click [apply-and-restart-ref]
+playwright-cli snapshot
+
+# Verify the success message, and that the switch is on
 ```
 
 ### Features UI Elements
 - Search box: Filter features by name
-- Features are grouped by category, one admin list per category
-- Enable/Disable buttons per feature
-- Row checkboxes plus the **Actions** bulk menu (**Enable**, **Disable**; there is no **Toggle** action in 4.0)
+- Features are grouped by category, one admin list per category, with a switch for the whole category
+- A switch per feature; **Apply** and **Discard changes** at the bottom of the page apply or undo all the pending changes
+- Clicking a feature opens its details beside the list (**Feature ID**, dependencies, documentation)
 
 ---
 

@@ -57,7 +57,7 @@ A `LearningRequirement` requires a target of an audience and named people.
 
 | Property | Meaning |
 |---|---|
-| `TargetKind`, `TargetId` | `Course`, `LearningPath` or, with Learning Certifications, `CertificationPath` (`IRequiredLearningTarget`, register with `services.AddRequiredLearningTarget<T>()`) |
+| `TargetKind`, `TargetId` | `Course`, `LearningPath` with Learning Certifications `CertificationPath`, or with Skills `CertificationHeld` (nothing is started; it is completed while the person holds a valid certificate, and stays completed when that one later expires) (`IRequiredLearningTarget`, register with `services.AddRequiredLearningTarget<T>()`) |
 | `AudienceName`, `UserIds` | Everyone in the audience plus named user ids |
 | `DueRule`, `DueDate`, `DueDays` | `None`, `FixedDate`, `DaysAfterRequired`, `DaysAfterHire` (staff hire date, else when required); due at the last second of the day in the site time zone |
 | `ReminderDays` | Days before the due date; a late upkeep sends only the nearest |
@@ -92,11 +92,11 @@ The **Required learning upkeep** task (`15 * * * *`) runs each enabled rule not 
 }
 ```
 
-Rules match by `itemId` or name (case ignored); enums are written as names. The **Required Learning** deployment step (category **Learning**) exports rules without people's states.
+Rules match by `itemId` or name (case ignored); enums are written as names. The **Required learning** deployment step (category **Learning**) exports rules without people's states.
 
 ## Team Learning
 
-**Learning > Team Learning** (`/Admin/learning/team`, `ViewTeamLearning`) lists the people who report to the signed-in user on their staff records (`IStaffHierarchy.GetReportsAsync`) with the state and due date of their required learning, never answers or attempts.
+**Learning > Team learning** (`/Admin/learning/team`, `ViewTeamLearning`) lists the people who report to the signed-in user on their staff records (`IStaffHierarchy.GetReportsAsync`) with the state and due date of their required learning, never answers or attempts.
 
 ## Pages and Permissions
 

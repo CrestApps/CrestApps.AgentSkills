@@ -67,7 +67,7 @@ Feature `CrestApps.OrchardCore.Orders.GiftCards`.
 - `GiftCardService.IssueAsync` and `AdjustAsync` (under the checkout tender lock).
 - Paying: `GiftCardTenderProvider` is the `ICheckoutTenderProvider` with key `gift-card` (`OrderConstants.GiftCardTenderKey`), applied after tax.
 - Selling: the migration creates a `GiftCard` content type with `GiftCardPart`; any product type with the part sells cards. `GiftCardOrderEventHandler.PaidAsync` issues one card per unit, disabled while an offline payment is owed. Cancels and full refunds disable unspent cards.
-- Admin: **Commerce > Gift Cards** (`Admin/gift-cards`, `ManageGiftCards`), on `AdminList`.
+- Admin: **Commerce > Gift cards** (`Admin/gift-cards`, `ManageGiftCards`), on `AdminList`.
 
 ## Returns
 
@@ -87,7 +87,7 @@ With Orchard Core's Admin Dashboard, the **Sales Summary** widget (`SalesSummary
 
 ## Workflow events and automation recipes
 
-With Workflows on: **Order Paid**, **Order Canceled**, **Order Refunded** (input `Order`, `OrderId`, `OrderNumber`, `Total`, `Currency`, `CustomerEmail`, plus `Reason`/`Note` or `Amount`/`RefundedAmount`/`FullyRefunded`). Recipes **Automation: thank-you email** and **Automation: canceled order alert** add a `WorkflowType` from `OrderPaidEvent` or `OrderCanceledEvent` to an `EmailTask`.
+With Workflows on: **Order Paid**, **Order Canceled**, **Order Refunded**, **Order Oversold** (`OrderOversoldEvent`, with `Items`) (input `Order`, `OrderId`, `OrderNumber`, `Total`, `Currency`, `CustomerEmail`, plus `Reason`/`Note` or `Amount`/`RefundedAmount`/`FullyRefunded`). Recipes **Automation: thank-you email** and **Automation: canceled order alert** add a `WorkflowType` from `OrderPaidEvent` or `OrderCanceledEvent` to an `EmailTask`.
 
 ## Signed links for your own module
 

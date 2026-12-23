@@ -200,7 +200,7 @@ Resolution order for a slot is: the explicit deployment name, the slot's site de
 
 Hosting and infrastructure
 
-- `crestapps-core-foundations` - catalogs, catalog managers, handlers, `IStoreCommitter`, `IUserAccessor`, OData validation, utilities.
+- `crestapps-core-foundations` - catalogs, catalog managers, handlers, `IStoreCommitter`, `IUserAccessor`, credentials from a secret store, keyed hashes, OData validation, utilities.
 - `crestapps-core-aspnet-hosting` - MVC, Razor Pages, Blazor, Minimal API composition, middleware order, endpoints, chat assets.
 - `crestapps-core-sample-hosts` - the MVC, Blazor, Aspire and protocol sample projects and how to copy from them.
 - `crestapps-core-data-storage` - choosing a backend and per-feature store registration.
@@ -222,6 +222,7 @@ AI runtime
 - `crestapps-core-ai-templates` - AI prompt and profile templates on top of `crestapps-core-templates`.
 - `crestapps-core-orchestration`, `crestapps-core-context-builders`, `crestapps-core-response-handlers` - the orchestration pipeline.
 - `crestapps-core-custom-tools`, `crestapps-core-tool-instances`, `crestapps-core-ai-agents` - tools and agents.
+- `crestapps-core-tool-access` - who may be offered and call each tool, service identities, and the audit of tool calls.
 - `crestapps-core-ai-memory`, `crestapps-core-prompt-security`, `crestapps-core-ai-markdown` - memory, safety and Markdown handling.
 
 Chat and voice
@@ -245,6 +246,10 @@ For Orchard Core modules built on CrestApps.Core, use the `orchardcore-ai` famil
 
 ## Upgrading Within 2.0 Previews
 
+- **Every AI tool declares who may call it.** A tool without `.AnonymousSafe()`, `.RequireSignedInUser()`, `.RequirePermission(...)` or `.RequirePolicy<T>()` is never offered. Tool instances, MCP and A2A connections and agents need a stored rule or a mapped default permission (`AIToolPermissionOptions.DefaultPolicyName`), and work without a person runs as a visitor unless the host gives it a service identity. See `crestapps-core-tool-access`.
+- **MCP connections offer no tools until an administrator accepts them**, and prompts and resources of an MCP server are exposed only when its options say so. See `crestapps-core-mcp`.
+- **The Copilot runtime is isolated**: no built-in shell or file tools, `IsAllowAll` off by default. See `crestapps-core-copilot-orchestrator`.
+- **Remote addresses are hashed with a random key**, and `RemoteAddressMode` is a `RemoteAddressStorageMode`. See `crestapps-core-prompt-security`.
 - **Usage tracking is opted into by registration.** `GeneralAIOptions.EnableAIUsageTracking` is obsolete and ignored; call `.AddUsageTracking()` or `services.AddCoreAIUsageTracking()`. See `crestapps-core-ai-usage-metering`.
 - **Fluid 3.** Configure template filters and accessors on `Fluid.TemplateOptionsBuilder`; templates can read every public member of what they are passed. See `crestapps-core-templates`.
 - **`IAIChatSessionStore` gains `ListByLastActivityAsync` and `DeleteAsync`** for custom stores. See `crestapps-core-data-storage`.
@@ -273,4 +278,4 @@ For Orchard Core modules built on CrestApps.Core, use the `orchardcore-ai` famil
 - **`CrestApps.Core.AI.Mcp.Ftp` and `CrestApps.Core.AI.Mcp.Sftp` are replaced by `CrestApps.Core.AI.Ftp` and `CrestApps.Core.AI.Sftp`.** Registration method names are unchanged.
 - **The `Ingested` data source type is renamed `File`** (`AIDataSourceSourceTypes.File`).
 - **Chat scripts are built with Vite for current browsers** (Chrome and Edge 111, Firefox 114, Safari 16.4), and the `*.css.map` files are gone. Script URLs and globals are unchanged.
-- **Tool authorization moved.** AI Sessions no longer filter tools per user; the AI Profile is the authorization boundary. `IAIToolAccessEvaluator` now governs Chat Interaction sends.
+- **Tool authorization moved** to access rules and one gate for every path; `IAIToolAccessEvaluator` only decides editor pickers. See `crestapps-core-tool-access`.

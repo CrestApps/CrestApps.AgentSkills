@@ -29,6 +29,7 @@
           },
           "Enabled": {
             "type": "boolean",
+            "default": true,
             "description": "Whether the sitemap is included in routing. Defaults to true."
           },
           "Path": {
@@ -79,6 +80,7 @@
                       },
                       "IndexAll": {
                         "type": "boolean",
+                        "default": true,
                         "description": "When true, every indexable content type is added to the sitemap. When false, only the content types listed in \u0027ContentTypes\u0027 are added."
                       },
                       "LimitItems": {

@@ -14,15 +14,588 @@
           "object"
         ],
         "properties": {
-          "SurveyName": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The technical name of the survey."
-          },
           "VersionNumber": {
             "type": "integer",
             "minimum": 1,
             "description": "The version the response is on; the site must have it."
+          },
+          "Number": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "Status": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "One of: InProgress, Completed, ScreenedOut, Abandoned, Voided."
+          },
+          "Grading": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "One of: NotScored, Pending, Graded."
+          },
+          "Respondent": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "properties": {
+              "Kind": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The party kind, such as User, Contact or Customer."
+              },
+              "Id": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The party\u0027s id in its kind."
+              }
+            },
+            "additionalProperties": false,
+            "description": "A party, written as an object with its Kind and Id."
+          },
+          "CollectorId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "InvitationId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "Context": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A reference written as Kind:Id."
+          },
+          "AttemptNumber": {
+            "type": "integer"
+          },
+          "Culture": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "IsTest": {
+            "type": "boolean"
+          },
+          "StartedUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "An ISO 8601 date and time in UTC."
+          },
+          "StatementAcceptedUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "An ISO 8601 date and time in UTC."
+          },
+          "LastActivityUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "An ISO 8601 date and time in UTC."
+          },
+          "CompletedUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "An ISO 8601 date and time in UTC."
+          },
+          "Completions": {
+            "type": "integer"
+          },
+          "ModifiedUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "An ISO 8601 date and time in UTC."
+          },
+          "DeadlineUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "An ISO 8601 date and time in UTC."
+          },
+          "AutoSubmitted": {
+            "type": "boolean"
+          },
+          "CurrentPageId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "PagePath": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          },
+          "UnreachedPagePath": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          },
+          "PageVisits": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "PageId": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "EnteredUtc": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "format": "date-time",
+                  "description": "An ISO 8601 date and time in UTC."
+                },
+                "LeftUtc": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "format": "date-time",
+                  "description": "An ISO 8601 date and time in UTC."
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "Plan": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "properties": {
+              "Seed": {
+                "type": "integer"
+              },
+              "PageOrder": {
+                "type": [
+                  "null",
+                  "array"
+                ],
+                "items": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                }
+              },
+              "QuestionOrder": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "additionalProperties": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  }
+                }
+              },
+              "ChoiceOrder": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "additionalProperties": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  }
+                }
+              },
+              "ScreenPages": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "additionalProperties": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                }
+              }
+            },
+            "additionalProperties": true
+          },
+          "Answers": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "Values": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  }
+                },
+                "Number": {
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "Date": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "format": "date-time",
+                  "description": "An ISO 8601 date and time in UTC."
+                },
+                "Rows": {
+                  "type": [
+                    "null",
+                    "object"
+                  ],
+                  "additionalProperties": {
+                    "type": [
+                      "null",
+                      "array"
+                    ],
+                    "items": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    }
+                  }
+                },
+                "OtherText": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "AttachmentIds": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  }
+                },
+                "Extra": {
+                  "type": [
+                    "null",
+                    "object"
+                  ],
+                  "additionalProperties": true
+                },
+                "AnsweredUtc": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "format": "date-time",
+                  "description": "An ISO 8601 date and time in UTC."
+                },
+                "AutoScore": {
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "ManualScore": {
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "MaxPoints": {
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "GraderComment": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "AIAssisted": {
+                  "type": "boolean"
+                },
+                "CheckedUtc": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "format": "date-time",
+                  "description": "An ISO 8601 date and time in UTC."
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "Variables": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          },
+          "Score": {
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "ScoreOverride": {
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "MaxScore": {
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "Percent": {
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "Passed": {
+            "type": "boolean"
+          },
+          "CategoryScores": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "ScoreBandId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "EndingId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "GradedUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "An ISO 8601 date and time in UTC."
+          },
+          "Feedback": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ScoreHistory": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "ChangedUtc": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "format": "date-time",
+                  "description": "An ISO 8601 date and time in UTC."
+                },
+                "Actor": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "Kind": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ],
+                  "description": "One of: AutoScored, Graded, Regraded, Changed, Voided, ChangeReverted."
+                },
+                "From": {
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "To": {
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "Reason": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "QuestionId": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "ScoredWithVersionId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "IpAddress": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "InvitationSeal": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "AnonymizedUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time",
+            "description": "An ISO 8601 date and time in UTC."
+          },
+          "ItemId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "Properties": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          },
+          "SurveyName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The technical name of the survey."
           },
           "UserName": {
             "type": [

@@ -1,6 +1,6 @@
 ---
 name: crestapps-core-orchestration
-description: Skill for the default CrestApps.Core 2.0 orchestration pipeline. Covers AddCoreAIOrchestration and AddAISuite registration, IOrchestrator ExecuteStreamingAsync, IOrchestratorResolver and OrchestratorOptions DefaultOrchestratorName, building an OrchestrationContext with IOrchestrationContextBuilder, the tool registry and its providers (system, profile, agent and tool instance tools), tool materialization with approvals, agents that pause for an approval, progressive tool scoping with DefaultOrchestratorOptions ScopingThreshold and PlanningThreshold, the utility-deployment planning call with its model parameters, chat-slot deployment resolution, preemptive RAG with DefaultOrchestratorSettings, built-in system tools, registering a custom orchestrator with AddOrchestrator, error handling, and usage labels for planning. Use it when running orchestrated chat in a host, writing a custom orchestrator, or tuning how many tools reach the model.
+description: Skill for the default CrestApps.Core 2.0 orchestration pipeline. Covers AddCoreAIOrchestration and AddAISuite registration, IOrchestrator ExecuteStreamingAsync, IOrchestratorResolver and OrchestratorOptions DefaultOrchestratorName, building an OrchestrationContext with IOrchestrationContextBuilder, the tool registry and its providers (system, profile, agent and tool instance tools), tool materialization with approvals, agents that pause for an approval, progressive tool scoping with DefaultOrchestratorOptions ScopingThreshold and PlanningThreshold, the utility-deployment planning call with its model parameters, chat-slot deployment resolution, preemptive RAG with DefaultOrchestratorSettings, built-in system tools, registering a custom orchestrator with AddOrchestrator, and error handling. Use it when running orchestrated chat in a host, writing a custom orchestrator, or tuning how many tools reach the model.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -95,14 +95,15 @@ There is no separate non-streaming API; collect the updates when you need the fu
 | `IOrchestrator` | `Name` and `ExecuteStreamingAsync(OrchestrationContext, CancellationToken)` returning `IAsyncEnumerable<ChatResponseUpdate>` |
 | `IOrchestratorResolver` | `Resolve(orchestratorName)` with fallback to the default |
 | `IOrchestrationContextBuilder` | Runs `IOrchestrationContextBuilderHandler`s |
-| `IToolRegistry` | `GetAllAsync(AICompletionContext, CancellationToken)` merges every `IToolRegistryProvider` |
+| `IToolRegistry` | `GetAllAsync(AICompletionContext, CancellationToken)` merges every `IToolRegistryProvider` and keeps the entries the access gate offers to the caller. An entry without an `AccessSubject` is dropped |
 | `IAIToolsService` | Resolve a registered keyed `AITool` by name |
 | `IChatResponseHandlerResolver` | Pick the response handler for a session or interaction |
 
 Tool registry providers: `SystemToolRegistryProvider`, `ProfileToolRegistryProvider`, `AgentToolRegistryProvider`, `SharedStateToolRegistryProvider` (`update_shared_state` when an AG-UI run shares state), `ClientToolRegistryProvider` (an AG-UI client's frontend tools), and `ToolInstanceRegistryProvider` when tool instances are enabled. Built-in orchestration handlers: `CompletionContextOrchestrationHandler`, `PreemptiveRagOrchestrationHandler`, `RealtimeRagGuidanceHandler`, `AIToolExecutionContextOrchestrationHandler`, `SecurityPromptOrchestrationHandler`, `ClientContextOrchestrationHandler` (AG-UI page context and shared state in the system message, as data), plus data source, memory and document handlers from their features.
 
-`IToolMaterializer` (`DefaultToolMaterializer`) turns registry entries into `AITool` instances with `ToolMaterializationOptions`: `EnforceListableAccess` and `User` for the Chat Interaction access check (alias-aware through the `IAIToolAccessEvaluator.IsAuthorizedAsync(user, name, definition)` extension), `SupportsToolApproval`, set from `AICompletionContextKeys.ToolApprovalSupported`, and `ApprovalPolicy`, from `AICompletionContextKeys.ToolApprovalPolicy`.
+`IToolMaterializer` (`DefaultToolMaterializer`) turns registry entries into `AITool` instances with `ToolMaterializationOptions`: `SupportsToolApproval`, set from `AICompletionContextKeys.ToolApprovalSupported`, and `ApprovalPolicy`, from `AICompletionContextKeys.ToolApprovalPolicy`.
 
+- Every tool is checked by the access gate again and wrapped so each call is checked, outside the approval wrapper (see `crestapps-core-tool-access`).
 - An entry whose `RequiresApproval` is set (an explicit `.RequireApproval()` or a `Destructive`, `External` or `Security` kind) is wrapped in `ApprovalRequiredAIFunction` when the caller can ask, and replaced with an internal stand-in (same name and schema) that returns a "was not run" message when it cannot, so realtime sessions, the Claude and Copilot orchestrators, chat interactions and background work never run it unasked. A non-`AIFunction` approval tool is left out of every request.
 - A kind the profile's `ToolApprovalPolicy` lets run without asking is wrapped so that it logs and counts each call; a tool with an `ApprovalFloor` always asks.
 - In an AG-UI run, the default orchestrator also pauses agents on their approval tools: `AgentProxyTool` keeps the agent's run, and the orchestrator adds a `ToolApprovalRequestContent` per waiting call (with `AgentToolApprovalProperties`) at the end of the stream. See `crestapps-core-ag-ui` and `crestapps-core-ai-agents`.
@@ -118,6 +119,8 @@ Built-in system tools: `GenerateImageTool` and `GenerateChartTool` (purpose `con
 | At or below `ScopingThreshold` (30) | All tools are passed through |
 | Above that, at or below `PlanningThreshold` (100), no MCP tools | Token relevance scoring against the latest user and assistant messages; top `InitialToolCount` (20) plus must-include tools |
 | Above `PlanningThreshold`, or any MCP tools | A planning call on the utility deployment, then relevance scoring |
+
+`OrchestrationContext.MustIncludeTools` are always kept on top of the budget: knowledge base search, tool dependencies, and every tool an agent's profile names while the agent runs. Scoping and planning only see tools the gate offers the caller.
 
 If planning fails, the orchestrator logs a warning and still scopes by the user message and recent conversation. Planning resolves the utility deployment with `ResolveUtilityOrDefaultAsync`, applies `UseDefaultResilience()` and the utility model parameters (`UseModelParameters(..., AIDeploymentParameterScope.Utility)`), and is labeled `AIUsagePurposes.Planning` in usage records.
 
@@ -202,6 +205,8 @@ builder.Services.AddOrchestrator<SingleShotOrchestrator>(SingleShotOrchestrator.
     .WithTitle("Single shot");
 ```
 
+A custom orchestrator that hands tools to the model takes them from `IToolRegistry`, creates them through `IToolMaterializer`, never by calling `CreateAsync` itself, and records them with `AICompletionContext.SetOfferedToolEntries()` so `findToolsForTask` can search them.
+
 The completion context already carries the system message the handlers built, so a custom orchestrator does not add it again. Set `AIProfile.OrchestratorName` to route a profile to it.
 
 ## Errors
@@ -221,6 +226,7 @@ The completion context already carries the system message the handlers built, so
 - `MaximumIterationsPerRequest` defaults to 30 (was 10) in `DefaultAIOptions`, `GeneralAIOptions` and `GeneralAISettings`.
 - A past-messages count of 1 now keeps one message; it used to send the whole conversation, like a blank count.
 - Turning off site-wide preemptive RAG no longer turns off preemptive memory retrieval.
+- `ToolMaterializationOptions.EnforceListableAccess` and `User` are removed; a `null` caller is a visitor.
 - A tool that requires an approval never runs in a request that cannot ask: it is replaced with a stand-in that returns a "was not run" message (it used to be left out). Inside an agent of an AG-UI run, the agent now pauses for the approval.
 - A tool can end the turn after its round of tool calls: when the completion context carries `AICompletionContextKeys.ContinuesOnNextPage`, it sets `AICompletionContextKeys.EndTurnAfterToolCalls` in `AIInvocationScope.Current.Items` and terminates the function invocation loop, as `WebMcpPageToolFunction` does for `page_navigate`. A run that resumes after a tool approval (the history ends with `ToolApprovalResponseContent`) goes to the model as it is.
 
@@ -228,4 +234,4 @@ The completion context already carries the system message the handlers built, so
 
 - The orchestrator resolves the chat deployment with `ResolveSlotAsync(AIDeploymentSlotNames.Chat, ...)` and planning with `ResolveUtilityOrDefaultAsync(...)`; custom orchestrators that used `ResolveOrDefaultAsync(AIDeploymentPurpose...)` must switch.
 - Planning now honors the utility deployment's model parameters (for example a `reasoningEffort` of `None` for a reasoning utility model).
-- Per-user tool gating no longer runs for AI sessions; the profile is the authorization boundary. Chat Interactions still re-check selectable tools with `IAIToolAccessEvaluator`.
+- Tools are filtered per caller by the access gate, for AI sessions and chat interactions alike.

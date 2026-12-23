@@ -27,7 +27,7 @@ model ──display drivers──▶ shapes ──placement──▶ zones ─�
 | Reposition or hide a shape someone else built | `placement.json` |
 | Move a shape to a layout zone | `placement.json` (`place` starting with `/`) |
 | Swap the template, add alternates or wrappers | `placement.json` (`shape`, `alternates`, `wrappers`) or a shape table provider |
-| Lay out an admin editor in tabs, cards, columns | `placement.json` groupings or the driver's `.Location(...)` (every admin form groups its fields in cards: `.Location(l => l.Zone("Content", "1").Card(S["General"], "10"))`) |
+| Lay out an admin editor in tabs, cards, columns | `placement.json` groupings or the driver's `.Location(...)` (every admin form groups its fields in cards: `.Location(l => l.Zone("Content", "1").Card(CommonLocalizationSources.General, "10"))`) |
 | Build the form of an admin page editing a view model | `IDisplayManager<TViewModel>.BuildEditorAsync`/`UpdateEditorAsync` and a `DisplayDriver<TViewModel>`, rendered with `@await DisplayAsync(Model.Editor)` |
 | Produce a new shape from your part, field, or model | A display driver |
 | Read and validate posted editor values | A display driver (`UpdateAsync`) |
@@ -174,6 +174,17 @@ The content part and field builders (`AddContentPart<T>()`, `AddContentField<T>(
 | `ForDisplayMode<TDriver>(predicate)` | Driver only for matching display modes |
 | `RemoveDisplayDriver<TDriver>()` | Removes a driver registered by another module |
 | `AddHandler<THandler>()` | Registers a `ContentPartHandler<T>` / `ContentFieldHandler<T>` |
+
+Every driver whose predicate matches runs, not only the most specific one, and registering a driver again with `ForDisplayMode` or `ForEditor` replaces its previous predicate. To add a display-mode driver to an existing field, restrict the original driver to the default mode and register yours for its own mode. Don't exclude your mode (`d => d != "Links"`): that still matches modes added by other modules, so two drivers would run.
+
+```csharp
+// TaxonomyFieldTagsDisplayDriver keeps handling "Tags".
+services.AddContentField<TaxonomyField>()
+    .ForDisplayMode<TaxonomyFieldDisplayDriver>(d => string.IsNullOrEmpty(d))
+    .ForDisplayMode<LinksTaxonomyFieldDisplayDriver>(d => string.Equals(d, "Links", StringComparison.OrdinalIgnoreCase));
+```
+
+Editors are registered separately with `ForEditor`. Depend in `Manifest.cs` on the feature providing the field (`OrchardCore.Taxonomies` here), so your `Startup` runs after its startup.
 
 There are no `AddContentPartDisplayDriver` or `AddContentFieldDisplayDriver` helpers; always go through the part or field builder.
 
@@ -323,13 +334,6 @@ Example driver:
 ```csharp
 internal sealed class CampaignActionDisplayDriver : DisplayDriver<CampaignAction>
 {
-    internal readonly IStringLocalizer S;
-
-    public CampaignActionDisplayDriver(IStringLocalizer<CampaignActionDisplayDriver> stringLocalizer)
-    {
-        S = stringLocalizer;
-    }
-
     public override Task<IDisplayResult> DisplayAsync(CampaignAction model, BuildDisplayContext context)
     {
         return CombineAsync(
@@ -345,7 +349,7 @@ internal sealed class CampaignActionDisplayDriver : DisplayDriver<CampaignAction
         {
             viewModel.Name = model.Name;
         }, model)
-        .Location(l => l.Zone("Content", "1").Card(S["General"], "10"));
+        .Location(l => l.Zone("Content", "1").Card(CommonLocalizationSources.General, "10"));
 }
 ```
 
@@ -538,6 +542,26 @@ public sealed class ContentPreviewEndpoint
 
 `RenderZoneAsync` returns an empty string when the zone is missing or empty. The cancellation token is checked before rendering starts. Authorize access to the content item before rendering it.
 
+### Link to a Content Item
+
+`display-for` on an anchor links to the display page of a content item, or to its preview URL when it has one (for example from `PreviewPart`). `edit-for`, `admin-for`, `remove-for` and `create-for` link to the matching admin pages. Razor needs a direct reference to `OrchardCore.Contents.TagHelpers` and its tag helpers in `_ViewImports.cshtml`:
+
+```cshtml
+@addTagHelper *, OrchardCore.Contents.TagHelpers
+
+<a display-for="@Model.ContentItem">@T["View content"]</a>
+```
+
+In Liquid, use underscores:
+
+```liquid
+{% a display_for: Model.ContentItem %}View content{% enda %}
+```
+
+### Error Pages Keep the Layout
+
+When adding the view body or rendering the zones or layout fails, `ThemeLayout` clears the layout's zones and cached output and rethrows, so the error page renders with the same layout without the failed body or widgets. Every `IShape`-valued property of a layout deriving from `ZoneHolding` is treated as a zone and removed; other properties are kept.
+
 ### Shape Debug Information
 
 You can instruct Orchard Core to write HTML comments around rendered shapes. This makes it easier to identify which Razor or Liquid template produced a specific fragment in the page output.
@@ -594,4 +618,4 @@ Liquid shape templates are rendered by `LiquidShapeTemplateViewEngine` with Flui
 - Initializer delegates are `ValueTask`-based: `new ShapeResult(type, builder, Func<IShape, ValueTask>)` and `Dynamic(type, Func<dynamic, ValueTask>)` replace the former `Func<..., Task>` parameters. Async lambdas compile unchanged; explicit `Task`-returning method groups must return `ValueTask`.
 - Inject `IOptionsMonitor<ShapeRenderingOptions>` instead of `IOptions<ShapeRenderingOptions>`.
 - Lists returned by the content handler and display driver resolvers are shared for the scope; copy them before mutating.
-- Admin editor shapes declare their card in their location (`.Card(S["..."], "10")`), and a single card is now rendered as a card. Several shipped editor shapes were split into one shape per card (for example `Settings_Edit__Site`), and admin pages editing a view model render `Model.Editor`; re-check overrides of those templates and page views.
+- Admin editor shapes declare their card in their location (`.Card(source, "10")` with a `LocalizationSource`; a localized `S["..."]` name no longer compiles, see `orchardcore-placement`), and a single card is now rendered as a card. Several shipped editor shapes were split into one shape per card (for example `Settings_Edit__Site`), and admin pages editing a view model render `Model.Editor`; re-check overrides of those templates and page views.

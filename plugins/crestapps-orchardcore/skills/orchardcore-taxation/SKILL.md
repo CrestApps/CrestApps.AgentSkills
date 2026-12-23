@@ -52,6 +52,7 @@ Neither Sales Tax nor Income Tax references Commerce, so a payroll-only site or 
 
 ### Guidelines
 
+- The credentials of `TaxJarSettings` can reference an Orchard Core secret by name; see `orchardcore-credentials-and-secrets` for the property names, precedence and recipes.
 - Install `CrestApps.OrchardCore.Taxation` in the web/startup project.
 - Classify items with `TaxationPart` (category and classification codes); never store a rate on a product.
 - Create categories before configuring part settings; the dropdowns read the categories catalog.
@@ -67,26 +68,26 @@ Neither Sales Tax nor Income Tax references Commerce, so a payroll-only site or 
 
 ## Setting up taxes
 
-**Commerce > Taxation** has **Jurisdictions** and **Tables** (Tax Tables), **Categories**, **Types**, **Sales Tax Rules** and **Tax Registrations** (Sales Tax), all for `ManageTaxation`, and **Income Tax Rules** (Income Tax, `ManageIncomeTaxRules`), each an `AdminList`. Order matters: rules reference jurisdictions, types, categories and tables.
+**Commerce > Taxation** has **Jurisdictions** and **Tables** (Tax Tables), **Categories**, **Types**, **Sales tax rules** and **Tax registrations** (Sales Tax), all for `ManageTaxation`, and **Income tax rules** (Income Tax, `ManageIncomeTaxRules`), each an `AdminList`. Order matters: rules reference jurisdictions, types, categories and tables.
 
 | Location | Feature | Permission |
 | --- | --- | --- |
 | **Commerce > Taxation > Jurisdictions**, **Tables** | Tax Tables | `ManageTaxation` |
-| **Commerce > Taxation > Categories**, **Types**, **Sales Tax Rules**, **Tax Registrations** | Sales Tax | `ManageTaxation` |
-| **Commerce > Taxation > Income Tax Rules** | Income Tax | `ManageIncomeTaxRules` |
-| **Commerce > Taxation > Tax Forms** | Tax Forms | `ManageTaxForms` |
-| **Commerce > Taxation > Tax Returns** | Tax Returns | `ManageTaxReturns` |
-| **Settings > Commerce > Tax Calculation** (group `tax-calculation`) | Sales Tax | `ManageTaxation` |
-| **Settings > Commerce > Tax Origin** (group `tax-origin`) | Sales Tax | `ManageTaxation` |
+| **Commerce > Taxation > Categories**, **Types**, **Sales tax rules**, **Tax registrations** | Sales Tax | `ManageTaxation` |
+| **Commerce > Taxation > Income tax rules** | Income Tax | `ManageIncomeTaxRules` |
+| **Commerce > Taxation > Tax forms** | Tax Forms | `ManageTaxForms` |
+| **Commerce > Taxation > Tax returns** | Tax Returns | `ManageTaxReturns` |
+| **Settings > Commerce > Tax calculation** (group `tax-calculation`) | Sales Tax | `ManageTaxation` |
+| **Settings > Commerce > Tax origin** (group `tax-origin`) | Sales Tax | `ManageTaxation` |
 | **Settings > Commerce > TaxJar** (group `taxjar`) | TaxJar | `ManageTaxation` |
 
 1. **Categories**: `Name`, `Code` (matched by rules), optional `ParentCode` (a rule for a parent applies to children).
 2. **Types**: reporting labels such as `SalesTax`, `VAT`, `GST`, `ImportDuty` and `UseTax` (`TaxTypeNames.UseTax`, the tax owed on purchases or stock taken without paying sales tax; seeded on new sites and added to existing ones by a migration); never change the amount.
 3. **Jurisdictions**: hierarchical (`Level`: `Country`, `State`, `Province`, `Region`, `County`, `City`, `Special`, `Other`), matched to an address by non-empty `Country`, `Region`, `County`, `City`, `PostalCode`, with effective dates.
-4. **Tables** (optional): versioned bracket rows (`Minimum`, `Maximum`, `Rate`, `FixedAmount`) with an effective window; validated for overlaps. A rule needing a table with none in effect is skipped.
+4. **Tables** (optional, page **Tax tables**): versioned bracket rows (`Minimum`, `Maximum`, `Rate` as a fraction such as 0.1 for 10%, `FixedAmount`) with an effective window; validated for overlaps. A rule needing a table with none in effect is skipped.
 5. **Sales tax rules**: pick a calculation method (the rule's fixed `Source`), then jurisdiction, category (or any), tax type, display name (`TaxName`), customer type, priority, effective dates, thresholds and flags (**Enabled**, **Included in price**, **Compound**, **Reverse charge**, **Applies to shipping**). A fixed amount may have more than two decimals (a prepaid tax of 0.135 per gallon), and the list shows it in full.
 6. **Classify content**: attach `TaxationPart` and set the defaults.
-7. **Settings > Commerce > Tax Origin** (`TaxOriginSettings`): the store's address for origin-sourced taxes; when empty, checkout taxes and the VAT OSS report fall back to the Store Profile address (see `orchardcore-commerce`).
+7. **Settings > Commerce > Tax origin** (`TaxOriginSettings`): the store's address for origin-sourced taxes; when empty, checkout taxes and the VAT OSS report fall back to the Store Profile address (see `orchardcore-commerce`).
 8. **Tax registrations** (`MerchantTaxRegistration`): where the business collects a tax and under which number, with a filing schedule when Tax Returns is on. A registration with returns can't be deleted; clear **Active** instead.
 
 A rule without a category taxes everything in its jurisdiction and stacks with category rules (for example a 30% tobacco excise on top of 7.5% sales tax). A rule without a jurisdiction applies everywhere.
@@ -188,7 +189,7 @@ Convert content items with `ITaxableItemResolver.ResolveAsync(contentItem)`. Cap
 | Reverse charge | For a `B2B` customer, a zero line marked reverse charge |
 | Nexus | Without `MerchantTaxRegistration` records every rule collects. With records, only covered jurisdictions and types collect, once `ThresholdAccumulatedAmount` reaches `ThresholdAmount` (the host maintains the running total) |
 | Sourcing | `ITaxSourcingStrategy` by item kind: `Origin`, `Destination`, `CustomerResidence`, `CustomerBusiness`, `ServiceLocation`, `EventLocation` |
-| Rounding level | One site setting, **Settings > Commerce > Tax Calculation** (`TaxCalculationSettings.RoundingLevel`), read by checkout and invoices through `ITaxRoundingLevelProvider`. `TaxRoundingLevel`: `Line`, `Tax`, `Jurisdiction`, `Transaction`, `Rate` (a new site's default: summed per tax and rate, rounded once, spread back largest remainder first, as EN 16931 asks). A site that had tax rules before the setting keeps `Line` (`TaxCalculationSettingsMigrations`). `TaxCalculationContext.RoundingLevel` overrides it per call; a host without site settings uses `TaxationOptions.RoundingLevel` (`Line`) |
+| Rounding level | One site setting, **Settings > Commerce > Tax calculation** (`TaxCalculationSettings.RoundingLevel`), read by checkout and invoices through `ITaxRoundingLevelProvider`. `TaxRoundingLevel`: `Line`, `Tax`, `Jurisdiction`, `Transaction`, `Rate` (a new site's default: summed per tax and rate, rounded once, spread back largest remainder first, as EN 16931 asks). A site that had tax rules before the setting keeps `Line` (`TaxCalculationSettingsMigrations`). `TaxCalculationContext.RoundingLevel` overrides it per call; a host without site settings uses `TaxationOptions.RoundingLevel` (`Line`) |
 | Precision | `TaxationOptions`: `DecimalPlaces` (empty by default, so tax rounds to each currency's ISO 4217 precision from `CurrencyScale`: 0 for JPY, 3 for KWD; set it only to force one precision), `MidpointRounding` (AwayFromZero), `CurrencyDecimalPlaces` (per-currency override, always wins) |
 | Determinism | Same context and rule and table versions give the same result; time comes from `IClock` |
 | Telemetry | Meter `Taxation` counts `crestapps.taxation.determination.fallbacks` when an external determination provider fails and the store's rules answer |
@@ -228,8 +229,8 @@ Income Tax works out withholding at every level (federal, state or province, loc
 
 | Rule source | Method | Use |
 | --- | --- | --- |
-| `FlatRate` | `Percentage` | A rate with optional `WageBase`, `WageThreshold`, `YearlyExemption`, `YearlyMaximum`, or the payer's own rate (`RateFromRegistration`) |
-| `ShareOfTax` | `Percentage` | A multiple of another tax of the same pay (`ShareOfTaxCode`, `ShareMultiplier`) |
+| `FlatRate` | `Percentage` | A rate with optional `WageBase`, `WageThreshold`, `YearlyExemption`, `YearlyMaximum`, or the payer's own rate (`PayerValue` `Rate`) |
+| `ShareOfTax` | `Percentage` | A multiple of another tax of the same pay (`ShareOfTaxCode`, `ShareMultiplier`, or the payer's own multiplier with `PayerValue` `Multiplier`) |
 | `TaxTable` | `TaxTable`, `Progressive`, `Threshold` | Brackets from a tax table, optionally annualized with elections |
 | `FixedAmount` | `FixedAmount` | The same amount each pay |
 | `UnitedStatesFormW4` | same | IRS Publication 15-T percentage method (United States Income Tax) |
@@ -253,7 +254,7 @@ Income Tax works out withholding at every level (federal, state or province, loc
           "Source": "FlatRate",
           "Method": "Percentage",
           "Rate": 2.7,
-          "RateFromRegistration": true,
+          "PayerValue": "Rate",
           "WageBase": 9000
         }
       ]
@@ -262,9 +263,11 @@ Income Tax works out withholding at every level (federal, state or province, loc
 }
 ```
 
+**Each payer's own value.** Some taxes are charged at a value the agency sets per payer: a state unemployment insurance rate, Quebec's health services fund rate, a reduced Employment Insurance employer multiplier. `IncomeTaxRule.PayerValue` (`IncomeTaxPayerValueKinds`: `Rate` or `Multiplier`) says the rule takes one, and the request's `PayerValues` (`IncomeTaxPayerValue`: `TaxCode`, `Value`) carry the payer's values in effect on the pay date, matched by the rule's `TaxCode` (`IncomeTaxRulesProvider.PayerValueFor`), so a value survives each year's new rule version. `Rate` replaces the rule's `Rate` on a flat rate rule; with neither, the rule isn't worked out and the result warns "the payer has no rate for {TaxCode}". `Multiplier` replaces `ShareMultiplier` on a share of another tax. Validation refuses `Rate` on a rule not worked out at a rate and `Multiplier` on anything but a share. The editor shows **Each payer has its own rate** (flat rate) and **Each payer has its own multiplier** (share of another tax), and the list badges such rules **Payer's rate** or **Payer's multiplier**. Payroll keeps the values on the employer's **Assigned rates** card (`orchardcore-payroll`). The older `RateFromRegistration: true` still reads as `PayerValue` `Rate` and is never written.
+
 Run `IncomeTaxUnitedStatesFederal2026` (US-FIT, Social Security, Medicare, Additional Medicare, FUTA, backup withholding) or `IncomeTaxCanada2026` (every province and territory, CPP, CPP2, EI, QPP, QPP2, QPIP) from **Tools > Recipes**; check the amounts against the agency's current publications, then **Verify** each rule (`VerifyIncomeTaxRules`; the mark is informational and any edit clears it).
 
-United States state and local taxes are data, not code: United States Income Tax adds the **State income tax (withholding certificate)** rule (`UnitedStatesStateCertificate`, a state's annualized method with `Brackets` and optional deductions and exemptions) and the state certificate election (`US-*`), and every rule has `Residency` (`Any`, `Resident`, `Nonresident`), `ExclusiveGroup` with `GroupPriority`, and `ElectionsFrom`, so a city's resident and nonresident rates are two flat rate rules (with `ExemptionAllowance`). A registration's `Categories` pick which of several accounts in one jurisdiction a `RateFromRegistration` rule reads. `IIncomeTaxProvider.GetElectionJurisdictionsAsync(date)` says which jurisdictions' elections a provider reads, so Payroll asks people only for those.
+United States state and local taxes are data, not code: United States Income Tax adds the **State income tax (withholding certificate)** rule (`UnitedStatesStateCertificate`, a state's annualized method with `Brackets` and optional deductions and exemptions) and the state certificate election (`US-*`), and every rule has `Residency` (`Any`, `Resident`, `Nonresident`), `ExclusiveGroup` with `GroupPriority`, and `ElectionsFrom`, so a city's resident and nonresident rates are two flat rate rules (with `ExemptionAllowance`). A registration's `Categories` say which tax each of several accounts in one jurisdiction covers (Payroll prints the withholding account on the W-2); the payer's own rates are `PayerValues` by tax code, not registration data. `IIncomeTaxProvider.GetElectionJurisdictionsAsync(date)` says which jurisdictions' elections a provider reads, so Payroll asks people only for those.
 
 Rule fields, the request, the state and city rules with a Michigan example, country packs and a custom withholding method are in [references/income-tax.md](references/income-tax.md).
 
@@ -323,13 +326,13 @@ public sealed class ErpTaxClassificationProvider : ITaxClassificationProvider
 
 ## TaxJar
 
-`CrestApps.OrchardCore.Taxation.TaxJar` registers `TaxJarTaxDeterminationProvider` (`Order` 100, named `HttpClient` `TaxJar`). **Settings > Commerce > TaxJar** (group `taxjar`, `ManageTaxation`) stores `TaxJarSettings` with the API key protected (purpose `CrestApps.OrchardCore.Taxation.TaxJar.ApiKey`; **Remove the token** clears it), sandbox flag and `Countries` (default `US`). `TaxJarOptions` is read through `IOptionsMonitor` and refreshed by `IOptionsUpdateNotifier.RequestUpdate<TaxJarOptions>()` on save. It handles a context only with a token, exclusive prices and a destination in `Countries`; a TaxJar error falls back to the store's rules.
+`CrestApps.OrchardCore.Taxation.TaxJar` registers `TaxJarTaxDeterminationProvider` (`Order` 100, named `HttpClient` `TaxJar`). **Settings > Commerce > TaxJar** (group `taxjar`, `ManageTaxation`) stores `TaxJarSettings` with the API key protected (purpose `CrestApps.OrchardCore.Taxation.TaxJar.ApiKey`; **Remove the token** clears it) or, with the Secrets feature, the name of an Orchard secret (`ApiKeySecretName`, which a recipe should set instead of a key), sandbox flag and `Countries` (default `US`). `TaxJarOptions` is read through `IOptionsMonitor` and refreshed by `IOptionsUpdateNotifier.RequestUpdate<TaxJarOptions>()` on save. It handles a context only with a token, exclusive prices and a destination in `Countries`; a TaxJar error falls back to the store's rules.
 
 ## Recipes, deployment and reports
 
-Recipe and deployment steps `TaxCategory`, `TaxType`, `TaxRule` (Sales Tax) and `TaxJurisdiction`, `TaxTable` (Tax Tables) match entries by `ItemId`, refuse duplicate names, and never import `CreatedUtc`, `ModifiedUtc`, `Author`, `OwnerId` or `Version`. The `IncomeTaxRules` step and **Income Tax Rules** deployment step (Income Tax, entries key `Rules`) match by `ItemId`; the handler clears fields the rule's `Source` doesn't own and sets the source's method, so a recipe may name the source alone, and keeps a verification mark only when the entry carries `VerifiedUtc`. `TaxCalculationSettings`, `TaxOriginSettings` and `TaxJarSettings` travel with Orchard's `Settings` step. The `TaxForms`, `TaxReturns` and `EFileSubmissions` steps are in `orchardcore-tax-filing`.
+Recipe and deployment steps `TaxCategory`, `TaxType`, `TaxRule` (Sales Tax) and `TaxJurisdiction`, `TaxTable` (Tax Tables) match entries by `ItemId`, refuse duplicate names, and never import `CreatedUtc`, `ModifiedUtc`, `Author`, `OwnerId` or `Version`. The `IncomeTaxRules` step and **Income tax rules** deployment step (Income Tax, entries key `Rules`) match by `ItemId`; the handler clears fields the rule's `Source` doesn't own and sets the source's method, so a recipe may name the source alone, and keeps a verification mark only when the entry carries `VerifiedUtc`. `TaxCalculationSettings`, `TaxOriginSettings` and `TaxJarSettings` travel with Orchard's `Settings` step. The `TaxForms`, `TaxReturns` and `EFileSubmissions` steps are in `orchardcore-tax-filing`.
 
-The `MerchantTaxRegistration` step (`MerchantTaxRegistrations` array; matched by `ItemId`, then name; needs a name and `JurisdictionId`; with Tax Returns, a `Filing` schedule) imports the business's registrations, and the `ExemptionCertificate` step (`ExemptionCertificates` array; keeps its `ItemId`, which customers' `ExemptionCertificateIds` list; otherwise matched by `CustomerId` and `CertificateNumber`; must expire after it takes effect) imports customers' certificates. Import customers and jurisdictions first. The **Tax Registrations** and **Exemption Certificates** deployment steps (category *Taxation*) write the same shape.
+The `MerchantTaxRegistration` step (`MerchantTaxRegistrations` array; matched by `ItemId`, then name; needs a name and `JurisdictionId`; with Tax Returns, a `Filing` schedule) imports the business's registrations, and the `ExemptionCertificate` step (`ExemptionCertificates` array; keeps its `ItemId`, which customers' `ExemptionCertificateIds` list; otherwise matched by `CustomerId` and `CertificateNumber`; must expire after it takes effect) imports customers' certificates. Import customers and jurisdictions first. The **Tax registrations** and **Exemption certificates** deployment steps (category *Taxation*) write the same shape.
 
 ```json
 {
@@ -352,36 +355,39 @@ The `MerchantTaxRegistration` step (`MerchantTaxRegistrations` array; matched by
 
 Examples, the EU VAT standard rates recipe and the taxonomy worked example are in [references/taxation-recipes.md](references/taxation-recipes.md). With `CrestApps.OrchardCore.Recipes` on, JSON Schema is contributed for these steps, the settings and `TaxationPart`.
 
-With Orders and Reports on, **Tax on Orders** and **VAT One-Stop Shop (OSS)** (`order-vat-oss`, `ManageOrders`) sum `Order.TaxLines` with `TaxType` `VAT` by EU destination country and rate, refunds taken off proportionally.
+With Orders and Reports on, **Tax on orders** and **VAT One-Stop Shop (OSS)** (`order-vat-oss`, `ManageOrders`) sum `Order.TaxLines` with `TaxType` `VAT` by EU destination country and rate, refunds taken off proportionally.
 
 ## Permissions
 
 | Permission | Feature | Grants |
 | --- | --- | --- |
 | `ManageTaxation` | Tax Tables (also used by Sales Tax and TaxJar) | Jurisdictions, tables, categories, types, sales tax rules, tax registrations, tax calculation, origin and TaxJar settings |
-| `ManageIncomeTaxRules` | Income Tax | **Income Tax Rules**; security critical, Administrator only by default |
+| `ManageIncomeTaxRules` | Income Tax | **Income tax rules**; security critical, Administrator only by default |
 | `VerifyIncomeTaxRules` | Income Tax | **Verify** on a rule; security critical, Administrator only by default |
-| `ManageTaxForms` | Tax Forms | **Tax Forms**; security critical |
+| `ManageTaxForms` | Tax Forms | **Tax forms**; security critical |
 | `ManageTaxReturns`, `FileTaxReturns` | Tax Returns | Prepare returns; mark filed, amend, payments, e-file (`ManageTaxReturns` is implied by `FileTaxReturns`) |
 
 ## Troubleshooting
 
 | Symptom | Check |
 | --- | --- |
-| No **Income Tax Rules** menu | Income Tax feature off, or the role lacks `ManageIncomeTaxRules` (not given to Editor or Manager by default) |
+| No **Income tax rules** menu | Income Tax feature off, or the role lacks `ManageIncomeTaxRules` (not given to Editor or Manager by default) |
 | Can't delete a tax table | An `ITaxTableUsage` reports it in use, such as an income tax rule's `TaxTableId` or `Tables` |
-| Invoice tax differs from the checkout by a cent | Different rounding levels; both should read **Settings > Commerce > Tax Calculation** |
+| Invoice tax differs from the checkout by a cent | Different rounding levels; both should read **Settings > Commerce > Tax calculation** |
 | Income tax rule not applied | Payer not registered in the jurisdiction that collects it, outside its dates, wrong `IncomeKinds`, the person isn't in its jurisdiction, its `Residency` excludes the person, a rule of its `ExclusiveGroup` with a lower `GroupPriority` applied, or `ByPlaceOfWork` with no work jurisdiction known |
-| `RateFromRegistration` rule warns | The payer's registration has no rate on the pay date and the rule has no `Rate` |
+| A `PayerValue` rule warns | The payer has no value for the rule's `TaxCode` on the pay date (`IncomeTaxRequest.PayerValues`; in Payroll the employer's **Assigned rates**) and the rule has no `Rate` |
+| Adding the first registration stopped tax elsewhere | With any registration, a rule for a jurisdiction collects only where an active one covers it. Register every jurisdiction first |
+| A registration with a threshold collects nothing | Nothing in the product keeps `ThresholdAccumulatedAmount`: leave the threshold empty or set the total from a recipe or code |
 | A pack's rules show only shared fields | That pack's feature is off; its source isn't offered |
 
 ## Upgrading within the 3.0 line
 
-- The feature `CrestApps.OrchardCore.Taxation` is now named **Sales Tax** and depends only on the new **Tax Tables** feature (no longer on Commerce Foundation); jurisdictions and tables (and their recipe steps) belong to Tax Tables.
-- **Rules** is now **Sales Tax Rules** in the menu; the business's registrations have their own **Tax Registrations** screen.
-- Rounding moved to the **Tax Calculation** site settings; existing sites with rules keep `Line`, new sites use `Rate`.
+- The feature `CrestApps.OrchardCore.Taxation` is now named **Sales Tax** and depends only on the new **Tax tables** feature (no longer on Commerce Foundation); jurisdictions and tables (and their recipe steps) belong to Tax Tables.
+- **Rules** is now **Sales tax rules** in the menu; the business's registrations have their own **Tax registrations** screen.
+- Rounding moved to the **Tax calculation** site settings; existing sites with rules keep `Line`, new sites use `Rate`.
 - `TaxRule.Source` (the calculation method name, fixed at creation) replaced `TaxRule.CalculationMethod`.
 - Tax types became a managed catalog with its own recipe step; existing rule values are kept.
 - `TaxRule.TaxName` is optional and falls back to `Name`.
 - `TaxationOptions.DecimalPlaces` is now nullable and empty by default (currency precision); a site that relied on the old fixed 2 for JPY or KWD must set it explicitly.
 - The no-op checkout tax service is a fallback (`TryAddScoped`), so enabling Taxation always taxes checkouts.
+- `IncomeTaxRule.RateFromRegistration` is obsolete: `true` reads as `PayerValue` `Rate`, and the property is never written. `IncomeTaxRegistration.Rate` is gone; a provider reads the payer's values from `IncomeTaxRequest.PayerValues` by tax code. Payroll moves rates its employers' registrations carried to the employer's `TaxValues` (`orchardcore-payroll`).

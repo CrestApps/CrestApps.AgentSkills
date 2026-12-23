@@ -342,10 +342,10 @@ return Initialize<MyViewModel>("MyShape_Edit", model =>
 {
     model.Value = value;
 })
-.Location(c => c.Zone("Content", "4").Card(S["Interaction"], "1"));
+.Location(c => c.Zone("Content", "4").Card(CommonLocalizationSources.General, "1"));
 ```
 
-Drivers localize the card name, which is its title (sentence case). Card names written in placement files and `.Location("...")` strings aren't localized.
+Name a card or tab with a `LocalizationSource` (sentence case), never with `S["..."]`; see [Tab and card names](#tab-and-card-names).
 
 ### Fluent tab, card, and column placement
 
@@ -356,12 +356,42 @@ return Initialize<MyViewModel>("MyShape_Edit", model =>
 })
 .Location(c => c
     .Zone("Content", "4")
-    .Tab(S["Capabilities"], "8")
-    .Card(S["Tools"], "3")
+    .Tab(CampaignLocalizationSources.Capabilities, "8")
+    .Card(CampaignLocalizationSources.Tools, "3")
     .Column("Col", "2", "4"));
 ```
 
 This produces a `col-md-4` column ordered second within the card.
+
+### Tab and card names
+
+The name is the identifier of the group: element ids and placement rules use it, so it must be the same in every culture, and only the caption is translated when the group is rendered. `.Tab()` and `.Card()` accept:
+
+| Argument | Result |
+|---|---|
+| `LocalizationSource` | The value names the group (`Tools`), and its translation from PO files is the caption. Use this in drivers. |
+| `string` | The group is named and shown with the string, untranslated, like `.Location("Content:5#Settings")`. |
+| `LocalizedString` (`S["Tools"]`) | Doesn't compile (`[Obsolete(error: true)]` overload): it would name the group with its translation. |
+
+Reuse `CommonLocalizationSources` (namespace `OrchardCore.Localization`: `General`, `Settings`, `Content`, `Security`, `Search`, `Seo`...) and declare the others once in an internal `{Area}LocalizationSources` class of the module, so drivers adding shapes to the same tab or card share its source. A driver that is the only user of a name can keep it in a `private static readonly LocalizationSource` field.
+
+```csharp
+using OrchardCore.Localization;
+
+internal static class CampaignLocalizationSources
+{
+    public static readonly LocalizationSource Capabilities = LocalizationSource.Create("Capabilities", typeof(CampaignLocalizationSources),
+        note: "Tab name.");
+
+    public static readonly LocalizationSource Tools = LocalizationSource.Create("Tools", typeof(CampaignLocalizationSources),
+        note: "Card name.");
+}
+```
+
+- Names in `placement.json` files, in the rules of the Placements feature and in custom user settings tabs are data: with `OrchardCore.DataLocalization` enabled they are listed and translated in the `Tabs and Cards` category. A data translation wins over the driver's source for the same group.
+- A driver that names a tab or card from data (for example a content type's display name) calls `.AsDataOwned()` on the location and lists the names with an `ILocalizationDataProvider` using the `TabAndCardNames.DataLocalizationContext` context, registered in a `[RequireFeatures("OrchardCore.DataLocalization")]` startup.
+- Shapes placed in no tab go to the `Content` tab, captioned with `CommonLocalizationSources.Content`.
+- In code that builds groupings, `new GroupingMetadata(source, position)` carries the source in `DisplayName`, and `IsDataOwned` marks data names. `GroupShapes.AdminTabs()` and `GroupShapes.Card()` are instance methods.
 
 ### Fluent layout zone placement
 
@@ -450,7 +480,7 @@ public sealed class Startup : StartupBase
 
 Every admin form groups its fields in cards, and every card comes from placement (content item editors are not grouped in cards):
 
-- Editor shapes of display drivers (site settings, users, content type, part and field settings, workflow activities, deployment steps, view model editors of admin pages) declare their card: `.Location(l => l.Zone("Content", "1").Card(S["Server"], "10"))`.
+- Editor shapes of display drivers (site settings, users, content type, part and field settings, workflow activities, deployment steps, view model editors of admin pages) declare their card: `.Location(l => l.Zone("Content", "1").Card(CommonLocalizationSources.General, "10"))`, with a `LocalizationSource` as its name.
 - Placement files move a shape to another card: `"place": "Content:5%Server;10"`, or into a tab and card: `"place": "Content:1#Providers;10%Default provider;10"`.
 - A content zone renders a card even when all its shapes are in a single card; shapes in no card render as they are (the `Content` group).
 - TheAdmin renders the `CardContainer` shape (`div.ocat-cards`) and one `Card` shape per card: a `<fieldset>` titled by its `<legend>`, styled as a Bootstrap card, always expanded, or a plain fieldset inside a tab. A card whose shapes render nothing is hidden. Override `Card.cshtml` and `CardContainer.cshtml` in an admin theme to render cards differently.

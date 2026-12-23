@@ -256,6 +256,7 @@ A provider that creates Microsoft.Extensions.AI clients implements `IAIClientPro
 
 ## Upgrading Within 2.0 Previews
 
+- A deployment's own `ApiKey` is read through `ICredentialReader`, so a host can keep it in a secret store (see `crestapps-core-foundations`). `AIDeploymentConnectionEntryFactory.Create` is obsolete; use `CreateAsync`. Code that constructs `DefaultAIClientFactory` or the voice resolvers passes an `ICredentialReader`.
 - The provider clients take an `IHttpClientFactory`, and their static caches are gone. Code that constructs `OpenAIClientProvider`, `OllamaAIClientProvider`, `AzureOpenAIClientProvider` or `AzureOpenAICompletionClient` passes an `IHttpClientFactory` and an `AIProviderClientCache`; `AzureAIInferenceClientProvider` and `ClaudeClientService` take an `IHttpClientFactory`. `OpenAIClientProvider.ClearCache()` and `OllamaAIClientProvider.ClearCache()` become `Clear()` on the `AIProviderClientCache` from the container.
 - OAuth2 token requests (`DefaultOAuth2TokenService`) no longer follow redirects, and `AddCoreAIServices()` registers them through `AddCoreAIOAuth2TokenService()`; see `crestapps-core-mcp`.
 

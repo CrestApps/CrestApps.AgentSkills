@@ -212,13 +212,15 @@ using OrchardCore.BackgroundTasks;
 using OrchardCore.Indexing;
 using OrchardCore.Indexing.Core.Handlers;
 using OrchardCore.Indexing.Models;
+using OrchardCore.Localization;
 
 [BackgroundTask(
-    Title = "Products Index Updater",
     Schedule = "* * * * *",
     Description = "Indexes changed products.")]
 public sealed class ProductIndexingBackgroundTask : IBackgroundTask
 {
+    public static LocalizationSource Title { get; } = LocalizationSource.Create<ProductIndexingBackgroundTask>("Products index updater");
+
     public Task DoWorkAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)
         => serviceProvider.GetRequiredService<ProductIndexingService>().ProcessRecordsForAllIndexesAsync();
 }

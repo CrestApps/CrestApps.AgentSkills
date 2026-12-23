@@ -64,7 +64,7 @@ Receipts depends on Business Documents; Invoicing depends on both. Constants: `B
 | `Columns` | `BusinessDocumentColumn(Name, Title, Alignment, Width)`; `BusinessDocumentAlignment` `Start`, `Center`, `End`; `Width` 0 sizes to content. |
 | `Rows` | `BusinessDocumentRow`: `Kind` (`Item`, `Section`, `Subtotal`, `Note`), `Cells` keyed by column name, `Detail` (small text under the first cell). |
 | `Totals` | `BusinessDocumentTotal(Label, Value, emphasized, muted)`; emphasized is the total or amount due, muted a tax line. |
-| `Sections` | `BusinessDocumentSection(Title, Text)` after the totals (notes, terms, payment instructions). |
+| `Sections` | `BusinessDocumentSection(Title, Text)` after the totals (notes, terms, payment instructions). `Image` adds a PNG or JPEG under the text, such as a drawn signature, with `ImageDescription`. |
 | `Footer`, `LogoUrl`, `AccentColor`, `PaperSize` | The look. `AccentColor` must be `#RRGGBB` (anything else is ignored). `BusinessDocumentPaperSize` is `Default`, `Letter`, `A4`; `Default` takes the template's, else Letter. |
 
 ## Registering a kind and printing
@@ -150,7 +150,9 @@ public sealed class RegistrationConfirmationPrinter
 | `BusinessDocument` shape | A Bootstrap card for a page with print styles: `@await DisplayAsync(await New.BusinessDocument(Document: document))`. Alternate `BusinessDocument__{Kind}` (letters, digits and underscores of the kind), so a theme overrides one kind with `BusinessDocument-Receipt.cshtml`. |
 | `IBusinessDocumentPdfRenderer.RenderAsync` | PDF bytes: header with logo, accent rule, parties and fields, a line table whose accent header repeats on every page, totals, sections, footer, **Page X of Y**, watermark behind the content. A row moves to the next page whole. |
 
-PDF logos are read only from the media library (PNG or JPEG checked from content, at most 2 MB; `/media/logo.png`, a full media URL or a media path). The server never fetches other URLs. Without the **Media** feature PDFs have no logo. Fonts: the installed Arial or its stand-in; with no usable font the PDF falls back to Helvetica (Latin-1 only), counted on the `crestapps.business_document.pdf.font_fallbacks` metric (meter `CrestApps.OrchardCore.BusinessDocuments`) with one warning logged.
+PDF logos are read only from the media library (PNG or JPEG checked from content, at most 2 MB; `/media/logo.png`, a full media URL or a media path). The server never fetches other URLs. Without the **Media** feature PDFs have no logo. Fonts: the installed Arial or its stand-in; with no usable font the PDF falls back to Helvetica (ASCII only: accents are dropped, other characters print as `?`), counted on the `crestapps.business_document.pdf.font_fallbacks` metric (meter `CrestApps.OrchardCore.BusinessDocuments`) with one warning logged.
+
+**Documents that must be exact.** `IBusinessDocumentPdfRenderer.RenderExactAsync` returns a `BusinessDocumentPdfResult` whose `Content` is `null` when a character can't be written, after trying the other installed fonts. `Problem` is `MissingCharacters` (listed in `MissingCharacters`) or `UnsupportedText` (right to left, shaped scripts, emoji). `CanWrite(text)` checks a text against the usual font. Signatures makes its certificate this way (`orchardcore-signatures`).
 
 ## Document templates
 
@@ -163,7 +165,7 @@ PDF logos are read only from the media library (PNG or JPEG checked from content
 
 ## Number series
 
-Formatted, gap-free numbers come from `INumberSeries` (`CrestApps.OrchardCore.Numbering`, in `CrestApps.OrchardCore.Abstractions`; registered with `services.AddNumberSequence()` from YesSql.Core). A feature registers each series it issues so **Settings > Business Documents > Number Series** lists it:
+Formatted, gap-free numbers come from `INumberSeries` (`CrestApps.OrchardCore.Numbering`, in `CrestApps.OrchardCore.Abstractions`; registered with `services.AddNumberSequence()` from YesSql.Core). A feature registers each series it issues so **Settings > Business documents > Number series** lists it:
 
 ```csharp
 services.AddNumberSequence();
@@ -202,7 +204,7 @@ document.Number = number.Text;
 
 ## Recipes and deployment
 
-The `BusinessDocumentTemplates` step (entries in `Templates`) creates or updates templates by `ItemId`; the **Document Templates** deployment step exports them in the same shape, without the created, modified and owner members. `PaperSize` is `0` (Default), `1` (Letter) or `2` (A4). With CrestApps Recipes on, the step and the `NumberSeriesSettings` site settings are described to the recipe schema.
+The `BusinessDocumentTemplates` step (entries in `Templates`) creates or updates templates by `ItemId`; the **Document templates** deployment step exports them in the same shape, without the created, modified and owner members. `PaperSize` is `0` (Default), `1` (Letter) or `2` (A4). With CrestApps Recipes on, the step and the `NumberSeriesSettings` site settings are described to the recipe schema.
 
 ```json
 {
@@ -230,8 +232,8 @@ The `BusinessDocumentTemplates` step (entries in `Templates`) creates or updates
 
 | Menu | Permission |
 |---|---|
-| **Settings > Business Documents > Document Templates** | `ManageBusinessDocumentTemplates` (Manage business document templates) |
-| **Settings > Business Documents > Number Series** (site settings group `number-series`) | `ManageNumberSeries` (Manage number series), registered for that settings group |
+| **Settings > Business documents > Document templates** | `ManageBusinessDocumentTemplates` (Manage business document templates) |
+| **Settings > Business documents > Number series** (site settings group `number-series`) | `ManageNumberSeries` (Manage number series), registered for that settings group |
 
 Both are granted to Administrator by default.
 

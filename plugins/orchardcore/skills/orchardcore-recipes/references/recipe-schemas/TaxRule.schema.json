@@ -32,23 +32,38 @@
             "description": "The evaluation priority. Lower values are evaluated first."
           },
           "TaxType": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The type of tax the rule produces (for example \u0027SalesTax\u0027)."
           },
           "TaxName": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The human readable name of the tax the rule produces."
           },
           "TaxCode": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The code of the tax the rule produces."
           },
           "JurisdictionId": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The identifier of the jurisdiction the rule belongs to."
           },
           "CategoryCode": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The tax category code the rule applies to. Omit to match every category."
           },
           "CustomerType": {
@@ -74,29 +89,24 @@
             "description": "The calculation method used by the rule (for example \u0027Percentage\u0027)."
           },
           "Rate": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
+            "type": [
+              "null",
+              "number"
             ],
-            "description": "The exclusive maximum taxable amount the rule applies to."
+            "description": "The rate applied by the rule, expressed as a fraction (for example 0.2 for 20%)."
           },
           "FixedAmount": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
+            "type": [
+              "null",
+              "number"
             ],
-            "description": "The exclusive maximum taxable amount the rule applies to."
+            "description": "The fixed amount applied by the rule, when the method is amount based."
           },
           "TaxTableId": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The identifier of the tax table the rule uses, when the method is table based."
           },
           "IncludedInPrice": {
@@ -116,24 +126,16 @@
             "description": "Whether the rule applies to shipping charges."
           },
           "MinimumAmount": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
+            "type": [
+              "null",
+              "number"
             ],
-            "description": "The exclusive maximum taxable amount the rule applies to."
+            "description": "The inclusive minimum taxable amount the rule applies to."
           },
           "MaximumAmount": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
+            "type": [
+              "null",
+              "number"
             ],
             "description": "The exclusive maximum taxable amount the rule applies to."
           },
@@ -153,26 +155,20 @@
             "description": "What the minimum and maximum amounts are compared with: each item, or the whole order."
           },
           "EffectiveFromUtc": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+            "type": [
+              "null",
+              "string"
             ],
-            "description": "The UTC date the rule stops being effective."
+            "description": "The UTC date the rule becomes effective.",
+            "format": "date-time"
           },
           "EffectiveToUtc": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+            "type": [
+              "null",
+              "string"
             ],
-            "description": "The UTC date the rule stops being effective."
+            "description": "The UTC date the rule stops being effective.",
+            "format": "date-time"
           }
         },
         "required": [
@@ -180,7 +176,6 @@
         ],
         "additionalProperties": true
       },
-      "minItems": 1,
       "description": "The tax rules to create or update."
     }
   },

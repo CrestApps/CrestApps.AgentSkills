@@ -19,6 +19,8 @@ public class StaffUniformViewModel
 
 internal sealed class StaffUniformDisplayDriver : DisplayDriver<StaffMember>
 {
+    private static readonly LocalizationSource _uniformSource = LocalizationSource.Create<StaffUniformDisplayDriver>("Uniform");
+
     internal readonly IStringLocalizer S;
 
     public StaffUniformDisplayDriver(IStringLocalizer<StaffUniformDisplayDriver> stringLocalizer)
@@ -31,7 +33,7 @@ internal sealed class StaffUniformDisplayDriver : DisplayDriver<StaffMember>
         return Initialize<StaffUniformViewModel>("StaffUniform_Edit", model =>
         {
             model.Size = staff.TryGet<StaffUniform>(out var uniform) ? uniform.Size : null;
-        }).Location(l => l.Zone("Content", "20").Card(S["Uniform"], "90"));
+        }).Location(l => l.Zone("Content", "20").Card(_uniformSource, "90"));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(StaffMember staff, UpdateEditorContext context)
@@ -53,7 +55,7 @@ internal sealed class StaffUniformDisplayDriver : DisplayDriver<StaffMember>
 // Startup: services.AddDisplayDriver<StaffMember, StaffUniformDisplayDriver>();
 ```
 
-Built-in cards (card title and position): `StaffMemberPerson_Edit` (**Person**, 10), `StaffMemberEmployment_Edit` (**Employment**, 20), `StaffMemberPlace_Edit` (**Place**, 30), `StaffTeams_Edit` (Teams, **Teams**, 30), `StaffMemberSkills_Edit` (Skills, **Skills**, 40), `WorkforceStaffFields_Edit` (Workforce, **Workforce shifts**, 45), `StaffMemberCapabilities_Edit` (**Capabilities**, 50), `StaffMemberPay_Edit` (Compensation, **Pay**, 60), `StaffMemberBadge_Edit` (Badges, **Badge**, 80), `PhoneStaff_Edit` (Telephony, **Phone**, 9) and `AgentStaff_Edit` (Contact Center, **Contact Center**, 8). Give your card its own title and position.
+Built-in cards (card title and position): `StaffMemberPerson_Edit` (**Person**, 10), `StaffMemberEmployment_Edit` (**Employment**, 20), `StaffMemberPlace_Edit` (**Place of work**, 30, shown only when the site setting or a module asks for it, or the person has one), `StaffTeams_Edit` (Teams, **Teams**, 30), `StaffMemberSkills_Edit` (Skills, **Skills**, 40), `WorkforceStaffFields_Edit` (Workforce, **Workforce shifts**, 45), `StaffMemberCapabilities_Edit` (**Capabilities**, 50), `StaffMemberPay_Edit` (Compensation, **Pay**, 60), `StaffMemberBadge_Edit` (Badges, **Badge**, 80), `PhoneStaff_Edit` (Telephony, **Phone**, 9) and `AgentStaff_Edit` (Contact Center, **Contact center**, 8). Give your card its own title and position.
 
 ## Add a Section to the Staff Profile
 
@@ -187,7 +189,7 @@ Create the table in a migration with `SchemaBuilder.CreateMapIndexTableAsync<Sta
 |---|---|
 | `Capabilities` | `name`, `displayName`, `description`, `position`, `enabled` (custom capabilities, or label and order changes to built-in ones). |
 | `Staff` | `itemId`, `userName`, `displayName`, `email`, `phone`, `employeeNumber`, `externalId`, `jobTitle`, `employmentType`, `status`, `hireDate`, `seniorityDate`, `terminationDate`, `timeZoneId`, `workLocation`, `homeBase` (`address`, `latitude`, `longitude`), `contractedHoursPerWeek`, `capabilities`, `teams` (`teamName` or `teamId`, `role`, `effectiveFrom`, `effectiveTo`), `managerId` or `managerEmployeeNumber`, `pay`. |
-| `pay` | `payBasis` (`Hourly`, `Salary`, `PerUnit`), `currency`, `rates` (`effectiveFrom`, `hourlyRate`, optional `activityCodeId`), `salaries` (`effectiveFrom`, `annualAmount`), `hourlyCost`, `commissionRate` (0 to 100). Negative amounts are refused. |
+| `pay` | `payBasis` (`Hourly` or `Salary`; `PerUnit` is still read and paid as hourly), `rates` (`effectiveFrom`, `hourlyRate`, optional `activityCodeId`), `salaries` (`effectiveFrom`, `annualAmount`), `hourlyCost`, `commissionRate` (0 to 100). Negative amounts are refused. `currency` is still accepted and kept, but nothing reads it: payroll pays in the employer's currency. |
 
 - Enums are names; dates are `yyyy-MM-dd`.
 - A field left out keeps the stored value. `capabilities` and `teams`, when given, replace the lists; the first team becomes the main team.

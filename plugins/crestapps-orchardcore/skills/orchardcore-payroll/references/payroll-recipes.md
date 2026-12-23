@@ -86,7 +86,10 @@ Workforce's `WorkforceTimeClock` step still reads its older `PayPeriods` and `Pa
           "ContactPhone": "+1 512 555 0100",
           "Registrations": [
             { "Jurisdiction": "US", "Agency": "Internal Revenue Service", "AccountId": "12-3456789", "DepositFrequency": "Monthly" },
-            { "Jurisdiction": "US-TX", "Agency": "Texas Workforce Commission", "AccountId": "99-999999-9", "DepositFrequency": "Quarterly", "Categories": [ "Unemployment" ], "Rates": [ { "EffectiveFrom": "2026-01-01", "Rate": 2.7 } ] }
+            { "Jurisdiction": "US-TX", "Agency": "Texas Workforce Commission", "AccountId": "99-999999-9", "DepositFrequency": "Quarterly", "Categories": [ "Unemployment" ] }
+          ],
+          "TaxValues": [
+            { "TaxCode": "US-TX-SUI", "Rates": [ { "EffectiveFrom": "2026-01-01", "Rate": 2.7 } ] }
           ],
           "WorkJurisdictions": [ "US", "US-TX" ],
           "Status": "Active"
@@ -134,10 +137,11 @@ Workforce's `WorkforceTimeClock` step still reads its older `PayPeriods` and `Pa
 }
 ```
 
+- `TaxValues` holds the rates (or multipliers) agencies assigned the employer, by the `TaxCode` of an income tax rule whose `PayerValue` is `Rate` or `Multiplier` (such as `US-TX-SUI`, `CA-QC-HSF`, or a reduced `CA-EI-ER` multiplier like 1.162). A registration's `Rates`, as older recipes wrote them, is obsolete: the step moves it to `TaxValues` by the tax codes whose rules read that registration, and drops a rate no rule reads with a logged warning, so import the income tax rules first.
 - `TaxId` is given in clear and protected by the step. Other profile keys: `StaffMemberId`, `EmployerId`, `PayScheduleId`, `BackupWithholding`, `Tipped`, `LegalName`, `WorkSiteTeamId`, `DefaultAllocation`, `RetroPayFrom`.
 - Pay item keys: `PayCodeId` or `PayCode`, `Amount` or `Percent`, `StartDate`, `EndDate`, `Goal`, `PaidTowardGoal`, `PeriodMaximum`, `YearMaximum`, `ArrearsBalance`, `Note`.
 - Without Multiple Employers, a profile (and a pay run) may leave out `EmployerId` and `EmployerName`: the company is filled in. A state or city election uses the state certificate fields (`Exemptions`, `SpecialExemptions`, `HeadOfHousehold`, `Allowances`, `ExtraWithholding`, `Exempt`).
-- The **Pay Profiles** deployment step writes both steps, nothing when run without a user, and tax ids only with **Include the tax ids** and `ViewTaxIds` (each recorded as a reveal).
+- The **Pay profiles** deployment step writes both steps, nothing when run without a user, and tax ids only with **Include the tax ids** and `ViewTaxIds` (each recorded as a reveal).
 
 ## Garnishments, deposits, filings and history
 
@@ -173,8 +177,8 @@ Workforce's `WorkforceTimeClock` step still reads its older `PayPeriods` and `Pa
 ```
 
 - Garnishment `Type`: `Support`, `FederalTaxLevy`, `StateTaxLevy`, `Bankruptcy`, `StudentLoan`, `Creditor`, `Other`; `Status`: `Active`, `Suspended`, `Completed`, `Released`; `PaymentMethod`: `Check`, `BankAccount` (with `PayeeBankAccountId`), `Outside`. Also `Percent`, `LimitPercent`, `ProtectedWeeklyAmount`, `ExemptAmount`, `TotalOwed`, `Priority`, `EndDate`, `PayeeAddress`, `Notes`. Required: `ProfileId`, `PayCodeId`, `StartDate`.
-- `PayrollFilings` (`Filings`: `EmployerId`, `Form`, `Year`, `Quarter`, `Status`, `Boxes`, `People`, `FiledOn`, `Reference`, `AmendsId`) is written by the **Tax Deposits and Filings** deployment step; people's wage statements only with **Include people's wage statements** and `ViewTaxIds`.
-- `PayrollPayHistory` (`Statements`) imports final statements into a paid, read-only historical run per employer and pay date; tax lines need `TaxableWages`. The opt-in **Pay History** deployment step exports them.
+- `PayrollFilings` (`Filings`: `EmployerId`, `Form`, `Year`, `Quarter`, `Status`, `Boxes`, `People`, `FiledOn`, `Reference`, `AmendsId`) is written by the **Tax deposits and filings** deployment step; people's wage statements only with **Include people's wage statements** and `ViewTaxIds`.
+- `PayrollPayHistory` (`Statements`) imports final statements into a paid, read-only historical run per employer and pay date; tax lines need `TaxableWages`. The opt-in **Pay history** deployment step exports them.
 
 ### Importing pay history from code
 
@@ -212,7 +216,7 @@ public sealed class LegacyPayrollImport
 
 | Recipe name | Does |
 |---|---|
-| `PayrollSample` | Turns on Payroll, US filings, Garnishments, My Pay and Banking; runs `IncomeTaxUnitedStatesFederal2026`; adds the employer Contoso, a check layout, a pay schedule, `401K` and `CSUP` codes, four staff members with profiles (test tax ids and account numbers) |
+| `PayrollSample` | Turns on Payroll, US filings, Garnishments, My Pay and Banking; runs `IncomeTaxUnitedStatesFederal2026`; adds the rule **Texas unemployment (SUI)** (`US-TX-SUI`, `PayerValue` `Rate`, first 9,000 of wages), the employer Contoso with `US` and `US-TX` registrations and a 2.7% assigned rate for `US-TX-SUI`, a check layout, a pay schedule, `401K` and `CSUP` codes, four staff members with profiles (test tax ids and account numbers) |
 | `PayrollSampleRoles` | Payroll administrator, clerk and approver roles |
 | `PayrollScheduledRun` | A disabled workflow that opens, calculates and submits each period's run on weekday mornings |
 | `PayrollPayInputsExport` | Draft pipeline: read Pay inputs, `MarkPayInputsExported`, aggregate, write a CSV |
@@ -237,7 +241,7 @@ Run one from **Tools > Recipes**, or from another recipe:
 }
 ```
 
-No recipe adds pay inputs: open a run under **Payroll > Pay Runs**, add hours as run inputs, then calculate.
+No recipe adds pay inputs: open a run under **Payroll > Pay runs**, add hours as run inputs, then calculate.
 
 ## Data pipeline steps
 

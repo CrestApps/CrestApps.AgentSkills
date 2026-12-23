@@ -6,7 +6,7 @@
 - **Dialer activity and health** also needs **Paced Dialing**. Excel export needs `CrestApps.OrchardCore.Reports.OpenXml` and PDF export `CrestApps.OrchardCore.Reports.Pdf`; CSV is built in. With only CSV the toolbar shows **Export CSV**, otherwise an **Export** dropdown.
 - Registered reports can be emailed daily, weekly or monthly with `CrestApps.OrchardCore.Reports.Subscriptions`; Report Builder reports cannot be subscribed to (use the **Email Report** workflow task).
 - Access requires `ViewContactCenterReports` (Supervisor and Administrator by default). CRM reports from Omnichannel Management require **View Omnichannel reports** (Administrator and Supervisor by default, implied by **Manage activities**).
-- They appear under the admin **Reports** menu, grouped into Executive, Operations, Queue & Routing, Agent Performance, Workforce & Payroll, Billing & Usage, CRM & Campaigns, Compliance & Audit, and Technical & IT.
+- They appear under the admin **Reports** menu, grouped into Executive, Operations, Queue and routing, Agent performance, Workforce and payroll, Billing and usage, CRM and campaigns, Compliance and audit, and Technical and IT.
 - They never depend on the capabilities they measure. One whose subject needs Voice or Recording renders a notice naming the missing feature; others drop the columns an absent capability would feed rather than showing zeroes.
 For the framework itself (registering a report, filters, export formats) see `orchardcore-reports`.
 
@@ -29,7 +29,7 @@ Each data set reads newest first by its main date and pushes date ranges, join k
 
 ## Interval Statistics
 
-**Contact Center Interval Statistics** (`CrestApps.OrchardCore.ContactCenter.IntervalStatistics`, depends on Work Distribution) keeps one `QueueIntervalStatistics` document per queue and UTC day and one `AgentIntervalStatistics` per agent and day, in 15-minute rows computed with the same rules as the reports. Read them with `IIntervalStatisticsReader`; roll queue rows up with `IntervalStatisticsRollup.Combine`. A background task (every five minutes) computes up to `MaxDaysPerRun` days; **Interaction Center → Management → Interval statistics** shows progress and starts a rebuild (`ManageContactCenter`).
+**Contact Center Interval Statistics** (`CrestApps.OrchardCore.ContactCenter.IntervalStatistics`, depends on Work Distribution) keeps one `QueueIntervalStatistics` document per queue and UTC day and one `AgentIntervalStatistics` per agent and day, in 15-minute rows computed with the same rules as the reports. Read them with `IIntervalStatisticsReader`; roll queue rows up with `IntervalStatisticsRollup.Combine`. A background task (every five minutes) computes up to `MaxDaysPerRun` days; **Interaction center → Management → Interval statistics** shows progress and starts a rebuild (`ManageContactCenter`).
 
 | `CrestApps:ContactCenter:IntervalStatistics` | Default |
 |---|---|

@@ -63,6 +63,16 @@
       "type": "boolean",
       "description": "Whether external access and refresh tokens should be stored for later use."
     },
+    "PushedAuthorizationBehavior": {
+      "type": "string",
+      "enum": [
+        "UseIfAvailable",
+        "Disable",
+        "Require"
+      ],
+      "default": "UseIfAvailable",
+      "description": "When the client sends a pushed authorization request (PAR): when the identity provider advertises a PAR endpoint, never, or always. With \u0027Require\u0027, the sign-in fails when the provider has no PAR endpoint."
+    },
     "Parameters": {
       "type": "array",
       "items": {

@@ -69,19 +69,17 @@ public sealed class SocialMediaSettingsDisplayDriver : SiteDisplayDriver<SocialM
 {
     public const string GroupId = "social-media";
 
+    private static readonly LocalizationSource s_socialLinksCard = LocalizationSource.Create<SocialMediaSettingsDisplayDriver>("Social links");
+
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IAuthorizationService _authorizationService;
 
-    internal readonly IStringLocalizer S;
-
     public SocialMediaSettingsDisplayDriver(
         IHttpContextAccessor httpContextAccessor,
-        IAuthorizationService authorizationService,
-        IStringLocalizer<SocialMediaSettingsDisplayDriver> stringLocalizer)
+        IAuthorizationService authorizationService)
     {
         _httpContextAccessor = httpContextAccessor;
         _authorizationService = authorizationService;
-        S = stringLocalizer;
     }
 
     protected override string SettingsGroupId
@@ -100,7 +98,7 @@ public sealed class SocialMediaSettingsDisplayDriver : SiteDisplayDriver<SocialM
             model.XHandle = settings.XHandle;
             model.LinkedInUrl = settings.LinkedInUrl;
             model.ShowSocialLinks = settings.ShowSocialLinks;
-        }, settings).Location(l => l.Zone("Content", "5").Card(S["Social links"], "10"))
+        }, settings).Location(l => l.Zone("Content", "5").Card(s_socialLinksCard, "10"))
         .OnGroup(SettingsGroupId);
     }
 
@@ -147,7 +145,7 @@ public sealed class AdminMenu : AdminNavigationProvider
     {
         builder
             .Add(S["Settings"], settings => settings
-                .Add(S["Social Media"], S["Social Media"].PrefixPosition(), entry => entry
+                .Add(S["Social media"], S["Social media"].PrefixPosition(), entry => entry
                     .Id("socialMediaSettings")
                     .Action("Index", "Admin", s_routeValues)
                     .Permission(SocialMediaPermissions.ManageSocialMediaSettings)
@@ -267,6 +265,8 @@ public sealed class ApiGatewaySettingsDisplayDriver : SiteDisplayDriver<ApiGatew
 {
     public const string GroupId = "api-gateway";
 
+    private static readonly LocalizationSource s_gatewayCard = LocalizationSource.Create<ApiGatewaySettingsDisplayDriver>("Gateway");
+
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IAuthorizationService _authorizationService;
     private readonly IOptionsUpdateNotifier _optionsUpdateNotifier;
@@ -299,7 +299,7 @@ public sealed class ApiGatewaySettingsDisplayDriver : SiteDisplayDriver<ApiGatew
         {
             model.Endpoint = settings.Endpoint;
             model.TimeoutSeconds = settings.TimeoutSeconds;
-        }, settings).Location(l => l.Zone("Content", "5").Card(S["Gateway"], "10"))
+        }, settings).Location(l => l.Zone("Content", "5").Card(s_gatewayCard, "10"))
         .OnGroup(SettingsGroupId);
     }
 

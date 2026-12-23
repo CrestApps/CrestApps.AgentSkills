@@ -22,6 +22,90 @@ A file picker that takes dropped, pasted or browsed files. Files add up across p
 
 The script raises `filedrop:change` on the input with `detail.files`; call `CrestAppsFileDrop.initializeAll(root)` for pickers added later.
 
+## E-mail HTML editor (`EmailHtmlEditor` shape)
+
+The one editor of an HTML e-mail body with Liquid, such as a newsletter or a campaign. The body is in Orchard Core's Monaco editor in its Liquid language (HTML completion always, Liquid filters and tags while `OrchardCore.Liquid` is on), and the preview is the e-mail as the owning module renders it, in an `<iframe sandbox="">` filled through `srcdoc`, so nothing in the e-mail runs script or reaches the admin page. A toolbar switches **Code**, **Side by side** (default at 992 px and wider) and **Preview**, and **Desktop** or **Mobile** widths. The body posts from a plain textarea under `InputName`, which is all that shows without script; Monaco is read-only inside a disabled fieldset. The shape requires the `email-html-editor` script and style, `monaco`, and `liquid-intellisense` when it is registered. Marketing campaigns are the reference (`orchardcore-marketing`). Don't write another textarea with a preview, another code editor or another preview frame for an e-mail body.
+
+```cshtml
+@await DisplayAsync(await New.EmailHtmlEditor(
+    InputName: Html.NameFor(m => m.Body).ToString(),
+    InputId: Html.IdFor(m => m.Body).ToString(),
+    Value: Model.Body,
+    PreviewUrl: Url.Action("Preview", "NewsletterAdmin", new { area = "MyCompany.OrchardCore.Newsletters" }),
+    PostFields: $"{Html.NameFor(m => m.Subject)}"))
+```
+
+| Property | Purpose |
+|---|---|
+| `InputName` | Required. The name the body posts under |
+| `InputId` | Textarea id for `<label for>`; defaults to the name with dots replaced by underscores |
+| `Value` | The body |
+| `PreviewUrl` | The owning module's preview endpoint; without it only the code editor shows |
+| `PostFields` | Names of other form fields the preview needs (the subject, an audience), separated by spaces; a change to one refreshes the preview |
+| `Rows`, `Disabled` | Textarea rows (14 by default) and a disabled textarea |
+
+Keep the validation `<span>` and hints in your view under the shape; the shape draws no card, so it is safe inside a card placed by a display driver. Depend on `ResourcesConstants.Feature.Area` (and `OrchardCoreFeatureIds.Liquid` for Liquid bodies).
+
+**The preview endpoint.** 400 ms after the last change the script posts `body`, the `PostFields` values and the form's antiforgery token to `PreviewUrl`, and shows only the latest answer. Only the owning module knows the e-mail's Liquid values, so it renders:
+
+- an `[HttpPost]` admin action that authorizes the same permission as the editor;
+- validates the Liquid with `ILiquidTemplateManager.Validate(text, out var errors)` and answers `400` with `{ "errors": ["…"] }` (never a 500, also for a render-time exception);
+- renders through the same method the real e-mails use, for a made-up recipient (never a real customer, member or user) and with a placeholder unsubscribe link rather than a signed one;
+- answers `{ "subject": "…", "html": "…" }` with `Json(...)`.
+
+```csharp
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using OrchardCore.Admin;
+using OrchardCore.Liquid;
+
+namespace MyCompany.OrchardCore.Newsletters.Controllers;
+
+[Admin]
+public sealed class NewsletterAdminController : Controller
+{
+    private readonly IAuthorizationService _authorizationService;
+    private readonly ILiquidTemplateManager _liquidTemplateManager;
+    private readonly NewsletterRenderer _renderer;
+
+    public NewsletterAdminController(IAuthorizationService authorizationService, ILiquidTemplateManager liquidTemplateManager, NewsletterRenderer renderer)
+    {
+        _authorizationService = authorizationService;
+        _liquidTemplateManager = liquidTemplateManager;
+        _renderer = renderer;
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Preview(string subject, string body)
+    {
+        if (!await _authorizationService.AuthorizeAsync(User, NewsletterPermissions.ManageNewsletters))
+        {
+            return Forbid();
+        }
+
+        if (!_liquidTemplateManager.Validate(subject ?? string.Empty, out var errors) ||
+            !_liquidTemplateManager.Validate(body ?? string.Empty, out errors))
+        {
+            return BadRequest(new { errors });
+        }
+
+        try
+        {
+            // The same renderer the real e-mails use, for a made-up recipient and a placeholder unsubscribe link.
+            var (renderedSubject, html) = await _renderer.RenderAsync(subject, body, NewsletterRecipient.Sample, unsubscribeUrl: "#unsubscribe");
+
+            return Json(new { subject = renderedSubject, html });
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException or FormatException)
+        {
+            return BadRequest(new { errors = new[] { exception.Message } });
+        }
+    }
+}
+```
+
+`NewsletterRenderer`, `NewsletterRecipient` and `NewsletterPermissions` are your module's own types.
+
 ## Party picker (`PartyPicker` view component)
 
 Picks people or organizations of one or more party kinds (users, contacts, customers, accounts, staff, any kind with a registered `IPartySource`; see `orchardcore-teams` for parties). Values are party references `Kind:Id`.
@@ -92,7 +176,7 @@ public sealed class WarrantyRecordSource : IRecordSource
 }
 ```
 
-Register with `services.AddRecordSource<WarrantyRecordSource>()` (it also registers `IRecordDirectory`). `RecordSummary` has `Id`, `Title`, `Description` and `AdminUrl`.
+Register with `services.AddRecordSource<WarrantyRecordSource>()` (it also registers `IRecordDirectory`). `RecordSummary` has `Id`, `Title`, `Description` and `AdminUrl`. Implement `CanViewAsync(user, id)` too: features that link to a record of any kind, such as the owner of a child tenant, ask it before they show the record.
 
 ## Page sections (`PageSections` shape)
 
@@ -102,11 +186,84 @@ Renders the shapes of a record page's `Content` zone grouped into sections by th
 - Place a shape in a section with `PageSectionPlacement.Location(section, position)` (`Content:{position}#{section}`).
 - Shape properties: `Zone`, `Page`, `DefaultSection` (default `Overview`), `KeyPrefix` (default `section-`) and `PageId` (default `page-sections`).
 
+## Repeater (`crestapps-repeater`)
+
+Gives a list edited in a form **Add** and **Remove** buttons, so an editor never draws blank rows. Render the saved rows and the template from one partial:
+
+```cshtml
+@{
+    var prefix = Html.NameFor(m => m.Rates).ToString();
+}
+
+<div data-repeater>
+    <div class="table-responsive position-relative" data-repeater-table hidden="@(Model.Rates.Count == 0)">
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">@T["Rate"]</th>
+                    <th scope="col"><span class="visually-hidden">@T["Actions"]</span></th>
+                </tr>
+            </thead>
+            <tbody data-repeater-rows>
+                @for (var i = 0; i < Model.Rates.Count; i++)
+                {
+                    <partial name="_RateRow" model="new RateRowEditor(prefix, i.ToString(CultureInfo.InvariantCulture), Model.Rates[i])" />
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="text-muted" data-repeater-empty hidden="@(Model.Rates.Count > 0)">@T["No rates yet."]</p>
+    <template data-repeater-template>
+        <partial name="_RateRow" model='new RateRowEditor(prefix, "__KEY__", new RateRow())' />
+    </template>
+    <button type="button" class="btn btn-sm btn-secondary" data-repeater-add>@T["Add rate"]</button>
+</div>
+
+<script asp-name="crestapps-repeater" at="Foot"></script>
+```
+
+`_RateRow.cshtml`, where `RateRowEditor` is your own record of `Prefix`, `Key` and `Row`:
+
+```cshtml
+@model RateRowEditor
+
+<tr data-repeater-row>
+    <td>
+        <input type="hidden" name="@(Model.Prefix).Index" value="@Model.Key" />
+        <input type="number" step="any" name="@(Model.Prefix)[@Model.Key].Rate" value="@Model.Row.Rate?.ToString(CultureInfo.InvariantCulture)" class="form-control form-control-sm" aria-label="@T["Rate"]" />
+    </td>
+    <td class="text-end">
+        <button type="button" class="btn btn-sm btn-outline-danger" data-repeater-remove aria-label="@T["Remove"]"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+    </td>
+</tr>
+```
+
+- The model binder reads the keys in the `<prefix>.Index` fields, so keys need not be numbers or in order. Drop incomplete rows on the server.
+- `data-repeater-title-source` (a select) and `data-repeater-title` name a row by the option chosen.
+- `crestapps:repeater-added` and `crestapps:repeater-removed` bubble from the section with the row in `event.detail.row`. Call `window.crestAppsRepeater.init(root)` for content added later, and for a repeater nested in a new row (give the inner template's key its own token in the outer template).
+
+## Signature pad (`SignaturePad` shape)
+
+```cshtml
+@await DisplayAsync(await New.SignaturePad(InputName: "DrawnSignature", Label: T["Draw your signature"].Value))
+```
+
+The drawing posts under `InputName` as a PNG data URL. Other values are `InputId`, `Value`, `Height` (80 to 400, 150 by default), `DescribedBy` and `Invalid`. The control raises a bubbling `signature:change` event. Waivers (`orchardcore-waivers`) and Surveys use it.
+
+## Public forms (`PublicFormTrap` and `PublicFormChallenge` shapes)
+
+For a form anonymous visitors post (namespace `CrestApps.OrchardCore.PublicForms`):
+
+- Render `PublicFormTrap` in the form and answer a post whose `PublicFormTrap.FieldName` value is `PublicFormTrap.IsTrapped` as if it worked, without doing anything.
+- Render `PublicFormChallenge`, and refuse the post unless every configured `IPublicFormChallenge` (`IsConfigured`) passes `VerifyAsync()`. With `OrchardCore.ReCaptcha` on and its keys set, ReCaptcha is one.
+- Limit posts with Orchard Core's Rate Limits (`orchardcore-rate-limits`).
+
 ## Templated email editor (`TemplatedEmailLayoutEditor` and `TemplatedEmailTemplateEditor` shapes)
 
 `TemplatedEmailTemplatesEditor` (`CrestApps.OrchardCore.Core.Emails`) edits a module's templated emails: an optional `Layout` (HTML with `{{ Content }}` where each email goes) and, per kind, **Use my template**, **Subject** and **Body**. Since #1376 the single `TemplatedEmailTemplatesEditor` shape is gone: a settings driver renders the `LayoutShapeType` shape (`TemplatedEmailLayoutEditor`, with an optional `Introduction`) in a layout card and one `TemplateShapeType` shape (`TemplatedEmailTemplateEditor`, the entry at `Index`) per kind, each in a card titled after the kind. `Build` fills the model and `Apply` reads it back, checking every part with the restricted Liquid the emails render with. Field names are relative to the driver's prefix.
 
 ```csharp
+// In the driver: private static readonly LocalizationSource _emailLayoutSource = LocalizationSource.Create<MyEmailSettingsDisplayDriver>("Email layout");
 var kinds = _emailOptions.GetKinds(MyConstants.EmailGroup).ToList();
 
 void Fill(TemplatedEmailTemplatesEditorViewModel model, int index)
@@ -121,7 +278,7 @@ var results = new List<IDisplayResult>
     {
         Fill(model, 0);
         model.Introduction = S["Write the emails customers get. {{ Content }} is the email as the module builds it."];
-    }).Location(l => l.Zone("Content", "5").Card(S["Email layout"], "50"))
+    }).Location(l => l.Zone("Content", "5").Card(_emailLayoutSource, "50"))
     .OnGroup(SettingsGroupId),
 };
 
@@ -131,7 +288,7 @@ for (var i = 0; i < kinds.Count; i++)
 
     results.Add(Initialize<TemplatedEmailTemplatesEditorViewModel>(TemplatedEmailTemplatesEditor.TemplateShapeType, model => Fill(model, index))
         .Differentiator(kinds[i].Name)
-        .Location(l => l.Zone("Content", "5").Card(_localizerFactory.Localize(kinds[i].Title).Value, (51 + index).ToString(CultureInfo.InvariantCulture)))
+        .Location(l => l.Zone("Content", "5").Card(kinds[i].Title, (51 + index).ToString(CultureInfo.InvariantCulture)))
         .OnGroup(SettingsGroupId));
 }
 

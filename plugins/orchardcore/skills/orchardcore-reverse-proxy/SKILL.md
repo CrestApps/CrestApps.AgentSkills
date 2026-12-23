@@ -16,7 +16,7 @@ You are an Orchard Core expert. Generate configuration and code for reverse prox
 ### Guidelines
 
 - Enable `OrchardCore.ReverseProxy` per tenant. It calls `UseForwardedHeaders()` early in the tenant pipeline using `ReverseProxySettings`.
-- Manage the settings at **Settings → Reverse Proxy** (permission `ManageReverseProxySettings`), with the `settings` recipe step, or from configuration.
+- Manage the settings at **Settings → Reverse proxy** (permission `ManageReverseProxySettings`), with the `settings` recipe step, or from configuration.
 - Call `ConfigureReverseProxySettings()` on the `OrchardCoreBuilder` to read the `OrchardCore:ReverseProxy` section. Configuration values override the admin values property by property, and the admin page shows a warning.
 - `ForwardedHeaders` accepts `None`, `XForwardedFor`, `XForwardedHost`, `XForwardedProto`, `XForwardedPrefix`, `All`, or a comma-separated combination.
 - `KnownNetworks` uses CIDR notation; `KnownProxies` uses IP addresses. The module replaces the ASP.NET Core defaults with these lists, and when both are empty, forwarded headers are accepted from any sender. Always set them in production.
@@ -30,13 +30,13 @@ You are an Orchard Core expert. Generate configuration and code for reverse prox
 {
   "steps": [
     {
-      "name": "feature",
+      "name": "Feature",
       "enable": [
         "OrchardCore.ReverseProxy"
       ]
     },
     {
-      "name": "settings",
+      "name": "Settings",
       "ReverseProxySettings": {
         "ForwardedHeaders": "XForwardedFor, XForwardedProto",
         "KnownNetworks": [ "10.0.0.0/8" ],
@@ -47,7 +47,7 @@ You are an Orchard Core expert. Generate configuration and code for reverse prox
 }
 ```
 
-With `OrchardCore.Deployment` enabled, the **Reverse Proxy settings** deployment step exports the same `ReverseProxySettings` object.
+With `OrchardCore.Deployment` enabled, the **Reverse proxy settings** deployment step exports the same `ReverseProxySettings` object.
 
 ### Configuration Options
 
@@ -140,3 +140,4 @@ Here `KnownProxies` comes from configuration while `ForwardedHeaders` and `Known
 Official Orchard Core videos shown on the documentation page:
 
 - [Reverse Proxy Settings: Run Behind a Load Balancer](https://www.youtube.com/watch?v=VvFU3NBn-9M)
+- [Go to Production: A Checklist for a Live Orchard Core Site](https://www.youtube.com/watch?v=nS5B2-u_T90)

@@ -23,7 +23,7 @@ The Login and Widgets features bring in the core feature. Pixel is independent.
 
 ## Meta App Settings
 
-Configure the core app at **Settings → Integrations → Meta App**. The backing
+Configure the core app at **Settings → Integrations → Meta app**. The backing
 `FacebookSettings` properties are `AppId`, `AppSecret`, `FBInit`,
 `FBInitParams`, `SdkJs`, and `Version`. The module's dedicated recipe step is
 `FacebookCoreSettings`:
@@ -59,7 +59,7 @@ In 4.0, `FacebookSettings.AppSecretSecretName` can name a `TextSecret` of the
 Secrets module instead; it takes precedence over `AppSecret`. With the
 `OrchardCore.Secrets` feature enabled, the Meta App page offers **Use a
 secret** (suggested name `Facebook.AppSecret`), and a saved secret can be moved
-without retyping it from **Tools → Security → Migrate Secrets**. The generic
+without retyping it from **Tools → Security → Migrate secrets**. The generic
 `Settings` step can set `"AppSecretSecretName": "Facebook.AppSecret"` in
 `FacebookSettings` after a `Secrets` step created the secret; `FacebookCoreSettings`
 has no secret-name property. The Pixel `ConversionsApiAccessToken` can't

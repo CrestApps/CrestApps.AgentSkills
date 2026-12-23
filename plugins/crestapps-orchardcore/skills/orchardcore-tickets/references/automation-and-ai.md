@@ -36,8 +36,8 @@ Each task (activity name is the class name) reads the ticket from `TicketIdExpre
 | Check Ticket Service Level | `CheckTicketServiceLevelTask` | none | OnTrack, Warning, Breached, Paused, None, Failed |
 | Link Tickets | `LinkTicketsTask` | `Record` (ticket number or `Kind:Id`), `Kind` | Done, Failed |
 | Notify About Ticket | `NotifyTicketTask` | `To` (requester by e-mail, assignee by notification), `Subject`, `Body` | Done, Failed |
-| Create Work Order From Ticket | (Work Orders on) | work order type by name or id; sets `WorkOrderId`, `WorkOrderNumber` | |
-| Triage Ticket With AI | `TriageTicketTask` (AI on) | adds the triage note; output `Triage` | |
+| Create work order from ticket | (Work Orders on) | work order type by name or id; sets `WorkOrderId`, `WorkOrderNumber` | |
+| Triage ticket with AI | `TriageTicketTask` (AI on) | adds the triage note; output `Triage` | |
 
 With CrestApps Recipes on, every activity has a workflow activity schema.
 
@@ -112,8 +112,8 @@ With the CrestApps Webhooks feature on (`WebhooksStartup`), events in category *
 | `ticket-solved` | `TicketRequestSolved` (**Your requests solved**) |
 | `ticket-rating` | `TicketRatingRequested` (**Rating your solved requests**) |
 
-- Templates (`TicketEmailSettings`: `Layout`, `Templates`) are edited under **Settings > Service Desk**: the **Notification layout** card, then one card per notification template. Template model: `Ticket` (`Number`, `Subject`, `Status`, `RequesterName`, `Category`, `Link`) and, for replies, `Reply.Body` (plain) and `Reply.Html` (`{{ Reply.Html | raw }}`). Reply files are linked with signed links valid 30 days, from the site's **Base URL**.
-- Every message goes through the outbox (`TicketEmailOutboxItem`) and the **Send ticket e-mails** task; while undelivered, the reply shows a "not delivered" notice (`TimelineConstants.Properties.Notice`).
+- Templates (`TicketEmailSettings`: `Layout`, `Templates`) are edited under **Settings > Service desk**: the **Notification layout** card, then one card per notification template. Template model: `Ticket` (`Number`, `Subject`, `Status`, `RequesterName`, `Category`, `Link`) and, for replies, `Reply.Body` (plain) and `Reply.Html` (`{{ Reply.Html | raw }}`). Reply files are linked with signed links valid 30 days, from the site's **Base URL**.
+- Every e-mail goes through the site's shared outbox (`ITemplatedEmailOutbox`, feature `CrestApps.OrchardCore.EmailOutbox`, task **Send templated e-mails**) with the ticket as its `Source`. `TicketEmailDeliveryObserver` puts a "not delivered" notice on the reply while it waits or when it is given up (`TimelineConstants.Properties.Notice`). When the site can't send e-mail, the reply is marked at once. E-mails an older version still kept are handed over by the `Tickets.EmailOutboxHandOver` step.
 - A guest's unconfirmed address (web form) gets only fixed text and the number: `Ticket.Subject`, `Ticket.RequesterName` and `Ticket.Link` are empty.
 - Tickets created with `TicketCreateRequest.IsImport`, or by a recipe's `Content` step, tell no observer: no e-mail, workflow or webhook.
 
@@ -133,22 +133,22 @@ Notifications carry the ticket id as `ReferenceId`, the admin page as `Url` and 
 
 ## AI Tools
 
-With `CrestApps.OrchardCore.AI` on (`AIToolsStartup`), selectable tools in category **Tickets** run as the signed-in user, within their scope:
+With `CrestApps.OrchardCore.AI.Agent` on (`AIToolsStartup`), these tools are selectable in category **Tickets**. The caller needs the ticket permissions, for every desk or the ticket's desk, and the check runs before the tool:
 
 | Tool name | Title | Does |
 |---|---|---|
 | `listTicketOptions` | List ticket options | Desks the user may open tickets in, statuses, priorities, categories of the default ticket type, with ids |
-| `searchTickets` | Search tickets | By number or subject, status category, desk, assignee |
+| `searchTickets` | Search tickets | By number or subject, status category, desk, assignee. Without `ViewAllTickets`, only with `assignee` `me` |
 | `getTicket` | Get ticket | A ticket and its latest 20 entries |
 | `createTicket` | Create ticket | On a desk the user may reply in, with a category |
-| `addTicketReply` | Add ticket reply | Public reply or internal note |
+| `addTicketReply` | Add ticket reply | Public reply or internal note; asks for approval |
 | `updateTicket` | Update ticket | Status, priority, category, team or assignee |
 
-Pick them on an AI profile's tools (see `orchardcore-ai-tools`).
+Pick them on an AI profile's tools, or tick the **Customer service agent** of Omnichannel Messaging (see `orchardcore-ai-tools`). Desks, statuses, priorities and views are the `ticketDesk`, `ticketStatus`, `ticketPriority` and `ticketView` kinds of the generic record tools.
 
 ## AI Assistant
 
-- **Settings > Service Desk**, **AI profile for replies** (`TicketAISettings.ReplyProfileId`, **AI assistant** card): the chat profile used for every desk that names none.
+- **Settings > Service desk**, **AI profile for replies** (`TicketAISettings.ReplyProfileId`, **AI assistant** card): the chat profile used for every desk that names none.
 - A desk's **AI assistant** card (`TicketDeskAISettings`): `ProfileId`, `Disabled` (**No AI assistant on this desk**), `ApplyPriority` (**A triage sets the priority it suggests**).
 - The ticket page's **AI assistant** panel: **Suggest a reply** (`POST Admin/ticket/{id}/assistant/reply`, Reply permission) reads the latest 30 replies and notes and fills the composer; nothing is sent on its own and internal notes are never quoted. **Triage** (`POST Admin/ticket/{id}/assistant/triage`, Edit permission) adds an internal note from "AI assistant" with a summary and a suggested priority; it may lower the priority or raise it at most one step above the type's default (`TicketAssistant.PriorityToApply`), a higher suggestion is only noted.
 - `TicketAssistant` runs with the profile's tools off, counts usage under the `Tickets` category, and answers "not available" when the profile, model or connection fails.

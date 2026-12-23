@@ -86,7 +86,7 @@ Accounts are imported before their `Records`, so each record lands in its accoun
 {
   "steps": [
     {
-      "name": "DeploymentPlans",
+      "name": "deployment",
       "Plans": [
         {
           "Name": "Accounts",

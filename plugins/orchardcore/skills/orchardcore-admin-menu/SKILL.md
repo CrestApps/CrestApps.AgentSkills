@@ -15,10 +15,10 @@ You are an Orchard Core expert. Generate admin menus, custom admin node types, a
 
 ### Guidelines
 
-- Enable `OrchardCore.AdminMenu` for custom admin menu support. Admin menus are managed under **Tools → Admin Menus** (the `AdminMenus` admin list).
-- An **Admin Menu** is a tree of **Admin Nodes** merged into the standard TheAdmin menu. First-level nodes that hold children render as menu groups.
+- Enable `OrchardCore.AdminMenu` for custom admin menu support. Admin menus are managed under **Tools → Admin menus** (the `AdminMenus` admin list).
+- An admin menu is a tree of admin nodes merged into the standard TheAdmin menu. First-level nodes that hold children render as menu groups.
 - Admin Nodes are nested via drag-and-drop in the admin UI.
-- Built-in node types: **Link Admin Node**, **Placeholder Admin Node**, **Content Types Admin Node**, and **Lists Admin Node**.
+- Built-in node types: **Link admin node**, **Placeholder admin node**, **Content types admin node**, and **Lists admin node**.
 - A disabled menu is not shown; a disabled node hides itself and all descendants.
 - Use deployment plans to export admin menus as `AdminMenu` recipe steps.
 - The menu and node edit pages follow the admin action bar order: **Cancel** first, then secondary actions (`action-bar-secondary`: **Edit admin nodes** on a menu, **Delete** on a node), then the `btn-primary` **Save** (on a node a split button with **Save and continue**) last. Custom node editors (`{Node}.Fields.TreeEdit.cshtml`) contribute rows only, never buttons (see `orchardcore-admin-edit-views`).
@@ -93,17 +93,17 @@ Export admin menus via a deployment plan (Admin Menu step), then use the generat
 
 - An empty or missing `Id` generates a new menu; an existing `Id` replaces that menu.
 - `MenuName` must match the `Name` of the containing admin menu; the step fills it in for every node on import.
-- Content Types Admin Node entries use `ContentTypeName` and `ContentTypeDisplayName`. Older recipes that only set `ContentTypeId` are migrated on import, but do not write `ContentTypeId` in new recipes.
+- Content types admin node entries use `ContentTypeName` and `ContentTypeDisplayName`. Older recipes that only set `ContentTypeId` are migrated on import, but do not write `ContentTypeId` in new recipes.
 - Relative `LinkUrl` values (`~/...` or `Contents/...`) are prefixed with the admin URL prefix; absolute URLs and paths starting with `/` are kept as is.
 
 ### Built-In Admin Node Types
 
 | Node Type | Module | Description |
 |---|---|---|
-| **Link Admin Node** (`LinkAdminNode`) | `OrchardCore.AdminMenu` | Text, URL, optional target, Font Awesome `IconClass`, and `PermissionNames` required to see it. |
-| **Placeholder Admin Node** (`PlaceholderAdminNode`) | `OrchardCore.AdminMenu` | Text, `IconClass`, and `PermissionNames` without a link; groups child nodes. |
-| **Content Types Admin Node** | `OrchardCore.Contents` | A menu item per selected content type, linking to its content list. |
-| **Lists Admin Node** | `OrchardCore.Lists` | A menu item per content item that has a `ListPart` (e.g. each Blog). |
+| **Link admin node** (`LinkAdminNode`) | `OrchardCore.AdminMenu` | Text, URL, optional target, Font Awesome `IconClass`, and `PermissionNames` required to see it. |
+| **Placeholder admin node** (`PlaceholderAdminNode`) | `OrchardCore.AdminMenu` | Text, `IconClass`, and `PermissionNames` without a link; groups child nodes. |
+| **Content types admin node** | `OrchardCore.Contents` | A menu item per selected content type, linking to its content list. |
+| **Lists admin node** | `OrchardCore.Lists` | A menu item per content item that has a `ListPart` (e.g. each Blog). |
 
 ### Custom Admin Node Class
 
@@ -194,22 +194,17 @@ To restrict a node by permissions, store permission names on the node and resolv
 ### Custom Admin Node Display Driver
 
 ```csharp
-using Microsoft.Extensions.Localization;
 using OrchardCore.AdminMenu.Models;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
+using OrchardCore.Localization;
 using OrchardCore.Navigation;
 
 namespace MyModule.AdminNodes;
 
 public sealed class CustomAdminNodeDriver : DisplayDriver<MenuItem, CustomAdminNode>
 {
-    internal readonly IStringLocalizer S;
-
-    public CustomAdminNodeDriver(IStringLocalizer<CustomAdminNodeDriver> stringLocalizer)
-    {
-        S = stringLocalizer;
-    }
+    private static readonly LocalizationSource s_customLinkCard = LocalizationSource.Create<CustomAdminNodeDriver>("Custom link");
 
     public override IDisplayResult Display(CustomAdminNode model, BuildDisplayContext context)
     {
@@ -228,7 +223,7 @@ public sealed class CustomAdminNodeDriver : DisplayDriver<MenuItem, CustomAdminN
             viewModel.LinkText = model.LinkText;
             viewModel.LinkUrl = model.LinkUrl;
             viewModel.IconClass = model.IconClass;
-        }).Location(l => l.Zone("Content").Card(S["Custom link"], "10"));
+        }).Location(l => l.Zone("Content").Card(s_customLinkCard, "10"));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(CustomAdminNode model, UpdateEditorContext context)
@@ -280,6 +275,8 @@ public sealed class Startup : StartupBase
 
 ### Translating Node Text
 
+`GetNodes<TNode>(menu)` returns the nodes at every level, so nested items are listed too. Renaming an admin menu moves the site's translations of its items to the new name; translate the new menu name itself again. The **Content types** and **Lists** nodes list the display names of the content types they show.
+
 With `OrchardCore.DataLocalization` enabled, admin menu names and the texts of Link and Placeholder nodes are listed in **Data Localization** under the context returned by `DataLocalizationContext.AdminMenu(menuName)` (`Admin Menus` plus the menu name). For a custom node, derive from `AdminNodeDataLocalizationProvider` and register it as an `ILocalizationDataProvider`:
 
 ```csharp
@@ -298,7 +295,7 @@ public sealed class CustomAdminNodeDataLocalizationProvider : AdminNodeDataLocal
     {
         var menus = await GetAdminMenusAsync();
 
-        return menus.SelectMany(menu => menu.MenuItems.OfType<CustomAdminNode>()
+        return menus.SelectMany(menu => GetNodes<CustomAdminNode>(menu)
             .Select(node => new DataLocalizedString(DataLocalizationContext.AdminMenu(menu.Name), node.LinkText, string.Empty)));
     }
 }
@@ -326,11 +323,11 @@ public sealed class DataLocalizationStartup : StartupBase
 ### Admin Menu Rendering Flow
 
 1. `NavigationManager` collects all `INavigationProvider` implementations for the `admin` menu.
-2. The module's `AdminMenu` provider adds **Tools → Admin Menus** and calls `AdminMenuNavigationProvidersCoordinator`.
+2. The module's `AdminMenu` provider adds **Tools → Admin menus** and calls `AdminMenuNavigationProvidersCoordinator`.
 3. The coordinator loads the stored admin menus the user may view and calls each node's `IAdminNodeNavigationBuilder` recursively.
 4. The resulting items are merged into the standard admin navigation and rendered by TheAdmin's `Navigation-admin`, `NavigationItem-admin`, and `NavigationItemLink-admin` templates. Each permission is checked once, and children of an unauthorized item are removed with it.
 
-The standard navigation is organized into **Content**, **Design**, **Search**, **Settings**, **Tools**, and **Access Control** groups, opened according to the **Navigation menu behavior** admin setting (`Focused` or `Persistent`, see `orchardcore-admin`).
+The standard navigation is organized into **Content**, **Design**, **Search**, **Settings**, **Tools**, and **Access control** groups, opened according to the **Navigation menu behavior** admin setting (`Focused` or `Persistent`, see `orchardcore-admin`).
 
 ### Upgrading from 3.x
 

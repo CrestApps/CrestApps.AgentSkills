@@ -215,9 +215,29 @@ Customers API (`api/commerce/v1`): `me` and `me/addresses` (`ManageOwnCustomerPr
 | --- | --- |
 | `ManageCustomers` | Add, edit, export, erase; Customers settings; give or take credit and points; Rewards and Referrals settings. Implies `ViewCustomers` |
 | `ViewCustomers` | List and open customers |
-| `ManageOwnCustomerProfile` | **My Account** (`my-account`, a `[CustomerAdminPage]`) and storefront `account/details`, `account/addresses`; Authenticated by default |
+| `ManageOwnCustomerProfile` | **My account** (`my-account`, a `[CustomerAdminPage]`) and storefront `account/details`, `account/addresses`; Authenticated by default |
 
 **Commerce > Customers** lists customers on Orchard Core's `AdminList` with *Active*, *With an account*, *Guests*, *Businesses*, *Disabled* filters. Modules add sections to a customer's admin page with a `DisplayDriver<Customer>` for display type `DetailAdmin`, placed in `Content`.
+
+## AI tools
+
+With `CrestApps.OrchardCore.AI.Agent` on, these tools can be ticked on an AI profile. The rule in the last column is checked before every call, and ticking a tool gives nobody its permission. Destructive, External and Security tools, and those marked "asks", wait for the person to allow the call. See `orchardcore-ai-tools`.
+
+The **Customer agent** (`customer-agent`) carries them, except the store credit and loyalty points tools.
+
+| Tool | What it does | Kind | Who may call it |
+| --- | --- | --- | --- |
+| `adjustCustomerLoyaltyPoints` | Adds or removes loyalty points for a customer, with a reason. | External | `ManageCustomers` |
+| `adjustCustomerStoreCredit` | Adds or removes store credit for a customer in a currency, with a reason. | External | `ManageCustomers` |
+| `deleteCustomerAddress` | Deletes one address from a customer's address book. | Destructive | `ManageCustomers` |
+| `eraseCustomerData` | Erases a customer's personal data everywhere the site keeps it. | Destructive | `ManageCustomers` |
+| `exportCustomerData` | Returns the link that downloads everything the store holds on a customer, for a data access request. | Security | `ManageCustomers` |
+| `getCustomer` | Returns one customer's profile, addresses, recent orders, merge history, privacy log and, when those features are on, store credit balances and loyalty points. | Read | `ViewCustomers` |
+| `listCustomers` | Finds customers by the start of their name, company or email, with the filters of the customer list (Active, WithAccount, Guests, Businesses, Disabled, All) and paging. | Read | `ViewCustomers` |
+| `saveCustomer` | Creates a person as a customer or updates one: status (Active or Disabled), names, tax exemption, phone, marketing consent, and email for guests only. | Write | `ManageCustomers` |
+| `saveCustomerAddress` | Adds an address to a customer's address book or updates one by id, after checking it against the country's rules; can mark it as the default billing or shipping address. | Write | `ManageCustomers` |
+
+The two adjust tools need their feature (Store Credit, Loyalty Points). `saveCustomer` makes people, not businesses; a business is an account.
 
 ## Upgrading from 2.x
 

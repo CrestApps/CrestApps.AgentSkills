@@ -20,37 +20,33 @@ The Orchard Core admin panel is the back-office interface for content management
 
 ## UI Text Casing
 
-Every label, button, title and message in the admin follows the Orchard Core UI text standard. Apply it to every `S["..."]`, `T["..."]`, `H["..."]`, `LocalizationSource.Create(...)`, Razor or Liquid string you add.
+Every label, button, title and message follows the Orchard Core UI text standard (`src/docs/contributing/writing-ui-text.md`, OrchardCMS/OrchardCore#20392). Apply it to every `S["..."]`, `T["..."]`, `H["..."]`, `LocalizationSource.Create(...)`, Razor or Liquid string you add, and to the labels you quote in docs.
 
-| Use Title Case for | Use sentence case for |
-|---|---|
-| Admin menu items | Buttons and submit actions (**Save**, **Add widget**) |
-| Breadcrumb items | Links and dropdown actions (**Edit nodes**) |
-| Page titles and headings, including modal and dialog titles | Field, checkbox and radio labels (**Display name**) |
-| Names acting as titles: workflow activities and events, deployment steps | Select options, tab names and card titles (**Sender**) |
-| | Table column headers (**Content item ID**) |
-| | Tooltips, placeholders, hints, descriptions, messages, validation errors |
-| | Permission descriptions (**Manage admin settings**) |
-
-- Title Case capitalizes every word except *a, an, the, and, but, or, nor, as, at, by, for, from, in, of, on, to, with, vs* (unless first or last), and both halves of a hyphenated word (`Two-Factor Authentication`). Sentence case capitalizes only the first word, proper nouns, product names and acronyms.
-- Acronyms and product names keep their casing in both: `URL`, `API`, `HTML`, `JSON`, `SQL`, `HTTP`, `ID`, `SMS`, `OpenID Connect`, `JavaScript`, `GitHub`, `Elasticsearch`, `Liquid`, `Orchard Core`. Write **API key**, **Link URL**, **Client ID**, never *Api key* or *Client Id*.
-- Whole sentences (hints, descriptions, messages) end with a period; labels, buttons, menu items and titles don't. Placeholders (`{0}`) keep their position: `Edit Content Type - {0}`.
-- A menu item, its breadcrumb and its page title use the same words. When the same words appear in two places, each follows its own rule: the **Content Types** menu item, the **Content types** field label.
+- **Write everything in sentence case**: only the first word, proper nouns, product names and acronyms start with a capital letter. That covers admin menu items, breadcrumb items, page titles and headings (including modal and dialog titles), deployment steps, buttons and submit actions, links and dropdown actions, field, checkbox and radio labels, select options, tab names and card titles, table column headers, tooltips, placeholders, hints, descriptions, messages, notifications, validation errors and permission descriptions.
+- **The only exception is the name of a workflow activity or event**, which stays in Title Case (**Create Content Task**, **Content Created Event**): every word capitalized except *a, an, the, and, but, or, nor, as, at, by, for, from, in, of, on, to, with, vs* unless first or last, and both halves of a hyphenated word. A placeholder keeps its position: `Set {0} Property`.
+- **Acronyms and product names keep their casing**: `URL`, `API`, `HTML`, `JSON`, `SQL`, `HTTP`, `ID`, `SMS`, `OpenID Connect`, `JavaScript`, `GitHub`, `Elasticsearch`, `Liquid`, `Orchard Core`. Write **API key**, **Link URL**, **Client ID**, never *Api key*, *Link Url* or *Client Id*.
+- **Write "and", never an ampersand** (`&`, `&amp;`): **Save and configure**, not *Save & Configure*. A product or proper name that contains one (`Q&A`) is the only exception.
+- **Quote the names of other parts of the screen in single quotes.** When a text names a menu, tab, button, page, card, field, option, outcome or feature, write its exact on-screen text in single quotes, so a word such as *New* isn't read as ordinary text: `Display 'New' menu`, `Enable it on the 'Workflow' tab.` Quote only names; a generic noun stays lowercase and unquoted (`the admin menu`, `The display name can't be empty.`), and capitalizing it mid-sentence is wrong. Don't add quotes around text that is already a link, bold or code.
+- Whole sentences (hints, descriptions, messages) end with a period; labels, buttons, menu items and titles don't. Leave placeholders (`{0}`), HTML and format strings in place.
+- A menu item, its breadcrumb and the title of the page it opens use the same words.
+- After changing a string, regenerate the `.pot` translation templates and update the docs, tests and Playwright selectors that quote it.
 
 | Place | Don't | Do |
 |---|---|---|
-| Admin menu item | `Remote clients` | `Remote Clients` |
-| Breadcrumb | `Create a new scope` | `Create a New Scope` |
-| Page heading | `Change password` | `Change Password` |
-| Button | `Add Widget` | `Add widget` |
+| Admin menu item | `Remote Clients` | `Remote clients` |
+| Breadcrumb | `Create a New Scope` | `Create a new scope` |
+| Page title and heading | `Change Password` | `Change password` |
+| Button | `Add Widget`, `Save & Configure` | `Add widget`, `Save and configure` |
 | Link | `Edit Nodes` | `Edit nodes` |
 | Field label | `Display All Content Types` | `Display all content types` |
 | Select option | `Checkbox List` | `Checkbox list` |
 | Column header | `Content Item Id` | `Content item ID` |
 | Permission | `Manage Media Profiles` | `Manage media profiles` |
 | Workflow activity | `Create content task` | `Create Content Task` |
-
-Regenerate the `.pot` files after changing strings in Orchard Core itself (`dotnet build OrchardCore.slnx -p:UpdateLocalizationCatalogs=true`).
+| Field label naming a menu | `Display New menu` | `Display 'New' menu` |
+| Hint naming a tab | `Enable it on the Workflow tab.` | `Enable it on the 'Workflow' tab.` |
+| Validation error | `The Display Name can't be empty.` | `The display name can't be empty.` |
+| Acronym in a hint | `The url of the link.` | `The URL of the link.` |
 
 ## TheAdmin Theme
 
@@ -81,12 +77,13 @@ Orchard Core 4.0 redesigned TheAdmin: its look comes from an admin scheme, page 
 - Below the `md` breakpoint the menu is an off-canvas drawer toggled by `button.ta-sidebar-toggler` and closed by `div.ta-sidebar-backdrop`, <kbd>Esc</kbd>, or opening an item. The compact rail only applies from `md` up, where groups open as flyouts.
 - The section holding the current page always opens. **Navigation menu behavior** (`AdminSettings.MenuBehavior`) decides the rest: `Focused` (default) opens only the current section and closes siblings; `Persistent` restores what each user left open, remembered per user in the browser.
 - Markup changes for overrides of `Navigation-admin.cshtml`, `NavigationItem-admin.cshtml`, or `NavigationItemLink-admin.cshtml`: the selected `li` also has `current` (`active` marks it and its ancestors), group `ul` elements carry `nav-group-items` with an `id` of `m{hash}`, first-level `li` elements carry `nav-group`, no `ul` renders with `show` and toggles render `aria-expanded="false"` (the script applies state), `figcaption` carries `nav-item-row`, and the filter input is wrapped in `div.nav-filter`.
+- The menu item selected on a page follows the navigation that opened it: a page reached from a link or a form of a listed page (an editor, page 2 of a list, a redirect after a save) keeps that item selected, Back, Forward and Reload restore the item the page had, and a link to the exact URL of another menu item selects that one. A typed URL, a bookmark or a link opened in another tab uses the item of its `returnUrl`, then the server's selection. No module code is needed.
 - The admin menu checks each permission/resource once and drops the children of an unauthorized item together with it.
 - The menu runs the whole height of the window with the branding at its top (`div.ta-sidebar-brand`); the top bar repeats it (`div.ta-topbar-brand`) only when the menu is a drawer, and the top bar no longer overflows on small screens. The current page is a filled pill in the scheme's primary color.
 
 ### Menu Colors
 
-Colors come from the admin scheme (**Design → Themes**, **Schemes** on TheAdmin's card, or the `AdminSchemes` recipe step); see `orchardcore-admin-schemes`. The `--oc-admin-*` menu properties still exist but read the scheme's `--ta-menu-*` tokens, and the dark mode no longer redefines them, so a site that redefined them keeps its colors. `--oc-selected-indicator-color` is `transparent`. Labels wrap instead of truncating, and animations are disabled under `prefers-reduced-motion`.
+Colors come from the admin scheme (**Design → Themes**, **Schemes** on the card of TheAdmin or of a theme built on it, or the `AdminSchemes` recipe step); see `orchardcore-admin-schemes`. The `--oc-admin-*` menu properties still exist but read the scheme's `--ta-menu-*` tokens, and the dark mode no longer redefines them, so a site that redefined them keeps its colors. `--oc-selected-indicator-color` is `transparent`. Labels wrap instead of truncating, and animations are disabled under `prefers-reduced-motion`.
 
 ### Scripts and Styles
 
@@ -110,7 +107,7 @@ Admin editor views lay out their rows with the static `ocat-` (Orchard Core Admi
 
 Content field hints render through the `Hint_Admin` shape (TheAdmin's `Hint.Admin.cshtml`), which a custom admin theme can override. TheAdmin has a built-in horizontal layout, enabled per scheme with **Horizontal form layout**; check new views in both layouts.
 
-Every admin form groups its fields in **cards**, and every card comes from placement: editor shapes declare their card in their location (`.Location(l => l.Zone("Content", "1").Card(S["Server"], "10"))`), placement files move them (`"place": "Content:5%Server;10"`), and views never write card markup. Content item editors are not grouped in cards. See `orchardcore-admin-edit-views` for the full class catalog, cards, `Model.Editor` pages, validation, hints, part and field wrapper classes and complete editor examples, and `orchardcore-admin-lists` for admin index (list) pages.
+Every admin form groups its fields in **cards**, and every card comes from placement: editor shapes declare their card in their location (`.Location(l => l.Zone("Content", "1").Card(CommonLocalizationSources.General, "10"))`, with a `LocalizationSource`, never `S["..."]`), placement files move them (`"place": "Content:5%Server;10"`), and views never write card markup. Content item editors are not grouped in cards. See `orchardcore-admin-edit-views` for the full class catalog, cards, `Model.Editor` pages, validation, hints, part and field wrapper classes and complete editor examples, and `orchardcore-admin-lists` for admin index (list) pages.
 
 ## Admin Controllers
 
@@ -203,7 +200,7 @@ An admin page with a form renders an editor built by the display drivers of its 
 @model PersonEditViewModel
 
 <zone Name="Title">
-    <breadcrumb name="PersonEdit" title="@T["Edit Person"]">
+    <breadcrumb name="PersonEdit" title="@T["Edit person"]">
         <breadcrumb-item id="People" action="Index" controller="Person" area="MyModule">@T["People"]</breadcrumb-item>
     </breadcrumb>
 </zone>
@@ -266,7 +263,7 @@ internal sealed class AdminMenu : AdminNavigationProvider
 services.AddNavigationProvider<AdminMenu>();
 ```
 
-- Standard top-level groups are **Content**, **Design**, **Search**, **Settings**, **Tools**, and **Access Control**. Positions that remain in `NavigationConstants` are `AdminMenuContentPosition`, `AdminMenuDesignPosition`, `AdminMenuSearchPosition`, and `AdminMenuAccessControlPosition`. Settings pages go under **Settings** (often in a sub-group such as **Communication**), utilities under **Tools**.
+- Standard top-level groups are **Content**, **Design**, **Search**, **Settings**, **Tools**, and **Access control**. Positions that remain in `NavigationConstants` are `AdminMenuContentPosition`, `AdminMenuDesignPosition`, `AdminMenuSearchPosition`, and `AdminMenuAccessControlPosition`. Settings pages go under **Settings** (often in a sub-group such as **Communication**), utilities under **Tools**.
 - `PrefixPosition()` sorts items alphabetically by their localized text. Nest `Add` calls for sub-groups.
 - `Permission(...)` hides an item from users who lack it (chain several for "any of"); hiding a parent also hides its children. Use `.Resource(...)` for resource-based checks.
 - Use `INavigationProvider` directly only for providers that contribute to several named menus.
@@ -464,22 +461,17 @@ public sealed class NotificationSettings
 ```
 
 ```csharp
-using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement.Entities;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
+using OrchardCore.Localization;
 using OrchardCore.Settings;
 
 public sealed class NotificationSettingsDisplayDriver : SiteDisplayDriver<NotificationSettings>
 {
     public const string GroupId = "notifications";
 
-    internal readonly IStringLocalizer S;
-
-    public NotificationSettingsDisplayDriver(IStringLocalizer<NotificationSettingsDisplayDriver> stringLocalizer)
-    {
-        S = stringLocalizer;
-    }
+    private static readonly LocalizationSource s_emailNotificationsCard = LocalizationSource.Create<NotificationSettingsDisplayDriver>("Email notifications");
 
     protected override string SettingsGroupId => GroupId;
 
@@ -489,7 +481,7 @@ public sealed class NotificationSettingsDisplayDriver : SiteDisplayDriver<Notifi
         {
             model.EnableEmailNotifications = settings.EnableEmailNotifications;
             model.DefaultRecipient = settings.DefaultRecipient;
-        }).Location(l => l.Zone("Content", "5").Card(S["Email notifications"], "10"))
+        }).Location(l => l.Zone("Content", "5").Card(s_emailNotificationsCard, "10"))
           .OnGroup(SettingsGroupId);
     }
 
@@ -527,7 +519,7 @@ Link it from the **Settings** group with `.Action("Index", "Admin", new { area =
 {
   "steps": [
     {
-      "name": "settings",
+      "name": "Settings",
       "AdminSettings": {
         "DisplayThemeToggler": true,
         "DisplayMenuFilter": true,
@@ -558,8 +550,29 @@ Link it from the **Settings** group with `.Action("Index", "Admin", new { area =
 | `ShowBreadcrumb` | `true` | Admin breadcrumb trails (see `orchardcore-breadcrumbs`). |
 | `MenuBehavior` | `Focused` | `Focused` or `Persistent` menu sections. |
 | `ListLayout` | `null` | `List` or `Grid`; `null` uses `AdminListOptions.DefaultLayout` (see `orchardcore-admin-lists`). |
-| `ActionsLayout` | `null` | **Appearance** card. `Buttons` or `Menu` for admin list row actions and the secondary actions of the edit page action bar; `null` uses `AdminListOptions.DefaultActionsLayout`. Named `ListActionsLayout` in 4.0 previews; a value saved under the old name is not migrated. |
+| `ActionsLayout` | `null` | **Appearance** card. `Buttons`, `Menu` or `SplitButton` for admin list row actions; `Menu` and `SplitButton` also move the secondary actions of the edit page action bar into a menu. `null` uses `AdminListOptions.DefaultActionsLayout`. Named `ListActionsLayout` in 4.0 previews; a value saved under the old name is not migrated. |
+| `SuccessNotificationDismissalSeconds` | `null` | **Success notifications delay**. Seconds before a success notification closes by itself; `0` keeps it open; `null` inherits `OrchardCore:Notifier:SuccessDismissalSeconds`. |
 | `AllowUserListLayoutSelection` | `true` | Per-user List/Grid selector on every list (on by default; turn it off to force the site layout everywhere). |
+
+### Success Notifications Delay
+
+Success notifications stay displayed until the user closes them; they used to close after 5 seconds. Set a delay in **Settings → Admin** (**Success notifications delay**) or per tenant in configuration, read through `IOptionsMonitor<NotifierOptions>`:
+
+```json
+{
+  "OrchardCore": {
+    "Notifier": {
+      "SuccessDismissalSeconds": 5
+    }
+  }
+}
+```
+
+A call that sets its own delay keeps it: `await _notifier.SuccessAsync(H["The announcement has been created."], 3000)` (milliseconds). Information, warning and error notifications never close by themselves unless their caller sets a delay.
+
+### Admin Cookie Names
+
+Cookie names are configured per tenant under `OrchardCore:Cookies` (or `OrchardCore:{TenantName}:Cookies`). The admin ones are `Admin:ListLayout` (`orchardcore_admin_list_layout`, `AdminCookieOptions`), `Themes:AdminTheme` (`{TenantName}-admintheme`) and `Themes:AdminPreferences` (`{TenantName}-adminPreferences`, `ThemesCookieOptions`), `TheAdmin:Scheme` (`{TenantName}-TheAdmin-scheme`, `TheAdminCookieOptions`), `Localization:AdminCulture` (`admin_culture_{TenantVersionId}`, `LocalizationCookieOptions`) and `DisplayManagement:Notify` (`orch_notify`, `DisplayManagementCookieOptions`). Inject `IOptions<T>` of these classes instead of hard-coding a name. See `orchardcore-users-roles` for the sign-in cookies.
 
 ## Admin Filters
 
@@ -604,7 +617,7 @@ The same pattern can require an admin stylesheet defined in a resource manifest 
 
 ## Upgrading from 3.x
 
-- Remove `AppContext.SetSwitch("LegacyAdminMenuNavigation", true)`; the legacy admin menu layout is gone. `NavigationHelper.UseLegacyFormat()`, `NavigationConstants.AdminMenuSecurityPosition`, `AdminMenuAuditTrailPosition`, `AdminMenuWorkflowsPosition`, and `AdminMenuConfigurationPosition` were removed; use the **Settings**, **Tools**, and **Access Control** groups.
+- Remove `AppContext.SetSwitch("LegacyAdminMenuNavigation", true)`; the legacy admin menu layout is gone. `NavigationHelper.UseLegacyFormat()`, `NavigationConstants.AdminMenuSecurityPosition`, `AdminMenuAuditTrailPosition`, `AdminMenuWorkflowsPosition`, and `AdminMenuConfigurationPosition` were removed; use the **Settings**, **Tools**, and **Access control** groups.
 - `OrchardCore.Admin.PermissionsAdminSettings.ManageAdminSettings` was removed; use `OrchardCore.Admin.AdminPermissions.ManageAdminSettings`.
 - Replace `<zone Name="Title"><h1>@RenderTitleSegments(...)</h1></zone>` with the `<breadcrumb>` tag helper.
 - Re-check overrides of the admin menu templates and custom menu CSS against the new markup and color variables; require `bootstrap-select` styles explicitly.
@@ -614,6 +627,7 @@ The same pattern can require an admin stylesheet defined in a resource manifest 
 - The content editor action shapes moved: `ContentPreview_Button` `Actions:5`, `Content_DeleteButton` `Actions:10`, **Archive later** `Actions:20.5`, **Publish later** `Actions:25`, `Content_UserTaskButton` `Actions:28`, `Content_PublishButton` `Actions:40`. Re-check placement rules that position shapes next to them.
 - TheAdmin was redesigned with admin schemes. Custom admin themes and overrides of `Layout.cshtml`, `Layout-Login.cshtml`, `Layout-TwoFactor.cshtml` or `AdminBranding` must be compared with the new templates, or the site can switch to `TheOldAdmin` (see `orchardcore-admin-schemes`).
 - Admin forms group their fields in cards declared in placement; overrides of split editor shapes (for example `Settings_Edit__Site`, `Settings_Edit__TimeZone`, `Settings_Edit__Pagination` instead of the general settings shape) and of admin page views that now render `Model.Editor` must be updated (see `orchardcore-admin-edit-views`).
+- Success notifications no longer close after 5 seconds; set **Success notifications delay** to `5` to restore it.
 - The **Actions layout** setting moved to the **Appearance** card of **Settings → Admin**.
 - UI strings follow the casing standard above; tests and selectors that match on button or label text must use the new casing (for example **Save draft**, **Add widget**).
 - Admin menu items render an extra `oc-navigation-{navigationName}-{parents}-{label}` class built from the untranslated labels (for example `oc-navigation-admin-content-content_items`); use it as a culture-independent hook in CSS or UI tests (see `orchardcore-navigation`).

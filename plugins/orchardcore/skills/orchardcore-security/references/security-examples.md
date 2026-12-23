@@ -8,7 +8,7 @@ Enables security headers, HTTPS, CORS for a single front end, and rate limiting.
 {
   "steps": [
     {
-      "name": "feature",
+      "name": "Feature",
       "enable": [
         "OrchardCore.Security",
         "OrchardCore.Https",
@@ -17,7 +17,7 @@ Enables security headers, HTTPS, CORS for a single front end, and rate limiting.
       ]
     },
     {
-      "name": "settings",
+      "name": "Settings",
       "SecuritySettings": {
         "ContentTypeOptions": "nosniff",
         "ReferrerPolicy": "strict-origin-when-cross-origin",

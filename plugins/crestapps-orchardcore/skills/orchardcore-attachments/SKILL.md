@@ -11,7 +11,7 @@ metadata:
 
 ## Files on Any Record
 
-You are an Orchard Core expert. Generate accurate configuration and extension code for the CrestApps Attachments module. It keeps the files attached to records (a `RecordRef` owner such as `TimelineEntry:{id}`): checked by their own bytes, scanned, encrypted at rest and served only to people the owner's module allows, or through a signed link. The timeline uses it for the files of notes, comments and ticket replies; the Tickets API and portal upload through it.
+You are an Orchard Core expert. Generate accurate configuration and extension code for the CrestApps Attachments module. It keeps the files attached to records (a `RecordRef` owner such as `TimelineEntry:{id}`): checked by their own bytes, scanned, encrypted at rest and served only to people the owner's module allows, or through a signed link. The timeline uses it for the files of notes, comments and ticket replies; the Tickets API and portal upload through it, and Skills keeps the private copies of certificates in it (owner kind `Skills.Certificate`).
 
 ### Guidelines
 
@@ -77,7 +77,7 @@ Category **Organization**. No admin menu, permissions, recipe or deployment step
 | `MaxFileBytes` | 20 MB | Largest file |
 | `MaxFilesPerUpload` | 10 | Files in one `AddAsync` call |
 | `AllowedFormats` | empty (all of `FileFormats.All`) | Names from `FileFormats`: `JPEG`, `PNG`, `GIF`, `WebP`, `PDF`, `Word`, `Excel`, `PowerPoint`, `Text`, `CSV`, `vCard` |
-| `AzureBlob` (`CrestApps:Attachments:AzureBlob`) | none | `ConnectionString`, `ContainerName`, optional `BasePath`; without it files live in `App_Data/Sites/{tenant}/Attachments` |
+| `AzureBlob` (`CrestApps:Attachments:AzureBlob`) | none | `ConnectionString`, `ContainerName`, optional `BasePath`; without the section files live in `App_Data/Sites/{tenant}/Attachments` and nothing is logged. A section without a connection string or container name logs an error and the files stay local |
 
 - A format with a signature (images, PDF, Office) is matched by its bytes; an SVG or HTML page named `.png` is refused. The record keeps the format's media type and the original file name for downloads.
 - Bytes are encrypted with the tenant's data protection keys; a file's storage name is a hash of its id. The files are removed with their tenant (`removeOnTenantRemoval`). `ContainerName` and `BasePath` may hold Liquid such as `{{ ShellSettings.Name }}`; the shared tenant blob options also take `CreateContainer` (default `true`), `RemoveContainer` and `RemoveFilesFromBasePath`.

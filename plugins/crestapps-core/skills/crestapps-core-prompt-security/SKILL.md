@@ -1,6 +1,6 @@
 ---
 name: crestapps-core-prompt-security
-description: Skill for the CrestApps.Core 2.0 prompt-security layer that hardens AI Profile chat. Covers IPromptSecurityService and weighted IPromptSecurityRule scoring, custom rules, PromptSecurityOptions guards and thresholds, the security preamble and input delimiters, IOutputSecurityFilter, audit logging, multi-tier anonymous rate limits with ChatRateLimitTier, AIChatRateLimitingOptions partitions, PromptSecurityProfileSettings, GetRateLimitedMessage and EvaluateMessageRateLimitAsync, the remote address behind a proxy and IPv6 /64 keys, visitor cookies and AllowCrossSiteEmbedding with the antiforgery cookie, IUploadedFileScanner, the chat answer sanitizer, guardrails relative to prompt security, conversation privacy, and tool authorization and approvals. Use it when tuning chat abuse protection, adding detection rules, embedding a chat on another site, running behind a reverse proxy, or explaining why a prompt was blocked or throttled.
+description: Skill for the CrestApps.Core 2.0 prompt-security layer that hardens AI Profile chat. Covers IPromptSecurityService and weighted IPromptSecurityRule scoring, custom rules, PromptSecurityOptions guards and thresholds, the security preamble and input delimiters, IOutputSecurityFilter, audit logging, multi-tier anonymous rate limits with ChatRateLimitTier, AIChatRateLimitingOptions partitions, PromptSecurityProfileSettings, GetRateLimitedMessage and EvaluateMessageRateLimitAsync, the remote address behind a proxy and IPv6 /64 keys, visitor cookies and AllowCrossSiteEmbedding with the antiforgery cookie, IUploadedFileScanner, the chat answer sanitizer, conversation privacy, keyed hashing of remote addresses, and AIMoneyArguments for card and bank numbers. Use it when tuning chat abuse protection, adding detection rules, embedding a chat on another site, running behind a reverse proxy, or explaining why a prompt was blocked or throttled.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -73,7 +73,7 @@ builder.Services.AddCrestAppsCore(crestApps => crestApps
         .AddChatInteractions(chat => chat
             .ConfigureVisitorIdentity(options =>
             {
-                options.RemoteAddressMode = AIVisitorRemoteAddressMode.Hashed;
+                options.RemoteAddressMode = RemoteAddressStorageMode.Hashed; // CrestApps.Core.Security
                 options.AllowCrossSiteEmbedding = true; // only for chats framed on other sites
             })
             .ConfigureChatRateLimiting(options =>
@@ -93,6 +93,15 @@ builder.Services.AddAntiforgery(options =>
     options.SuppressXFrameOptionsHeader = true;
 });
 ```
+
+### How the Address Is Kept
+
+`RemoteAddressMode` is `Disabled`, `Hashed` (default), `PlainText` or `Encrypted`. The hash is an HMAC-SHA256 with a random key, made once and kept in the YesSql or EntityCore data store, protected by Data Protection. `RemoteAddressHashSalt` is obsolete and ignored.
+
+- Persist the Data Protection key ring and share it between instances. If it is lost, the key is replaced and older hashes stop matching.
+- A host with its own persistence registers an `IKeyedHashKeyStore`; without one the key lives in memory and a warning is logged.
+- A host that runs no hosted services calls `IKeyedHasher.EnsureKeyAsync()` when it starts.
+- Your own features keep addresses the same way with `IRemoteAddressProtector` (see `crestapps-core-foundations`).
 
 ### Remote Address Behind a Proxy
 
@@ -204,9 +213,20 @@ See `crestapps-core-chat-interactions` for the details and the `allowedImageHost
 
 ## Tool Authorization
 
-- **AI sessions**: the AI Profile is the boundary. Tools, MCP connections and agents the profile author attached run for any caller allowed to use the profile, including anonymous ones. No per-user tool check runs at completion time.
-- **Chat Interactions**: saved tool names are caller-controllable, so each send re-checks selectable tools with `IAIToolAccessEvaluator.IsAuthorizedAsync(ClaimsPrincipal user, string toolName)` and drops unauthorized ones with one warning. System and hidden tools are not checked; a `null` user (server-side work) skips the check. The default evaluator allows everything; replace it to enforce permissions.
+- **Access**: each tool declares who may be offered and call it, and `IAIToolAccessGate` checks it on every path. A tool without a rule never runs. See `crestapps-core-tool-access`.
 - **Approvals**: a tool that requires an approval (`.RequireApproval()` or a `Destructive`, `External` or `Security` kind) runs only after the user approves the call in an AG-UI run, and never runs in a request that cannot ask; the model gets a "was not run" result there (see `crestapps-core-ag-ui`).
+- **Card and bank numbers**: a tool that takes free text about money refuses text holding a card number (Luhn), an IBAN (mod-97) or bank wording followed by six or more digits:
+
+```csharp
+var refusal = AIMoneyArguments.RefuseAccountNumbers("Nothing was recorded", reference, note);
+
+if (refusal is not null)
+{
+    return refusal;
+}
+```
+
+`RefuseAccountNumbers` ignores blank texts and returns `null` when all are clean, so `Wire ref 2025-11-20-0001` and `Paid from the account ending 4321` pass. `ContainsCardNumber`, `ContainsIban`, `ContainsBankDetails` and `ContainsAccountNumber` run one check each. A pattern that times out counts as a match.
 
 ## Choose the Right Extension Point
 
@@ -218,7 +238,9 @@ See `crestapps-core-chat-interactions` for the details and the `allowedImageHost
 | Limits and thresholds | `PromptSecurityOptions` |
 | Throttle keys | `AIChatRateLimitingOptions` |
 | Distributed throttling | Replace `IChatRateLimiter` |
-| Per-user tools in Chat Interactions | Replace `IAIToolAccessEvaluator` |
+| Who may use a tool | The tool's access rule (`crestapps-core-tool-access`) |
+| Which tools a user may pick in an editor | Replace `IAIToolAccessEvaluator` |
+| Card or bank numbers in a tool's text | `AIMoneyArguments` |
 | Per-profile refused topics | `AddGuardrails()` and `AIProfileGuardrailSettings` |
 | React to a refused topic | `IAIGuardrailHandler` |
 | Change hub output checks | Override `AIChatHubCore.ValidateOutputAsync` |
@@ -226,6 +248,8 @@ See `crestapps-core-chat-interactions` for the details and the `allowedImageHost
 
 ## Upgrading Within 2.0 Previews
 
+- `RemoteAddressMode` is now a `RemoteAddressStorageMode` instead of `AIVisitorRemoteAddressMode`. Hashes change once on upgrade, so older session hashes stop matching and rate limits start over. Hashes stored earlier used a published salt and can be reversed; clear `RemoteAddressHash` on old sessions and events you don't need.
+- Code that constructs `DefaultAIVisitorIdentityResolver` passes an `IKeyedHasher` and an `IRemoteAddressProtector`.
 - The hub's reply check moved into the new protected virtual `ValidateOutputAsync(services, profile, sessionId, prompt, output, handlerContext, cancellationToken)`, which runs the output filter and then the reply guardrail. Override it rather than replacing the output filter when a host needs a different reply policy. It now gets the caller's cancellation token, so a check waiting on a throttled guardrail model stops when the caller leaves, and that answer is not saved.
 - Built-in patterns allow one second per match instead of 100 to 250 milliseconds, and a timeout counts as a match instead of failing the chat turn with a `RegexMatchTimeoutException`.
 
@@ -238,5 +262,5 @@ See `crestapps-core-chat-interactions` for the details and the `allowedImageHost
 - Anonymous throttling is multi-tier. A host that tuned only `MaxAnonymousSessionsPerWindow` must edit or clear `AnonymousSessionStartRateLimitTiers` to see an effect.
 - Authenticated message throttling now also counts the network address by default.
 - Rate-limited users see a slow-down message with the retry delay instead of the generic blocked message.
-- AI sessions no longer apply `IAIToolAccessEvaluator`; it now governs Chat Interaction sends only. It is not obsolete.
+- Tools are filtered per caller by the access gate on every path; `IAIToolAccessEvaluator` only decides editor pickers.
 - Chat Interactions wrap user input in delimiters unless `EnableChatInteractionInputDelimiters` is `false`.

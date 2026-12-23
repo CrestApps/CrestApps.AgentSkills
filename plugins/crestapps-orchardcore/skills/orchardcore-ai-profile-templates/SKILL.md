@@ -10,7 +10,7 @@ metadata:
 # Orchard Core AI Profile Templates
 
 An AI profile template is a reusable starting point for AI profiles. It is how every new profile begins in
-3.0: **Add profile** opens the **New AI Profile** picker, the user picks a template (or **Blank profile**),
+3.0: **Add profile** opens the **New AI profile** picker, the user picks a template (or **Blank profile**),
 fills a short setup step, and the profile is created from the template on the server.
 
 ## Basics
@@ -18,7 +18,7 @@ fills a short setup step, and the profile is created from the template on the se
 | Item | Value |
 | --- | --- |
 | Feature | `CrestApps.OrchardCore.AI` (base AI module) |
-| Admin | **Artificial Intelligence > Templates** (list `AITemplates`), permission `ManageAIProfileTemplates` |
+| Admin | **Artificial intelligence > Templates** (list `AITemplates`), permission `ManageAIProfileTemplates` |
 | Manager | `INamedSourceCatalogManager<AIProfileTemplate>` (`IAIProfileTemplateManager`); `AIProfileTemplate` is a `SourceCatalogEntry` |
 | Sources (`AITemplateSources`) | `Profile` (creates profiles) and `SystemPrompt` (an instruction fragment; see `orchardcore-ai-prompting`) |
 
@@ -36,7 +36,7 @@ all live in the template's `Properties`; templates have no separate `Settings` m
 The picker lists **Blank profile** first, then featured scenarios, then every other template that has the
 `Profile` source, is listable (`IsListable`, default `true`) and whose profile type is not
 `TemplatePrompt`. A card whose `RequiresFeatures` are not enabled is greyed out with the feature to enable.
-**Artificial Intelligence > Templates** shows a **Create profile** button on profile templates for users
+**Artificial intelligence > Templates** shows a **Create profile** button on profile templates for users
 who can manage AI profiles.
 
 The profile is built from the template itself (not from the editor form), so every value reaches the
@@ -83,7 +83,7 @@ You help customers with order status and shipping questions. Never promise deliv
 | `Icon` | Font Awesome class for the card |
 | `Order` | Position within the category (a category's first scenario places the category) |
 | `RequiresFeatures` | Comma-separated feature IDs that must be enabled |
-| `ProfileDescription` | The agent's own description (what other agents read), separate from the card text |
+| `ProfileDescription` | The agent's own description (what other agents read), separate from the card text. In the template editor it is the **Description** of the agent fields; left blank, the agent takes the template's description. A theme that overrides `AIProfileTemplateGeneralFields.Edit.cshtml` must bind `AgentDescription` |
 | `InitialPrompt` | The **Opening message**; turns on **Start the conversation automatically**. May use Liquid |
 | `AgentAvailability` | `OnDemand` or `AlwaysAvailable`, copied to the agent profile's **Availability** |
 | `AllowToolInvocation` | `true` turns on **Let this agent use its tools** (`AgentMetadata.AllowToolInvocation`); without it an agent runs with no tools when another assistant calls it. Also a box in the template editor |
@@ -92,7 +92,8 @@ You help customers with order status and shipping questions. Never promise deliv
 The AI Agent module ships **Content Agent**, **Workflow Agent** and **AI Operations Agent** templates
 (category **Site management**), each `ProfileType: Agent`, `AgentAvailability: OnDemand`,
 `AllowToolInvocation: true`, with its tools in `ToolNames`; a tool whose feature is off is skipped when the
-agent runs. See `orchardcore-ai-agent`.
+agent runs. The agents the features bring (`content-agent` and others) replace them: tick those instead. See
+`orchardcore-ai-agent`.
 
 `Featured`, `Icon`, `Order` and `RequiresFeatures` are stored as `ProfileScenarioMetadata` on the template
 and never copied to a profile; a value that does not parse is ignored. A value that starts with a Liquid tag
@@ -180,7 +181,7 @@ one made on the page. AI Profile Documents uses this hook to give the profile it
   the template, then the explicit item values; the top-level `Settings` object overrides the generated
   profile's settings. An existing profile with the same `ItemId` or `Name` is updated. A missing template
   or one with another source adds a recipe error and skips the item.
-- Export templates with the **AI Profile Templates** deployment step (`IncludeAll` or `TemplateNames`).
+- Export templates with the **AI profile templates** deployment step (`IncludeAll` or `TemplateNames`).
 - Confirm item shapes against the schemas the CrestApps Recipes feature publishes (`orchardcore-crestapps-recipes`).
 
 ## Capabilities on templates
@@ -196,7 +197,7 @@ are separate selections; configure both when post-session work needs the same to
   start from a template. `Create?templateId=` links still prefill the editor.
 - `ProfileTemplateMetadata.RealtimeDeploymentName` is obsolete. It still applies (as the conversation
   deployment, with **Conversation** chat mode); use `ConversationDeploymentName` in new templates.
-- The template editor's **Deployments** card is now **Deployments & interactions** and holds chat mode,
+- The template editor's **Deployments** card is now **Deployments and interactions** and holds chat mode,
   voice and text-to-speech playback; its chat deployment picker lists text-capable deployments only.
 - Documents copied from a template onto a new profile are now indexed for retrieval.
 

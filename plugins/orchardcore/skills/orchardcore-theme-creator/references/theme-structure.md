@@ -79,10 +79,10 @@ using OrchardCore.DisplayManagement.Manifest;
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="OrchardCore.Theme.Targets" Version="3.*" />
-    <PackageReference Include="OrchardCore.ContentManagement" Version="3.*" />
-    <PackageReference Include="OrchardCore.DisplayManagement" Version="3.*" />
-    <PackageReference Include="OrchardCore.ResourceManagement" Version="3.*" />
+    <PackageReference Include="OrchardCore.Theme.Targets" Version="4.0.0-*" />
+    <PackageReference Include="OrchardCore.ContentManagement" Version="4.0.0-*" />
+    <PackageReference Include="OrchardCore.DisplayManagement" Version="4.0.0-*" />
+    <PackageReference Include="OrchardCore.ResourceManagement" Version="4.0.0-*" />
   </ItemGroup>
 
 </Project>

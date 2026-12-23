@@ -67,7 +67,7 @@ public sealed class Program
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="OrchardCore.Application.Cms.Core.Targets" Version="3.*" />
+    <PackageReference Include="OrchardCore.Application.Cms.Core.Targets" Version="4.0.0-*" />
   </ItemGroup>
 
 </Project>
@@ -189,7 +189,7 @@ public sealed class Migrations : DataMigration
     public async Task<int> CreateAsync()
     {
         await _contentDefinitionManager.AlterTypeDefinitionAsync("BlogPost", type => type
-            .DisplayedAs("Blog Post")
+            .WithDisplayName("Blog Post")
             .Creatable()
             .Listable()
             .Draftable()
@@ -503,7 +503,7 @@ Use the `OrchardCore.OpenApi` module (Orchard Core 4.0) to browse the endpoints 
 
 ### Importing Content via Recipe
 
-Create content items by importing a recipe through the admin UI at `Tools > Deployments > JSON Import`:
+Create content items by importing a recipe through the admin UI at `Tools > Deployments > JSON import`:
 
 ```json
 {

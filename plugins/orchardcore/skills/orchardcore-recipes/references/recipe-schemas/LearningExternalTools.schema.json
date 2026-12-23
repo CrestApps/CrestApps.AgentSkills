@@ -31,15 +31,24 @@
             "description": "The client id of the tool\u0027s OpenID application, imported with the OpenID application step."
           },
           "DeploymentId": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The deployment id sent with every launch."
           },
           "LoginInitiationUrl": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The tool\u0027s OIDC login initiation URL."
           },
           "TargetLinkUri": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The tool\u0027s default launch URL."
           },
           "DeepLinkingUrl": {

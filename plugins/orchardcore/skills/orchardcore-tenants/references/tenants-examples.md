@@ -24,7 +24,7 @@ After setup, create a Blog tenant:
    - **Name**: Blog
    - **URL prefix**: blog
    - **Database provider**: Sqlite
-4. Click **Create**, then **Setup** on the new tenant.
+4. Click **Create and set up**.
 5. During tenant setup:
    - **Recipe**: Blog
    - **Site name**: Company Blog

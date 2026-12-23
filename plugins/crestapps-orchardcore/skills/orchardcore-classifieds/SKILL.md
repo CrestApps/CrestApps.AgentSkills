@@ -119,16 +119,27 @@ An upgrade product item then carries `"ClassifiedUpgradePart": { "Kind": 0, "Day
 | `account/listings` | `ClassifiedsOwn` | Owner's listings with status, **Renew** and one button per upgrade (`ClassifiedsOwn` shape) |
 | `account/listings/{id}/renew`, `account/listings/{id}/upgrade/{productId}` | `ClassifiedRenew`, `ClassifiedUpgrade` | Renew, or add an upgrade to the cart |
 | `listings` | `ClassifiedsSearch` | Search by type, words and distance with a Leaflet and OpenStreetMap map loaded from cdnjs (`ClassifiedsSearch` shape) |
-| Admin **Content > Posted Listings** (`classifieds`) | | Moderation list by status with **Approve** and **Reject** (`ModerateClassifieds`) |
+| Admin **Content > Posted listings** (`classifieds`) | | Moderation list by status with **Approve** and **Reject** (`ModerateClassifieds`) |
 
 The owner's page is added to the storefront account menu as **My listings** (see `orchardcore-commerce` for the `commerce-account` menu).
+
+## AI tools
+
+With `CrestApps.OrchardCore.AI.Agent` on, these tools can be ticked on an AI profile. The rule in the last column is checked before every call, and ticking a tool gives nobody its permission. Destructive, External and Security tools, and those marked "asks", wait for the person to allow the call. See `orchardcore-ai-tools`.
+
+| Tool | What it does | Kind | Who may call it |
+| --- | --- | --- | --- |
+| `listClassifieds` | Lists posted listings, newest first, waiting for approval by default. | Read | `ModerateClassifieds` |
+| `moderateClassified` | Approves a posted listing (publishes it and starts its term from now) or rejects it with an optional reason (takes it down and emails the poster the reason). | External | `ModerateClassifieds` |
+
+Don't approve or reject by editing `ClassifiedPart` with the content tools: that skips the term, the publishing and the email.
 
 ## Troubleshooting
 
 | Symptom | Check |
 |---|---|
 | Visitors cannot post | They must be signed in with `PostClassifieds` (granted to Authenticated by default) |
-| Listing never appears | `RequireApproval` is on. Approve it under **Content > Posted Listings** |
+| Listing never appears | `RequireApproval` is on. Approve it under **Content > Posted listings** |
 | Listing disappears after an owner edit | Edits to a type that needs approval send it back for approval |
 | Upgrade refused in the cart | The listing on the line must belong to the buyer |
 | Listings never expire | `ClassifiedsBackgroundTask` runs only for tenants that have served a request |

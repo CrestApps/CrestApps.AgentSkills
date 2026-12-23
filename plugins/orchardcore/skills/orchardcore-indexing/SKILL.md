@@ -409,7 +409,7 @@ To provide a configuration screen for a custom indexing source:
 
 ### Deployment Steps
 
-The **Indexing** deployment category provides **Index Profiles** (exports `CreateOrUpdateIndexProfile`), **Reset Indexes** (`ResetIndex`) and **Rebuild Indexes** (`RebuildIndex`). Each takes `IncludeAll` or a list of `IndexNames`.
+The **Indexing** deployment category provides **Index profiles** (exports `CreateOrUpdateIndexProfile`), **Reset indexes** (`ResetIndex`) and **Rebuild indexes** (`RebuildIndex`). Each takes `IncludeAll` or a list of `IndexNames`.
 
 ### Permissions
 
@@ -426,7 +426,7 @@ Authorize a query against a specific profile with `authorizationService.Authoriz
 - The provider-specific steps `lucene-index`, `lucene-index-reset`, `lucene-index-rebuild`, `ElasticIndexSettings` and `azureai-index-create` still run but are obsolete; use `CreateOrUpdateIndexProfile`, `ResetIndex` and `RebuildIndex`.
 - `OrchardCore.Search.Permissions.QuerySearchIndex` was removed; use `OrchardCore.Indexing.Core.IndexingPermissions.QuerySearchIndex`.
 - `ElasticsearchIndexPermissionHelper.GetElasticIndexPermission(string)` was removed; use `IndexingPermissions.CreateDynamicPermission(IndexProfile)`.
-- `DeploymentStep.Category` and `Title` are read-only virtual `LocalizationSource` properties; custom indexing deployment steps override them, for example `[JsonIgnore] public override LocalizationSource Category => CommonLocalizationSources.Search;` (see `orchardcore-deployments`).
+- Custom indexing deployment steps implement `IDeploymentStepDescriptor` with static `Name`, `Category` and `Title` members, for example `public static LocalizationSource Category => CommonLocalizationSources.Search;` (see `orchardcore-deployments`).
 
 ### Indexing UI
 

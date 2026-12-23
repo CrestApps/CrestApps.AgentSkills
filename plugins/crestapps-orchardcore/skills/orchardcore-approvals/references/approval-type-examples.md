@@ -144,28 +144,24 @@ Deciding calls `IsNamedAsync`; notices, **Waiting for me** and the approver coun
 
 ```csharp
 using CrestApps.OrchardCore.Approvals.Models;
-using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
+using OrchardCore.Localization;
 
 public sealed class ExpensePolicyCategoryDisplayDriver : DisplayDriver<ApprovalPolicy>
 {
-    internal readonly IStringLocalizer S;
-
-    public ExpensePolicyCategoryDisplayDriver(IStringLocalizer<ExpensePolicyCategoryDisplayDriver> stringLocalizer)
-    {
-        S = stringLocalizer;
-    }
+    private static readonly LocalizationSource _conditionsSource = LocalizationSource.Create<ExpensePolicyCategoryDisplayDriver>("Conditions");
 
     public override bool CanHandleModel(ApprovalPolicy policy)
         => policy.Type == "Expense";
 
-    // The policy editor groups its fields in cards; this one joins the policy's Conditions card.
+    // The policy editor groups its fields in cards; this one joins the policy's Conditions card,
+    // which is identified by the text of its source.
     public override IDisplayResult Edit(ApprovalPolicy policy, BuildEditorContext context)
         => Initialize<ExpensePolicyCategoryViewModel>("ExpensePolicyCategory_Edit", model =>
         {
             model.Category = policy.TryGet<ExpensePolicyCategory>(out var category) ? category.Category : null;
-        }).Location(l => l.Zone("Content", "3").Card(S["Conditions"], "30"));
+        }).Location(l => l.Zone("Content", "3").Card(_conditionsSource, "30"));
 
     public override async Task<IDisplayResult> UpdateAsync(ApprovalPolicy policy, UpdateEditorContext context)
     {
@@ -231,7 +227,7 @@ public sealed class ExpenseApprovalDisplayDriver : DisplayDriver<ApprovalRequest
 
 ## Ask from a workflow
 
-Add **Request Approval** with **Approval type** `Expense`, the subject id as Liquid (for example `{{ Workflow.Input.ReportId }}`), and optional policy, scope, title, page, amount and currency. Branch on `Done` or `Failed`; the new request id is in the output `ApprovalRequestId`. Start other workflows from **Approval Approved** or **Approval Rejected** with the **Approval type** filter set to `Expense`.
+Add **Request approval** with **Approval type** `Expense`, the subject id as Liquid (for example `{{ Workflow.Input.ReportId }}`), and optional policy, scope, title, page, amount and currency. Branch on `Done` or `Failed`; the new request id is in the output `ApprovalRequestId`. Start other workflows from **Approval approved** or **Approval rejected** with the **Approval type** filter set to `Expense`.
 
 ## Observe every change
 

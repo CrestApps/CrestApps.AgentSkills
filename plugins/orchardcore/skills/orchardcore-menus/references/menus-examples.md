@@ -6,7 +6,7 @@
 {
   "steps": [
     {
-      "name": "content",
+      "name": "Content",
       "data": [
         {
           "ContentItemId": "4j42fxryjcpqkkacmg6cwz3pr5",

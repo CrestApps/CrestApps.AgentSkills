@@ -41,6 +41,8 @@ metadata:
 }
 ```
 
+Enabling the feature doesn't localize anything by itself: add `LocalizationPart` to each content type to localize. When it is enabled from the admin, a notification says so and links to the content types.
+
 ## Attaching LocalizationPart to a Content Type
 
 ```csharp
@@ -109,7 +111,7 @@ Localized content items in a `content` step share the same `LocalizationSet`:
 {
   "steps": [
     {
-      "name": "content",
+      "name": "Content",
       "data": [
         {
           "ContentItemId": "[js:uuid()]",
@@ -187,15 +189,15 @@ With the picker feature enabled:
   for the selected culture, otherwise (when `RedirectToHomepage` is on) the
   home page localization, otherwise back to the current page.
 
-Settings live under **Settings → Localization → Content Culture Picker**
-(`ContentCulturePickerSettings`) and **Content Culture**
+Settings live under **Settings → Localization → Content culture picker**
+(`ContentCulturePickerSettings`) and **Content culture**
 (`ContentRequestCultureProviderSettings`):
 
 ```json
 {
   "steps": [
     {
-      "name": "settings",
+      "name": "Settings",
       "ContentCulturePickerSettings": {
         "SetCookie": true,
         "RedirectToHomepage": false
@@ -211,7 +213,8 @@ Settings live under **Settings → Localization → Content Culture Picker**
 `ContentCulturePickerSettings.SetCookie` (default `true`) writes the
 `CookieRequestCultureProvider` cookie when a culture is picked;
 `ContentRequestCultureProviderSettings.SetCookie` writes it from the culture
-of the content item matching the URL. The cookie (`.AspNetCore.Culture`) is
+of the content item matching the URL. The cookie (`.AspNetCore.Culture`, renamed
+with `OrchardCore:Cookies:Localization:Culture`) is
 `HttpOnly`, and `Secure` when the request is served over HTTPS; client-side
 scripts cannot read it, so read the current culture from the page (for example
 the `lang` attribute of `<html>`).

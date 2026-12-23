@@ -24,11 +24,17 @@
             "description": "The unique code of the category (for example \u0027Electronics\u0027)."
           },
           "ParentCode": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The code of the parent category, forming a hierarchy."
           },
           "Description": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "A description of the category."
           },
           "ExternalCodes": {
@@ -45,7 +51,6 @@
         ],
         "additionalProperties": true
       },
-      "minItems": 1,
       "description": "The tax categories to create or update."
     }
   },

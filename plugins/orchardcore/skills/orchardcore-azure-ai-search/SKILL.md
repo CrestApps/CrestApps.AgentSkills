@@ -83,12 +83,12 @@ Environment variable example: `OrchardCore__Search__AzureAISearch__Credential__K
 In 4.0 a configured `Credential:Key` logs a `LegacySecretConfiguration`
 warning (event `8100`); it still works. To keep the key in the Secrets module,
 use the admin settings (with `DisableUIConfiguration` left `false`), check
-**Use custom Azure Search AI settings** (`UseCustomConfiguration`) and choose
+**Use custom Azure AI Search settings** (`UseCustomConfiguration`) and choose
 `ApiKey` authentication, then **Use a secret**
 in the API key editor (suggested name `AzureAISearch.ApiKey`). It sets
 `AzureAISearchDefaultSettings.ApiKeySecretName`, which takes precedence over
 the protected `ApiKey`. A saved key can be moved without retyping it from
-**Tools → Security → Migrate Secrets**. Configuration-only credentials have no
+**Tools → Security → Migrate secrets**. Configuration-only credentials have no
 secret reference. See [orchardcore-secrets](../orchardcore-secrets/SKILL.md).
 
 ### Reading the Connection Options in Code
@@ -349,7 +349,12 @@ public sealed class ProductIndexProfileHandler : IndexProfileHandlerBase
             ],
             Algorithms =
             [
-                new VectorSearchAlgorithmMap { Name = "products-vector", Kind = VectorSearchAlgorithmMap.HnswKind },
+                new VectorSearchAlgorithmMap
+                {
+                    Name = "products-vector",
+                    Kind = VectorSearchAlgorithmMap.HnswKind,
+                    HnswParametersMap = new HnswParametersMap { Metric = "cosine" },
+                },
             ],
         };
 
@@ -357,6 +362,8 @@ public sealed class ProductIndexProfileHandler : IndexProfileHandlerBase
     }
 }
 ```
+
+`HnswParametersMap` (`M`, `EfConstruction`, `EfSearch`, `Metric`) and `ExhaustiveKnnParametersMap` (`Metric`) are optional; a missing `Metric` uses the default of the service. Use the metric your embedding model was trained for (`cosine`, `dotProduct`, `euclidean`).
 
 Write each embedding with `documentIndex.Set("embedding", embedding, embedding.Length, DocumentIndexOptions.Store)`. Pass `new Dictionary<string, object> { ["VectorSearchConfiguration"] = "products-vector" }` as a fifth argument to choose a profile per field; without it, the first configured profile (or the built-in default) is used.
 
@@ -420,7 +427,7 @@ public sealed class ProductVectorSearchService
 
 When `OrchardCore.Search` is enabled alongside Azure AI Search:
 
-1. Navigate to **Settings** > **Search** > **Site Search** in the admin dashboard.
+1. Navigate to **Settings** > **Search** > **Site search** in the admin dashboard.
 2. Select the Azure AI Search index as the default search provider.
 3. The `/search` route becomes available for frontend search.
 4. Configure search permissions per role to control which indexes are queryable by anonymous or authenticated users.

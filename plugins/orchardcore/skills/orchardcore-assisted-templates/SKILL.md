@@ -14,7 +14,7 @@ You are an Orchard Core expert. Help users find, view and clone the templates of
 ## Guidelines
 
 - Both features are off by default. Enable them in **Tools → Features** (category **Development**) or with a `Feature` recipe step.
-- They add buttons to **Design → Templates**, and to **Design → Admin Templates** when `OrchardCore.AdminTemplates` is enabled. Local templates are still Liquid templates of `OrchardCore.Templates` (see `orchardcore-templates`).
+- They add buttons to **Design → Templates**, and to **Design → Admin templates** when `OrchardCore.AdminTemplates` is enabled. Local templates are still Liquid templates of `OrchardCore.Templates` (see `orchardcore-templates`).
 - Only Liquid templates of the **active** theme can be cloned. Razor (`.cshtml`) templates and templates of inactive themes can only be viewed; use **Create override** to write a Liquid template with the same name.
 - Every action requires `ManageLiquidTemplates` plus `ManageTemplates` (front end) or `ManageAdminTemplates` (admin), like the template editors.
 - Clone records are tenant data next to the templates but not part of the `Templates` recipe or deployment steps, so imported templates show as **Overridden**.
@@ -42,7 +42,7 @@ You are an Orchard Core expert. Help users find, view and clone the templates of
 
 ## Theme Templates
 
-**Theme Templates** (admin route `TemplateSources/Theme`) lists the templates of the site themes on **Templates**, of the admin themes on **Admin Templates**. A dropdown picks the theme (the active one by default, marked "(active)"); a theme's templates include those of its base themes. Each row shows the source file (for example `TheBlogTheme` `Views/Content-BlogPost.liquid`) and the template name that overrides it (`Content__BlogPost`).
+**Theme templates** (admin route `TemplateSources/Theme`) lists the templates of the site themes on **Templates**, of the admin themes on **Admin templates**. A dropdown picks the theme (the active one by default, marked "(active)"); a theme's templates include those of its base themes. Each row shows the source file (for example `TheBlogTheme` `Views/Content-BlogPost.liquid`) and the template name that overrides it (`Content__BlogPost`).
 
 On the active theme:
 
@@ -68,14 +68,14 @@ Filter by these statuses and by language (**Liquid**, **Razor**). Local template
 
 ## Feature Templates
 
-**Feature Templates** (`TemplateSources/Feature`) lists the templates of enabled features, all of them (**All features**) or one feature picked in the dropdown. They are mostly Razor, so use them as a reference and **Create override** shows the shape name to override.
+**Feature templates** (`TemplateSources/Feature`) lists the templates of enabled features, all of them (**All features**) or one feature picked in the dropdown. They are mostly Razor, so use them as a reference and **Create override** shows the shape name to override.
 
 - A template that does not render its shape shows **Overridden by** the extension whose template does (the active theme, or another feature by shape table order). Such templates cannot be cloned.
-- Features do not declare which templates render the admin, so the list guesses from names (`TextField_Edit`, `Content_SummaryAdmin`, workflow activities ending in `_Design`). The **Renders** filter defaults to the front end on **Templates** and to the admin on **Admin Templates**.
+- Features do not declare which templates render the admin, so the list guesses from names (`TextField_Edit`, `Content_SummaryAdmin`, workflow activities ending in `_Design`). The **Renders** filter defaults to the front end on **Templates** and to the admin on **Admin templates**.
 
 ## Alternates
 
-The **Alternates** button of a template (in both lists and on the page viewing a template) lists the alternates of its shape for the site's content types, parts and fields: `Detail` and `Summary` display types on **Templates**, `DetailAdmin` and `SummaryAdmin` on **Admin Templates**. Content item alternates use `Content` or the type's stereotype (for example `Widget`). Each alternate shows whether a local template already has its name and whether the theme or a feature renders it:
+The **Alternates** button of a template (in both lists and on the page viewing a template) lists the alternates of its shape for the site's content types, parts and fields: `Detail` and `Summary` display types on **Templates**, `DetailAdmin` and `SummaryAdmin` on **Admin templates**. Content item alternates use `Content` or the type's stereotype (for example `Widget`). Each alternate shows whether a local template already has its name and whether the theme or a feature renders it:
 
 - **Create** opens the editor of a new template with that name.
 - **Clone** (when the listed template is a Liquid template of the active theme) creates it with that content as a starting point.
@@ -85,7 +85,7 @@ The content alternates come from Shape Tracing (`ContentTemplateAlternatesProvid
 
 ## Inspect Content
 
-With Shape Tracing, **Inspect content** (on **Templates** and **Admin Templates**, admin route `TemplateInspector`) and the **Inspect templates** item of a content item's actions menu in **Content → Content Items** (`TemplateInspectorAction_SummaryAdmin`, `ActionsMenu:20`) show the shapes the item renders in a display type:
+With Shape Tracing, **Inspect content** (on **Templates** and **Admin templates**, admin route `TemplateInspector`) and the **Inspect templates** item of a content item's actions menu in **Content → Content items** (`TemplateInspectorAction_SummaryAdmin`, `ActionsMenu:20`) show the shapes the item renders in a display type:
 
 - Each shape is indented under its parent, with the template that renders it and every alternate, most specific first, including item-only ones such as `Content__Alias__[Alias]` and `Content__Slug__[Slug]`. The bound alternate is checked; clicking an alternate opens the editor of a local template with that name.
 - **View** and **Clone** work as in the lists for theme and feature templates; a Razor template is view-only.
@@ -191,7 +191,7 @@ The template source and alternates pages are admin lists named `TemplateSources`
 
 | Symptom | Cause |
 |---|---|
-| No **Theme Templates** button | `OrchardCore.Templates.Assisted` disabled, or the user lacks `ManageLiquidTemplates`. |
+| No **Theme templates** button | `OrchardCore.Templates.Assisted` disabled, or the user lacks `ManageLiquidTemplates`. |
 | No **Inspect content** or content alternates | `OrchardCore.Templates.ShapeTracing` disabled. |
 | **Clone** missing | Razor template, inactive theme, or a template overridden by another extension. |
 | Cloned templates show **Overridden** on another tenant | Clone records are not exported with the templates. |
