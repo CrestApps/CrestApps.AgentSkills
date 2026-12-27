@@ -47,6 +47,7 @@ Every tool below registers only while Orchard Core AI Agent (`CrestApps.OrchardC
 | Admin menu | `OrchardCore.AdminMenu`, `OrchardCore.Deployment` | `listAdminMenus`, `saveAdminMenu`* |
 | Tenant feature profile | `OrchardCore.Tenants.FeatureProfiles` | `listTenantFeatureProfiles`, `saveTenantFeatureProfile`* |
 | Deployment plan | `OrchardCore.Deployment` | `listDeploymentPlans`, `saveDeploymentPlan`, `deleteDeploymentPlan`* |
+| Job | `OrchardCore.Jobs` | `listJobs`, `runJob`* |
 | Background task | `OrchardCore.BackgroundTasks` | `listBackgroundTasks`, `runBackgroundTask`* |
 | URL rewriting | `OrchardCore.UrlRewriting` | `listUrlRewriteRules`, `saveUrlRewriteRule`*, `deleteUrlRewriteRule`* |
 | Dynamic translation | `OrchardCore.DataLocalization` | `listDynamicTranslations`, `saveDynamicTranslations` |
