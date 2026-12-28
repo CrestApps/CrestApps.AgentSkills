@@ -136,7 +136,7 @@ Territory members are listed through every `ITerritoryMemberSource` (`Kind`, `Di
 
 ## Background Geocoding
 
-`IGeocodeQueue.EnqueueAsync(targetType, targetId, GeocodeQuery)` keeps one `GeocodeRequest` per record, replacing an earlier one. The **Geocode addresses** background task runs every minute (`ProcessDueAsync`):
+`IGeocodeQueue.EnqueueAsync(targetType, targetId, GeocodeQuery)` keeps one `GeocodeRequest` per record, replacing an earlier one. The **Geocode addresses** job runs every minute (`ProcessDueAsync`):
 
 - The best candidate is written back through the `IGeocodeTarget` whose `TargetType` matches, with the provider name as `source`.
 - A provider error is retried after 1, 5, 30 and 120 minutes, then given up after five attempts; no match or a missing record is given up at once.

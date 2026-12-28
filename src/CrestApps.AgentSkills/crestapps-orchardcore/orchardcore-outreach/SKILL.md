@@ -31,7 +31,7 @@ You are an Orchard Core expert. Generate accurate guidance and extension code fo
 | Lit up by | `OrchardCore.Email` registers the `Email` sender; Business Hours (an `IOpenHoursService`) gives runs their sending hours; any feature that registers a consent source (`AddConsentSource<T>()`, such as Customers, DNC Registry or Omnichannel Management) adds the `IConsentService` that consent checks use |
 | Used by | `CrestApps.OrchardCore.Omnichannel.Messaging` (broadcasts) and `CrestApps.OrchardCore.Marketing` (campaigns), which depend on it |
 | Storage | YesSql collection `Outreach`: `OutreachRun` (`OutreachRunIndex`) and `OutreachBatch` (`OutreachBatchIndex`) |
-| Background task | **Outreach**, every minute, up to 100 batches per run of the task |
+| Job | **Outreach**, every minute, up to 100 batches per run |
 | Retention | `OutreachBatches` policy removes completed and dead-lettered batches after 30 days; the run keeps its totals |
 
 ## A Run
@@ -141,13 +141,13 @@ Claims are saved with an optimistic concurrency check; a settlement from a claim
 
 ## Monitoring
 
-`OutreachBackgroundTask` reports on the shared `crestapps.background_task.*` instruments of the `CrestApps.OrchardCore.Platform` meter: items `batches`, and `budget_exceeded` when a run used all 100 batches. Channel results come from the sending module, such as `crestapps.messaging.broadcast` and `crestapps.messaging.broadcast.recipient` for Messaging broadcasts (see `orchardcore-opentelemetry`).
+`OutreachJob` reports on the shared `crestapps.background_task.*` instruments of the `CrestApps.OrchardCore.Platform` meter: items `batches`, and `budget_exceeded` when a run used all 100 batches. Channel results come from the sending module, such as `crestapps.messaging.broadcast` and `crestapps.messaging.broadcast.recipient` for Messaging broadcasts (see `orchardcore-opentelemetry`).
 
 ## Gotchas
 
 | Symptom | Check |
 |---|---|
-| Run stays `Queued` | Background tasks are off, or the source, sender or renderer name has no registration (the batch waits five minutes each time; see the log). |
+| Run stays `Queued` | The **Outreach** schedule is off, or the source, sender or renderer name has no registration (the batch waits five minutes each time; see the log). |
 | E-mail campaign never sends | `OrchardCore.Email` must be enabled for the `Email` sender, with a default provider configured. |
 | Every recipient failed but no retry | The sender returned `Failure` (such as an e-mail service that refused); only exceptions retry. |
 | Texts go out at night | Quiet hours apply only when the run has a `SendingHoursScheduleId`, Business Hours is on and the sender's `ObservesQuietHours` is true. The built-in broadcast run does not set a schedule. |

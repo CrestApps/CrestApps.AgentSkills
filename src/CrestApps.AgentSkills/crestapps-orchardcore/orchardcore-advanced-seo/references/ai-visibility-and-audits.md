@@ -139,7 +139,7 @@ services.AddTransient<IRobotsHandler, MembersRobotsHandler>();
 
 The audit opens each published page as a crawler does, runs about forty checks and scores it from 0 to 100 on five lenses: SEO (search ranking), AEO (direct answers), GEO (cited by AI answers), AIO (AI Overviews) and LLMO (understood by AI models). A failed critical check caps a lens at 40. Grades are A from 90, B from 75, C from 60, D from 40, F below. Readability is measured for English only.
 
-- Audits run a few minutes after a page is published and in the **SEO page audits** background task (every five minutes, `PagesPerRun` pages) for pages older than `ReauditDays`. To stop background audits, disable that task.
+- Audits run a few minutes after a page is published and in the **SEO page audits** job (every five minutes, `PagesPerRun` pages) for pages older than `ReauditDays`. To stop background audits, disable that task.
 - **Content > SEO > Overview** has averages, common issues and **Audit all pages**; **Pages** lists audited pages; a page's report has **Audit now**. The content editor's **SEO** tab shows the latest scores.
 - Attach the **Search Optimization** part (`SearchOptimizationPart`) to a content type for `FocusKeyphrase`, `RelatedKeyphrases`, `TargetQuestions`, `Cornerstone`, `ExcludeFromAI` and `ExcludeFromAudits`. The checks read only the focus keyphrase, the questions and the cornerstone flag.
 

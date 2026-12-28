@@ -1,6 +1,6 @@
 ---
 name: orchardcore-omnichannel-sms
-description: Skill for AI-driven SMS automation in Orchard Core with the CrestApps SMS Omnichannel Automation feature CrestApps.OrchardCore.Omnichannel.Sms. Covers dependencies, automatic SMS activity loads driven by a Chat AI profile, SmsOmnichannelProcessor and SmsOmnichannelEventHandler, the Twilio webhook api/twilio/webhook/sms with signature and Base URL validation, Telnyx and ACS inbound texts, per-number providers, no-response timeout, response delay, opt-out keywords, cadences and business hours, owed-reply recovery and re-engagement tasks, the sms-conclusion-analysis prompt, AI lead conversion, handoff into the messaging workspace, and the AI agent route on text entry points. Use this skill when requests mention Omnichannel SMS automation, AI SMS conversations, automated SMS activities, the Twilio inbound SMS webhook, or SMS opt-out keywords. Strong matches include SmsOmnichannelProcessor, SmsOmnichannelEventHandler, SmsReEngagementBackgroundTask, and SmsEntryPointAIConversationStarter.
+description: Skill for AI-driven SMS automation in Orchard Core with the CrestApps SMS Omnichannel Automation feature CrestApps.OrchardCore.Omnichannel.Sms. Covers dependencies, automatic SMS activity loads driven by a Chat AI profile, SmsOmnichannelProcessor and SmsOmnichannelEventHandler, the Twilio webhook api/twilio/webhook/sms with signature and Base URL validation, Telnyx and ACS inbound texts, per-number providers, no-response timeout, response delay, opt-out keywords, cadences and business hours, owed-reply recovery and re-engagement tasks, the sms-conclusion-analysis prompt, AI lead conversion, handoff into the messaging workspace, and the AI agent route on text entry points. Use this skill when requests mention Omnichannel SMS automation, AI SMS conversations, automated SMS activities, the Twilio inbound SMS webhook, or SMS opt-out keywords. Strong matches include SmsOmnichannelProcessor, SmsOmnichannelEventHandler, SmsReEngagementJob, and SmsEntryPointAIConversationStarter.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -79,7 +79,7 @@ be able to hand SMS conversations to people (see Live Agent Handoff).
    reply delay, optional cadence and Business Hours schedule. Run **Actions >
    Load activities**.
 
-`AutomatedActivitiesProcessorBackgroundTask` (every minute) hands each due
+`AutomatedActivitiesProcessorJob` (every minute) hands each due
 automated `SMS` activity to `SmsOmnichannelProcessor`, which checks opt-outs,
 renders and sends the opening message, and sets the activity to
 `AwaitingCustomerAnswer`.
@@ -108,7 +108,7 @@ Twilio number's *A message comes in* to that URL with HTTP POST.
   webhook inbox under the `sms-inbound` handler, keyed on the provider message
   id (Twilio's `MessageSid`), before the provider is answered, then processed as
   soon as the response is sent. The **Provider Webhook Inbox Dispatch**
-  background task finishes any text a restart interrupted, a redelivery is
+  job finishes any text a restart interrupted, a redelivery is
   recognized on every node, and a text that cannot be stored is answered `503`
   so the provider resends it.
 
@@ -144,12 +144,12 @@ Twilio number's *A message comes in* to that URL with HTTP POST.
 - A reply that is generated again after a failure uses the results of the tools
   that already ran; a tool that only reads may run again with other arguments.
 
-### Background Tasks
+### Jobs
 
 | Task | Schedule | Purpose |
 |---|---|---|
-| `SmsReEngagementBackgroundTask` (**Automated SMS Re-Engagement**) | `*/5 * * * *` | Sends due cadence follow-ups while the load's Business Hours schedule is open in the contact's time zone. |
-| `SmsOwedReplyRecoveryBackgroundTask` (**Automated SMS Owed-Reply Recovery**) | `*/10 * * * *` | Sends a reply that was owed but lost, for example after a restart, when the contact's last message is recent. |
+| `SmsReEngagementJob` (**Automated SMS re-engagement**) | `*/5 * * * *` | Sends due cadence follow-ups while the load's Business Hours schedule is open in the contact's time zone. |
+| `SmsOwedReplyRecoveryJob` (**Automated SMS owed-reply recovery**) | `*/10 * * * *` | Sends a reply that was owed but lost, for example after a restart, when the contact's last message is recent. |
 
 ## Live Agent Handoff
 
@@ -178,7 +178,7 @@ deleted. Entry points are covered by `orchardcore-contact-center`.
 
 ## Monitoring
 
-AI SMS conversations report on the messaging meter `CrestApps.OrchardCore.Messaging` (see `orchardcore-omnichannel-messaging`, matched by `CrestApps.OrchardCore.*`): `crestapps.messaging.ai.turn.duration` (`result`: `replied`, `no_reply`, `not_owed`, `superseded`, `lock_timeout`, `completion_failed`, `empty_reply`, `send_failed`, `error`, `cancelled`), `crestapps.messaging.ai.handoff`, `crestapps.messaging.ai.respond_decision` (`respond`, `skip`, `fallback`), `crestapps.messaging.activity.start` (`trigger` `entry_point` or `automated`) and `crestapps.messaging.send.duration` for every automated text. The span `crestapps.messaging.ai.turn` parents the AI completion and send spans, and the conclusion check after a turn runs as the deferred task `sms_conversation_conclusion`. `SmsReEngagementBackgroundTask` reports items by result (`sent`, `send_failed`, `no_content`, `opted_out`, `outside_hours`, `busy`, `error`; `budget_exceeded` when it stops on its budget) and `SmsOwedReplyRecoveryBackgroundTask` reports `redriven` or `error` on `crestapps.background_task.items`. Log event ids 18200-18299 (18201 owed-reply recovery summary, 18202 AI turn ended).
+AI SMS conversations report on the messaging meter `CrestApps.OrchardCore.Messaging` (see `orchardcore-omnichannel-messaging`, matched by `CrestApps.OrchardCore.*`): `crestapps.messaging.ai.turn.duration` (`result`: `replied`, `no_reply`, `not_owed`, `superseded`, `lock_timeout`, `completion_failed`, `empty_reply`, `send_failed`, `error`, `cancelled`), `crestapps.messaging.ai.handoff`, `crestapps.messaging.ai.respond_decision` (`respond`, `skip`, `fallback`), `crestapps.messaging.activity.start` (`trigger` `entry_point` or `automated`) and `crestapps.messaging.send.duration` for every automated text. The span `crestapps.messaging.ai.turn` parents the AI completion and send spans, and the conclusion check after a turn runs as the deferred task `sms_conversation_conclusion`. `SmsReEngagementJob` reports items by result (`sent`, `send_failed`, `no_content`, `opted_out`, `outside_hours`, `busy`, `error`; `budget_exceeded` when it stops on its budget) and `SmsOwedReplyRecoveryJob` reports `redriven` or `error` on `crestapps.background_task.items`. Log event ids 18200-18299 (18201 owed-reply recovery summary, 18202 AI turn ended).
 
 ## Upgrading from 2.x
 

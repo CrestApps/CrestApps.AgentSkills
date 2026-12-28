@@ -74,7 +74,7 @@ Merge fields for the terms (restricted Liquid): `{{ Client.Name }}`, `{{ Client.
 
 - The page takes one signature for the proposal and, when this client hasn't signed its current version, the master agreement. Nothing is converted until both are signed.
 - **Mark accepted** is refused for a proposal. Once signed it can't be withdrawn, declined, revised or expired.
-- `IProposalConversionService.ConvertAsync(estimateId)` runs after signing, and again from the **Signed proposals** background task (every two minutes). It checks the signature and fingerprint, renews or creates and activates the agreement, accepts the estimate, makes the first invoice once (less prepayments), starts the billing, issues the invoice when asked and its total matches, then tells the observers. A step that fails is tried again after 2, 4, 8 minutes and so on, up to every 6 hours; **Try again now** runs it at once.
+- `IProposalConversionService.ConvertAsync(estimateId)` runs after signing, and again from the **Signed proposals** job (every two minutes). It checks the signature and fingerprint, renews or creates and activates the agreement, accepts the estimate, makes the first invoice once (less prepayments), starts the billing, issues the invoice when asked and its total matches, then tells the observers. A step that fails is tried again after 2, 4, 8 minutes and so on, up to every 6 hours; **Try again now** runs it at once.
 - `CloseAsync(estimateId, reason, userId)` (**Close without an agreement**) ends a signed proposal that can't be converted. It needs **Manage estimates** and **Manage agreements with accounts**, can't be undone, and e-mails the client (kind `ProposalClosed`).
 
 ```csharp

@@ -385,7 +385,7 @@ only), `inbound.duration` and `inbound.lag`, `route`, `assignment`,
 `ai.handoff`, `ai.respond_decision`, `activity.start`). Spans:
 `crestapps.messaging.send`, `.inbound`, `.route`, `.ai.turn`. No metric carries
 a phone number, an id or a body. Log event ids: 18000-18099 Messaging.Core,
-18100-18199 Messaging.Sms.Core. The background tasks report on
+18100-18199 Messaging.Sms.Core. The jobs report on
 `crestapps.background_task.*`. Delivery and assignment counters are approximate
 (recorded before commit).
 

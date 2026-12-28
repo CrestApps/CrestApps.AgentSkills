@@ -172,7 +172,7 @@ The runtime is CrestApps.Core's (`AddCoreAISpeakingStyles`, `AddCoreAIGuardrails
 | --- | --- | --- |
 | **Speaking style** | `AIProfileSpeakingStyleSettings.Styles` | Styles are System Prompt templates in the category `AISpeakingStyles.Category`, listed under **Artificial intelligence > Speaking styles**. Eight defaults (AI disclosure, scope limits, high empathy, echo verification, NATO spelling, speech normalization, fuzzy name matching, filler words) are seeded once per tenant |
 | **Guardrails** | `AIProfileGuardrailSettings`: `CheckCustomer`, `CheckReplies`, `Topics`, `OtherTopics`, `PlaceholderReply` | Topics are templates under **Guardrail topics**. Checked on web chat, SMS and turn-based calls for both sides; realtime calls check only the caller. A refusal raises **AI Guardrail Triggered** |
-| **Privacy** | `AIProfileDataPrivacySettings`: `StorageMode` (`Everything`, `RedactPersonalData`, `MetadataOnly`), `RetentionDays`, `NamesToKeep` | `AIConversationPrivacyBackgroundTask` applies the mode to ended conversations and deletes them past retention every 10 minutes. Add `IAIConversationPrivacyHandler`s for data you own |
+| **Privacy** | `AIProfileDataPrivacySettings`: `StorageMode` (`Everything`, `RedactPersonalData`, `MetadataOnly`), `RetentionDays`, `NamesToKeep` | `AIConversationPrivacyJob` applies the mode to ended conversations and deletes them past retention every 10 minutes. Add `IAIConversationPrivacyHandler`s for data you own |
 
 ```json
 {

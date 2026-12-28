@@ -19,21 +19,21 @@ The account frame is `CommerceAccountPage` (`Title`, `Content`, `Actions`); over
 
 The **CrestApps Theme** (`CrestApps.OrchardCore.CrestAppsTheme`, base theme TheTheme) shows the logo and site name, the `alias:main-menu` menu and the `Navbar` shape (cart link, market picker, user menu) in its header, and has the `Header`, `Title`, `Messages` and `Footer` zones. Search and filters are on the home page's listing. Change colors, fonts and the logo in the admin, or build a child theme (see `orchardcore-crestapps-theme`).
 
-## Background tasks
+## Jobs
 
-Each runs per tenant while its feature is on; manage them under **Tools > Background tasks**.
+Each runs once per tenant, whatever the number of servers, while its feature is on; manage them under **Tools > Jobs > Schedules**.
 
 | Task | Feature | Schedule |
 | --- | --- | --- |
-| Checkout Payment Reconciliation | Checkout | Every 5 minutes |
-| Expired Carts Cleanup | Carts | Hourly |
+| Checkout payment reconciliation | Checkout | Every 5 minutes |
+| Expired carts cleanup | Carts | Hourly |
 | Abandoned orders | Orders | Every 15 minutes |
 | Checkout recovery emails | Orders | Every 15 minutes |
 | Expired stock holds | Inventory | Every 5 minutes |
 | Customer data retention | Customers | Daily at 03:30 |
-| Product Search Indexing | Products | Every minute |
-| Webhook deliveries (`WebhookDeliveriesBackgroundTask`) | Webhooks (turned on by Commerce Webhooks) | Every minute |
-| Pay Later Renewals | Pay Later | Every 30 minutes |
+| Product search indexing | Products | Every 5 minutes |
+| Webhook deliveries (`WebhookDeliveriesJob`) | Webhooks (turned on by Commerce Webhooks) | Every minute |
+| Pay Later renewals | Pay Later | Every 30 minutes |
 | Transaction payment reminders | Transactions | Hourly |
 | Agent checkout expiry | Agentic Commerce | Every 5 minutes |
 | Signing key rotation (store signing keys) | Agentic Commerce (shared signing keys) | Daily at 03:17 |

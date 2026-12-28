@@ -233,7 +233,7 @@ Receipts (business name, logo, address, email, phone), the Shipping ship-from ad
 | `CommerceStarter` (Commerce starter) | Recipe | Enables Products, Listing, Checkout, Transactions, Pay Later, Subscriptions, Roles, Workflows; creates a `Member` role, a `MembershipPlan` type and a `/plans` listing |
 | Product listing samples | Recipes in Products | Online store, real estate and vehicle samples (see `orchardcore-products`) |
 
-The Online store recipe uses the **CrestApps Theme** (`CrestApps.OrchardCore.CrestAppsTheme`), whose colors, fonts and logo are set in the admin (see `orchardcore-crestapps-theme`). Every storefront page renders through a named shape, so override it in a theme or with Orchard Core Templates instead of replacing controller views. See [references/storefront-and-operations.md](references/storefront-and-operations.md) for the shape list, background tasks, backups, web farms and throttling.
+The Online store recipe uses the **CrestApps Theme** (`CrestApps.OrchardCore.CrestAppsTheme`), whose colors, fonts and logo are set in the admin (see `orchardcore-crestapps-theme`). Every storefront page renders through a named shape, so override it in a theme or with Orchard Core Templates instead of replacing controller views. See [references/storefront-and-operations.md](references/storefront-and-operations.md) for the shape list, jobs, backups, web farms and throttling.
 
 ## The commerce JSON API
 

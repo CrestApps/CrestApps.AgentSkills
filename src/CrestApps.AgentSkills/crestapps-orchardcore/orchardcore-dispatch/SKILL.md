@@ -315,6 +315,6 @@ public sealed class LogVisitNoticeSender : IVisitNoticeSender
 
 ## Telemetry
 
-The `CrestApps.OrchardCore.Dispatch` meter counts `crestapps.dispatch.visit.events` (tags `event`, `status`) and `crestapps.dispatch.observer.failures` (tags `observer`, `event`); the at-risk, reminder and location retention tasks report through the shared background task metrics. See `orchardcore-opentelemetry`.
+The `CrestApps.OrchardCore.Dispatch` meter counts `crestapps.dispatch.visit.events` (tags `event`, `status`) and `crestapps.dispatch.observer.failures` (tags `observer`, `event`); the at-risk, reminder and location retention jobs report through the shared `crestapps.background_task.*` metrics. See `orchardcore-opentelemetry`.
 
 Related skills: `orchardcore-work-orders`, `orchardcore-staff`, `orchardcore-geo`, `orchardcore-assets`, `orchardcore-or-tools`, `orchardcore-workforce`, `orchardcore-teams`, `orchardcore-skills`, `orchardcore-scheduling`, `orchardcore-calendars`, `orchardcore-inventory`, `orchardcore-report-builder`, `orchardcore-ai-tools`.

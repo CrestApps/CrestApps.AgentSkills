@@ -113,7 +113,7 @@ missing), and `receivedTimestamp` to the created time.
   Channel), an inbound text is committed to the durable provider webhook inbox,
   keyed on `messageId`, before Event Grid is answered, and processed as soon as
   the response is sent, because an automated reply can outlast Event Grid's
-  30-second wait. The **Provider Webhook Inbox Dispatch** background task
+  30-second wait. The **Provider webhook inbox dispatch** job
   finishes a text a restart interrupted, a redelivered `messageId` is recognized
   on every node, and a text that cannot be stored is answered
   `503 Service Unavailable` so Event Grid redelivers the batch.

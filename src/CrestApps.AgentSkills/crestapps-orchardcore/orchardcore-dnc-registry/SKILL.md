@@ -94,7 +94,7 @@ Saved API keys are protected and never redisplayed; entering a new value replace
 
 ## Local Do Not Call Registry
 
-The Local feature registers `LocalDncRegistry` (key `local-dnc`), `ILocalDncListManager`, `ILocalDncFileStore`, `LocalDncListIndex`, `LocalDncEntryIndex`, and the **Local DNC Import Processor** background task.
+The Local feature registers `LocalDncRegistry` (key `local-dnc`), `ILocalDncListManager`, `ILocalDncFileStore`, `LocalDncListIndex`, `LocalDncEntryIndex`, and the **Local DNC import processor** job.
 
 - An upload saves a `LocalDncList` as **Pending** and returns immediately; rows import in the background.
 - The task runs every 10 minutes. It starts pending imports, resumes **Processing** or **Deleting** lists that saved no progress for 10 minutes, and retries **Failed** imports up to 5 times with growing delays. **Process now** in the admin grants 5 more retries. A list whose file is missing is not retried.
@@ -257,7 +257,7 @@ services.AddScoped<INationalDoNotCallRegistry, MyRegistry>();
 | `crestapps.dnc.import.duration` | `outcome`, `reason` | One local list import run |
 | `crestapps.dnc.import.rows` | `result` (`imported`, `duplicate`, `invalid_number`, `blank`, `multiple_columns`, `header`) | File rows, counted once their batch is saved |
 
-Spans: `crestapps.dnc.screening`, `crestapps.dnc.import.run`, `crestapps.deferred.dnc_local_import`, `crestapps.deferred.dnc_local_delete`. A failed import retry counts on `crestapps.retry.attempts` (`area` = `dnc`), and `LocalDncImportBackgroundTask` on `crestapps.background_task.*`. Event id 16400 logs an import run ending, under a `DncListId` log scope. The Contact Center dial path adds `crestapps.contactcenter.dialer.dnc.lookup.duration` (`result` `listed`, `clear`, `error`).
+Spans: `crestapps.dnc.screening`, `crestapps.dnc.import.run`, `crestapps.deferred.dnc_local_import`, `crestapps.deferred.dnc_local_delete`. A failed import retry counts on `crestapps.retry.attempts` (`area` = `dnc`), and `LocalDncImportJob` on `crestapps.background_task.*`. Event id 16400 logs an import run ending, under a `DncListId` log scope. The Contact Center dial path adds `crestapps.contactcenter.dialer.dnc.lookup.duration` (`result` `listed`, `clear`, `error`).
 
 ## Upgrading from 2.x
 

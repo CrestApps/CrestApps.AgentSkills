@@ -1,6 +1,6 @@
 ---
 name: orchardcore-tickets
-description: Skill for the CrestApps Orchard Core Tickets help desk (CrestApps.OrchardCore.Tickets) and Tickets for Contact Center. Covers ticket types with TicketPart, desks with per-desk permissions and view scopes, statuses, priorities and the priority matrix, views, boards, categories with conditional questions, replies and notes on the timeline, team assignment, service-level targets, approvals, protected information, the Tickets Portal, the Ticket Form widget, the api/tickets/v1 API, e-mails and notifications, workflows, webhooks, AI tools and assistant, background tasks, reports, Contact Center queue routing, the Service Desk menu and the Ticket recipe steps. Use this skill for help desk, service desk, support ticket, IT or HR request and customer portal work. Strong matches include TicketPart, TicketDesk, TicketStatus, ITicketService, ITicketObserver, ITicketAccessService, TicketsPermissions and TicketDeskQueueSettings.
+description: Skill for the CrestApps Orchard Core Tickets help desk (CrestApps.OrchardCore.Tickets) and Tickets for Contact Center. Covers ticket types with TicketPart, desks with per-desk permissions and view scopes, statuses, priorities and the priority matrix, views, boards, categories with conditional questions, replies and notes on the timeline, team assignment, service-level targets, approvals, protected information, the Tickets Portal, the Ticket Form widget, the api/tickets/v1 API, e-mails and notifications, workflows, webhooks, AI tools and assistant, jobs, reports, Contact Center queue routing, the Service Desk menu and the Ticket recipe steps. Use this skill for help desk, service desk, support ticket, IT or HR request and customer portal work. Strong matches include TicketPart, TicketDesk, TicketStatus, ITicketService, ITicketObserver, ITicketAccessService, TicketsPermissions and TicketDeskQueueSettings.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -64,7 +64,7 @@ Integrations switch on with other features (no feature of their own): Workflows,
 |---|---|
 | `CrestApps.OrchardCore.Tickets.Abstractions` | `TicketPart`, `TicketStatus`, `TicketPriority`, `TicketDesk`, `TicketView`, `TicketBoard`, requests and results, `ITicketService`, `ITicketAccessService`, `ITicketBoardService`, `ITicketCategoryService`, `ITicketObserver`, `ITicketActionSource`, `ITicketReplyTemplateSource`, `ITicketAgreementResolver`, `TicketsPermissions`, `TicketsConstants` |
 | `CrestApps.OrchardCore.Tickets.Core` | `TicketIndex`, `TicketLinkIndex`, `TicketBacklogIndex`, `DefaultTicketService`, `DefaultTicketAccessService`, `DefaultTicketBoardService`, `TicketScopeFilter`, `TicketLifecycle`, auto closer, backlog recorder, e-mail observer, service-level scope and observer, API models |
-| `CrestApps.OrchardCore.Tickets` (module) | Pages, drivers, background tasks, workflow activities, webhooks, audit trail, data sets and reports, API, portal, web form, approvals, AI tools, migrations, recipe and deployment steps |
+| `CrestApps.OrchardCore.Tickets` (module) | Pages, drivers, jobs, workflow activities, webhooks, audit trail, data sets and reports, API, portal, web form, approvals, AI tools, migrations, recipe and deployment steps |
 
 ## Admin Menu
 
@@ -182,14 +182,14 @@ Events can be narrowed to desks, ticket types and categories. Workflow-caused ch
 
 With `CrestApps.OrchardCore.AI.Agent` on, selectable AI tools (category **Tickets**, with the caller's ticket permissions on the desk): `listTicketOptions`, `searchTickets`, `getTicket`, `createTicket`, `addTicketReply`, `updateTicket`. With `CrestApps.OrchardCore.AI` on, **Settings > Service desk** gets **AI profile for replies** (`TicketAISettings.ReplyProfileId`); each desk can use it, another profile or none (`TicketDeskAISettings`), and the ticket page gets an **AI assistant** panel with **Suggest a reply** and **Triage**. See [references/automation-and-ai.md](references/automation-and-ai.md).
 
-## Background Tasks
+## Jobs
 
 | Task | Schedule | Registered by |
 |---|---|---|
 | Close solved tickets | every 15 min | Tickets |
 | Solve incidents of solved problems | every 5 min | Tickets |
 | Record the ticket backlog | hourly at :05 | Tickets |
-| Send templated e-mails | every minute | E-mail Outbox |
+| Send templated e-mails | every 5 min | E-mail Outbox |
 | Ask requesters to rate solved tickets | hourly at :20 | Tickets Portal |
 | Ticket time elapsed | every 15 min | Workflows integration |
 | Service levels | every minute | Service Levels |

@@ -13,7 +13,7 @@ cadence never follows up.
 | Model | `Cadence` (`DisplayText`, `Description`, `Enabled`, `Steps`) with `CadenceStep` (`DelayMinutes`, `IsAiGenerated`, `Message`) |
 | Recipe step | `OmnichannelCadence` |
 | Deployment step | **Omnichannel cadences** |
-| Sender | `SmsReEngagementBackgroundTask` (**Automated SMS Re-Engagement**, `*/5 * * * *`) from `CrestApps.OrchardCore.Omnichannel.Sms` |
+| Sender | `SmsReEngagementJob` (**Automated SMS re-engagement**, `*/5 * * * *`) from `CrestApps.OrchardCore.Omnichannel.Sms` |
 
 ## How Steps Work
 

@@ -34,10 +34,10 @@ You are an Orchard Core expert. Generate accurate setup, recipes, API calls and 
 | Team Calendars | `CrestApps.OrchardCore.Calendars.Teams` | Calendars | The `Team` type and **Team availability** |
 | Resource Calendars | `CrestApps.OrchardCore.Calendars.Resources` | Calendars | The `Room` and `Equipment` types (location, seats, amenities); rooms and equipment invited to events |
 | Office Calendars | `CrestApps.OrchardCore.Calendars.Office` | Calendars | The `Office` type: in office, desk bookings up to the desk count, visitors, office closed |
-| Calendar Reminders | `CrestApps.OrchardCore.Calendars.Reminders` | Calendars | On-screen reminders until dismissed; once-per-occurrence "starting soon" and "completed" moments |
+| Calendar reminders | `CrestApps.OrchardCore.Calendars.Reminders` | Calendars | On-screen reminders until dismissed; once-per-occurrence "starting soon" and "completed" moments |
 | Calendar Invitations | `CrestApps.OrchardCore.Calendars.Invitations` | Calendars, `OrchardCore.Email` | Invitation, update and cancellation emails with `.ics`, and answer links |
 | Calendar Feeds | `CrestApps.OrchardCore.Calendars.Feeds` | Calendars | A private iCalendar feed per calendar, `.ics` import and export |
-| External Calendars | `CrestApps.OrchardCore.Calendars.External` | Calendars | Subscriptions, the sync background task, the `ics` provider, the `calendars-external-sync` health check |
+| External Calendars | `CrestApps.OrchardCore.Calendars.External` | Calendars | Subscriptions, the sync job, the `ics` provider, the `calendars-external-sync` health check |
 | Calendars API | `CrestApps.OrchardCore.Calendars.Api` | Calendars | `/api/calendars/v1` |
 
 ```json
@@ -251,7 +251,7 @@ public sealed class CancelledMeetingObserver : ICalendarEventObserver
 
 ## Reminders, Invitations and Feeds
 
-- **Reminders.** `CalendarReminderBackgroundTask` runs every minute, raises each offset once per occurrence through `CalendarReminderLog`, and turns event reminders into a `CalendarUserReminder` per person. Every full admin page polls `GET Admin/api/calendars/reminders` and dismisses with `POST Admin/api/calendars/reminders/{id}/dismiss`. Each reminder carries `start`/`end` as UTC instants plus `startText`, the start already formatted in the local zone (date only for all-day events), so an all-day event keeps its date in a browser in another zone.
+- **Reminders.** `CalendarReminderJob` runs every minute, raises each offset once per occurrence through `CalendarReminderLog`, and turns event reminders into a `CalendarUserReminder` per person. Every full admin page polls `GET Admin/api/calendars/reminders` and dismisses with `POST Admin/api/calendars/reminders/{id}/dismiss`. Each reminder carries `start`/`end` as UTC instants plus `startText`, the start already formatted in the local zone (date only for all-day events), so an all-day event keeps its date in a browser in another zone.
 - **Invitations.** After commit, attendees with an email (not the organizer, not decliners) get an invitation (`.ics` `REQUEST`), update or cancellation (`CANCEL`). Answers go to the anonymous `calendars/respond/{eventId}/{token}/{response}`. Writes with `SendInvitations = false` (recipes, imports) send nothing.
 - **Feeds.** `GET /calendars/feed/{token}.ics` (anonymous, private events as busy only); import reads up to 10,000 VEVENTs (with `RRULE`, `EXDATE`, `RECURRENCE-ID`, `TZID`) and matches by UID.
 - **Choosing a time from any page.** Render the `CalendarPicker` shape and call `CrestAppsCalendarPicker.open({ date, durationMinutes, title })`; it resolves with `{ start, end, local }` or `null`.
@@ -261,7 +261,7 @@ public sealed class CancelledMeetingObserver : ICalendarEventObserver
 External Calendars keeps a calendar in step with an outside calendar through an `ICalendarProvider`. **Only one provider ships: the read-only iCalendar address provider `ics`** (`ICalendarUrlProvider`; `https://`, `http://` or `webcal://`, 30-second timeout, private and loopback addresses refused). There is **no Google Calendar or Microsoft 365 / Graph provider** in the module; the two-way contracts (`IIncrementalCalendarProvider`, `IWritableCalendarProvider`) exist so such providers can be added as separate modules (tracked in issue #1238). For one-way publishing the other way, use Calendar Feeds.
 
 - The subscription is a `CalendarSubscription` in the calendar's properties: `Provider` (`ics`), `Url`, `IntervalMinutes` (60, 5 to 10,080), `Enabled`, `TwoWay`, `ConflictPolicy` (`ExternalWins` default, `LocalWins`), plus sync bookkeeping (`SyncToken`, `PendingPush`, `PendingDeletes`, `NeedsReconnect`, `LastSyncedUtc`, `LastError`, `Failures`, `LastResult`).
-- `CalendarSyncBackgroundTask` runs every five minutes, each calendar in its own scope; failures back off up to 32 times the interval; an authorization failure pauses the subscription (`NeedsReconnect`) until it is saved again.
+- `CalendarSyncJob` runs every five minutes, each calendar in its own scope; failures back off up to 32 times the interval; an authorization failure pauses the subscription (`NeedsReconnect`) until it is saved again.
 - The `calendars-external-sync` health check (tag `calendars`) reports **Degraded** while a subscription needs reconnecting or has failed three times in a row.
 - Telemetry (meter `Calendars`): each sync is a `crestapps.calendars.sync` span with the `crestapps.calendars.sync.duration` histogram (provider, mode incremental or full, outcome) and the `crestapps.calendars.sync.events` counter; `crestapps.calendars.observer.failures` counts failing observers. See `orchardcore-opentelemetry`.
 

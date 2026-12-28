@@ -99,7 +99,7 @@ var dataSet = await dataSetStore.FindByNameAsync("Customers");
 var run = await refreshService.RefreshAsync(dataSet, DataSetRefreshTrigger.Manual, User.Identity?.Name);
 ```
 
-`IDataSetRefreshService.RefreshDueAsync` refreshes data sets that are due or were requested, as the background task does.
+`IDataSetRefreshService.RefreshDueAsync` refreshes data sets that are due or were requested, as the job does.
 
 ## Connector rules
 

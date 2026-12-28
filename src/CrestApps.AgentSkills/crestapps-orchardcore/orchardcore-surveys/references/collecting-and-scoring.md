@@ -63,7 +63,7 @@ A question key (`SurveyQuestion.Scoring`): `Points` (empty uses the default, 0 l
 
 ## Time Limits
 
-`SurveyDefinition.Timing`: `TimeLimitMinutes`, `GraceSeconds` (default 5, 0 to 300), `AutoSubmitAtDeadline` (default on: submit what was saved; off: the response ends **Abandoned**). Pages may have their own `TimeLimitSeconds`. The **Survey deadlines** background task runs every minute; **Survey upkeep** hourly abandons idle responses (`IncompleteExpiryHours`, 168 by default) and applies retention (`Retention.Days` with `Delete` or `Anonymize`).
+`SurveyDefinition.Timing`: `TimeLimitMinutes`, `GraceSeconds` (default 5, 0 to 300), `AutoSubmitAtDeadline` (default on: submit what was saved; off: the response ends **Abandoned**). Pages may have their own `TimeLimitSeconds`. The **Survey deadlines** job runs every minute; **Survey upkeep** hourly abandons idle responses (`IncompleteExpiryHours`, 168 by default) and applies retention (`Retention.Days` with `Delete` or `Anonymize`).
 
 ## Grading
 

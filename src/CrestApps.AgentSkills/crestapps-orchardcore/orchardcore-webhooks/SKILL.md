@@ -37,7 +37,7 @@ Permission **Manage webhooks** keeps its technical name `ManageCommerceWebhooks`
 | Publish | `IWebhookPublisher.PublishAsync(eventName, payload[, eventId])` | Queues one `WebhookDelivery` per matching subscription, sent once the request's work is saved |
 | Sign | `IWebhookSigner` | `HmacSha256WebhookSigner`, `v1=` plus hex HMAC-SHA256 of `{timestamp}.{body}` |
 | Send once | `IWebhookSender` | One signed POST through the egress-guarded `CrestApps.Webhooks` HTTP client |
-| Retry | Delivery outbox | **Webhook deliveries** background task: 1 min, 5 min, 30 min, 2 h, 6 h, 12 h, 24 h, then failed; a host the egress guard refuses fails at once |
+| Retry | Delivery outbox | **Webhook deliveries** job: 1 min, 5 min, 30 min, 2 h, 6 h, 12 h, 24 h, then failed; a host the egress guard refuses fails at once |
 
 ```csharp
 [RequireFeatures(WebhooksConstants.Feature.Webhooks)]
@@ -110,7 +110,7 @@ await _outbox.EnqueueAsync(new WebhookDirectDelivery
 
 ### Delivery log retention
 
-`WebhookDeliveriesBackgroundTask` deletes delivered and failed deliveries older than `WebhookDeliveryRetentionOptions.DeliveryRetention` (30 days; zero or less keeps all). Pending deliveries and events in `KeptEventNames` are never deleted. AI Webhooks adds every AI event (`AIWebhookEvents.All`), so AI deliveries, including the history copied from the old AI log by `AIWebhookIndexMigrations`, are kept.
+`WebhookDeliveriesJob` deletes delivered and failed deliveries older than `WebhookDeliveryRetentionOptions.DeliveryRetention` (30 days; zero or less keeps all). Pending deliveries and events in `KeptEventNames` are never deleted. AI Webhooks adds every AI event (`AIWebhookEvents.All`), so AI deliveries, including the history copied from the old AI log by `AIWebhookIndexMigrations`, are kept.
 
 ```csharp
 services.Configure<WebhookDeliveryRetentionOptions>(options =>
@@ -148,7 +148,7 @@ Subscriptions travel with the **Webhook subscriptions** deployment step and the 
 1. The endpoint authenticates and parses the request.
 2. It calls `IProviderWebhookInbox.AcceptAsync` with a `ProviderWebhookInboxDelivery` (`ProviderName`, `DeliveryId`, `HandlerName`, `Payload`). The delivery is committed before the endpoint answers; a repeat of the same provider and delivery id is `Duplicate` on every node.
 3. The endpoint answers, then starts processing with `AfterResponseWork` (from `CrestApps.OrchardCore.Core`).
-4. The **Provider Webhook Inbox Dispatch** background task retries unfinished deliveries with exponential backoff and dead-letters after 10 failed attempts.
+4. The **Provider webhook inbox dispatch** job retries unfinished deliveries with exponential backoff and dead-letters after 10 failed attempts.
 
 Deliveries are items of the platform's leased work queue (`ILeasedWorkQueue<T>`), with a five-minute lease; completed deliveries are kept at least seven days as idempotency tombstones. Inbox documents keep the `ContactCenter` YesSql collection. A feature can hold the dispatcher back with `IProviderWebhookInboxDispatchGate`.
 
@@ -158,7 +158,7 @@ A delivery can carry the `traceparent` of the request that received it (`Provide
 
 ## Monitoring
 
-On the `CrestApps.OrchardCore.Webhooks` meter: `crestapps.webhook.deliveries` (outbound attempts; `outcome` = `ok`, `retry`, `error`; `reason` such as `network`, `status_5xx`, `egress_refused`, `exhausted`, `deleted`, `disabled`, `no_secret`; `status_class`), `crestapps.webhook.inbox.accepted` (`result` = `accepted`, `duplicate`, `busy`), `crestapps.webhook.inbox.dispatches`, `crestapps.webhook.inbox.handler.duration`, `crestapps.webhook.inbox.lag`, `crestapps.webhook.inbox.dead_lettered` and `crestapps.webhook.inbox.pending.age`; span `crestapps.webhook.inbox.dispatch`. An outbound delivery that fails for good logs event id 17901. Both background tasks report on `crestapps.background_task.*`, so a swallowed failure shows as `error`. See `orchardcore-observability`.
+On the `CrestApps.OrchardCore.Webhooks` meter: `crestapps.webhook.deliveries` (outbound attempts; `outcome` = `ok`, `retry`, `error`; `reason` such as `network`, `status_5xx`, `egress_refused`, `exhausted`, `deleted`, `disabled`, `no_secret`; `status_class`), `crestapps.webhook.inbox.accepted` (`result` = `accepted`, `duplicate`, `busy`), `crestapps.webhook.inbox.dispatches`, `crestapps.webhook.inbox.handler.duration`, `crestapps.webhook.inbox.lag`, `crestapps.webhook.inbox.dead_lettered` and `crestapps.webhook.inbox.pending.age`; span `crestapps.webhook.inbox.dispatch`. An outbound delivery that fails for good logs event id 17901. Both jobs report on `crestapps.background_task.*`, so a swallowed failure shows as `error`. See `orchardcore-observability`.
 
 See [Webhooks examples](references/webhooks-examples.md) for a full inbox handler, the endpoint call and the signature validators.
 

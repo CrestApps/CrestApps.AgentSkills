@@ -1,6 +1,6 @@
 ---
 name: orchardcore-omnichannel-voice
-description: Skill for the CrestApps Automated Voice module in Orchard Core, the provider-neutral AI voice conversation loop for automated phone activities and AI voice entry points. Covers the CrestApps.OrchardCore.Omnichannel.Voice feature, pairing it with Telnyx AI Voice Agent, automatic Phone loads, the voice settings cascade, realtime versus turn-based calls, silence, voicemail, handoff availability, the hidden call tools, VoiceCallInvocationItems, live-call supervision with IAIVoiceCallSupervision, session-loss recovery, the conclusion and handoff prompts, and adding automated voice to a telephony provider through IVoiceAgentMediaProvider, VoiceAgentEvent and IVoiceAgentConversationLoop. Use this skill when requests mention Orchard Core automated voice, AI phone calls, AI voice agent, outbound AI calling, or voice call conclusion. Strong matches include OmnichannelVoiceConstants, VoiceAgentConversationLoop, IVoiceAgentMediaProvider, EndCallTool, and StrandedVoiceCallRecoveryBackgroundTask.
+description: Skill for the CrestApps Automated Voice module in Orchard Core, the provider-neutral AI voice conversation loop for automated phone activities and AI voice entry points. Covers the CrestApps.OrchardCore.Omnichannel.Voice feature, pairing it with Telnyx AI Voice Agent, automatic Phone loads, the voice settings cascade, realtime versus turn-based calls, silence, voicemail, handoff availability, the hidden call tools, VoiceCallInvocationItems, live-call supervision with IAIVoiceCallSupervision, session-loss recovery, the conclusion and handoff prompts, and adding automated voice to a telephony provider through IVoiceAgentMediaProvider, VoiceAgentEvent and IVoiceAgentConversationLoop. Use this skill when requests mention Orchard Core automated voice, AI phone calls, AI voice agent, outbound AI calling, or voice call conclusion. Strong matches include OmnichannelVoiceConstants, VoiceAgentConversationLoop, IVoiceAgentMediaProvider, EndCallTool, and StrandedVoiceCallRecoveryJob.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -69,7 +69,7 @@ Enabling the provider feature enables Automated Voice and its dependencies.
 4. Create an **Automatic** load with channel **Phone**, the address, the AI
    profile, reply delay and optionally **Play background office sound on
    calls** (realtime profiles only).
-5. `AutomatedActivitiesProcessorBackgroundTask` dispatches due activities to the
+5. `AutomatedActivitiesProcessorJob` dispatches due activities to the
    provider's `Phone` processor, which dials and starts the loop.
 
 Voice settings (`AutomatedVoiceActivitySettings`: profile, speech-to-text and
@@ -161,7 +161,7 @@ and the handoff rules. A silent inbound caller is never treated as voicemail.
   resolved speech-to-speech deployment does not list.
 - **Shutdown**: when a node stops, live calls are ended and callers handed on
   (`AIVoiceCallShutdown`).
-- **Stranded calls**: `StrandedVoiceCallRecoveryBackgroundTask` (**Stranded
+- **Stranded calls**: `StrandedVoiceCallRecoveryJob` (**Stranded
   Automated Voice Call Recovery**, `*/5 * * * *`) concludes calls whose hangup
   the provider never reported.
 - With AI Usage Analytics, each call leaves a voice session summary (talk time,

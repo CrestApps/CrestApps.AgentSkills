@@ -1,6 +1,6 @@
 ---
 name: orchardcore-service-levels
-description: Skill for the CrestApps Orchard Core Service Levels module (CrestApps.OrchardCore.ServiceLevels), the shared SLA engine for tickets, work orders and other work. Covers policies with targets per metric and priority counted on a Business Hours schedule, scopes, Content > Service levels, the ManageServiceLevelPolicies permission, the ServiceLevelPolicies recipe and deployment step, timers that pause, resume, complete, reopen and retarget, the monitor background task, warnings and breaches, observers, policy usage, the ServiceLevelTimers data set and timer access providers. Use this skill when requests mention SLAs, first response or resolution targets, breach or warning events, business-hour clocks or SLA timers on a custom record. Strong matches include ServiceLevelPolicy, ServiceLevelTimer, ServiceLevelStart, ServiceLevelMetrics, IServiceLevelTracker, IServiceLevelScopeProvider, IServiceLevelObserver and AddServiceLevelsCore.
+description: Skill for the CrestApps Orchard Core Service Levels module (CrestApps.OrchardCore.ServiceLevels), the shared SLA engine for tickets, work orders and other work. Covers policies with targets per metric and priority counted on a Business Hours schedule, scopes, Content > Service levels, the ManageServiceLevelPolicies permission, the ServiceLevelPolicies recipe and deployment step, timers that pause, resume, complete, reopen and retarget, the monitor job, warnings and breaches, observers, policy usage, the ServiceLevelTimers data set and timer access providers. Use this skill when requests mention SLAs, first response or resolution targets, breach or warning events, business-hour clocks or SLA timers on a custom record. Strong matches include ServiceLevelPolicy, ServiceLevelTimer, ServiceLevelStart, ServiceLevelMetrics, IServiceLevelTracker, IServiceLevelScopeProvider, IServiceLevelObserver and AddServiceLevelsCore.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -27,7 +27,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension c
 
 | Feature | ID | Depends on |
 |---|---|---|
-| Service Levels | `CrestApps.OrchardCore.ServiceLevels` | `CrestApps.OrchardCore.BusinessHours`, `CrestApps.OrchardCore.Resources` |
+| Service levels | `CrestApps.OrchardCore.ServiceLevels` | `CrestApps.OrchardCore.BusinessHours`, `CrestApps.OrchardCore.Resources` |
 
 Category **Organization**. Tickets (`CrestApps.OrchardCore.Tickets`) depends on it; Work Orders registers its `WorkOrders` scope when both are on.
 
@@ -49,7 +49,7 @@ Category **Organization**. Tickets (`CrestApps.OrchardCore.Tickets`) depends on 
 |---|---|
 | `CrestApps.OrchardCore.ServiceLevels.Abstractions` | `ServiceLevelPolicy`, `ServiceLevelTarget`, `ServiceLevelTimer`, `ServiceLevelTimerState`, `ServiceLevelMetrics`, `ServiceLevelStart`, `ServiceLevelOption`, `IServiceLevelTracker`, `IServiceLevelObserver`, `IServiceLevelScopeProvider`, `IServiceLevelPolicyManager`, `IServiceLevelPolicyUsageProvider`, `IServiceLevelTimerAccessProvider`, registration helpers |
 | `CrestApps.OrchardCore.ServiceLevels.Core` | YesSql stores and indexes (collection `ServiceLevels`), `DefaultServiceLevelTracker`, `ServiceLevelClock`, `ServiceLevelMonitor`, `ServiceLevelTargetGrid`, `ServiceLevelPriorityKeys`, `ServiceLevelScheduleObserver`, `AddServiceLevelsCore()` |
-| `CrestApps.OrchardCore.ServiceLevels` (module) | **Content > Service levels**, policy editor, monitor background task, migration, recipe and deployment step, data set |
+| `CrestApps.OrchardCore.ServiceLevels` (module) | **Content > Service levels**, policy editor, monitor job, migration, recipe and deployment step, data set |
 
 ## Admin UI and Permission
 
@@ -140,7 +140,7 @@ A timer keeps the business seconds it used, so pauses and retargets never add wa
 
 ## Monitor, Observers and Schedule Changes
 
-- The **Service levels** background task (`ServiceLevelMonitorBackgroundTask`, every minute) runs `ServiceLevelMonitor`: it pages the running timers that are due, marks each warning and breach in its own concurrency-checked transaction (an owner's change always wins), then calls `IServiceLevelObserver.WarningAsync` and `BreachedAsync`. Completing a timer calls `CompletedAsync`. A failing observer is logged and the others still run.
+- The **Service levels** job (`ServiceLevelMonitorJob`, every minute) runs `ServiceLevelMonitor`: it pages the running timers that are due, marks each warning and breach in its own concurrency-checked transaction (an owner's change always wins), then calls `IServiceLevelObserver.WarningAsync` and `BreachedAsync`. Completing a timer calls `CompletedAsync`. A failing observer is logged and the others still run.
 - When a schedule's hours change or it is deleted, `ServiceLevelScheduleObserver` (an `IBusinessHoursScheduleObserver`) keeps the old hours and a resumable step counts each running timer up to the change on the old hours and the rest on the new ones, a batch at a time.
 - A schedule changed so that it is never open (no open hour in the next year) doesn't freeze timers: `ServiceLevelClock` counts them around the clock, sets `NoBusinessHours` and calls `IServiceLevelObserver.NoBusinessHoursAsync` once (Tickets notes it on the ticket's history and shows **No business hours** by the target).
 
@@ -185,7 +185,7 @@ Service level policies are the read-only `serviceLevelPolicy` kind of the generi
 |---|---|
 | Policy refused on save or import | Unknown `Scope` (feature that registers it is off), `HoursScheduleId` names no schedule or one never open, invalid `ItemId`, name over 255 characters. |
 | Targets missing after import | `Priority` must be the scope's key or a priority's exact name; an unknown name is not rekeyed. |
-| No warnings or breaches fire | The **Service levels** background task is disabled under **Tools > Background tasks**, or no observer is registered for your scope. |
+| No warnings or breaches fire | The **Service levels** job is disabled under **Tools > Jobs > Schedules**, or no observer is registered for your scope. |
 | Due time ignores nights and weekends | The policy has no `HoursScheduleId`, or the schedule is disabled (unknown schedules count around the clock). |
 | Can't delete a policy | It has running or paused timers, or a usage provider reports it (a ticket desk, ticket type or work order type names it). |
 | **No business hours** shown on a record | The schedule was changed to never open; the timer counts around the clock until it opens again. |

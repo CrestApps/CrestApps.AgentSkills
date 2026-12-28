@@ -184,7 +184,7 @@ Usage counts against an entitlement by its `Unit` (`Minutes`, `Money`, `Incident
 
 ## Lifecycle, Observers and Notifications
 
-- The **Agreements** background task (hourly at minute 10) runs `AgreementLifecycle`: it closes the periods that are over; an active agreement past its end is renewed when it renews on its own, otherwise becomes `Expired`; one within its notice calls `IAgreementObserver.OnExpiringAsync` once; one whose used hours pass 80% and 100% (`AgreementsConstants.WarningPercents`) calls `OnHoursUsedAsync(agreement, percent, balance)` once each, starting again each period. The **Agreement notices** task (every two minutes) tells an observer that failed again, so observers hear of every change at least once: do nothing the second time.
+- The **Agreements** job (hourly at minute 10) runs `AgreementLifecycle`: it closes the periods that are over; an active agreement past its end is renewed when it renews on its own, otherwise becomes `Expired`; one within its notice calls `IAgreementObserver.OnExpiringAsync` once; one whose used hours pass 80% and 100% (`AgreementsConstants.WarningPercents`) calls `OnHoursUsedAsync(agreement, percent, balance)` once each, starting again each period. The **Agreement notices** task (every two minutes) tells an observer that failed again, so observers hear of every change at least once: do nothing the second time.
 - With `OrchardCore.Notifications` on, `AgreementAccountManagerNotifier` tells the account's manager (`AccountTeamPart.OwnerStaffId`, through the staff directory, to their user) with the notification types `AgreementHours` (**Agreement hours**) and `AgreementEnding` (**Agreements ending**).
 
 ## Workflows and Data
@@ -285,7 +285,7 @@ public sealed class InspectionAgreementUsageProvider : IAgreementUsageProvider
 | Agreement not applied to new tickets | Not `Active`, outside its period, no coverage rule matches (one without rules covers nothing), or the ticket has no account. |
 | Balance shows no used hours | No usage provider (enable Time Tracker for tickets), or time was logged in a non-billed stage. |
 | Can't delete an agreement | Only drafts can be deleted; cancel it instead. |
-| No expiry or 80% notifications | The **Agreements** background task is off, Notifications is off, or the account has no manager with a user. |
+| No expiry or 80% notifications | The **Agreements** job is off, Notifications is off, or the account has no manager with a user. |
 | Prices refused | `Currency` is missing, or the feature that bills priced top-ups or milestones (Agreement Billing) is off. |
 | It renewed again after its renewal was canceled | It doesn't: canceling a renewal that hasn't started turns **Renew on its own at its end** off on the agreement. |
 | Recipe refused an agreement | `Currency` is missing on an agreement with amounts (recurring lines, milestones, a Money entitlement, an overage rate, a top-up price, or Work Orders' `PricePerVisit`), hours over 100,000 or none with a covering kind, rounding not 0/6/15/30, end before start, notice over 365 days, or a terms validator refused it. |

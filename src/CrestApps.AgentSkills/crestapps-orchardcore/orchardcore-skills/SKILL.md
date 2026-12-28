@@ -201,7 +201,7 @@ With Contact Center on, a role with `ManageContactCenterSkills` (Manage Contact 
 
 ## Daily Check
 
-The **Skills and certificates daily check** background task (schedule `5 * * * *`) runs `SkillsDailyCheck` once per day in the site's time zone (`SkillsDailyCheckpoint` remembers the last day):
+The **Skills and certificates daily check** job (schedule `5 * * * *`) runs `SkillsDailyCheck` once per day in the site's time zone (`SkillsDailyCheckpoint` remembers the last day):
 
 1. A valid certificate reaching a reminder offset raises one reminder (only the nearest of the offsets already reached), once per expiry date; renewing it (a new expiry date) starts the reminders again. A certificate renewed by another record (`RenewedByRecordId`) gets no reminders and just expires.
 2. The day after `ExpiresOn`, `Status` becomes `Expired`.
@@ -339,7 +339,7 @@ Skills are matched by name in any case: a new name adds a skill; a known one in 
 - The Contact Center Agents feature depends on Skills. With Work Distribution (Queues) on, `IContactCenterSkillStore` reads and writes the shared catalog; Contact Center-only skills are copied in once with the same ids (a name the catalog already has is skipped).
 - Skills are edited on `Admin/skills`; the old `Admin/contact-center/skills` addresses redirect there.
 - An agent's routing proficiencies (`AgentProfile.SkillProficiencies`, keyed by skill name) and the user's assignments stay in step both ways. Changes are written after the agent's save commits, in their own scope, so a broken catalog never cancels an agent state change; a failed sync is logged and retried at the next save.
-- The **Contact center shared skills backfill** background task pushes agents saved before Skills was on, 100 every five minutes. See `orchardcore-contact-center`.
+- The **Contact center shared skills backfill** job pushes agents saved before Skills was on, 100 every 15 minutes. See `orchardcore-contact-center`.
 
 ## AI tools
 

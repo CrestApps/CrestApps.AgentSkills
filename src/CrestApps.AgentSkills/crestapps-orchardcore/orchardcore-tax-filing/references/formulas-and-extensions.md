@@ -194,4 +194,4 @@ public sealed class StateGatewayEFileTransport : IEFileTransport
 // services.AddEFileTransport<StateGatewayEFileTransport>();
 ```
 
-The **Tax e-filing acknowledgements** background task calls `CheckAsync` every 15 minutes for up to 50 pending submissions; return `Submitted` while the agency hasn't answered.
+The **Tax e-filing acknowledgements** job calls `CheckAsync` every 15 minutes for up to 50 pending submissions; return `Submitted` while the agency hasn't answered.

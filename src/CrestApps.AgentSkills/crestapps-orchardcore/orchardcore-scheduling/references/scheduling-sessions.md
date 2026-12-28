@@ -31,7 +31,7 @@ Reference `CrestApps.OrchardCore.Scheduling.Abstractions` for `SchedulingSession
 | `LeaveWaitlistAsync(waitlistEntryId)` | Leaves the waitlist. |
 | `ListRegistrationsAsync(sessionId)`, `ListRegistrationsForUserAsync(userId)`, `ListWaitlistAsync(sessionId)`, `CountTakenAsync(sessionId)` | Registrations (cancelled ones included), the waitlist (first come, first served) and places taken (held offers included). |
 | `RecordAttendanceAsync(sessionId, marks, actor)` | Marks several registrations at once from a roster; saving the same marks again changes nothing. Returns how many changed. |
-| `ExpireOffersAsync()` | Passes run-out offers to the next people waiting (the appointment holds background task, every minute). |
+| `ExpireOffersAsync()` | Passes run-out offers to the next people waiting (the appointment holds job, every minute). |
 
 `SessionRegistrationResult`: `Appointment`, `WaitlistEntry`, `Error`, `Succeeded`, `Waitlisted`.
 

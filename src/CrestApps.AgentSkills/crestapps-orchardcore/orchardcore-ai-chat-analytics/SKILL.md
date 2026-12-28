@@ -105,7 +105,7 @@ A report subscription emails the report as it looks on screen and attaches the e
 
 - `EnableAIResolutionDetection` defaults to `true`. It lets an AI review a closed session and mark it resolved even when the user simply stopped chatting.
 - Goal names use letters, digits and underscores; `Description` is required; `MinScore` defaults to `0` and `MaxScore` to `10`, and the maximum must exceed the minimum.
-- Sessions idle past the inactivity timeout (default 30 minutes) are closed as abandoned by a background task that runs every 10 minutes.
+- Sessions idle past the inactivity timeout (default 30 minutes) are closed as abandoned by a job that runs every 10 minutes.
 - When session metrics are on, thumbs up and down appear on assistant messages in the admin chat, the admin widget and the frontend widget. The rating is per session.
 
 In code:

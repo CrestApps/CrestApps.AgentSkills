@@ -4,7 +4,7 @@
 
 | Capability | Members | Behavior |
 | --- | --- | --- |
-| Scheduled sales | `ProductPart.SalePrice`, `SaleStartsUtc`, `SaleEndsUtc`, `ProductVariant.SalePrice` | `ProductSale.GetPrice` returns the price in force; during a sale the regular price becomes the compare-at price. `ProductSaleIndex` and a background task refresh search records within a minute. |
+| Scheduled sales | `ProductPart.SalePrice`, `SaleStartsUtc`, `SaleEndsUtc`, `ProductVariant.SalePrice` | `ProductSale.GetPrice` returns the price in force; during a sale the regular price becomes the compare-at price. `ProductSaleIndex` and a job refresh search records within a minute. |
 | Quantity rules | `MinQuantity`, `MaxQuantity`, `QuantityStep` | The cart refuses quantities that break them (`ProductVolumePricing.Check`) |
 | Volume and role discounts | `PriceTiers` (`ProductPriceTier`: `MinQuantity`, `PercentOff`), `RoleDiscounts` (`ProductRoleDiscount`: `Role`, `PercentOff`) | Best single discount applies, rounded to the cent |
 | Add-ons | `AddOns` (`ProductAddOn`: `AddOnId`, `Label`, `Kind` Text or Checkbox, `Price`, `PriceBasis` PerUnit, PerPerson or PercentOfPrice, `Required`) | Priced by the first cart line handler; posted as `addOns[{AddOnId}]`; copied to `OrderLine.AddOns` |
