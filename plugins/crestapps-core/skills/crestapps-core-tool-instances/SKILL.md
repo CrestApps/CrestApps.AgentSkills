@@ -144,6 +144,15 @@ Register an `IAIToolParameterContextResolver` (`SupportedKeys` plus `TryResolve(
 | `AddWebsiteSearchSource()` | `website-search` | Queries a site's own search API live (WordPress REST by default; paths overridable) |
 | `AddDataSourceSearchSource()` | `data-source-search` | Vector search over one AI data source |
 
+### HTTP API Addresses
+
+Every request carries the instance's credential, so it goes only to the configured address and below it:
+
+- A path from the model must stay below `BaseUrl` and `PathTemplate`. A `..`, however it is escaped, is refused before anything is sent, and the value of a `Path` parameter can't hold a `.` or `..` segment.
+- A configured query parameter keeps its value. A query in the model's path counts as the free-form `query` argument: it is refused when `AllowModelProvidedQuery` is off or a parameter is bound to `Query`. The model can't repeat a parameter that is in the query of `BaseUrl` or `PathTemplate`. Its path goes before that query: `https://api.example.com/v1?tenant=1` with the path `orders` calls `/v1/orders?tenant=1`.
+- Redirects are not followed, for the API or the token endpoint, not even on the same server; the model gets the status and an explanation. Configure the final address (HTTPS, trailing slash).
+- Cookies are not kept. A primary handler you set for the `HttpApiRequestToolConstants.HttpClientName` client is kept, with redirects and cookies turned off.
+
 ### HTTP API OAuth 2.0 Tokens
 
 With `AuthenticationType = OAuth2`, the tool caches its tokens on the instance as `HttpApiRequestTokenState` (access and refresh tokens data-protected with `HttpApiRequestToolConstants.DataProtectionPurpose`, token type, expiry, plus the `BaseUrl` and `TokenEndpoint` they were issued for):
@@ -210,6 +219,7 @@ The override only narrows what is offered; the gate still checks the rule. The p
 - **Existing instances need a rule or a default permission.** HTTP API request instances now need an approval, and instances of a source without `Access` are `Write`.
 - `ToolInstanceRegistryProvider` entries carry an `AccessSubject`; a custom provider sets one too, or its entries are dropped.
 - HTTP API OAuth 2.0 tokens are bound to the base URL and token endpoint they came from; every OAuth 2.0 instance requests a fresh token once after the upgrade.
+- HTTP API request tools follow no redirects and refuse a model's path that leaves the configured one. Set the final address, and turn on `AllowModelProvidedQuery` for a tool whose model puts a query in its path.
 - The documentation sitemap and search index sources read through size limits (`DocumentationToolConstants.MaxPageBytes`, `MaxSearchIndexBytes`); oversized pages are skipped.
 
 ## Upgrading from 1.x

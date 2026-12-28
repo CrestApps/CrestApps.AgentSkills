@@ -29,7 +29,7 @@ Each data set reads newest first by its main date and pushes date ranges, join k
 
 ## Interval Statistics
 
-**Contact Center Interval Statistics** (`CrestApps.OrchardCore.ContactCenter.IntervalStatistics`, depends on Work Distribution) keeps one `QueueIntervalStatistics` document per queue and UTC day and one `AgentIntervalStatistics` per agent and day, in 15-minute rows computed with the same rules as the reports. Read them with `IIntervalStatisticsReader`; roll queue rows up with `IntervalStatisticsRollup.Combine`. A background task (every five minutes) computes up to `MaxDaysPerRun` days; **Interaction center → Management → Interval statistics** shows progress and starts a rebuild (`ManageContactCenter`).
+**Contact center interval statistics** (`CrestApps.OrchardCore.ContactCenter.IntervalStatistics`, depends on Work Distribution) keeps one `QueueIntervalStatistics` document per queue and UTC day and one `AgentIntervalStatistics` per agent and day, in 15-minute rows computed with the same rules as the reports. Read them with `IIntervalStatisticsReader`; roll queue rows up with `IntervalStatisticsRollup.Combine`. A job (every five minutes) computes up to `MaxDaysPerRun` days; **Interaction center → Management → Interval statistics** shows progress and starts a rebuild (`ManageContactCenter`).
 
 | `CrestApps:ContactCenter:IntervalStatistics` | Default |
 |---|---|
@@ -81,13 +81,13 @@ Names used in URLs and filters include `contact-center-campaign-summary`, `conta
 ## Notable Entries
 
 - **Agent availability and wait time** is live (ignores the period). It explains, per agent and per queue or campaign, why an available agent is or is not getting work, using the same `AgentRoutingEligibility` rules and `IActivityRoutingService.SelectAgentAsync` verdict routing uses. Stale-state flags need the Supervision feature (`IStaleAgentWorkService`).
-- **Dialer decision log** reads `DialerDecisionIndex` and `DialerDecisionAgentIndex` through `IDialerDecisionLog` (registered by the base feature). It flags queues with due work and no routing decision for longer than `DecisionLogQuietThreshold`. A backfill background task indexes older events once.
+- **Dialer decision log** reads `DialerDecisionIndex` and `DialerDecisionAgentIndex` through `IDialerDecisionLog` (registered by the base feature). It flags queues with due work and no routing decision for longer than `DecisionLogQuietThreshold`. A backfill job indexes older events once.
 - **Dialer queue inventory** and the Campaign summary split share `IDialerQueueInventoryService` and `DialerRecordClassifier` with the Live dashboard's dispatch card, so they always agree. At most 2,000 queued records per campaign are explained.
 - **Dialer activity and health** reads `DialerPacingCycle` records and the per-profile `DialerAttemptStarted`, `DialerLiveAnswered` and `DialerCallAbandoned` events.
 
 ## Workforce Limits
 
-Workforce entries read the agent state log. Periods above `MaximumWorkforceReportRange` (31 days) or exports above `MaximumWorkforceExportRange` are refused before any read, with a message. Reads are keyset-paged (1,000 events) on `IDX_InteractionEventIndex_Window`. The **Contact Center Agent Time Summaries** background task builds `AgentDailyTimeSummary` documents per UTC day (back to `AgentTimeSummaryBackfill`, 92 days); set it to `00:00:00` to turn summaries off. Everything else refuses ranges above `MaximumReportRange` (400 days).
+Workforce entries read the agent state log. Periods above `MaximumWorkforceReportRange` (31 days) or exports above `MaximumWorkforceExportRange` are refused before any read, with a message. Reads are keyset-paged (1,000 events) on `IDX_InteractionEventIndex_Window`. The **Contact center agent time summaries** job builds `AgentDailyTimeSummary` documents per UTC day (back to `AgentTimeSummaryBackfill`, 92 days); set it to `00:00:00` to turn summaries off. Everything else refuses ranges above `MaximumReportRange` (400 days).
 
 ```json
 {

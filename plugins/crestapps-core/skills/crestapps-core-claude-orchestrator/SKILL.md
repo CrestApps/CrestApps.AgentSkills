@@ -82,9 +82,10 @@ Or resolve it directly: `var orchestrator = resolver.Resolve(ClaudeOrchestrator.
 
 1. The model is `ClaudeSessionMetadata.ClaudeModel`, else `ClaudeOptions.DefaultModel`.
 2. Tools come from `IToolRegistry.GetAllAsync(context.CompletionContext)`, the same scoped registry the default orchestrator uses, and are materialized into `ChatOptions.Tools` through `IToolMaterializer`. Only the tools the access gate offers the caller are sent, for AI sessions and chat interactions alike, and each call is checked again (see `crestapps-core-tool-access`). `DisableTools` on the orchestration or completion context sends none.
-3. The Anthropic chat client is wrapped with `AIUsageMetering.Meter(..., AIUsagePurposes.Conversation)` before `UseFunctionInvocation`, so every round trip is a usage record with client name `anthropic`. With `DefaultAIOptions.EnableOpenTelemetry` on, `UseOpenTelemetry` sits below the tool loop, so every round trip also gets a `gen_ai` span (see `crestapps-core-observability`).
+3. The Anthropic chat client is wrapped with `AIUsageMetering.Meter(..., AIUsagePurposes.Conversation)` before `UseToolInvocation` and `UseTurnSteering`, so every round trip is a usage record with client name `anthropic`. With `DefaultAIOptions.EnableOpenTelemetry` on, `UseOpenTelemetry` sits below the tool loop, so every round trip also gets a `gen_ai` span (see `crestapps-core-observability`).
 4. Temperature, top-p, penalties and max tokens come from the completion context (a `null` value is not sent); the iteration cap from `DefaultAIOptions.MaximumIterationsPerRequest` (default 30).
-5. A provider failure ends the stream with "An unexpected error occurred while communicating with Anthropic. Please try again." and is logged.
+5. A message the user sends with **Send now** during tool calls joins the answer at the next step (see `crestapps-core-chat-interactions`).
+6. A provider failure ends the stream with "An unexpected error occurred while communicating with Anthropic. Please try again." and is logged.
 
 ## Prompt Caching
 

@@ -136,7 +136,7 @@ Territory members are listed through every `ITerritoryMemberSource` (`Kind`, `Di
 
 ## Background Geocoding
 
-`IGeocodeQueue.EnqueueAsync(targetType, targetId, GeocodeQuery)` keeps one `GeocodeRequest` per record, replacing an earlier one. The **Geocode addresses** background task runs every minute (`ProcessDueAsync`):
+`IGeocodeQueue.EnqueueAsync(targetType, targetId, GeocodeQuery)` keeps one `GeocodeRequest` per record, replacing an earlier one. The **Geocode addresses** job runs every minute (`ProcessDueAsync`):
 
 - The best candidate is written back through the `IGeocodeTarget` whose `TargetType` matches, with the provider name as `source`.
 - A provider error is retried after 1, 5, 30 and 120 minutes, then given up after five attempts; no match or a missing record is given up at once.
@@ -148,7 +148,7 @@ Built-in targets: Work Orders service addresses (`WorkOrderServiceAddress`), Wor
 
 ## Map Component
 
-CrestApps Resources defines the scripts and styles `leaflet` (1.9.4), `leaflet-markercluster` (2.0.0, with style `leaflet-markercluster-default`), `leaflet-geoman` (2.20.4), and the `crestapps-map` script. The Geo module's `_GeoMap` partial (model `GeoSettings`, `ViewData` `MapId`, `MapHeight`, `MapLabel`) renders a map element with the site's tiles and the scripts.
+CrestApps Resources defines the scripts and styles `leaflet` (1.9.4), `leaflet-markercluster` (2.0.0, with style `leaflet-markercluster-default`), `leaflet-geoman` (2.20.9), and the `crestapps-map` script. The Geo module's `_GeoMap` partial (model `GeoSettings`, `ViewData` `MapId`, `MapHeight`, `MapLabel`) renders a map element with the site's tiles and the scripts.
 
 ```javascript
 const map = window.crestappsMap.create('my-map');           // reads data-tile-url, data-attribution, data-latitude, data-longitude, data-zoom
@@ -157,6 +157,8 @@ window.crestappsMap.addMarkers(map, [{ latitude: 42.36, longitude: -71.06, label
 window.crestappsMap.pin(map, latitudeInput, longitudeInput); // a draggable pin that writes two inputs
 window.crestappsMap.editShapes(map, textarea);               // Geoman drawing kept as a GeoJSON FeatureCollection
 ```
+
+A `label` is shown as text, so HTML in it isn't rendered. Pass `{ text, url }` for a link, or a DOM element you built for anything else.
 
 ## Admin UI and Permissions
 

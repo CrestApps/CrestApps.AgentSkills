@@ -186,7 +186,7 @@ multi-instance guidance.
 
 - Rename `OrchardCore_Media_Azure` to `Media:Azure` and `OrchardCore_Media_Azure_ImageSharp_Cache` to `Media:Azure:ImageCache`, including env vars (`OrchardCore__OrchardCore_Media_Azure__ConnectionString` → `OrchardCore__Media__Azure__ConnectionString`) and Key Vault secrets. The old names are deprecated but still read; the new name wins when both exist.
 - Use the feature ID `OrchardCore.Media.Azure.ImageCache` in recipes. The obsolete `OrchardCore.Media.Azure.ImageSharpImageCache` ID only enables the new feature.
-- `ImageSharpBlobImageCacheOptions` is now `MediaBlobImageCacheOptions`, and the cache is an `IResizedImageCache` used by the built-in NetVips pipeline (no ImageSharp.Web).
+- `ImageSharpBlobImageCacheOptions` is now `MediaBlobImageCacheOptions`, and the cache is an `IResizedImageCache` used by the built-in resizing middleware, whatever its engine (ImageSharp by default, no ImageSharp.Web).
 - Gen2 accounts now get atomic moves and real directories automatically; set `UseHierarchicalNamespace` when connecting with a container-scoped SAS.
 
 ## Videos

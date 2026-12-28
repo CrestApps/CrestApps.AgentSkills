@@ -1,6 +1,6 @@
 ---
 name: orchardcore-ai-mcp-server
-description: Skill for the CrestApps Orchard Core MCP Server feature (CrestApps.OrchardCore.AI.Mcp.Server). Covers the Streamable HTTP endpoint at /mcp and its SessionMode, OpenId, ApiKey and None authentication, opt-in tool exposure on the Exposed tools settings card (McpServerSettings loaded into McpServerOptions with ExposeAllTools, Tools, ExposeAllAgents and Agents), exposing tool instances such as documentation search, MCP prompts and resources with the McpPrompt and McpResource recipe steps, built-in resource types, custom resource types with AddCoreAIMcpResourceType and McpResourceTypeHandlerBase, the AccessMcpServer, ManageMcpServerSettings, ManageMcpPrompts and ManageMcpResources permissions, live IOptionsMonitor settings, and upgrading from releases that exposed every tool. Use this skill when requests mention Orchard Core MCP Server, exposing Orchard Core tools to Claude, VS Code or Copilot, McpServerOptions, ExposeAllTools, MCP prompts or resources, or tools that do not appear for MCP clients.
+description: Skill for the CrestApps Orchard Core MCP Server feature (CrestApps.OrchardCore.AI.Mcp.Server). Covers the Streamable HTTP endpoint at /mcp and its SessionMode, OpenId, ApiKey and None authentication, the hashed settings key and the role it acts as, OpenID token audience and protected resource metadata, allowed hosts and origins, opt-in exposure of tools, tool instances, agents, prompts and resources (McpServerSettings loaded into McpServerOptions), the McpPrompt and McpResource recipe steps, built-in resource types, custom resource types with AddCoreAIMcpResourceType and McpResourceTypeHandlerBase, the AccessMcpServer and ManageMcpServerSettings permissions, the ai-mcp-server rate-limit group, and upgrading from releases that exposed everything. Use this skill when requests mention Orchard Core MCP Server, exposing Orchard Core tools to Claude, VS Code or Copilot, McpServerOptions, ExposeAllTools, MCP prompts or resources, or tools that do not appear for MCP clients.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -14,11 +14,11 @@ The MCP Server feature exposes Orchard Core AI tools, tool instances, prompts, a
 ## Guidelines
 
 - Feature ID `CrestApps.OrchardCore.AI.Mcp.Server`, from the `CrestApps.OrchardCore.AI.Mcp` package. It depends only on `CrestApps.OrchardCore.AI`. Install the package in the web/startup project.
-- **Tool exposure is opt-in.** Nothing is listed or callable until you select tools and tool instances on the **Exposed tools** card, list them in `McpServerOptions.Tools`, or set `ExposeAllTools` to `true`. Prompts and resources are not affected by this switch.
-- Don't select or name a tool that asks for approval (`.RequireApproval()`, or a Destructive, External or Security kind): an MCP client can't approve a call. `ExposeAllTools` leaves these out. CrestApps.Core `2.0.0-preview.422` still lists one that is named in `Tools`; later versions never expose it, named or not (see `crestapps-core-mcp`). To offer such a tool on purpose, register it with `.RequireApproval(false)`.
+- **Tool exposure is opt-in.** Nothing is listed or callable until you select tools and tool instances on the **Exposed tools** card, list them in `McpServerOptions.Tools`, or set `ExposeAllTools` to `true`. Prompts and resources are opt-in too, on the **Exposed prompts and resources** card.
+- A tool or tool instance that asks for approval (`.RequireApproval()`, or a Destructive, External or Security kind) is never exposed, even when `Tools` names it, and the selectors don't list it: an MCP client can't approve a call. To offer your own tool on purpose, register it with `.RequireApproval(false)`.
 - System tools and hidden tools are never exposed, even with `ExposeAllTools`. Only *selectable* tools (registered with `.Selectable()`) can be exposed.
 - Agent profiles are gated separately through `ExposeAllAgents` and `Agents` (configuration only).
-- Every exposed tool's own access rule is checked for the calling identity (see `orchardcore-ai-tools`). With `OpenId` the client has the roles of its user or application. With `ApiKey` or `None` it has none, so it can't call a tool that needs a manage permission. Never grant such a permission to Anonymous or Authenticated to work around it. Tool instances have no rule.
+- Every exposed tool's own access rule is checked for the calling identity (see `orchardcore-ai-tools`). With `OpenId` the client has the roles of its user or application. With `ApiKey` it is a visitor, or acts as the role you choose for the settings key. With `None` it is a visitor. Never grant a manage permission to Anonymous or Authenticated to work around it. Tool instances, agents, prompts and resources have their own **Who may use it** rule, checked the same way when they are listed and when they are used.
 - Use `OpenId` in production. `None` is for local development only.
 - The settings are read through `IOptionsMonitor<McpServerOptions>`, so saving the card takes effect without a tenant reload.
 
@@ -83,11 +83,40 @@ The deprecated HTTP+SSE transport (`GET /mcp/sse` plus `POST /mcp/message`) is n
 
 Configure exposure under **Settings > Artificial intelligence** (permission `ManageMcpServerSettings`, granted to Administrator by default). The MCP server fields sit in the shared **Authentication** card and the **Exposed tools** card, which the WebMCP settings also use:
 
-- **Authentication** card: **Authentication type**, **API key**, and **Require access permission**.
-- **Exposed tools** card: **Expose all tools** - exposes every tool instance and every selectable tool that neither asks for approval nor is Destructive or Security, and hides the selectors.
-- **Tools** and **Tool instances** selectors - list only what the current admin user may access (same selector as the AI Profile editor). Only the checked entries are exposed.
+- **Authentication** card: **Authentication type**, **API key**, **The settings key acts as**, and **Require access permission**.
+- **Exposed tools** card: **Expose all tools except destructive and security ones** - exposes every other tool instance and selectable tool that doesn't ask for approval, and hides the selectors. Only a user with **Access any AI tool** can change it.
+- **Tools** and **Tool instances** selectors - list only what the current admin user may pick (same selector as the AI Profile editor). An entry someone with more access ticked stays, greyed out.
+- **Exposed prompts and resources** card: tick the prompts and resources clients may list and use, or turn on **Expose all prompts** or **Expose all resources**.
+- **Hosts and origins** card: see [Hosts, origins and OpenID tokens](#hosts-origins-and-openid-tokens).
 
 The allow-list is enforced by both the list and the call handlers, so a tool that is not exposed can neither be discovered nor invoked. Each `Tools` entry matches a code-registered tool name, a tool instance's function name, or a tool instance's technical name (case-insensitive).
+
+A recipe sets the same values:
+
+```json
+{
+  "steps": [
+    {
+      "name": "Settings",
+      "McpServerSettings": {
+        "AuthenticationType": "ApiKey",
+        "ApiKeyHash": "<lowercase hex SHA-256 of the key>",
+        "KeyRoleName": "MCP client",
+        "ExposeAllTools": false,
+        "Tools": [ "searchForContentItems", "orchardcore-docs" ],
+        "ExposeAllPrompts": false,
+        "Prompts": [ "summarize" ],
+        "ExposeAllResources": false,
+        "Resources": [ "<resource id>" ],
+        "AllowedHosts": [ "example.com" ],
+        "AllowedOrigins": []
+      }
+    }
+  ]
+}
+```
+
+`Prompts` holds prompt names and `Resources` holds resource ids. `ApiKey` in plain text is accepted too; the import keeps only its hash.
 
 ### Configuration override
 
@@ -115,21 +144,27 @@ These fields are stored as `McpServerSettings` site settings and projected into 
 | Option | Default | Description |
 |---|---|---|
 | `AuthenticationType` | `OpenId` | `OpenId`, `ApiKey`, or `None`. |
-| `ApiKey` | `null` | Key required in `ApiKey` mode. In the admin settings it is encrypted, or kept in an Orchard Core secret (`McpServerSettings.ApiKeySecretName`) that is read again every 5 seconds. |
+| `ApiKey` | `null` | Key required in `ApiKey` mode, compared as given; it wins over the key of the settings page. The settings page keeps only the key's SHA-256 hash (`McpServerSettings.ApiKeyHash`), or reads it from an Orchard Core secret (`ApiKeySecretName`) that is read again every 5 seconds. |
 | `RequireAccessPermission` | `true` | In `OpenId` mode, also require the `AccessMcpServer` permission. |
 | `ExposeAllTools` | `false` | Expose every tool instance and selectable tool, except tools that ask for approval and Destructive or Security ones. |
 | `Tools` | `[]` | Allow-list of tool and tool instance names. |
 | `ExposeAllAgents` | `false` | Expose every Agent profile as a callable tool. Not on the admin card. |
 | `Agents` | `[]` | Allow-list of Agent profile `Name`s. Not on the admin card. |
+| `ExposeAllPrompts`, `Prompts` | `false`, `[]` | Every prompt, or the named ones. |
+| `ExposeAllResources`, `Resources` | `false`, `[]` | Every resource, or the ones with these ids. |
+| `AllowedHosts`, `AllowedOrigins` | `[]` | Hosts the server answers to, and web origins that may call it. |
 
-An exposed agent runs its whole profile (system message, tools, data sources) for any client that passes authentication. Its internal tools are neither filtered by nor exposed through `Tools`.
+An exposed agent runs its whole profile (system message, data sources, tools) for a client its **Who may use it** rule lets in; by default that needs `AccessAIAgent_{name}`. The agent's internal tools aren't filtered by `Tools`, but each one is still checked for the same client.
+
+`searchForContentItems` needs `EditContent`, so only a client whose user, application or key role holds that permission sees it. With `None`, or with a key that acts as a visitor, it is not listed.
 
 ### Example - expose documentation search only
 
 1. Enable `CrestApps.OrchardCore.AI.ToolInstances`.
 2. Under **Artificial intelligence > Tool instances**, add one **Documentation search (sitemap)** instance per public site (for example `orchardcore-docs` with base URL `https://docs.orchardcore.net`). See `orchardcore-ai-tool-instances`.
 3. Enable the MCP Server and configure authentication.
-4. On the **Exposed tools** card, leave **Expose all tools** off and tick only those instances under **Tool instances**.
+4. On each instance's **Who may use it** card, choose **Anyone** for a public site, or grant the instance's own permission to the role your clients sign in with.
+5. On the **Exposed tools** card, leave the expose-all option off and tick only those instances under **Tool instances**.
 
 MCP clients now discover exactly those search tools while every content or management tool stays private.
 
@@ -137,9 +172,24 @@ MCP clients now discover exactly those search tools while every content or manag
 
 | Mode | How clients authenticate |
 |---|---|
-| `OpenId` | Bearer token from the Orchard Core OpenID server (`Api` scheme). Requires `AccessMcpServer` when `RequireAccessPermission` is `true`. |
+| `OpenId` | Bearer token issued for this server (`Api` scheme; see below). Requires `AccessMcpServer` when `RequireAccessPermission` is `true`. |
 | `ApiKey` | `Authorization: Bearer <key>`, `Authorization: ApiKey <key>`, or the raw key. |
 | `None` | No credentials. Development only. |
+
+On the settings page a key needs at least 32 characters. **Generate** creates one and shows it once; copy it before you save, because it can't be shown again. A shorter key from a recipe or configuration still works, but logs a warning.
+
+A client with the key is a visitor unless **The settings key acts as** names a role. Create a role for MCP clients with only the permissions their tools need (see "Run AI work as a role" in `orchardcore-ai-tools`). The API keys of the AI API (`cak_`, `cpk_`) are not accepted here.
+
+### Hosts, origins and OpenID tokens
+
+- **Allowed hosts** protects against DNS rebinding: once one is listed, a request under another host is refused. **Allowed origins** lists the web origins whose pages may call the server; another `Origin` gets `403`. Clients that are not browsers send no `Origin` and are not affected.
+- In `OpenId` mode, the token's audience (`aud`) must be the server's URL, such as `https://example.com/mcp` with the tenant's path, or the **Token audience** of the **Hosts and origins** card (`OpenIdAudience`). Another audience gets `401` with `error="invalid_token"`. In Orchard Core's OpenID server, add a scope whose resource is that URL and let the client application request it.
+- The server learns its own URL from the site's **Base URL** (**Settings > General**), or from the request when **Allowed hosts** is set. Until one of these or a token audience is set, every token is refused; the settings page warns about it.
+- OAuth protected resource metadata is published at `/.well-known/oauth-protected-resource/mcp`, and a `401` points to it. **Scopes** (`OpenIdScopes`) and **Authorization server** (`OpenIdAuthorizationServer`, this site when empty) fill it.
+
+### Rate limit
+
+With `OrchardCore.RateLimits` on, each caller may make 600 calls a minute, then gets `429`. A **Group** policy for `ai-mcp-server` sets a stricter limit. Clients that send a key or token are counted by IP address.
 
 Prefer setting `ApiKey` through user secrets or environment variables (`OrchardCore__CrestApps__AI__McpServer__ApiKey`) rather than the admin card in production.
 
@@ -165,7 +215,7 @@ Send `Accept: application/json, text/event-stream` on `POST /mcp`.
 
 ## MCP prompts
 
-Managed under **Artificial intelligence > Model context protocol > Prompts** (permission `ManageMcpPrompts`). A prompt has a **Title**, unique **Name**, optional **Description**, optional **Arguments** (name, title, description, required) referenced in content as `{{argName}}`, and one or more **Messages** with role `user` or `assistant`. Clients call `ListPrompts` and `GetPrompt`.
+Managed under **Artificial intelligence > Model context protocol > Prompts** (permission `ManageMcpPrompts`). A prompt has a **Title**, unique **Name**, optional **Description**, optional **Arguments** (name, title, description, required) referenced in content as `{{argName}}`, and one or more **Messages** with role `user` or `assistant`. Clients call `ListPrompts` and `GetPrompt`. A client gets a prompt only when it is picked on the **Exposed prompts and resources** card and its **Who may use it** rule (`McpCapabilityAccessMetadata`, by default `AccessMcpPrompt_{id}`) lets the client in.
 
 ```json
 {
@@ -194,14 +244,14 @@ Managed under **Artificial intelligence > Model context protocol > Prompts** (pe
 
 ## MCP resources
 
-Managed under **Artificial intelligence > Model context protocol > Resources** (permission `ManageMcpResources`). **Add resource** lists the registered resource types. The editor takes **Display text**, **Name**, **Path**, **Description**, **MIME type**, and type-specific fields. The URI is built as `{source}://{itemId}/{path}`, and a path with `{variable}` placeholders becomes a templated resource listed by `ListResourceTemplates`.
+Managed under **Artificial intelligence > Model context protocol > Resources** (permission `ManageMcpResources`). **Add resource** lists the registered resource types. The editor takes **Display text**, **Name**, **Path**, **Description**, **MIME type**, and type-specific fields. The URI is built as `{source}://{itemId}/{path}`, and a path with `{variable}` placeholders becomes a templated resource listed by `ListResourceTemplates`. Like a prompt, a resource must be picked on the **Exposed prompts and resources** card and its **Who may use it** rule (by default `AccessMcpResource_{id}`) must let the client in. A resource can't take the id of another resource as its name.
 
 | Type | Variables | Registered when |
 |---|---|---|
 | `file` | `{fileName}`, optional `{providerName}` | Always; reads only the tenant's `McpFiles` folder or a registered provider (see below) |
-| `media` | `{path}` | `OrchardCore.Media` is enabled |
-| `content-item` | `{contentItemId}`, `{contentItemVersionId}` | `OrchardCore.ContentManagement` is enabled |
-| `content-type` | `{contentType}` | `OrchardCore.ContentManagement` is enabled |
+| `media` | `{path}` | `OrchardCore.Media` is enabled. Checks the caller's folder permissions while **Secure Media** is on; without it media files are public |
+| `content-item` | `{contentItemId}`, `{contentItemVersionId}` | `OrchardCore.ContentManagement` is enabled. Only items the caller may view; drafts and older versions need preview or edit rights |
+| `content-type` | `{contentType}` | `OrchardCore.ContentManagement` is enabled. Published items the caller may view |
 | `recipe-schema` | none | `CrestApps.OrchardCore.Recipes` is enabled |
 | `recipe-step-schema` | `{stepName}` | `CrestApps.OrchardCore.Recipes` is enabled |
 | `recipe` | `{recipeName}` | `CrestApps.OrchardCore.Recipes` is enabled |
@@ -316,7 +366,10 @@ The Prompts and Resources pages use Orchard Core's `AdminList` shape (list names
 ## Upgrading from 2.x
 
 - Releases before opt-in exposure listed every registered tool. After upgrading, MCP clients see **no tools** until you opt them in on the **Exposed tools** card, populate `Tools`, or set `ExposeAllTools: true`.
-- `ExposeAllTools` never exposes system or hidden tools.
+- Prompts and resources used to be listed for every client. They are opt-in now: pick them on the **Exposed prompts and resources** card and check their **Who may use it** card.
+- A stored API key is replaced with its hash, so clients keep their key. It acts as a visitor: choose a role under **The settings key acts as** for tools that need a permission.
+- `OpenId` clients need a token issued for the server's URL. Set the site's **Base URL**, or a **Token audience** your tokens already carry.
+- `ExposeAllTools` never exposes system or hidden tools, nor Destructive, Security or approval ones.
 - Saving the MCP Server settings no longer releases the tenant. Custom code that read `McpServerOptions` through `IOptions<T>` keeps the first value forever; switch to `IOptionsMonitor<McpServerOptions>.CurrentValue` (or `IOptionsSnapshot<T>` in a scoped service).
 - Move configuration from `OrchardCore:CrestApps:McpServer` to `OrchardCore:CrestApps:AI:McpServer`.
 
@@ -324,10 +377,12 @@ The Prompts and Resources pages use Orchard Core's `AdminList` shape (list names
 
 | Symptom | Check |
 |---|---|
-| Client connects but lists no tools | Tools are opt-in. Select them on the **Exposed tools** card or set `ExposeAllTools`. |
+| Client connects but lists no tools | Tools are opt-in. Select them on the **Exposed tools** card or set `ExposeAllTools`. Only tools the client may call are listed. |
+| Client lists no prompts or resources | Pick them on the **Exposed prompts and resources** card, and check their **Who may use it** rule. |
 | A tool is missing even with `ExposeAllTools` | It is a system or hidden tool, it asks for approval, or its providing feature is disabled. |
-| Tool listed but the call fails or is skipped | The calling identity doesn't meet the tool's own access rule, or the tool asks for approval, which an MCP client can't give. With `ApiKey` or `None` the client has no roles. |
-| 401 or 403 | Authentication type and credentials do not match, or `AccessMcpServer` is missing in `OpenId` mode. |
+| A selected tool is missing for one client | The client's user, application or key role doesn't meet the tool's rule or the instance's **Who may use it** rule. With `None`, or a key without a role, the client is a visitor. |
+| 401 with `invalid_token` | The token's audience is not the server's URL or the **Token audience**, or the site has no **Base URL**, allowed hosts or token audience. |
+| 401 or 403 | Authentication type and credentials do not match, `AccessMcpServer` is missing in `OpenId` mode, or the `Origin` or host is not allowed. |
 | Legacy SSE client cannot connect | Point it at `/mcp` with a Streamable HTTP transport. |
 | `GET /mcp` or `DELETE /mcp` answers `405` | The client uses no session (`2026-07-28` revision or later, or `SessionMode` is `Stateless`). Only session clients can use them. |
 | `appsettings.json` value ignored | Use `OrchardCore:CrestApps:AI:McpServer`; configuration changes need an app restart. |

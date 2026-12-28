@@ -27,10 +27,11 @@ All MCP features depend on `CrestApps.OrchardCore.AI`. The client feature also d
 ## Guidelines
 
 - Client and server are independent. Enable only the side you need.
-- The server exposes **no tools by default**. Opt tools and tool instances in on the **Exposed tools** card of **Settings > Artificial intelligence**, or with `McpServerOptions.Tools` / `ExposeAllTools`.
+- The server exposes **no tools by default**. Opt tools and tool instances in on the **Exposed tools** card of **Settings > Artificial intelligence**, or with `McpServerOptions.Tools` / `ExposeAllTools`. Prompts and resources are opt-in too.
+- The client offers a remote server's tools only after an administrator accepts them on the connection's **Tools** page.
 - Use `OpenId` authentication for the server in production; `None` is for local development only.
 - Credentials on client connections and FTP/SFTP resources are encrypted at rest and blanked in deployment exports. With `OrchardCore.Secrets` on, use an Orchard Core secret instead: exports then carry only its name.
-- Every tool of the server declares who may call it, checked for the user the client signs in as. A client with the server's API key, or with no authentication, has no roles and can't call a tool that needs a manage permission. The tools of a remote server have no such rule (see `orchardcore-ai-tools`).
+- Every tool of the server declares who may call it, checked for the user the client signs in as. A client with the server's API key is a visitor unless a role is chosen for the key, and one without authentication is a visitor. MCP connections, prompts and resources have a **Who may use it** card for the same purpose (see `orchardcore-ai-tools`).
 
 ## Admin screens
 
@@ -42,7 +43,7 @@ Under **Artificial intelligence > Model context protocol**:
 | **Prompts** | MCP Server | `ManageMcpPrompts` |
 | **Resources** | MCP Server | `ManageMcpResources` |
 
-The MCP server fields of **Settings > Artificial intelligence** (its section of the **Authentication** card and the **Exposed tools** card) need `ManageMcpServerSettings`. Calling the server in `OpenId` mode needs `AccessMcpServer` when `RequireAccessPermission` is `true`. All three lists render through Orchard Core's `AdminList` shape (`McpConnections`, `McpPrompts`, `McpResources`); see `orchardcore-admin-lists`.
+The MCP server fields of **Settings > Artificial intelligence** (its section of the **Authentication** card, the **Exposed tools**, **Exposed prompts and resources** and **Hosts and origins** cards) need `ManageMcpServerSettings`. Calling the server in `OpenId` mode needs `AccessMcpServer` when `RequireAccessPermission` is `true`. All three lists render through Orchard Core's `AdminList` shape (`McpConnections`, `McpPrompts`, `McpResources`); see `orchardcore-admin-lists`.
 
 ## Recipe and deployment steps
 
@@ -90,7 +91,7 @@ Connect to a remote MCP server and expose Orchard Core's own content search to M
 }
 ```
 
-Then allow the tools for MCP clients in `appsettings.json` (or on the **Exposed tools** card):
+After the import, open the connection's **Tools** page and accept its tools. Then allow the tools for MCP clients in `appsettings.json` (or on the **Exposed tools** card). Exposing a tool doesn't let a client call it: `searchForContentItems` needs `EditContent` and `getContentItemById` needs permission to view the item, so give the client's user or OpenID application a role with those permissions:
 
 ```json
 {
@@ -112,7 +113,8 @@ An AI provider connection and a chat deployment are also needed before profiles 
 
 ## Upgrading from 2.x
 
-- The MCP Server no longer exposes every tool. Opt tools in, or set `ExposeAllTools: true`, after upgrading.
+- The MCP Server no longer exposes every tool, prompt and resource. Opt them in after upgrading.
+- MCP connections offer no tools until you accept them on each connection's **Tools** page.
 - `McpServerOptions` is refreshed live through `IOptionsMonitor<T>`; code reading it through `IOptions<T>` must switch.
 - The MCP lists use Orchard Core's `AdminList` shape; whole-row template overrides only apply to the List layout.
 

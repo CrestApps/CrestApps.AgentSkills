@@ -203,7 +203,7 @@ Learner pages (entries of the storefront account menu when My Account is on): **
 | Notifications | `LearningCertificateIssued`, `LearningCertificationRenewalOpened`, `LearningCertificationLapsed`, `LearningCertificateRevoked`, `LearningCredentialAwarded`, `LearningCredentialRevoked`. The expiry notice is Skills' own `Skills.CertificateExpiring`, sent to the holder of every certificate (`orchardcore-skills`) |
 | Report | **Certification compliance** (`learning-certification-compliance`) |
 | Data sources | `LearningCertifications` (`LearningCertificationProgress`, education credits, external learning); `Learning.Credentials` (`CredentialAwards`, needs **View digital credential awards**, no e-mail or identity hash) |
-| Background task | **Learning certification upkeep** (`25 * * * *`): opens due renewals from a leased queue and re-checks people who met a requirement since the last look |
+| Job | **Learning certification upkeep** (`25 * * * *`): opens due renewals from a leased queue and re-checks people who met a requirement since the last look |
 | Personal data | Progress, credits and external learning are exported and deleted; credential erasure revokes each award and strips the recipient |
 | Telemetry | `crestapps.learning.certification.changes` (issued, renewed, renewal_opened, lapsed, revoked) |
 

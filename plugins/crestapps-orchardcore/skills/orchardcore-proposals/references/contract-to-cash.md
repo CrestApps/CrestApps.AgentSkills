@@ -14,7 +14,7 @@ How a proposal becomes money: which module owns each step, what to turn on, the 
 | What it costs each period, and hours past the plan | Agreement Billing (`orchardcore-agreement-billing`) | Issued invoices, collected by hand or charged when due |
 | The invoice and what is owed | Invoicing and Transactions (`orchardcore-invoicing`, `orchardcore-transactions`) | A ledger entry, reminders, a receipt |
 | Permission to charge | Payment Authorizations (`orchardcore-payment-authorizations`) | A signed authorization every charge is checked against |
-| Money from a bank account | Bank Debits (`orchardcore-bank-debits`) on ACH Origination (`orchardcore-banking`) | A bank file, then a cleared or returned payment |
+| Money from a bank account | Bank Debits (`orchardcore-bank-debits`) on ACH Origination (`orchardcore-ach-origination`) | A bank file, then a cleared or returned payment |
 | Work that uses the hours | Tickets and Time Tracker (`orchardcore-tickets`, `orchardcore-time-tracker`) | Billable time |
 | A site for the client | Tenant Hierarchy (`orchardcore-tenant-hierarchy`) | A child tenant that belongs to the account |
 

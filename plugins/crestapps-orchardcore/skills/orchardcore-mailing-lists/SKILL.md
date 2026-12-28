@@ -210,15 +210,15 @@ With the Subscribe task any Orchard Core form can sign people up, for example wi
 }
 ```
 
-The deployment steps are **Mailing lists** and **Mailing list members** (personal data, so only when someone adds it). `MailingListEmailSettings`, `MailingListConsentSettings` and `MailchimpSettings` travel in the `Settings` step.
+The deployment steps are **Mailing lists** and **Mailing list members** (personal data, so only when someone adds it). `MailingListEmailSettings`, `MailingListConsentSettings` and `MailchimpSettings` travel in the `Settings` step (deployment steps **Mailing list e-mail templates**, **Mailing list consent settings** and **Mailchimp settings**).
 
-## Settings and Background Tasks
+## Settings and Jobs
 
 `appsettings.json`, section `OrchardCore:CrestApps:MailingLists` (a tenant's own file uses `CrestApps:MailingLists`): `SyncBatchSize` (25), `SyncMaxAttempts` (8), `PendingRetentionDays` (30), `ConfirmationCap` (3 confirmation e-mails per address and list, 0 turns it off) and `ConfirmationCapMinutes` (15).
 
 **Proof of consent** (`MailingListConsentSettings.RemoteAddressMode`) says how the visitor's network address is kept: `Hashed` (default), `Encrypted`, `PlainText` or `Disabled`.
 
-| Background task | Schedule | Does |
+| Job | Schedule | Does |
 |---|---|---|
 | Send mailing list changes to providers | Every minute | Sends the provider outbox; first try is right after the request |
 | Reconcile mailing lists with providers | `40 3 * * *` | Reads each provider's changes since the last run |

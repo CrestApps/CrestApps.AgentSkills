@@ -85,7 +85,15 @@ The dedicated step toggles endpoints with `Enable*Endpoint` booleans (the paths 
 
 Other properties: `DisableAccessTokenEncryption` (lets third-party resource servers read JWTs), `SigningCertificateStoreLocation`/`SigningCertificateStoreName`/`SigningCertificateThumbprint`, and the matching `EncryptionCertificate*` properties. `AccessTokenFormat` is `DataProtection` (default) or `JsonWebToken`.
 
+The step reads its values from the step itself, as above, or from a nested object with the name of the step (`"OpenIdServerSettings": { ... }`), which is the format that the **OpenID server settings** deployment step exports. The `OpenIdValidationSettings` step and the **OpenID validation settings** deployment step work the same way.
+
 The generic `settings` step also accepts an `OpenIdServerSettings` object with the stored property names, including custom `*EndpointPath` values.
+
+### Managed Certificates and Token Pruning
+
+- Without a configured certificate or secret, the server creates self-signed signing and encryption certificates, valid for 3 months, in the `IdentityModel-Signing-Certificates` and `IdentityModel-Encryption-Certificates` folders of `App_Data/Sites/{TenantName}`. A new one is created when the tenant starts and none is valid for more than 7 days. In a web farm, share these folders or use certificates that all servers have.
+- The **OpenID Cleaner** background task deletes, every 30 minutes and on each server, the managed certificates (and their password files) that expired more than 7 days ago. Certificates of a certificate store or of the Secrets module are never deleted.
+- The **OpenID tokens pruning** job (`OpenIdPruning`) deletes the tokens and authorizations that are no longer valid and older than 14 days, every 30 minutes, on a single server. Change its schedule under **Tools → Jobs → Schedules**; only failed runs are kept (see `orchardcore-jobs`). `OrchardCore.OpenId.Server` depends on `OrchardCore.Jobs`.
 
 ### Signing and Encryption Keys From Secrets (4.0)
 
@@ -458,6 +466,7 @@ For Microsoft Entra ID, Google, GitHub, Facebook, or X, prefer the dedicated mod
 - Recipes that used non-existent step properties (`UseRollingRefreshTokens`, `*EndpointPath` in the `OpenIdServerSettings` step, `ClientType` or `AllowedScopes` in `OpenIdApplication`) must use `DisableRollingRefreshTokens`, `Enable*Endpoint`, `Type`, and `ScopeEntries`.
 - API `401`/`403` challenges now carry a Problem Details body; the status codes and `WWW-Authenticate` header are unchanged. The Token Validation feature no longer registers its own OpenIddict challenge handler or calls `AddProblemDetails()` (the host registers Problem Details), so customize the body through `IProblemDetailsService`.
 - With Rate Limits enabled, password-grant requests to `POST /connect/token` are limited per IP and rejected with an OAuth 2.0 `slow_down` error and `Retry-After`.
+- The pruning of tokens is a job: a schedule customized on the 3.x background task isn't carried over. The first run of **OpenID Cleaner** can delete years of expired managed certificates.
 - Saved client secrets and server certificates keep working. `OpenIdClientSettings` gains `ClientSecretSecretName`, and the optional `OrchardCore.OpenId.Secrets` feature, part of the `OrchardCore.OpenId` module (no separate package), loads server keys from secrets.
 
 See [openid-examples.md](references/openid-examples.md) for complete setups.

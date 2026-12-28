@@ -1,6 +1,6 @@
 ---
 name: crestapps-core-chat-interactions
-description: Skill for Chat Interactions and the shared chat hubs and chat UI in CrestApps.Core 2.0. Covers AddChatInteractions with AddEntityCoreStores or AddYesSqlStores, ConfigureVisitorIdentity, ConfigureChatRateLimiting and ConfigureChatHubOptions, subclassing ChatInteractionHubBase and AIChatHubCore with AuthorizeAsync, AuthorizeProfileAsync, owner-only AuthorizeSessionAsync, and the other hooks, the ChatInteraction model and IChatInteractionSettingsHandler, saving tool and connection selections, IAIConnectionSelectionFilter, loading a long history in pages, the floating or offcanvas widget, document endpoints with antiforgery, ownership and MaxDocumentsPerSession, the IChatInteractionHubClient contract, the @crestapps/ai-chat-ui scripts with chat-markers, allowedImageHosts, the answer sanitizer, and assistant name and avatar. Use it to stand up a chat playground for a provider, build a chat page or widget, extend interaction settings, or troubleshoot chat hubs and chat UI.
+description: Skill for Chat Interactions and the shared chat hubs and chat UI in CrestApps.Core 2.0. Covers AddChatInteractions with AddEntityCoreStores or AddYesSqlStores, ConfigureVisitorIdentity, ConfigureChatRateLimiting and ConfigureChatHubOptions, subclassing ChatInteractionHubBase and AIChatHubCore with AuthorizeAsync, AuthorizeProfileAsync, owner-only AuthorizeSessionAsync, and the other hooks, the ChatInteraction model and IChatInteractionSettingsHandler, saving tool and connection selections, IAIConnectionSelectionFilter, loading a long history in pages, the floating or offcanvas widget, document endpoints with antiforgery and ownership, the IChatInteractionHubClient contract, the @crestapps/ai-chat-ui scripts with chat-queue (messages sent while the AI answers) and stopped answers, allowedImageHosts, the answer sanitizer, and assistant name and avatar. Use it to stand up a chat playground for a provider, build a chat page or widget, extend interaction settings, or troubleshoot chat hubs and chat UI.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -128,7 +128,9 @@ protected override async Task<bool> AuthorizeSessionAsync(IServiceProvider servi
 }
 ```
 
-### Stop After Streaming
+### Stopping an Answer
+
+An answer the user stops is kept: its text and tool calls are checked like any answer and saved with `AIChatSessionPrompt.IsStopped` or `ChatInteractionPrompt.IsStopped`, and the model sees them in the next turns, with the calls that may have run in part. No session handler runs for a stopped answer; its messages come with the next complete one. Nothing is saved when it had no text and no such call, or when the output check takes over 15 seconds.
 
 When the user presses Stop after the answer has streamed, the hubs still validate, save and finish the turn: the remaining work ignores the cancelled token, and `SendMessage` runs in a child scope the hub owns because SignalR disposes the invocation scope on cancel. A host that overrides `ExecuteInScopeAsync` with its own scope keeps that scope.
 
@@ -140,12 +142,14 @@ Hub methods called by the client (interaction hub; the session hub takes `profil
 | `RunAgent(input)` | Session hub only: an AG-UI run that streams AG-UI events (see `crestapps-core-ag-ui`) |
 | `LoadInteraction(itemId)` / `SaveSettings(itemId, settings)` / `ClearHistory(itemId)` | Load, update and reset an interaction |
 | `LoadRecentMessages(sessionId, messageCount)` / `LoadEarlierMessages(sessionId, beforeMessageId, messageCount)` / `GetToolCallDetails(sessionId, messageId, callId)` / `JoinSession(sessionId)` | Session hub only: load the history in pages (`AIChatSessionMessagePage`) |
+| `SteerRun(id, steerId, text)` / `WithdrawSteer(id, steerId)` | Hand a message to the answer that is being written, or take it back |
+| `WatchAnswer(id)` / `StopAnswer(id)` | Follow (and keep going) or stop an answer whose page is gone |
 | `StartConversation`, `SendAudioStream`, `SynthesizeSpeech` | Speech-to-text and text-to-speech conversation mode |
 | `StartRealtimeConversation`, `StartRealtimeWebRtc`, `AddRealtimeIceCandidate`, `GetRealtimeIceServers`, `UpdateRealtimeSettings`, `UpdateRealtimeSpeechSpeed`, `StopConversation` | Realtime voice (see `crestapps-core-realtime-voice`) |
 | `HandleNotificationAction(sessionId, notificationType, actionName)` | Chat notification buttons |
 | `SetPageTools(tools)` / `ClearPageTools()` | Session hub only: the WebMCP tools the tab exposes (see `crestapps-core-webmcp`) |
 
-`IChatInteractionHubClient` callbacks: `ReceiveError`, `LoadInteraction`, `SettingsSaved`, `HistoryCleared`, `ReceiveTranscript`, `ReceiveAudioChunk`, `ReceiveAudioComplete`, `ReceiveRealtimeAnswer`, `ReceiveRealtimeIceCandidate`, `ReceiveRealtimeEvent`, `ReceiveConversationUserMessage`, `ReceiveConversationAssistantToken`, `ReceiveConversationAssistantComplete`, `ReceiveNotification`, `UpdateNotification`, `RemoveNotification`.
+`IChatInteractionHubClient` callbacks: `ReceiveError`, `LoadInteraction`, `AnswerEnded`, `SettingsSaved`, `HistoryCleared`, `ReceiveTranscript`, `ReceiveAudioChunk`, `ReceiveAudioComplete`, `ReceiveRealtimeAnswer`, `ReceiveRealtimeIceCandidate`, `ReceiveRealtimeEvent`, `ReceiveConversationUserMessage`, `ReceiveConversationAssistantToken`, `ReceiveConversationAssistantComplete`, `ReceiveNotification`, `UpdateNotification`, `RemoveNotification`.
 
 ### Store Work During a Turn
 
@@ -162,6 +166,11 @@ A commit detaches what was read before it (a YesSql session clears its identity 
 - Read a catalog entry (a `ChatInteraction`, a prompt) again before you update it.
 - A handler that changes the turn's `ChatInteraction` sets the `AICompletionContextKeys.SaveInteractionAfterTurn` item in `AIInvocationScope.Current.Items` to `true` (when the item is present) instead of saving it; the hub reads the interaction again after the answer and saves the change. `ConversationMemoryOrchestrationHandler` works this way.
 - `ValidateOutputAsync` gets the caller's cancellation token: a check waiting on a throttled guardrail model stops when the caller leaves, and the unchecked answer is not saved. A **Stop** click after the check still saves the answer.
+
+### Session Events and Data Extraction
+
+- `IAIChatSessionEventService.RecordSessionStartedAsync` is called after every complete answer; an implementation of your own does nothing when the start was recorded before.
+- Data extraction reads every user message since the last complete answer, and `ExtractionCheckInterval` counts them all.
 
 ### Change What Is Sent of a Message
 
@@ -249,15 +258,45 @@ The browser scripts are published as `@crestapps/ai-chat-ui` (npm or jsDelivr). 
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@crestapps/ai-chat-ui/dist/chat-markers.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@crestapps/ai-chat-ui/dist/chat-image-carousel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@crestapps/ai-chat-ui/dist/chat-queue.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@crestapps/ai-chat-ui/dist/ai-chat.min.js"></script>
 ```
 
 - `chat-markers.js` (global `CoreAIChatMarkers`) holds the shared `[doc:n]`, `[fig:n]` and `[chart:{...}]` rules and must load before `ai-chat.js`. It also splits combined citations such as `[doc:1, doc:2]` and merges references that print the same source.
 - `chat-image-carousel.js` is optional. With it, two or more adjacent pictures (and a single picture on its own line) become one swipeable stack with an S / M / L size control. A custom UI calls `CoreAIChatImageCarousel.stackAdjacentImages(html)` on sanitized HTML.
+- `chat-queue.js` (global `CoreAIChatQueue`) is optional and loads before `ai-chat.js` or `chat-interaction.js`; see [Messages Sent While the AI Answers](#messages-sent-while-the-ai-answers). Without it the chat takes one message at a time.
 - `realtime-audio.js` (global `CoreAIRealtime`) is the shared voice client; `chat-interaction.js` and `ai-chat-widget.js` are the other entry points.
 - Assistant name and avatar: `data-coreai-chat-assistant-label` and `data-coreai-chat-assistant-avatar-url` (Chat Interactions take `assistantLabel` and `assistantAvatarUrl` in `data-chat-interaction-config`). Resolve them from the linked persona with `await services.ResolveChatAssistantDisplayAsync(profile)` (namespace `CrestApps.Core.AI.Profiles`; a host without personas gets the default look).
 - Pin package versions in production (`@crestapps/ai-chat-ui@<version>`), and pin SignalR with an `integrity` hash.
 - AG-UI options in the chat config: `protocol` (`'agui'` by default, `'legacy'` for the text-only stream) and `sendPageContext` (default `true`). See `crestapps-core-ag-ui`.
+
+### Messages Sent While the AI Answers
+
+With `chat-queue.js`, a message sent during an answer waits on a card above the message box, and the cards are sent in order when each answer is complete. The user can edit or remove a card. The queue pauses after a stopped, failed or refused answer, until the user sends a message or clicks **Send now**. It waits while the answer needs an approval, and nothing is sent from it during a voice conversation.
+
+**Send now** delivers a card at once:
+
+| While the AI | Send now |
+|---|---|
+| Works through tool calls | Steers: the message joins the answer at its next step |
+| Writes its answer, or can't be steered | Stops the answer and starts a new turn |
+
+Steering works with the default orchestrator (OpenAI, Azure OpenAI, Azure AI Inference, Ollama) and the Claude orchestrator, on the connection that started the answer. The Copilot orchestrator and the session chat's `protocol: 'legacy'` stream always stop and send. A message waits while the assistant works with an agent.
+
+An answer goes on when its page is reloaded or left, in Chat Interactions too; the next page shows it, can stop it, and sends the waiting cards after it. When no page shows the chat for two minutes (`AGUIChatOptions.DisconnectedRunTimeout`), it ends as stopped. The cards and the text being typed are kept in `sessionStorage`.
+
+A host:
+
+- Sets `data-stop-icon` and `data-start-icon` on the send button, so it looks like a Stop button during an answer.
+- Sends `isStopped` with the messages it renders, and shows it in a message template of its own:
+
+  ```html
+  <div v-if="message.isStopped" class="ai-chat-message-stopped">{{ stoppedLabel }}</div>
+  ```
+
+- Translates the texts with `stoppedLabel` and `queueLabels` in the chat config (`list`, `queued`, `waiting`, `steering`, `settling`, `next`, `refused`, `sendNow`, `sendNowDescription`, `edit`, `remove`, `save`, `cancel`, `showMore`, `showLess`, `add`, `paused`).
+
+A chat in `singleResponseMode` has no queue. A chat client pipeline of your own takes such messages with `UseTurnSteering()` (see `crestapps-core-orchestration`).
 
 ### Widget Display Mode and State
 
@@ -304,7 +343,8 @@ window.coreAIChatManager().initialize({
 - `AIVisitorIdentityOptions.RemoteAddressMode` is a `RemoteAddressStorageMode` (`CrestApps.Core.Security`); code using `AIVisitorRemoteAddressMode` no longer compiles.
 - A run whose page was gone sends its newest messages in the `LoadSession` event, not the whole session. A client of your own keeps its older messages when the data has `hasEarlierMessages`.
 - A hub that hid tool calls in `CreateSessionPayload` overrides `CreateSessionMessage` instead.
-- A Stop click after the answer streamed no longer loses the turn; remove any client workaround that re-sent the message.
+- A Stop click no longer loses the turn; remove any client workaround that re-sent the message. A stopped answer is saved and is part of the conversation.
+- Load `chat-queue.js` before the chat scripts to let users send messages during an answer. A client that implements `IChatInteractionHubClient` adds `AnswerEnded`.
 - The session chat runs over AG-UI (`RunAgent`) by default; set `protocol: 'legacy'` to keep `SendMessage`.
 - Document `Add*Endpoint()` methods return `RouteHandlerBuilder`; split chained calls into separate statements.
 - Uploads and removals need the antiforgery token on cookie-authenticated pages. Hosts with `AllowCrossSiteEmbedding` also write the antiforgery cookie `SameSite=None; Secure; Partitioned` and set `AntiforgeryOptions.SuppressXFrameOptionsHeader` (see `crestapps-core-prompt-security`).

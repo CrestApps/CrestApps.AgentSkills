@@ -24,9 +24,10 @@ You are an Orchard Core expert. Enable and configure XML-RPC / MetaWeblog so ext
   - `/xmlrpc/metaweblog` — the MetaWeblog API endpoint (`MetaWeblogController`), available only when Remote Publishing is enabled.
 - The core feature registers `IXmlRpcReader` (`XmlRpcReader`) and `IXmlRpcWriter` (`XmlRpcWriter`) for parsing and emitting XML-RPC method calls and responses.
 - `MethodCallModelBinder` binds incoming XML-RPC method-call payloads to controller action parameters.
-- Authenticate the client with a site user that has permission to create and publish the target content; the MetaWeblog operations run under that user's identity (user name and password are sent in each call).
+- Authenticate the client with a site user that has permission to create and publish the target content; the MetaWeblog operations run under that user's identity (user name and password are sent in each call). The rules of the login form apply: disabled and locked out users are refused, wrong passwords count toward the lockout, and nobody can sign in when local login is disabled.
 - The MetaWeblog implementation lives in the Lists module (`MetaWeblogHandler`): each blog is a content item with `ListPart`, and posts are its contained items. Title, Autoroute, Html/Markdown body, and Media modules contribute `IMetaWeblogDriver`s when Remote Publishing is enabled.
 - Supported methods: `blogger.getUsersBlogs`, `metaWeblog.getRecentPosts`, `metaWeblog.newPost`, `metaWeblog.getPost`, `metaWeblog.editPost`, `blogger.deletePost`, and `metaWeblog.newMediaObject`.
+- A request whose values are nested more than 1000 levels deep is refused.
 - Each list exposes an RSD discovery document at `/xmlrpc/metaweblog/{contentItemId}/rsd`.
 - All recipe JSON must be wrapped in the root `{ "steps": [...] }` format.
 - All C# classes must use the `sealed` modifier, except View Models.
@@ -159,6 +160,11 @@ For a new XML-RPC method set, implement `IXmlRpcHandler` (`SetCapabilities(XElem
 4. Sign in as a user who can create and publish the relevant content type.
 
 The MetaWeblog API supports the typical operations blogging clients need: retrieving recent posts, creating and editing posts, and uploading media.
+
+### Upgrading from 3.x
+
+- The constructor of `MetaWeblogHandler` takes an `IUserService`; update derived classes and tests.
+- Clients of a site where local login is disabled can no longer sign in.
 
 ### Notes
 

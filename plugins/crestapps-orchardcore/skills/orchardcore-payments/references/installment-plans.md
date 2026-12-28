@@ -7,9 +7,9 @@ A plan is created three ways: by an administrator (**Subscriptions > Installment
 ## Requirements
 
 - A provider with `SupportsSavedPaymentMethods` and `SupportsEmbeddedElements` and an `ICheckoutSavedPaymentMethodProvider` (Stripe, or the Test payments provider in development). Without one, new plans are refused.
-- Background tasks running (`InstallmentPlanBackgroundTask`, `*/15 * * * *`).
+- The **Installment plans** job on (`InstallmentPlanJob`, `*/15 * * * *`).
 - Optional: **Transaction Reminders** (invoices with pay links, reminders) and **Send Payment Receipts**.
-- A public **Base URL** (**Settings > General**) so reminder pay links built by the background task are absolute.
+- A public **Base URL** (**Settings > General**) so reminder pay links built by the job are absolute.
 
 ## Settings
 
@@ -167,6 +167,6 @@ Only the option id is posted (never `full`, at most 64 characters) and it is mat
 | Symptom | Check |
 | --- | --- |
 | Plan stuck in `Draft` | The first payment was never completed; take it again or cancel. Checkout-created drafts close when their checkout ends |
-| Nothing is charged | Background tasks running, **Installment plans** and Transactions' **Saved card charges** (Transaction Reminders) enabled under **Tools > Background tasks**, plan history for declines |
+| Nothing is charged | **Installment plans** and Transactions' **Saved card charges** (Transaction Reminders) enabled under **Tools > Jobs > Schedules**, plan history for declines |
 | Reminders without a pay link | Set **Base URL** |
 | Auto-charge plan switched to invoicing | The provider did not keep the card |

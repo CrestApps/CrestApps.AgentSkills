@@ -52,8 +52,8 @@ Configure the core app at **Settings → Integrations → Meta app**. The backin
 The app secret is stored data-protected when saved from the admin page, and
 the login handler decrypts it. A secret written by a recipe is stored as is
 and cannot be decrypted, so supply `AppSecret` through the admin page or
-configuration instead. The step replaces all core values, so re-running it
-clears a secret entered earlier.
+configuration instead. The step replaces the other core values, so re-running it
+clears an app secret entered earlier; `Version` is `v3.2` when omitted.
 
 In 4.0, `FacebookSettings.AppSecretSecretName` can name a `TextSecret` of the
 Secrets module instead; it takes precedence over `AppSecret`. With the
@@ -61,8 +61,9 @@ Secrets module instead; it takes precedence over `AppSecret`. With the
 secret** (suggested name `Facebook.AppSecret`), and a saved secret can be moved
 without retyping it from **Tools → Security → Migrate secrets**. The generic
 `Settings` step can set `"AppSecretSecretName": "Facebook.AppSecret"` in
-`FacebookSettings` after a `Secrets` step created the secret; `FacebookCoreSettings`
-has no secret-name property. The Pixel `ConversionsApiAccessToken` can't
+`FacebookSettings` after a `Secrets` step created the secret, and so can the
+`AppSecretSecretName` property of the `FacebookCoreSettings` step. When the step
+leaves it out, the current reference is kept; an empty string removes it. The Pixel `ConversionsApiAccessToken` can't
 reference a secret. See [orchardcore-secrets](../orchardcore-secrets/SKILL.md).
 
 ## Configuration Overrides
@@ -109,15 +110,17 @@ Enable `OrchardCore.Facebook.Login`, which depends on
   "steps": [
     {
       "name": "FacebookLoginSettings",
-      "CallbackPath": "/signin-facebook"
+      "CallbackPath": "/signin-facebook",
+      "SaveTokens": false
     }
   ]
 }
 ```
 
-The `FacebookLoginSettings` step persists the callback path only. To also set
-`SaveTokens`, use the generic `Settings` step with a `FacebookLoginSettings`
-object (`CallbackPath`, `SaveTokens`).
+An omitted `CallbackPath` goes back to the default, and an omitted `SaveTokens`
+keeps its current value. The **Facebook login settings** deployment step exports
+the core settings. A secret of the Secrets module is exported by name only, so
+create it on the target site too.
 
 Enable `OrchardCore.Users.Registration` only when external users should be
 able to create local accounts; external-user creation is controlled by

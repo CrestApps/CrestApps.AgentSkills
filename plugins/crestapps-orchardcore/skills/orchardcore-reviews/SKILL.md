@@ -34,7 +34,7 @@ You are an Orchard Core expert. Generate accurate setup and extension guidance f
 | Shapes | `ProductRating` (`Content:before:5`) and `ProductReviews` (`Content:60`) on a product's `Detail` display |
 | Site settings | `ReviewSettings` (group `reviews`, **Settings > Commerce > Reviews**) |
 | Listing seams filled | `IProductSearchDocumentContributor`, `IProductListingEntryProvider` |
-| Background task | `ReviewRequestBackgroundTask` (hourly) |
+| Job | `ReviewRequestJob` (hourly) |
 | Permissions | `ManageProductReviews` ("Moderate product reviews"; Administrator, Store manager, Marketing), `SubmitProductReviews` ("Review products bought"; Authenticated) |
 | Report | **Product reviews** report under **Reports > Commerce** and the **Product Reviews** dashboard widget (with `CrestApps.OrchardCore.Reports`) |
 | Report Builder | **Reviews** data source (`Reviews`) with `ProductReviews` (`ManageProductReviews`; review text and photos never exposed); recipe `ReviewsReportBuilderReports` adds editable copies to the **Store** group |

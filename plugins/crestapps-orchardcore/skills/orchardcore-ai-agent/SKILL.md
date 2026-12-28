@@ -68,12 +68,23 @@ Add `OrchardCore.Tenants`, `OrchardCore.Email`, `OrchardCore.Sms`, `OrchardCore.
 | Workflows | `OrchardCore.Workflows` | `getWorkflowType`, `listWorkflowTypes` |
 | Workflow changes | `OrchardCore.Workflows` + `OrchardCore.Recipes.Core` | `createOrUpdateWorkflow`, `listWorkflowActivities` |
 | Analytics | `CrestApps.OrchardCore.AI.Chat.Analytics` | `queryChatSessionMetrics` |
+| Jobs | `OrchardCore.Jobs` | `listJobs` (schedules, next start and last run; the result and log of one run by job name or run ID), `runJob` (asks for approval) |
+| Background tasks | `OrchardCore.BackgroundTasks` | `listBackgroundTasks`, `runBackgroundTask` (asks for approval) |
 | Site settings, admin pages, records | Base feature | `listSiteSettingsGroups`, `getSiteSettings`, `updateSiteSettings`, `findAdminPage`, and the generic `listRecords`, `getRecord`, `saveRecord`, `deleteRecord` |
 
-More groups cover menus, taxonomies, media, sitemaps, search indexes, queries, user accounts, roles and permissions, OpenID, rate limits, secrets (never their values), audit trail, deployment plans, background tasks, URL rewriting, translations, workflow design and instances, and the AI modules' own setup. All names by feature are in the [tool catalog](../orchardcore-ai-tools/references/tool-catalog.md).
+More groups cover menus, taxonomies, media, sitemaps, search indexes, queries, user accounts, roles and permissions, OpenID, rate limits, secrets (never their values), audit trail, deployment plans, URL rewriting, translations, workflow design and instances, and the AI modules' own setup. All names by feature are in the [tool catalog](../orchardcore-ai-tools/references/tool-catalog.md).
 
 `listWorkflowActivities` takes no parameters and returns every workflow activity with its name, display text,
-category and whether it is an event or a task (it used to refuse calls without a `workflowTypeId`).
+category and whether it is an event or a task.
+
+### Jobs and background tasks
+
+Most background work of the CrestApps modules is a job, which Orchard Core runs once per site. Only work every server has to do, live-call work and one-time upgrades are background tasks. Look with `listJobs` first; `listBackgroundTasks` doesn't see jobs.
+
+- `listJobs` needs `ViewJobs`; `runJob` needs `ManageJobs` and the permission the job itself declares (`JobDescriptor.Permission`). Without both, `listJobs` leaves out the result and the log.
+- `runJob` takes one job name and no parameters. It refuses a job with `CanRunManually` false, and returns the active run instead of queuing a second one from the chat.
+- The run starts once the reply is complete, so check it with `listJobs` and the returned `runId` in a later message.
+- `lastRun` is the last run a schedule or `runJob` started. **Run now** runs are only under **Tools** → **Jobs** → **Runs**. `lastRunDeleted` usually means success: many jobs don't keep the runs that succeeded.
 
 ### Schema-driven writes
 
@@ -162,12 +173,13 @@ Ticking an agent hides and unticks the tools it already has. The older profile t
 
 ### Who may use an agent
 
-Chatting with an assistant doesn't give a person its agents. The assistant offers a ticked agent only when the person's role has **Access AI agent - *agent name*** (`AccessAIAgent_{name}`) or **Access any AI agent** (`AccessAnyAIAgent`, security critical, administrators by default).
+Chatting with an assistant doesn't give a person its agents. The assistant offers an agent only to callers its rule lets in. An agent profile sets the rule on its **Who may use it** card (`AIAgentAccessMetadata`: `Callers`, `Permissions`, `Kind`, `RequiresApproval`; see "Tools configured as data" in `orchardcore-ai-tools`).
 
-- Visitors, callers and texters get the agents granted to **Anonymous**, such as `visitor-help-agent` or `shop-agent`.
-- A workflow or background task uses every ticked agent, but only tools anyone may call run.
-- An **Always available** agent has no permission and runs for everyone.
-- The agent's tools still check the person, so a role needs the agent permission and the permissions of its work.
+- By default the agent needs **Access AI agent - *agent name*** (`AccessAIAgent_{name}`). The **Roles** page lists that permission only while the rule falls back to it. **Access any AI agent** (`AccessAnyAIAgent`, security critical, administrators by default) covers every agent.
+- Anyone may use the **Shop agent** and the **Visitor help agent**; signed-in users may use the **Learning tutor agent** and **My work agent**. The other agents the features bring need their own permission.
+- An **Always available** agent follows its rule too: it is offered to every profile, for the callers it lets in.
+- A workflow, a post-session task, a texter or a caller is a visitor, unless a role is chosen for the work.
+- The agent's tools still check the person, so a role needs the agent and the permissions of its work.
 
 ### Register an agent in your module
 
@@ -195,11 +207,14 @@ public sealed class AIAgentStartup : StartupBase
             agent.AddTools(ListInspectionsTool.TheName, BookInspectionTool.TheName);
             // Lookups the agent needs, such as names to IDs.
             agent.AddSupportingTools("findParty");
+
+            // Who may use it. Without Callers or Permissions it needs AccessAIAgent_inspections-agent.
+            agent.Permissions.Add("ManageInspections");
         });
 }
 ```
 
-`AddAIAgent` is in `CrestApps.Core.AI.Agents`; `AIFeatureIds` is in `CrestApps.OrchardCore`. A name takes letters, digits, `-` and `_` only. A tool whose feature is off is skipped. Give the agent the lookups its jobs need: the model can't guess IDs.
+For an agent anyone or every signed-in user may use, set `agent.Callers` to `AIToolCallers.Anyone` or `AIToolCallers.SignedInUsers` (`CrestApps.Core.AI.Tooling`). `AddAIAgent` is in `CrestApps.Core.AI.Agents`; `AIFeatureIds` is in `CrestApps.OrchardCore`. A name takes letters, digits, `-` and `_` only. A tool whose feature is off is skipped. Give the agent the lookups its jobs need: the model can't guess IDs.
 
 ### Agents or tools
 
@@ -210,17 +225,21 @@ when an assistant needs only a few. Never give one profile both an agent and tha
 
 Agent profiles can be exposed outside the site:
 
-- **A2A** - every Agent profile is published by the A2A Host feature (`orchardcore-ai-a2a-host`).
+- **A2A** - the A2A Host feature publishes the agents picked on its settings card (`orchardcore-ai-a2a-host`).
 - **MCP** - name the profile in `McpServerOptions.Agents` (or set `ExposeAllAgents`) to expose it as an MCP tool (`orchardcore-ai-mcp-server`).
+
+The agent's rule is checked for those clients too.
 
 ## Security
 
 - Every tool declares its access rule (see `orchardcore-ai-tools`), checked for the person chatting before each call, in the profile and in every agent it calls. A tool without a rule is refused.
-- Visitors, workflows, background tasks and MCP clients without a user can call only the tools for anyone (`sendEmail`, `sendSmsMessage`, `sendNotification`, `listTimeZones`) and those for what every visitor may do. Ticking one of the three senders needs its own **Access AI tool** permission, because it sends to any recipient.
+- Visitors, workflows, background tasks and MCP clients without a user can call only the tools for anyone and those for what every visitor may do, unless a role is chosen for the work (see "Run AI work as a role" in `orchardcore-ai-tools`).
+- `sendEmail`, `sendSmsMessage` and `sendNotification` need **Send e-mail to any address with AI tools** (`SendEmailWithAITools`), **Send SMS to any phone number with AI tools** (`SendSmsWithAITools`) and **Send notifications to users with AI tools** (`SendNotificationsWithAITools`). Without the permission, `sendSmsMessage` can only text the customer of the current phone or text conversation.
 - Never give a manage permission to **Anonymous** or **Authenticated** to make a tool work.
-- An **Always available** agent is offered to every profile on the site, including public chat widgets. Keep agents that change the site **On demand**.
-- Tools that delete, disable, import, send, or change access ask the user to **Allow** each call. Where nobody can answer (workflows, SMS, voice, MCP), they don't run.
-- Guards that aren't permissions stay: secret arguments are refused, an assistant can't change itself, and a profile visitors can reach gains only tools marked safe for anyone.
+- An **Always available** agent is offered to every profile on the site. Keep agents that change the site **On demand**.
+- Tools that delete, disable, import, publish, send, or change access ask the user to **Allow** each call. Where nobody can answer (workflows, SMS, voice, MCP), they don't run.
+- The content tools check nested items as well: saving needs edit permission on each securable item inside, and delete permission on each one a save removes. An owner or author in the payload is ignored.
+- Guards that aren't permissions stay: secret arguments are refused, `updateSiteSettings` refuses security, sign-in, MCP, A2A and WebMCP settings, an assistant can't change itself, and a profile visitors can reach gains only tools marked safe for anyone.
 
 ## Troubleshooting
 
@@ -229,7 +248,7 @@ Agent profiles can be exposed outside the site:
 | A tool group is missing from the picker | Its Orchard Core feature or this one is disabled, or the editing user lacks the permission the tool needs. |
 | `createOrUpdateContentItem` produces invalid items | Enable `CrestApps.OrchardCore.Recipes` so `getContentItemSchema` is registered and payloads are validated. |
 | An agent is not offered on another profile | It is `AlwaysAvailable` (already included) or not of type Agent. |
-| An agent isn't offered in the chat | The person's role lacks **Access AI agent - *agent name***. |
+| An agent isn't offered in the chat | Its **Who may use it** rule doesn't let the person in; by default their role needs **Access AI agent - *agent name***. |
 | An agent's call is refused | The person lacks the permission of that tool. |
 | An agent answers without using its tools | **Let this agent use its tools** (`AllowToolInvocation`) is off. |
-| A2A clients see no agents | No profile has type Agent, or the A2A Host feature is disabled. |
+| A2A clients see no agents | The A2A Host feature is disabled, no agent is picked on the **A2A host** card, or the agents' rules don't let the client in. |

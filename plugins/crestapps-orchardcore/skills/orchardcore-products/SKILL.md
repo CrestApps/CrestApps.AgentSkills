@@ -175,7 +175,7 @@ A `Currencies` deployment step exports the catalog.
 
 | Type | Role |
 | --- | --- |
-| `ISellableProduct` | Immutable snapshot: item id and version, type, SKU, title, unit price, currency, product type, tax codes, variant |
+| `ISellableProduct` | Immutable snapshot: item id and version, type, SKU, title, unit price, currency, product type, tax codes, `Taxable` (`false` when the Taxation part's **Taxable** is off, so it is sold with no tax), variant |
 | `IProductSnapshotResolver` | Resolves the snapshot from a `ProductSnapshotContext` (item, currency, quantity, SKU, variant); returns none when it can't be bought |
 | `IPriceResolver` | Returns a currency-tagged `PriceResult` (`UnitPrice`, `Currency`, `Quantity`, `Subtotal`); applies variants, sales, volume and role discounts, buyer prices and market conversion |
 | `IBuyerPriceProvider` | Gives the current buyer their own unit price |
@@ -249,7 +249,7 @@ Listing configuration, theming shapes, search servers and SEO are in [references
 | Product listing: real estate sample | *Property* type listed but never sold, a **Homes for sale** listing at `/homes` |
 | Product listing: vehicle dealership sample | *Vehicle* type, some sold online, a **Vehicles** listing at `/vehicles` |
 
-The samples need a Bootstrap 5 front-end theme such as TheTheme.
+The samples need a Bootstrap 5 front-end theme such as the CrestApps Theme (`orchardcore-crestapps-theme`).
 
 ## Permissions
 

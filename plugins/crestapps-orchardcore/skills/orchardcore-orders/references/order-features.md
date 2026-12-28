@@ -56,7 +56,7 @@ Point of Sale department lines (`ContentType` `PosDepartment`) have the departme
 
 ## Recovery emails
 
-`CheckoutRecoveryBackgroundTask` (every 15 minutes) emails a buyer once when an order awaits payment untouched or was canceled because they left, older than `RecoveryDelayHours` and within a week, with a signed `orders/resume/{token}` link (14 days) that resumes the checkout or rebuilds the cart. Requires the site's **Base URL**.
+`CheckoutRecoveryJob` (every 15 minutes) emails a buyer once when an order awaits payment untouched or was canceled because they left, older than `RecoveryDelayHours` and within a week, with a signed `orders/resume/{token}` link (14 days) that resumes the checkout or rebuilds the cart. Requires the site's **Base URL**.
 
 ## Gift cards
 
@@ -76,7 +76,7 @@ Feature `CrestApps.OrchardCore.Orders.Returns`.
 - `OrderReturn` (`OrderReturnIndex`): `Number` (such as `RMA-261019-K3QZ7`, from the `Orders.Return` series of the shared `INumberSequence`; returns made before 3.0 used `R-261019-K3QZ`), `Lines` (`OrderReturnLine`), `Resolution` (`Refund` or `Exchange`), `Comment`, `StoreMessage`, `RefundedAmount`, `RestockLocationId`, `Status` (`Requested`, `Approved`, `Received`, `Completed`, `Rejected`, `Canceled`).
 - `OrderReturnPolicy.GetReturnable` and `IsOpen` (within `ReturnSettings.WindowDays` of payment).
 - Buyer: `account/orders/{orderId}/return`, `orders/view/{token}/return`; `OrderReturns_Detail` and `OrderReturns_DetailAdmin` shapes.
-- Store: `Admin/returns` (`ManageOrders`) through `OrderReturnService`: approve, reject, receive (restock lines at a location, raising `ReturnedAsync`), refund (through `OrderOperationsService.RefundAsync`), exchanged.
+- Store: `Admin/returns` (`ManageOrders`) through `OrderReturnService`: approve, reject, receive (restock lines at a location, raising `ReturnedAsync`), refund (through `OrderOperationsService.RefundAsync`), exchanged. A refund that stops part way leaves the return open with `RefundedAmount` recorded, and `OrderReturnPolicy.GetSuggestedRefund` offers only the rest. A return can't be refunded twice, or declined after a part was refunded (`OrderReturnPolicy.CanDecline`).
 - `ReturnSettings` (group `returns`): `WindowDays` (30), `Reasons` (up to 20), `AllowExchanges`, `Instructions`.
 
 ## Reports

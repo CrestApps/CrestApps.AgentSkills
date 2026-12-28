@@ -119,7 +119,7 @@ Details, settings JSON and the account pages are in [references/store-credit-loy
 - `ICustomerMergeService.MergeVerifiedGuestsAsync` runs on sign-in, registration and email confirmation, only for a confirmed email: each active guest with that email is merged through every `ICustomerMergeHandler` (Orders moves orders and their guest transactions), addresses are copied, and the guest is marked `Merged`. Resolve the merge service lazily in user event handlers (it depends on the user service).
 - `EraseAsync(customer, by)` runs every `ICustomerPrivacyHandler.ErasingAsync` (lower `Order` first; `PersonalDataCustomerPrivacyHandler` is `-100`), then `Customer.Anonymize`. The Orders module's `OrderCustomerPrivacyHandler` anonymizes orders and their checkout sessions (`ICheckoutSessionAnonymizer`); `PersonalDataCustomerPrivacyHandler` (formerly `CommercePersonalDataCustomerPrivacyHandler`) identifies the customer by account, email and phone and calls `IPersonalDataService`, so an erasure reaches every module with a contributor (commerce, CRM, Workforce, Scheduling, Bookings, Marketing and more). `ExportAsync` returns a `JsonObject` with each handler's section; the personal data section is now `personalData` (each record with `kind`, `title`, `fields`) instead of `commerce`. Each action is logged on `Customer.PrivacyLog`.
 - Handlers read `CustomerPrivacyContext.Action` (`CustomerPrivacyAction`: `Exported`, `Erased`, `Expired`) to tell an admin erasure from the retention expiry. On `Expired`, `IPersonalDataService.ExpireAsync` runs only contributors whose `TakesPartInRetentionExpiry` is `true` (the commerce records and stock alerts), so a guest's CRM, Workforce and Scheduling records are left alone; only an explicit erasure reaches them.
-- `CustomerRetentionBackgroundTask` (daily 03:30): `CustomerPrivacySettings.InactiveGuestMonths` (24) expires inactive guests; `GuestOrderMonths` (12) anonymizes old guest records through each module's `IGuestRetentionHandler` (Orders implements it as `OrderGuestRetentionHandler`: paid or canceled guest orders with their checkout sessions); zero turns a window off; 500 of each per run.
+- `CustomerRetentionJob` (daily 03:30): `CustomerPrivacySettings.InactiveGuestMonths` (24) expires inactive guests; `GuestOrderMonths` (12) anonymizes old guest records through each module's `IGuestRetentionHandler` (Orders implements it as `OrderGuestRetentionHandler`: paid or canceled guest orders with their checkout sessions); zero turns a window off; 500 of each per run.
 - Admin `POST customers/{customerId}/erase` and `GET customers/{customerId}/export` need `ManageCustomers`.
 
 ```csharp
@@ -148,11 +148,11 @@ public sealed class RegistrationPrivacyHandler : ICustomerPrivacyHandler
 
 The `Customers` step adds or updates guest and business customers (matched by `ItemId`, then by a guest's email; account customers come from their user). The **Customers** deployment step (`CustomersDeploymentStep`) writes guest and business customers in the same shape; it is personal data, so an administrator must add it to a plan, and customers with a user account or that were erased or merged are left out.
 
-Store credit, loyalty points and referral codes have their own steps, each with a deployment step (**Store credit**, **Loyalty points**, **Referral codes**). Records are matched by `ItemId`, then by customer (and currency for store credit), and carry their balance or points and activity. Import customers first.
+Store credit, loyalty points and referral codes have their own steps, each with a deployment step (**Store credit**, **Loyalty points**, **Referral codes**). Records are matched by `ItemId`, then by customer (for store credit, by holder and currency), and carry their balance or points and activity. Import customers first.
 
 | Feature | Recipe step | Array | Matched by |
 | --- | --- | --- | --- |
-| Store Credit | `StoreCreditAccounts` | `Accounts` | `ItemId`, then `CustomerId` and `Currency` |
+| Store Credit | `StoreCreditAccounts` | `Accounts` | `ItemId`, then the holder (`CustomerId`, or `PartyKind` and `PartyId` for a party such as a business account) and `Currency` |
 | Loyalty Points | `LoyaltyAccounts` | `Accounts` | `ItemId`, then `CustomerId` |
 | Referrals | `ReferralProfiles` | `Profiles` | `ItemId`, then `CustomerId`; a `Code` another customer uses is refused |
 

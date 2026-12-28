@@ -127,7 +127,7 @@ Steps: a concealed plan step carrying the recurring line and setup fee, **Conten
 | `ExpireAsync(id, reason)` | Ends the agreement |
 | `SyncFromProviderAsync(id, context)` | Adopts the gateway's period and status; never revives a local cancellation or undoes a local pause |
 
-`SubscriptionLifecycleBackgroundTask` (every 30 minutes) expires agreements past their grace window and closes those that billed every cycle; it never charges. Gateways (Stripe) bill renewals and report them by webhook; offline agreements (Pay Later) are advanced by the sweep and invoiced by the Pay Later renewal task. `SubscriptionSettings` (**Settings > Subscriptions**, group `subscriptions`): `Currency`, `AllowGuestSignup`, and `DunningGraceDays` (7), which the settings page does not show (set it with the `Settings` recipe step).
+`SubscriptionLifecycleJob` (every 30 minutes) expires agreements past their grace window and closes those that billed every cycle; it never charges. Gateways (Stripe) bill renewals and report them by webhook; offline agreements (Pay Later) are advanced by the sweep and invoiced by the Pay Later renewal task. `SubscriptionSettings` (**Settings > Subscriptions**, group `subscriptions`): `Currency`, `AllowGuestSignup`, and `DunningGraceDays` (7), which the settings page does not show (set it with the `Settings` recipe step).
 
 React to every change with `ISubscriptionLifecycleHandler` (`SubscriptionLifecycleHandlerBase`), whose `SubscriptionLifecycleContext` has `Subscription`, `PreviousStatus`, `Source` and `StatusChanged`.
 
@@ -183,7 +183,7 @@ With `OrchardCore.Workflows`: **Subscription started** (`SubscriptionStartedEven
 
 ## Selling sites
 
-**Subscriptions - Sites** (default tenant only) sells whole Orchard Core sites. Attach `TenantOnboardingPart` (`RecipeName`, `FeatureProfile`) to the plan. The buyer names the site and its administrator on the **Site details** step; name, domain and prefix clashes are refused before payment. Completion records a `TenantProvisioningJob`; `TenantProvisioningBackgroundTask` (every minute) builds it under a lock with back-off, then marks it abandoned after repeated failures. The administrator password is data-protected, unprotected just before setup, and dropped at a terminal outcome.
+**Subscriptions - Sites** (default tenant only) sells whole Orchard Core sites. Attach `TenantOnboardingPart` (`RecipeName`, `FeatureProfile`) to the plan. The buyer names the site and its administrator on the **Site details** step; name, domain and prefix clashes are refused before payment. Completion records a `TenantProvisioningJob`; `ProvisionTenantsJob` (every minute) builds it under a lock with back-off, then marks it abandoned after repeated failures. The administrator password is data-protected, unprotected just before setup, and dropped at a terminal outcome.
 
 - **Settings > Subscriptions**, **Tenant onboarding** tab (`SubscriptionOnboardingSettings`, `ManageSubscriptionSettings`): `DatabaseProvider` (empty means `Sqlite`, one file per site), protected connection string (purpose `SubscriptionOnboardingConnectionString`, never sent back) or, with the Secrets feature, `ConnectionStringSecretName`, which a recipe should use, `Schema`. Each site gets a table prefix from its name.
 - **Subscriptions > Site provisioning** lists jobs; retry a waiting or failed one; **Mark as created** closes an abandoned job after creating the site by hand. Customers watch **My sites**.
@@ -219,4 +219,4 @@ With `OrchardCore.Workflows`: **Subscription started** (`SubscriptionStartedEven
 | Subscriber charged after canceling | Pre-3.0 behavior; cancel now reaches the gateway. Check the provider supports recurring cancel |
 | Renewals not recorded | Stripe webhook not re-provisioned (**Connect** again) |
 | Role not removed | The agreement is still current (paid period or grace window) |
-| Site never created | Background tasks off, onboarding database misconfigured, or job abandoned (see **Site provisioning** and the log) |
+| Site never created | The **Tenant provisioning** schedule is off, onboarding database misconfigured, or job abandoned (see **Site provisioning** and the log) |

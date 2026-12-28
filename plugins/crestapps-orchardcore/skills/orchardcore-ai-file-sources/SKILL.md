@@ -1,6 +1,6 @@
 ---
 name: orchardcore-ai-file-sources
-description: Skill for CrestApps AI File Sources in Orchard Core 4.0 (CrestApps.OrchardCore 3.0). Covers ingesting a folder of files on a schedule into a File AI data source, the per-tenant file-sources folder of the local connector, the FTP, FTPS and SFTP connectors, figure description with the vision slot and the utility slot, the File Source Ingestion background task and Read now, the CrestApps AI FileSources configuration section with FileSourceOptions, the AIFileSources admin list, the ManageFileSources permission, and custom ingestion connectors. Use it for CrestApps.OrchardCore.AI.FileSources, CrestApps.OrchardCore.AI.FileSources.Ftp, CrestApps.OrchardCore.AI.FileSources.Sftp, FileSource, FileSourceMetadata, FileSystemFileSourceMetadata, RemoteFileSourceMetadata, FtpConnectionMetadata, SftpConnectionMetadata, FigureProcessingMode, ITenantFileSourceRoot, IIngestionConnector, AddCoreIngestionConnector, IIngestionRunService, and FileSourceRunBackgroundTask.
+description: Skill for CrestApps AI File Sources in Orchard Core 4.0 (CrestApps.OrchardCore 3.0). Covers ingesting a folder of files on a schedule into a File AI data source, the per-tenant file-sources folder of the local connector, the FTP, FTPS and SFTP connectors, figure description with the vision slot and the utility slot, the File Source Ingestion job and Read now, the CrestApps AI FileSources configuration section with FileSourceOptions, the AIFileSources admin list, the ManageFileSources permission, and custom ingestion connectors. Use it for CrestApps.OrchardCore.AI.FileSources, CrestApps.OrchardCore.AI.FileSources.Ftp, CrestApps.OrchardCore.AI.FileSources.Sftp, FileSource, FileSourceMetadata, FileSystemFileSourceMetadata, RemoteFileSourceMetadata, FtpConnectionMetadata, SftpConnectionMetadata, FigureProcessingMode, ITenantFileSourceRoot, IIngestionConnector, AddCoreIngestionConnector, IIngestionRunService, and FileSourceRunJob.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -84,8 +84,8 @@ With figures `Off` nothing is described; with no vision deployment a figure is s
 | Connector | `FileSource.Source` | Settings |
 |---|---|---|
 | File system | `FileSystem` | `FileSystemFileSourceMetadata`: **Folder** (`RootPath`, relative to the tenant's `file-sources` folder, empty is the folder itself), **Include sub-folders** (`Recursive`, default on), **Files per listing** (`MaxItems`) |
-| FTP / FTPS | `Ftp` | `RemoteFileSourceMetadata` (`RootPath` default `/`, `Recursive`, `MaxItems`) plus `FtpConnectionMetadata`: host, port (21 when empty), username, password, encryption mode, data connection type, accept any certificate, connect and read timeouts in milliseconds, retry count |
-| SFTP | `Sftp` | `RemoteFileSourceMetadata` plus `SftpConnectionMetadata`: host, port, username, password or private key with optional passphrase, optional proxy, connection timeout, keep-alive interval |
+| FTP / FTPS | `Ftp` | `RemoteFileSourceMetadata` (`RootPath` default `/`, `Recursive`, `MaxItems`) plus `FtpConnectionMetadata`: host, port (21 when empty), username, password, encryption mode, data connection type, accept any certificate, connect and read timeouts in seconds, retry count. A connection with a username needs `Explicit` or `Implicit` encryption |
+| SFTP | `Sftp` | `RemoteFileSourceMetadata` plus `SftpConnectionMetadata`: host, port, **Host key fingerprint** (`HostKeyFingerprint`, required, such as `SHA256:...`; without it every run fails), username, password or private key with optional passphrase, optional proxy, connection timeout, keep-alive interval |
 
 The local folder is resolved on canonical paths and each segment is checked for links, so `..` or a symbolic link that leaves the tenant folder is rejected (*That folder is outside the folder this tenant may read.*). The editor creates the tenant folder on demand. Remote connectors are not confined to a folder, because the credentials already scope them.
 
@@ -93,9 +93,13 @@ Leaving a password, private key, or passphrase blank on save keeps the stored va
 `OrchardCore.Secrets` on, passwords and passphrases can use an Orchard Core secret (`Properties.SecretReferences`);
 a PEM private key can't. See `orchardcore-credentials-and-secrets`.
 
+A stored credential is sent only to the server it was entered for. Changing the host or port asks for it again; so does
+weaker encryption or accepting any certificate for FTP, and a new fingerprint or proxy for SFTP. Keeping a secret for
+another server needs **View secrets**.
+
 ### Scheduling
 
-- **File Source Ingestion** (`FileSourceRunBackgroundTask`, `0 * * * *`) runs per tenant every hour and runs the enabled sources whose interval has elapsed. An interval under 60 minutes still runs at most hourly.
+- **File source ingestion** (`FileSourceRunJob`, `0 * * * *`) runs per tenant every hour and runs the enabled sources whose interval has elapsed. An interval under 60 minutes still runs at most hourly.
 - **Read now** runs one source immediately through `IIngestionRunService`, ignoring the interval. The list shows each source's last run status and counts.
 - Deleting a file source also removes the knowledge it produced.
 
@@ -150,7 +154,8 @@ source, so import data sources first.
           "Enabled": true,
           "ReindexIntervalMinutes": 60,
           "Properties": {
-            "SftpConnectionMetadata": { "Host": "sftp.example.com", "Username": "reader" },
+            "SftpConnectionMetadata": { "Host": "sftp.example.com", "Username": "reader", "HostKeyFingerprint": "SHA256:..." },
+            "SecretReferences": { "Names": { "Password": "PoliciesSftp.Password" } },
             "RemoteFileSourceMetadata": { "RootPath": "/policies", "Recursive": true }
           }
         }
@@ -162,7 +167,10 @@ source, so import data sources first.
 
 The **File sources** deployment step (**Artificial intelligence** category) exports every file source without
 passwords, private keys, passphrases or tokens, which are protected with the keys of the site that stored
-them. An update that leaves a secret out keeps the stored one; after importing a new FTP or SFTP source,
+them. An update that leaves a secret out keeps the stored one, unless it also moves the source to another server or
+connector: then the stored credential and the name of its secret are removed, and the log names the source. A password or
+key in clear text is encrypted on import. `MaxFileBytes` in the connection metadata (100 MB when left out) caps one
+file and is set by a recipe only. After importing a new FTP or SFTP source,
 open it and enter its password or key. With **AI Chat WebAPI**, file sources are also managed through
 `/api/ai/v1/file-sources`. Code can still use `ISourceCatalogManager<FileSource>`.
 
@@ -208,7 +216,9 @@ The display driver returns `null` unless `fileSource.Source` is your connector n
 |---|---|
 | No **File** data source to target | Create one under **Data sources** first; the file source editor says so when none exists. |
 | *That folder is outside the folder this tenant may read* | Use a path inside `App_Data/Sites/{TenantName}/file-sources`, without `..` or links that leave it. |
-| Source never runs | It is disabled, its interval has not elapsed, or background tasks are off for the tenant. |
+| Every run of an SFTP source fails | `HostKeyFingerprint` is missing, or the server shows another key. |
+| Runs fail after the host changed | Enter the credential of the new server. |
+| Source never runs | It is disabled, its interval has not elapsed, or the **File source ingestion** schedule is off. |
 | Figures not described | No `imageInput` deployment fills the `vision` slot, or **Figures** is `Off`. |
 | PDF or Office files skipped | Enable the PDF or OpenXml extractor feature. |
 | Answers do not cite files | The File data source is not attached to the profile, or its knowledge base has no embedding deployment. |

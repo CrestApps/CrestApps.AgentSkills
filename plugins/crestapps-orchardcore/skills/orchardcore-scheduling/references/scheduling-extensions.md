@@ -176,5 +176,5 @@ The view `Views/AppointmentTypeIntakeForm.Edit.cshtml` binds `IntakeFormViewMode
 
 - Never write appointments through `AppointmentStore` outside a recipe: no locks, no calendar event, no observers.
 - Don't call `ICalendarEventManager` for appointment events; they have `Editable = false` and belong to Scheduling.
-- If your module locks its own records and then books, take your lock first and let Scheduling take its ordered set; never take Scheduling's `SCHEDULING_RESOURCE_` keys yourself.
+- If your module locks its own records and then books, take your lock first and let Scheduling take its ordered set; never take Scheduling's `SCHEDULING_RESOURCE_` keys yourself. If it books calendars under its own lock, it must lock every id from `ICalendarService.GetLinkedCalendarIdsAsync`, not only the target calendars (see `orchardcore-calendars`).
 - Busy time you want Scheduling to respect belongs in an `ICalendarBusyTimeSource` (see `orchardcore-calendars`); capacity rules that aren't time on a calendar belong in an `IAppointmentSlotFilter`.

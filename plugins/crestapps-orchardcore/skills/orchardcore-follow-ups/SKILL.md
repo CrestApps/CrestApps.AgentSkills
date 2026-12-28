@@ -178,7 +178,7 @@ When every workflow that took a step up failed, the step is tried again from the
 | Symptom | Check |
 |---|---|
 | The list is empty | No `ITimelineAccessProvider` for the record's kind, or the user may not see the record. |
-| Steps never go out | The kind is off, its send window and business hours never overlap (its card warns), the kind's feature is off, or the **Follow-ups** background task (every minute) is off. |
+| Steps never go out | The kind is off, its send window and business hours never overlap (its card warns), the kind's feature is off, or the **Follow-ups** job (every minute) is off. |
 | "Nothing sends these follow-ups" | The kind has no handler and Workflows is off. |
 | Open follow-ups ignore a new schedule | By design: only the send window and whether the kind is on are read when a step is due. |
 

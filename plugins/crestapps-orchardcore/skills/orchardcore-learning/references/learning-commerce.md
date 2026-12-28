@@ -58,7 +58,7 @@ Set the price itself on `ProductPart` (see `orchardcore-products`).
 `LearningOrderEventHandler` derives from `OrderLineGrantHandlerBase<LearningProductPart>`: it reads the product version bought, grants each line once, and takes back each line on a cancellation or a full refund (a partial refund keeps everything).
 
 1. On payment, inside the checkout unit of work, each line is recorded as a `LearningPurchase` (`Pending`, collection `LearningCommerce`) and a `LearningFulfillmentWork` item is queued (leased work queue, collection `LearningFulfillmentWork`).
-2. `LearningPurchaseFulfillment` makes the grants after the request, and the **Learning purchase fulfilment** background task (`*/2 * * * *`) retries what is still due with back-off.
+2. `LearningPurchaseFulfillment` makes the grants after the request, and the **Learning purchase fulfilment** job (`*/2 * * * *`) retries what is still due with back-off.
 3. A grant that can never be made moves the purchase to `Failed` with `LearningPurchase.Error` and an order note.
 
 | Grant | On payment | On full refund or cancellation |

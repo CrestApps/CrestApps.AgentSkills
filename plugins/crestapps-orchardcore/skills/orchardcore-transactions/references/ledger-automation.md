@@ -11,7 +11,7 @@ Supporting material for [SKILL.md](../SKILL.md).
 | `ScheduleAsync(transactionId, savedPaymentMethodId, chargeOnUtc)` | Sets `AutoCharge` and `AutoCollection`. A `null` card charges the default of the first party that pays the transaction and keeps one (its payer, then the parties that pay for the payer), looked up again on the day it is charged; refused when none keeps a chargeable one, or without Checkout |
 | `ScheduleAsync(SavedPaymentMethodChargeRequest)` | `TransactionId`, `SavedPaymentMethodId` or `SourceSessionId` (the card a checkout kept; reaches a guest's card), `ChargeOnUtc`, `RetryDays` (`null` uses the settings' `ChargeRetryDays`, empty means no retry). Replaces any charge before |
 | `ChargeAsync(transactionId)` | Charges now. `Succeeded` removes the schedule; `Pending` keeps it, starts nothing new and looks again every hour; `Declined` counts an attempt, moves the next one and raises `AutoChargeDeclinedAsync` (not retried for the failure kinds `MethodInvalid`, `AuthorizationRevoked` and `NotRepeatable`); `Failed` or a suspended payment method tries again in an hour without counting; `RequiresAuthentication`, a refusal, or no retry left hands the debt to its owner, records an `AutoChargeFailed` payment issue and raises `AutoChargeAbandonedAsync` |
-| `ChargeDueAsync(utcNow)` | Charges up to 100 due transactions (`TransactionIndex.AutoChargeNextAttemptUtc`); the **Saved card charges** background task (`30 * * * *`, registered by Transaction Reminders) calls it. Each is a unit of work of its own (`ChargeIfDueAsync`), and there is no age limit |
+| `ChargeDueAsync(utcNow)` | Charges up to 100 due transactions (`TransactionIndex.AutoChargeNextAttemptUtc`); the **Saved card charges** job (`30 * * * *`, registered by Transaction Reminders) calls it. Each is a unit of work of its own (`ChargeIfDueAsync`), and there is no age limit |
 | `ResolveAsync(transactionId, paymentAttemptId)` | Records what became of a payment that was being processed; the checkout calls it |
 | `CancelAsync(transactionId)` | Removes the schedule (the transaction page's **Cancel the charge**) |
 
@@ -119,6 +119,8 @@ With CrestApps Recipes, each activity has a schema for the `WorkflowType` step.
 With Commerce Webhooks (`CrestApps.OrchardCore.Commerce.Webhooks`), the ledger publishes `transaction.created`, `transaction.payment-recorded`, `transaction.settled`, `transaction.overdue`, `transaction.canceled`, `transaction.refunded`, `transaction.entry-reversed` and `transaction.payment-returned` (`TransactionsConstants.WebhookEvents`). The payload holds `transaction` and, for a payment, refund or reversal, `entry` (with its reason and document number); a reversal adds `reversedEntry`. Event ids are stable, so a receiver can drop repeats.
 
 ## Moving the ledger between sites
+
+The **Transaction reminder settings** deployment step exports `TransactionReminderSettings` for the `Settings` step.
 
 With Deployment on, the **Transactions** deployment step writes one `Transactions` recipe step with every transaction (with `Events`) and, with Checkout, the payment attempts, refunds and payment issues:
 

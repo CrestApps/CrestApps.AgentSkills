@@ -373,6 +373,19 @@ Use `<cache-dependency dependency="contentitemid:@item.ContentItemId" />` inside
 <timespan utc="@Model.ContentItem.CreatedUtc" />
 ```
 
+Both tag helpers, and the `DateTime` and `TimeSpan` shapes behind them, render a `<time>` element with the UTC date, such as `<time datetime="2026-01-01 10:00:00Z">3 days ago</time>`. Don't wrap them in another `<time>`, and don't use them where only text is allowed.
+
+### Render a Date as Text
+
+In an attribute, a `<title>` or an `<option>`, format the date instead:
+
+```cshtml
+@using System.Globalization
+@inject OrchardCore.Modules.ILocalClock LocalClock
+
+<span title="@((await LocalClock.ConvertToLocalAsync(createdUtc)).ToString("g", CultureInfo.CurrentUICulture))">...</span>
+```
+
 ## IOrchardHelper Extensions
 
 Access `IOrchardHelper` via the `Orchard` property in Razor views that inherit from `OrchardCore.DisplayManagement.Razor.RazorPage<TModel>`.

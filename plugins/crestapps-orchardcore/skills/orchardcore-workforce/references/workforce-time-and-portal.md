@@ -76,7 +76,7 @@ Time off comes out of grants first, the one ending soonest first; what is left e
 - **Calendar feed**: `IWorkerFeedService.GetTokenAsync(worker, renew)` keeps a 256-bit secret; the feed writes shifts and approved time off from 28 days back to 84 days ahead. Renewing stops the old address.
 - Headless sites build their own worker front end on the same services and the Workforce API.
 
-## Background Tasks
+## Jobs
 
 | Task | Schedule | Feature |
 |---|---|---|

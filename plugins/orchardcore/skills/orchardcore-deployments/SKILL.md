@@ -17,7 +17,7 @@ Use deployment plans to export configuration or content as a recipe package, the
 2. In **Tools → Deployments → Plans**, select **Add deployment plan**, then open the plan and use **Add step**. The step picker groups steps by category and can be filtered by category.
 3. Configure each step and arrange the steps in the order they should be written to `Recipe.json`.
 4. Select **Execute**, then a deployment target. **File download** generates a `.zip` package; `OrchardCore.Deployment.Remote` adds remote instances as targets.
-5. On the target site, go to **Tools → Deployments** and use **Package import** (`.zip` package or `.json` recipe) or **JSON import** (recipe JSON in an editor). Importing executes the recipe immediately.
+5. On the target site, go to **Tools → Deployments** and use **Package import** (`.zip` package or `.json` recipe) or **JSON import** (recipe JSON in an editor). With `OrchardCore.Jobs` enabled, the import is queued as a run of the **Deployment package import** job (`DeploymentImport`): the server that received the package executes it as the user who imported it, and the run shows its errors under **Tools → Jobs → Runs** (see `orchardcore-jobs`). Without it, importing executes the recipe in the request.
 
 Order steps deliberately. For example, enable features first, define content types before content, configure indexes before requesting a rebuild, and create workflow definitions only after their activity-providing features are enabled.
 
@@ -131,7 +131,7 @@ Implement all three pieces in the module that owns the data.
 1. Derive a serializable model from `DeploymentStep` (which keeps only `Id`) and implement `IDeploymentStepDescriptor`: declare its static `Name` (a stable string), static `Category` and, optionally, static `Title`, the last two returning shared `LocalizationSource` instances. Add only settings that the editor needs as instance properties.
 2. Implement `IDeploymentSource`, preferably by deriving from `DeploymentSourceBase<TStep>`, and append valid recipe JSON to `DeploymentPlanResult.Steps` or files through `result.FileBuilder`.
 3. Add a `DisplayDriver<DeploymentStep, TStep>` and the corresponding summary, thumbnail, and edit Razor shapes when the step is configurable.
-4. Register the source, step factory, JSON derived type, and driver with the exact `AddDeployment<TSource, TStep, TDisplayDriver>()` overload.
+4. Register the source, step factory, JSON derived type, and driver with the exact `AddDeployment<TSource, TStep, TDisplayDriver>()` overload, in a startup that requires `OrchardCore.Deployment` (see the registration sample below).
 5. To add an execution destination (an entry of the **Execute** dialog), implement `IDeploymentTargetProvider`. To change how imported packages are processed, implement `IDeploymentTargetHandler` and register it with `AddDeploymentTargetHandler<TImplementation>()`.
 
 `Category` groups the step in the **Add step** picker. Use a member of `CommonLocalizationSources` (namespace `OrchardCore.Localization`, package `OrchardCore.Abstractions`) when steps of several modules share the category: `Configuration`, `Content`, `ContentManagement`, `Development`, `Infrastructure`, `Search`, `Security` or `Settings`. Declare a module-only category and the `Title` in an `internal static class {Module}LocalizationSources` at the module root. `Title` is the step's display name and the heading and breadcrumb of its add and edit screens, so the edit view needs no heading of its own.
@@ -254,6 +254,12 @@ public sealed class DeploymentStartup : StartupBase
 }
 ```
 
+Only `OrchardCore.Deployment` uses these services, so register all of them (`AddDeployment`, `AddDeploymentWithoutSource`, `AddDeploymentTargetHandler` and `AddSiteSettingsPropertyDeploymentStep`) in a startup like this one:
+
+- When the manifest of the feature already depends on `OrchardCore.Deployment`, directly or through another dependency, register them in the feature's own startup without `[RequireFeatures]`.
+- For a feature other than the main feature of the module, add its `[Feature("MyModule.MyFeature")]` attribute. Without it the step belongs to the main feature and shows even when its own feature is disabled.
+- Register the matching recipe step separately, in a startup that requires `OrchardCore.Recipes.Core`, so the site can import the step without having Deployment enabled.
+
 `AddDeployment<TSource, TStep, TDisplayDriver>()` registers the source, a deployment-step factory, derived JSON metadata, and the display driver. Use `AddDeployment<TSource, TStep>()` for a step without an editor, and `AddDeploymentWithoutSource<TStep, TDisplayDriver>()` only for a step that has no source, such as `RecipeFileDeploymentStep`.
 
 ## Deployment targets and target handlers
@@ -271,6 +277,7 @@ public sealed class DeploymentStartup : StartupBase
 - PO contexts of the built-in step labels changed: shared categories such as "Content management" use `msgctxt "OrchardCore.Localization.CommonLocalizationSources"`, and titles use the module's `*LocalizationSources` class (for example `OrchardCore.Lucene.LuceneLocalizationSources`) instead of the step type. Update the `msgctxt` of PO entries that translated these labels; entries without `msgctxt` still apply.
 - Code that displayed `step.Category` or `step.Title` reads them from the matching `IDeploymentStepFactory` (match on `StepType`) and translates them with `IStringLocalizerFactory.Localize(factory.Title)`.
 - `OrchardCore.Deployment.CommonPermissions` and `OrchardCore.Deployment.Remote.Permissions` were removed. Use `DeploymentPermissions.ManageDeploymentPlan`, `Export`, `Import`, `ManageRemoteInstances`, `ManageRemoteClients`, and `ExportRemoteInstances` (replaces `Remote.Permissions.Export`). Stored role permission names are unchanged.
+- The import page posts to its `Index` action with the file in `ImportedPackage` (it was the `Import` action and `importedPackage`). Only `.zip` and `.json` files are accepted, and the JSON of a recipe is checked before it's imported.
 - Deployment and recipe archives are written under `OrchardCore:TempDirectory:Path` instead of `Path.GetTempPath()`.
 - Custom File step file names and paths passed to `TemporaryFileBuilder.SetFileAsync()` (the `result.FileBuilder` of file exports) that are rooted, drive-qualified or contain `..` segments escaping the package folder are now rejected.
 

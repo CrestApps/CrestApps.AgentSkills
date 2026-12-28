@@ -109,7 +109,7 @@ The part is in `CartOptions.ChooseOnProductPageParts`, so product cards send sho
 - `RefundAsync` takes a refund off the order's donations in proportion.
 - `GetProgressAsync` sums non-refunded gifts in the campaign's currency and counts donors.
 
-`FundraisingSettings` holds `OrganizationName` (the site name when empty), `TaxId`, `ReceiptStatement` and `EmailReceipts` (on).
+`FundraisingSettings` holds `OrganizationName` (the site name when empty), `TaxId`, `ReceiptStatement` and `EmailReceipts` (on). `ReceiptStatement` starts as "No goods or services were provided in exchange for this contribution."; clear it (an empty string in a recipe, not `null`) to leave it off receipts.
 
 Donors find their gifts on `account/donations` (`AccountDonations`, **Donations** in the storefront account menu). Each tax-deductible gift links to a printable receipt at `account/donations/{id}/receipt` (`AccountDonationReceipt`), which only its donor can open.
 

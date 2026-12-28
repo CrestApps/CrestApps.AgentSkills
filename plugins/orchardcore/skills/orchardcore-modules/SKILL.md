@@ -25,6 +25,7 @@ one.
 - Use `Startup` classes to register services, routes, and navigation.
 - Register migrations with `services.AddDataMigration<Migrations>()`.
 - Declare a new feature with `[assembly: Feature(...)]` only when the user should manage it; to extend or override behavior when other features are present, gate a `Startup` with `[RequireFeatures(...)]` instead of adding another feature the user must enable. See the `orchardcore-features` skill for the full decision.
+- Register recipe steps in a startup with `[RequireFeatures("OrchardCore.Recipes.Core")]` and deployment services in one with `[RequireFeatures("OrchardCore.Deployment")]`, unless the feature's manifest already depends on that feature.
 - `[Feature("Id")]` on a startup or component may only name a feature declared by **the same module**; otherwise the `OCSG002` analyzer warns and the target is ignored at runtime. Use `[RequireFeatures]` for other modules' features.
 - Use `[RequiredStartup]` (4.0) for a component that must be composed for every tenant, even when its own feature is disabled.
 - Third-party modules (CrestApps, Lombiq, or any non-OrchardCore-direct modules) must be installed as NuGet packages or project references in the **web project** (the startup project of the solution), not just in the module project.

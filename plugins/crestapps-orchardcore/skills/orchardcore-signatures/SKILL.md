@@ -132,13 +132,13 @@ public sealed class ContractSignedObserver : ISignatureObserver
 // Startup: services.AddSignatureObserver<ContractSignedObserver>();
 ```
 
-`IContractStore` stands for your own store. Observers (`RequestedAsync`, `SignedAsync`, `DeclinedAsync`, `RevokedAsync`) run after the answer is saved, each in a scope of its own. One that throws is told again by the background task for about a week, so be idempotent. Return `true` from `RunsAfterResponse` for slow work.
+`IContractStore` stands for your own store. Observers (`RequestedAsync`, `SignedAsync`, `DeclinedAsync`, `RevokedAsync`) run after the answer is saved, each in a scope of its own. One that throws is told again by the job for about a week, so be idempotent. Return `true` from `RunsAfterResponse` for slow work.
 
 | Seam | Register with | Use it to |
 |---|---|---|
 | `ISignatureOwnerProvider` (`OwnerKind`, `CanManageAsync`, `LinkShownAsync`) | `AddSignatureOwnerProvider<T>()` | Ask for a permission of your module too before staff revoke or renew |
-| `ISignatureCertificateContributor` | `AddSignatureCertificateContributor<T>()` | Add sections to the certificate |
-| `ISignatureRequestEraser` | `AddSignatureRequestEraser<T>()` | Clear your data from never-signed requests on a personal data erasure |
+| `ISignatureCertificateContributor` (`ContributeAsync(SignatureCertificateContext)`, with `Request` and `Document`) | `AddSignatureCertificateContributor<T>()` | Add sections to the certificate |
+| `ISignatureRequestEraser` (`EraseAsync(SignatureRequest)`) | `AddSignatureRequestEraser<T>()` | Clear your data from never-signed requests on a personal data erasure |
 
 ## Evidence Without a Signing Link
 

@@ -97,9 +97,10 @@ The task is retried 3 times, 30 seconds apart and doubling, then follows `Failed
 ```
 
 - Retries cover failures that throw (DNS, connection or timeout errors). A response with a status code not listed in `HttpResponseCodes` is not a failure; it follows the `UnhandledHttpStatus` outcome, so connect it too.
-- With `DelaySeconds` above 0, the instance waits faulted with a pending retry, and the **Workflow Retries** background task resumes it. With 0, retries run immediately in the same run.
+- With `DelaySeconds` above 0, the instance waits faulted with a pending retry, and a run of the **Workflow retry** job resumes it, within a minute or two of the due date. With 0, retries run immediately in the same run.
 - With `"OnFailure": "FaultWorkflow"` (the default), spent retries fault the instance and start workflows that begin with **Catch Workflow Fault Event**; fix the cause and use **Retry from here**.
 - Events are never retried.
+- When the site restricts the [allowed hosts](../SKILL.md#allowed-hosts-of-the-http-request-task) of the task, list `inventory.example.com`; otherwise the request isn't sent and the task fails.
 
 ## Example 3: Workflow as an Activity
 

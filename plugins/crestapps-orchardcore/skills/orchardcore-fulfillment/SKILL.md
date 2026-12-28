@@ -1,6 +1,6 @@
 ---
 name: orchardcore-fulfillment
-description: Skill for the CrestApps Orchard Core Fulfillment Partners engine (CrestApps.OrchardCore.Fulfillment), which sends paid orders to outside fulfillment companies such as print-on-demand services. Covers the feature (depends on Commerce, Orders and Shipping), Settings > Commerce > Fulfillment partners, assigning lines to one partner with ClaimLinesAsync, reserving units in a pending shipment, sending once under the order's lock, FulfillmentRequest statuses and reasons, retries, the Needs attention notification, automatic sending with FulfillmentSettings and the background task, the order card and Commerce > Fulfillment requests, writing a partner with IFulfillmentProvider, FulfillmentOrder, FulfillmentLineClaim and FulfillmentSubmitResult, credentials, permissions and recipes. Use it when requests mention fulfillment partners, print on demand, dropshipping or a 3PL. Strong matches include IFulfillmentProvider, FulfillmentSender, FulfillmentRequest, ManageFulfillmentPartners and FulfillOrders.
+description: Skill for the CrestApps Orchard Core Fulfillment Partners engine (CrestApps.OrchardCore.Fulfillment), which sends paid orders to outside fulfillment companies such as print-on-demand services. Covers the feature (depends on Commerce, Orders and Shipping), Settings > Commerce > Fulfillment partners, assigning lines to one partner with ClaimLinesAsync, reserving units in a pending shipment, sending once under the order's lock, FulfillmentRequest statuses and reasons, retries, the Needs attention notification, automatic sending with FulfillmentSettings and the job, the order card and Commerce > Fulfillment requests, writing a partner with IFulfillmentProvider, FulfillmentOrder, FulfillmentLineClaim and FulfillmentSubmitResult, credentials, permissions and recipes. Use it when requests mention fulfillment partners, print on demand, dropshipping or a 3PL. Strong matches include IFulfillmentProvider, FulfillmentSender, FulfillmentRequest, ManageFulfillmentPartners and FulfillOrders.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -29,7 +29,7 @@ You are an Orchard Core expert. Generate accurate setup, extension and troublesh
 | --- | --- | --- |
 | Fulfillment Partners | `CrestApps.OrchardCore.Fulfillment` (`FulfillmentConstants.Features.Fulfillment`) | Commerce (`CrestApps.OrchardCore.Commerce`), Orders (`CrestApps.OrchardCore.Orders`), Shipping (`CrestApps.OrchardCore.Shipping`) |
 
-Projects: `CrestApps.OrchardCore.Fulfillment.Abstractions` (`IFulfillmentProvider`, the models, `FulfillmentConstants`, `FulfillmentPermissions`, `FulfillmentNames`; the only package a provider needs), `CrestApps.OrchardCore.Fulfillment.Core` (`FulfillmentRequest`, `FulfillmentSender`, `FulfillmentSettings`, `IFulfillmentRequestHandler`, stores and the paid-order handler) and the module (admin, drivers, notifications, background task).
+Projects: `CrestApps.OrchardCore.Fulfillment.Abstractions` (`IFulfillmentProvider`, the models, `FulfillmentConstants`, `FulfillmentPermissions`, `FulfillmentNames`; the only package a provider needs), `CrestApps.OrchardCore.Fulfillment.Core` (`FulfillmentRequest`, `FulfillmentSender`, `FulfillmentSettings`, `IFulfillmentRequestHandler`, stores and the paid-order handler) and the module (admin, drivers, notifications, job).
 
 ```json
 {
@@ -83,7 +83,7 @@ A request stores a reason code (`FulfillmentReasons`, such as `NotPaid`, `Refund
 ### Manual and automatic sending
 
 - **Manual.** The order card has a button that records and sends a paid order under its lock, so two people sending at once share one request per partner. **Send again** where the partner may already have the order asks through the admin confirm dialog. The card is read-only once the order is no longer paid.
-- **Automatic.** With `FulfillmentSettings.SendAutomatically`, `FulfillmentOrderEventHandler.PaidAsync` records a pending request for each connected partner in the payment's unit of work (reading saved settings only, calling no partner). The **Send orders to fulfillment partners** background task (`* * * * *`) sends due requests and flags stuck ones.
+- **Automatic.** With `FulfillmentSettings.SendAutomatically`, `FulfillmentOrderEventHandler.PaidAsync` records a pending request for each connected partner in the payment's unit of work (reading saved settings only, calling no partner). The **Send orders to fulfillment partners** job (`* * * * *`) sends due requests and flags stuck ones.
 
 ### Notifications
 
@@ -154,7 +154,7 @@ See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
 | Request **Nothing to send** | No partner claimed the remaining lines, everything left was shipped by hand, only bundle lines remain, or the order is a pickup |
 | **Needs attention** with conflicting claims | Two partners claim the same line; fix the product's partner setup so only one claims it, then **Send again** |
 | **Needs attention** after a timeout | The partner may have the order: check its dashboard before **Send again** (which reuses the reserved shipment) |
-| Paid orders are not sent automatically | Turn on **Send paid orders automatically** and make sure background tasks run (**Tools > Background tasks**) |
+| Paid orders are not sent automatically | Turn on **Send paid orders automatically** and make sure jobs run (**Tools > Jobs > Schedules**) |
 | Units look reserved but nothing shipped | The pending shipment holds them while the partner makes the order; type the tracking number on it when it ships |
 | No notification for Needs attention | Enable `OrchardCore.Notifications`; the user's role needs `FulfillOrders` and the notification type must not be turned off |
 | Line title shows the variant twice | A custom provider appends `VariantTitle`; the line `Title` already includes it |

@@ -29,7 +29,7 @@ You are an Orchard Core expert. Generate admin menus, custom admin node types, a
 - Custom admin node types require a node class, a display driver, a navigation builder, and views; register them with `services.AddAdminNode<TNode, TBuilder, TDriver>()`.
 - Store non-view admin node classes in an `AdminNodes` folder by convention; admin node views must live in `Views/Items/`.
 - For code-first sidebar items, use `AdminNavigationProvider` (see `orchardcore-admin`) instead of this feature.
-- Do not use `AddClass(...)` to attach Font Awesome classes to code-first navigation items; use an item id with `NavigationItemText-{id}.Id.cshtml`. Admin nodes store their icon in `IconClass`, which the builder adds with the `icon-class-` prefix for TheAdmin.
+- Do not use `AddClass(...)` to attach Font Awesome classes to code-first navigation items; use an item id with `NavigationItemText-{id}.Id.cshtml`. The id of an item made by an admin node is the `UniqueId` of the node (`{UniqueId}_{ContentType}` and `{UniqueId}_{ContentItemId}` for the items of the content types and lists nodes). Admin nodes store their icon in `IconClass`, which the builder adds with the `icon-class-` prefix for TheAdmin.
 - Always seal classes.
 
 ### Enabling Admin Menu Features
@@ -159,6 +159,9 @@ public sealed class CustomAdminNodeNavigationBuilder : IAdminNodeNavigationBuild
 
         return builder.AddAsync(new LocalizedString(node.LinkText, node.LinkText), async itemBuilder =>
         {
+            // Lets a theme target the item with a NavigationItemText-{UniqueId}.Id.cshtml template.
+            itemBuilder.Id(node.UniqueId);
+
             // MenuName selects the data localization context of the text in TheAdmin.
             itemBuilder.MenuName(node.MenuName);
             itemBuilder.Url(node.LinkUrl);

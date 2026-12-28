@@ -21,6 +21,37 @@
     "CallbackPath": {
       "type": "string",
       "description": "Relative callback path that Azure AD redirects back to after sign-in."
+    },
+    "SaveTokens": {
+      "type": "boolean",
+      "description": "Whether to save the access and refresh tokens in the authentication properties. The current value is kept when it is omitted."
+    },
+    "AzureADSettings": {
+      "type": "object",
+      "properties": {
+        "DisplayName": {
+          "type": "string",
+          "description": "Display caption shown for the Azure AD login option."
+        },
+        "AppId": {
+          "type": "string",
+          "description": "Azure AD application (client) ID."
+        },
+        "TenantId": {
+          "type": "string",
+          "description": "Azure AD tenant identifier that owns the application."
+        },
+        "CallbackPath": {
+          "type": "string",
+          "description": "Relative callback path that Azure AD redirects back to after sign-in."
+        },
+        "SaveTokens": {
+          "type": "boolean",
+          "description": "Whether to save the access and refresh tokens in the authentication properties. The current value is kept when it is omitted."
+        }
+      },
+      "additionalProperties": true,
+      "description": "The same properties in a nested object, as deployment plans export them. When it is set, the properties of the step itself are ignored."
     }
   },
   "required": [

@@ -114,7 +114,33 @@
           },
           "Properties": {
             "type": "object",
-            "description": "Additional prompt metadata. No built-in MCP prompt metadata objects are currently exported here, but extra keys are allowed for future extensions.",
+            "description": "Additional prompt metadata, grouped by metadata object name. Extra keys are allowed for future extensions.",
+            "properties": {
+              "McpCapabilityAccessMetadata": {
+                "type": "object",
+                "description": "Which clients of the MCP server may list and read the prompt. A prompt without it needs its own permission (AccessMcpPrompt_{ItemId}).",
+                "properties": {
+                  "Callers": {
+                    "type": "string",
+                    "enum": [
+                      "Default",
+                      "Anyone",
+                      "SignedInUsers",
+                      "Permissions"
+                    ],
+                    "description": "Who may call: Default (the record\u0027s own permission), Anyone, SignedInUsers, or Permissions (any of the permissions listed)."
+                  },
+                  "Permissions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Names of Orchard Core permissions, any of which lets a caller in, when Callers is Permissions. Unknown names let nobody in."
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
             "additionalProperties": true
           }
         },

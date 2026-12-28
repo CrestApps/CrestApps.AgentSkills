@@ -14,7 +14,7 @@ the agent) and work on every messaging channel, email included.
 - Model: `MessagingRoutingRule` (`CrestApps.OrchardCore.Omnichannel.Messaging.Core.Models`),
   a catalog item indexed by `MessagingRoutingRuleIndex`.
 - Evaluation: `RoutingRulesRouter` and `IMessagingRoutingRuleEvaluator`; the
-  **Messaging Routing Rules** background task sweeps waiting conversations
+  **Messaging routing rules** job sweeps waiting conversations
   every minute (`MessagingRoutingRulesSweep`).
 
 Enabled rules are tried from the lowest **Order** up. The first rule that

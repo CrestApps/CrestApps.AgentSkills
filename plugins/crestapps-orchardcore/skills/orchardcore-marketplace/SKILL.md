@@ -37,7 +37,7 @@ You are an Orchard Core expert. Generate accurate setup and extension guidance f
 | Seam added | `IVendorPayoutProvider` (namespace `CrestApps.OrchardCore.Marketplace.Services`), an `IDisbursementProvider` of the Banking Disbursements building block |
 | Stripe Connect | `StripeConnectVendorService`, `StripeConnectPayoutProvider` |
 | Site settings | `MarketplaceSettings` (group `marketplace`, **Settings > Commerce > Marketplace**) |
-| Background task | `MarketplaceBackgroundTask` (hourly release, and payouts when automatic) |
+| Job | `MarketplaceJob` (hourly release, and payouts when automatic) |
 | Permission | `ManageMarketplace` (Administrator, Store manager), also guards the settings group |
 | Sample recipe | `MarketplaceSample`: a Vendor Product type and a $30 mug. Add a vendor under **Commerce > Vendors**, then pick it on the mug |
 
@@ -54,7 +54,7 @@ You are an Orchard Core expert. Generate accurate setup and extension guidance f
 | `CommissionPercent` | 10 | Store commission |
 | `HoldDays` | 7 | Days a sale is held |
 | `ReleaseOnFulfillment` | true | Goods also wait until the order is fulfilled |
-| `AutomaticPayouts` | false | Pay out from the background task |
+| `AutomaticPayouts` | false | Pay out from the job |
 | `DefaultCountry` | `US` | Country a vendor's Stripe account is created in |
 
 Settings are site settings, so the standard Orchard Core `Settings` recipe step sets them:
@@ -220,4 +220,4 @@ See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
 | Nothing paid and the vendor page says Disbursements is off | Enable Disbursements (`CrestApps.OrchardCore.Banking.Disbursements`); payouts are disbursements |
 | A refused payout | Find it under **Banking > Disbursements** with Stripe's reason; **Pay out what's ready** tries again with a new request |
 | Set up payouts does nothing | Turn on Connect in the Stripe dashboard and enable the Stripe Connect feature |
-| Automatic payouts never run | Enable `AutomaticPayouts`; the background task runs only for tenants that have served a request |
+| Automatic payouts never run | Enable `AutomaticPayouts`; the job runs only for tenants that have served a request |

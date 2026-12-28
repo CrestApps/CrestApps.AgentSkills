@@ -36,7 +36,7 @@ You are an Orchard Core expert. Generate accurate setup and extension guidance f
 | Commerce seams filled | `ICartLineHandler` (`ClassifiedUpgradeLineHandler`), `IOrderEventHandler` (`ClassifiedUpgradeOrderHandler`) |
 | Cart line detail | `classified.listing` |
 | Permissions | `PostClassifieds` (Authenticated), `ModerateClassifieds` (Administrator, Store manager) |
-| Background task | `ClassifiedsBackgroundTask` (every five minutes, expires listings) |
+| Job | `ClassifiedsJob` (every five minutes, expires listings) |
 | Sample recipe | Classifieds sample: a Classified Ad type and a $5 upgrade that features an ad for 7 days |
 
 ## The Parts
@@ -142,5 +142,5 @@ Don't approve or reject by editing `ClassifiedPart` with the content tools: that
 | Listing never appears | `RequireApproval` is on. Approve it under **Content > Posted listings** |
 | Listing disappears after an owner edit | Edits to a type that needs approval send it back for approval |
 | Upgrade refused in the cart | The listing on the line must belong to the buyer |
-| Listings never expire | `ClassifiedsBackgroundTask` runs only for tenants that have served a request |
+| Listings never expire | `ClassifiedsJob` runs only for tenants that have served a request |
 | Distance search returns nothing | The listing needs `Latitude` and `Longitude`, filled by **Use where I am** or the editor |

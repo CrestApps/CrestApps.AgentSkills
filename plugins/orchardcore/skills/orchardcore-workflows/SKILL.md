@@ -1,6 +1,6 @@
 ---
 name: orchardcore-workflows
-description: Skill for authoring Orchard Core 4.0 workflows and custom workflow activities. Covers the workflow designer, drafts, publishing and versions, typed variables and activity outputs, per-expression syntaxes (Literal, Liquid, JavaScript), branching, workflows as activities, real-time updates, the execution journal and retries, available data, script errors and execution limits, the WorkflowType recipe step, correlation and TriggerEventAsync, custom task and event activities, display drivers and the WorkflowExpressionEditor shape, permissions, trimming, and upgrading from 3.x or earlier 4.0 previews. Use this skill when requests mention Orchard Core Workflows, WorkflowType, workflow activities, the workflow designer, or workflow instances. Strong matches include IWorkflowManager, WorkflowExecutionContext, IWorkflowExpressionManager, WorkflowExpression, TaskActivity, EventActivity, ActivityDisplayDriver, AddActivity, IWorkflowTypeVersionStore, and WorkflowsPermissions.
+description: Skill for authoring Orchard Core 4.0 workflows and custom workflow activities. Covers the workflow designer, drafts, publishing and versions, typed variables and activity outputs, per-expression syntaxes (Literal, Liquid, JavaScript), branching, workflows as activities, real-time updates, the journal and retries, Run Job, HTTP Request allowed hosts, available data, script errors and execution limits, the WorkflowType recipe step, correlation and TriggerEventAsync, custom task and event activities, display drivers and the WorkflowExpressionEditor shape, permissions, trimming, and upgrading from 3.x or earlier 4.0 previews. Use this skill when requests mention Orchard Core Workflows, WorkflowType, workflow activities, the workflow designer, or workflow instances. Strong matches include IWorkflowManager, WorkflowExecutionContext, IWorkflowExpressionManager, WorkflowExpression, TaskActivity, EventActivity, ActivityDisplayDriver, AddActivity, IWorkflowTypeVersionStore, and WorkflowsPermissions.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -36,9 +36,9 @@ A workflow type (definition) is a set of activities connected by outcome transit
 
 | Feature | Provides |
 |---|---|
-| `OrchardCore.Workflows` | Designer, engine, core activities, trimming, journal, variables, expression syntaxes. Depends on `OrchardCore.Liquid` and `OrchardCore.Scripting`. |
+| `OrchardCore.Workflows` | Designer, engine, core activities, trimming, journal, variables, expression syntaxes. Depends on `OrchardCore.Liquid`, `OrchardCore.Scripting` and `OrchardCore.Jobs`. |
 | `OrchardCore.Workflows.Http` | HTTP events and tasks, signals, `signal_url`, HTTP script functions. |
-| `OrchardCore.Workflows.Timers` | `TimerEvent`. |
+| `OrchardCore.Workflows.Timers` | `TimerEvent`, evaluated by the **Workflow timers** job. |
 | `OrchardCore.Workflows.Session` | `CommitTransactionTask`. |
 | `OrchardCore.SignalR` (separate module) | Turns on [real-time updates](#real-time-updates) of the designer and instance pages. |
 
@@ -180,6 +180,7 @@ Activity class names (stored in `ActivityRecord.Name`), not UI labels:
 | HTTP | `HttpRequestEvent`, `HttpRequestFilterEvent`, `SignalEvent` | `HttpRedirectTask`, `HttpRequestTask`, `HttpResponseTask` |
 | Timers | `TimerEvent` (`CronExpression`, `UseLocalTime`) | — |
 | User tasks | `UserTaskEvent` | — |
+| Jobs (with Workflows) | `JobRunCompletedEvent` | `RunJobTask` |
 | Contents | `ContentCreatedEvent`, `ContentDeletedEvent`, `ContentPublishedEvent`, `ContentUnpublishedEvent`, `ContentUpdatedEvent`, `ContentDraftSavedEvent`, `ContentVersionedEvent` | `CreateContentTask`, `RetrieveContentTask`, `UpdateContentTask`, `DeleteContentTask`, `PublishContentTask`, `UnpublishContentTask` |
 | Users | `UserCreatedEvent`, `UserDeletedEvent`, `UserEnabledEvent`, `UserDisabledEvent`, `UserUpdatedEvent`, `UserLoggedInEvent`, `UserLoggedOutEvent`, `UserConfirmedEvent` | `AssignUserRoleTask`, `ValidateUserTask`, `RegisterUserTask` |
 | Data Pipelines | `DataPipelineRunCompletedEvent` | `RunDataPipelineTask` |
@@ -191,9 +192,91 @@ Activity class names (stored in `ActivityRecord.Name`), not UI labels:
 - `ForLoopTask` repeats `Iterate` from **From** to **To** by **Step** (positive or negative), then follows `Done`. **Include end value** (`UpperBoundInclusive`) is checked for new tasks, so `0` to `10` runs 11 times; a task saved without the property excludes the end value. Set it explicitly in recipes.
 - `CreateTenantTask` validates with `ITenantValidator`; invalid input takes `Failed` with the errors as `LastResult`. Always connect `Failed`.
 - The **Create Tenant** and **Setup Tenant** task editors render their expressions as textareas with the Liquid (CodeMirror) editor attached. Before 4.0 final the **Create Tenant** editor saved the Name expression as the description and the Description expression as the tenant name; re-check tasks saved with the old editor.
-- `HttpRequestTask` URL-encodes Liquid values in **URL**, **Headers** and **Content type** (use `| raw` only for trusted values); **Body** is not encoded. The task doesn't restrict destinations: keep the scheme and host literal, or compare a visitor's value with a list of allowed ones first, and give **Manage workflows** only to trusted users.
+- `HttpRequestTask` URL-encodes Liquid values in **URL**, **Headers** and **Content type** (use `| raw` only for trusted values); **Body** is not encoded. Keep the scheme and host literal, never build them from `Request.Host`, or compare a visitor's value with a list of allowed ones first (encoding doesn't protect a host). By default the task can reach any host; [restrict it](#allowed-hosts-of-the-http-request-task). Give **Manage workflows** only to trusted users.
 - `SmsTask` has an optional sender number, **Optionally, from phone number** (`FromNumber`, Liquid). `UserTaskEvent` action names are HTML-encoded on the editor buttons (**Approve and save**) and translated with Data Localization, in the `User Task Actions` context, not with PO keys.
 - `RunDataPipelineTask` queues a run of a published pipeline (outcomes `Succeeded`/`Failed` when waiting, else `Queued`/`Failed`, plus `Skipped`); see `orchardcore-data-pipelines`.
+- `TimerEvent` follows `CronExpression` in UTC, or in the site's time zone with `UseLocalTime`. The **Workflow timers** job checks the timers every minute on a single server, so a timer fires once in a web farm, without a distributed lock.
+
+### Allowed hosts of the HTTP Request task
+
+Set the hosts that every **HTTP Request** task of the site can call, for all tenants or per tenant:
+
+```json
+{
+  "OrchardCore": {
+    "Workflows": {
+      "HttpRequestTask": {
+        "AllowedHosts": [
+          "api.example.com",
+          "*.example.org",
+          "localhost:5001"
+        ]
+      }
+    }
+  }
+}
+```
+
+- `api.example.com` allows any port, `api.example.com:8443` only that one. `*.example.org` allows the subdomains at any level, not `example.org`. An IP address (`10.0.0.5`, `[::1]`) and a name that resolves to it are different hosts.
+- Empty or missing means no restriction. An invalid entry, such as a URL or `*`, allows nothing and logs a warning, so a list with only invalid entries blocks every request.
+- The host of the evaluated URL, of each redirect and of a `Host` header are checked. A blocked request isn't sent: a warning is logged, and the task fails as when a server can't be reached (its retries and **Failed** outcome apply).
+- As an environment variable, use one value separated by semicolons: `OrchardCore__Workflows__HttpRequestTask__AllowedHosts=api.example.com;*.example.org`. It replaces the array.
+- Names are compared, not the addresses they resolve to: only allow names whose DNS you trust, and restrict the outbound traffic of the server too.
+- With a list, the task uses the `HttpClient` named `HttpRequestTask.HttpClientName`. Configure it, such as with a proxy, with `services.AddHttpClient(HttpRequestTask.HttpClientName)`; its primary handler must be a `SocketsHttpHandler` or an `HttpClientHandler`, and credentials belong in a `CredentialCache`.
+
+## Jobs in workflows
+
+A job runs once whatever the number of servers, and keeps its runs (see `orchardcore-jobs`).
+
+- **Run Job Task** (`RunJobTask`) queues a run of a job that can be run from the admin (`JobName`), with a title (`RunTitle`) and a JSON object of parameters (`Parameters`), both in Liquid. With **Wait for the run to end** (`WaitForCompletion`, default `true`) the workflow halts, then follows `Succeeded` or `Failed`, with the run as its last result and its `JobRun` output. Without it, it follows `Queued` at once, with the ID of the run as its last result. An unknown job, a job that can't be run from the admin, or parameters that aren't a JSON object follow `Failed` in both cases, so connect it.
+- **Job Run Completed Event** (`JobRunCompletedEvent`) starts or resumes a workflow when a run ends. `JobName` limits it to a job, and `Status` to the runs that `Succeeded` or that `Failed` (canceled ones included, not the ones a more recent run replaced). The run is `{{ Workflow.Input.JobRun }}` and the last result, with `RunId`, `JobName`, `Title`, `Status`, `Error` and `Result`. A workflow isn't started by the runs it queues itself.
+- The **Run workflow** job (`RunWorkflow`) starts a workflow in the background, with the parameters `WorkflowTypeId`, `Inputs` (values of its input variables) and `CorrelationId`. Run it, or give it a schedule, under **Tools → Jobs**. It needs **Execute workflows**. The workflow must be enabled and have a start event, preferably **Started By Workflow**; one that runs one instance at a time isn't started while its instance waits, which the log of the run tells.
+
+Notify someone when a nightly job fails:
+
+```json
+{
+  "steps": [
+    {
+      "name": "WorkflowType",
+      "data": [
+        {
+          "WorkflowTypeId": "jobfailed",
+          "Name": "Report failed jobs",
+          "IsEnabled": true,
+          "Activities": [
+            {
+              "ActivityId": "runended",
+              "Name": "JobRunCompletedEvent",
+              "X": 40,
+              "Y": 40,
+              "IsStart": true,
+              "Properties": {
+                "JobName": "AuditTrailTrimming",
+                "Status": "Failed"
+              }
+            },
+            {
+              "ActivityId": "logit",
+              "Name": "LogTask",
+              "X": 380,
+              "Y": 40,
+              "IsStart": false,
+              "Properties": {
+                "LogLevel": "Error",
+                "Text": { "Expression": "The job {{ Workflow.Input.JobRun.JobName }} failed: {{ Workflow.Input.JobRun.Error }}" }
+              }
+            }
+          ],
+          "Transitions": [
+            { "SourceActivityId": "runended", "SourceOutcomeName": "Done", "DestinationActivityId": "logit" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
 
 ## Expressions and syntaxes
 
@@ -289,7 +372,7 @@ Code can start a child with `IWorkflowManager.StartChildWorkflowAsync(workflowTy
 - Each executed activity is recorded as a `WorkflowExecutionRecord` (status, outcomes, timing, error, `ChildWorkflowId`) in the `WorkflowJournal` collection and deleted with its instance. The instance page highlights the executed path, marks the faulted activity, and lists records in the **Journal** tab.
 - **Record activity data** (`RecordActivityData`) also keeps evaluated expressions and results, outputs, changed variables and the last result (values cut at 2,000 characters, 32,000 per record), shown in the **Runs** tab. Leave it off for workflows handling sensitive data.
 - **Retry from here** reruns a faulted instance from an activity with its saved state (requires **Execute workflows**; `IWorkflowManager.RetryActivityAsync(workflow, activityId)`). Instances from before the upgrade have no journal; select the activity to retry.
-- **Automatic retries** (task settings, **When it fails**) are stored as `Properties.ActivityRetryPolicy`: `MaxRetries` (0 to 10), `DelaySeconds` (0 retries at once), `Backoff` (`Fixed` or `Exponential`, capped at one day), `OnFailure` (`FaultWorkflow` or `FollowFailedOutcome`, which adds a `Failed` outcome whose last result is the error). Delayed retries leave the instance faulted with `Workflow.PendingRetry`; the **Workflow Retries** background task runs them every minute on one node. Events are never retried, and **Catch Workflow Fault Event** runs only after the retries are spent.
+- **Automatic retries** (task settings, **When it fails**) are stored as `Properties.ActivityRetryPolicy`: `MaxRetries` (0 to 10), `DelaySeconds` (0 retries at once), `Backoff` (`Fixed` or `Exponential`, capped at one day), `OnFailure` (`FaultWorkflow` or `FollowFailedOutcome`, which adds a `Failed` outcome whose last result is the error). Delayed retries leave the instance faulted with `Workflow.PendingRetry`; the **Workflow Retries** background task looks for the due ones every minute and queues a run of the **Workflow retry** job for each, which a single server executes, so a retry runs within a minute or two of its date. Events are never retried, and **Catch Workflow Fault Event** runs only after the retries are spent.
 
 ```json
 {
@@ -441,7 +524,7 @@ if (!await _authorizationService.AuthorizeAsync(User, WorkflowsPermissions.Manag
 
 ## Trimming
 
-Trimming deletes old instances (and their journal). Configure it in **Settings → Workflow trimming** or with the `settings` step; it runs daily and removes at most 5000 instances per run.
+Trimming deletes old instances (and their journal). Configure it in **Settings → Workflow trimming** or with the `settings` step; the **Workflow trimming** job runs daily, on a single server, and removes at most 5000 instances per run. Change its schedule or run it at once under **Tools → Jobs → Schedules**.
 
 ```json
 {
@@ -468,6 +551,8 @@ Change the batch size with `OrchardCore:Workflows:Trimming:BatchSize` in `appset
 
 - Permissions: `OrchardCore.Workflows.Permissions.*` static members → `OrchardCore.Workflows.WorkflowsPermissions.*`. The Editor role stereotype grants only `ExecuteWorkflows`; review existing Editor roles.
 - Configuration: `OrchardCore:OrchardCore_Workflows` → `OrchardCore:Workflows` (old name still read for trimming).
+- Trimming and timers are jobs. A schedule or an enabled state that was customized on the **Workflow Trimming Background Task** or the **Timed Workflow Starter** isn't carried over: set it again under **Tools → Jobs → Schedules**. `WorkflowTrimmingBackgroundTask` and `TimerBackgroundTask` were removed.
+- `HttpRequestTask` takes an `IOptions<HttpRequestTaskOptions>` after its `IHttpClientFactory`.
 - `Outcomes(...)` is obsolete → `Outcome(...)`.
 - Scripts stopped by an execution limit or cancellation fault the workflow instead of returning `null`/`false`/`0`; request helpers return strings.
 - `CreateTenantTask` validates and can take `Failed`; `HttpRequestTask` URL-encodes Liquid in Url, Headers and Content Type.

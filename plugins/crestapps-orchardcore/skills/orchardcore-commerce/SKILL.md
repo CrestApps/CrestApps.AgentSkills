@@ -1,6 +1,6 @@
 ---
 name: orchardcore-commerce
-description: Skill for the CrestApps Orchard Core Commerce suite hub. Covers picking the right commerce features, the dependency-only Commerce Foundation and Commerce features with the shared Commerce admin menu, storefront account, CustomerAdminPage attribute, financial document numbers and personal data service, the store setup guide with IStoreSetupStep and staff roles, the Online store and Commerce starter recipes, the Storefront theme, the commerce JSON API at api/commerce/v1 (bearer and guest tokens, Idempotency-Key, X-Market), Commerce Webhooks on the Webhooks building block, the Store Profile with website and policy links, dashboard widgets and Report Builder data sources, web farms and the extension seam map. Use it when requests mention Orchard Core commerce, an online store, headless commerce, commerce webhooks, store setup, the store profile, CommerceConstants, personal data requests or which commerce module to extend.
+description: Skill for the CrestApps Orchard Core Commerce suite hub. Covers picking the right commerce features, the dependency-only Commerce Foundation and Commerce features with the shared Commerce admin menu, storefront account, CustomerAdminPage attribute, financial document numbers and personal data service, the store setup guide with IStoreSetupStep and staff roles, the Online store and Commerce starter recipes, the store's theme, the commerce JSON API at api/commerce/v1 (bearer and guest tokens, Idempotency-Key, X-Market), Commerce Webhooks on the Webhooks building block, the Store Profile with website and policy links, dashboard widgets and Report Builder data sources, web farms and the extension seam map. Use it when requests mention Orchard Core commerce, an online store, headless commerce, commerce webhooks, store setup, the store profile, CommerceConstants, personal data requests or which commerce module to extend.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -225,15 +225,15 @@ Receipts (business name, logo, address, email, phone), the Shipping ship-from ad
 - With Orchard Core's Admin Dashboard and Reports on, the commerce modules ship ready-made report widgets (Sales overview, Top selling products, Orders to ship, Low stock, Product reviews, Shipping times, Digital downloads, Subscription revenue and more); any report can also be a widget, and the **Sales summary** and **Subscription summary** widgets keep their figures for 30 minutes by default. See `orchardcore-reports`.
 - With **Data Pipelines Core** (`OrchardCore.DataPipelines.Core`) on, as the Report Builder does, each module registers its own data source: `Products`, `Carts`, `Checkout`, `Orders`, `Customers`, `Transactions`, `Inventory`, `Shipping`, `Subscriptions`, `Reviews`, `Downloads`, `Marketplace`, `PointOfSale` and `B2BAccounts`. Each data set uses the permission of the module's own screens, and identifier fields join across sources. The `CommerceReportBuilderReports`, `InventoryReportBuilderReports`, `ShippingReportBuilderReports`, `SubscriptionsReportBuilderReports`, `ReviewsReportBuilderReports` and `DownloadsReportBuilderReports` recipes add editable copies of the built-in reports to the **Store** report group. See `orchardcore-report-builder`.
 
-## Recipes and the Storefront theme
+## Recipes and the site's theme
 
 | Recipe | Kind | What it does |
 | --- | --- | --- |
-| `OnlineStore` (Online store) | Setup recipe | Enables content features, Products, Listing, Carts, Checkout, Orders, Customers, Transactions, Receipts, Inventory, Shipping, Taxation, Stripe, Pay Later, the Storefront theme; defines a `Product` type and a `/shop` listing home page |
+| `OnlineStore` (Online store) | Setup recipe | Enables content features, Products, Listing, Carts, Checkout, Orders, Customers, Transactions, Receipts, Inventory, Shipping, Taxation, Stripe, Pay Later, the CrestApps Theme; defines a `Product` type and a `/shop` listing home page |
 | `CommerceStarter` (Commerce starter) | Recipe | Enables Products, Listing, Checkout, Transactions, Pay Later, Subscriptions, Roles, Workflows; creates a `Member` role, a `MembershipPlan` type and a `/plans` listing |
 | Product listing samples | Recipes in Products | Online store, real estate and vehicle samples (see `orchardcore-products`) |
 
-The **Storefront theme** (`CrestApps.OrchardCore.StorefrontTheme`, base theme TheTheme) restyles through `--storefront-accent`, `--storefront-header-bg` and `--storefront-footer-bg`. Every storefront page renders through a named shape, so override it in a theme or with Orchard Core Templates instead of replacing controller views. See [references/storefront-and-operations.md](references/storefront-and-operations.md) for the shape list, background tasks, backups, web farms and throttling.
+The Online store recipe uses the **CrestApps Theme** (`CrestApps.OrchardCore.CrestAppsTheme`), whose colors, fonts and logo are set in the admin (see `orchardcore-crestapps-theme`). Every storefront page renders through a named shape, so override it in a theme or with Orchard Core Templates instead of replacing controller views. See [references/storefront-and-operations.md](references/storefront-and-operations.md) for the shape list, jobs, backups, web farms and throttling.
 
 ## The commerce JSON API
 
@@ -313,7 +313,7 @@ public sealed class GiftWrapWebhookHandler : OrderEventHandlerBase
 - Checkout and refunds commit part-way through a request. Re-read a document by id after a payment or refund instead of saving a copy loaded earlier.
 - Prefix cart and order line detail keys with your module name, such as `giftwrap.message`.
 - A product whose line needs details must be added on its page: add its part name to `CartOptions.ChooseOnProductPageParts`.
-- On Orchard Core `4.0.0-preview-19272`, which CrestApps.OrchardCore uses, a deployment step that overrides `Category` or `Title` must mark them `[JsonIgnore]`; otherwise saving a plan with it fails with a 500. Later Orchard Core versions declare `Name`, `Category` and `Title` as static members of `IDeploymentStepDescriptor` instead, so nothing is serialized (see `orchardcore-deployments`).
+- A deployment step derives from `DeploymentStep` and implements `IDeploymentStepDescriptor`: `public static string Name`, and `public static LocalizationSource Category` and `Title`. They are static, so they need no `[JsonIgnore]`. The catalog deployment sources (`CatalogDeploymentSource<TStep, T>` and its relatives) accept only such a step (see `orchardcore-deployments`).
 - Admin create and edit forms put their buttons in Orchard Core's sticky bottom action bar (`<div class="action-bar-bottom">`); theme overrides and UI tests that look for the old `ocat-wrapper` row must update. Storefront pages and modals are unchanged.
 
 ## Permissions

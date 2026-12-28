@@ -1,6 +1,6 @@
 ---
 name: orchardcore-tickets
-description: Skill for the CrestApps Orchard Core Tickets help desk (CrestApps.OrchardCore.Tickets) and Tickets for Contact Center. Covers ticket types with TicketPart, desks with per-desk permissions and view scopes, statuses, priorities and the priority matrix, views, boards, categories with conditional questions, replies and notes on the timeline, team assignment, service-level targets, approvals, protected information, the Tickets Portal, the Ticket Form widget, the api/tickets/v1 API, e-mails and notifications, workflows, webhooks, AI tools and assistant, background tasks, reports, Contact Center queue routing, the Service Desk menu and the Ticket recipe steps. Use this skill for help desk, service desk, support ticket, IT or HR request and customer portal work. Strong matches include TicketPart, TicketDesk, TicketStatus, ITicketService, ITicketObserver, ITicketAccessService, TicketsPermissions and TicketDeskQueueSettings.
+description: Skill for the CrestApps Orchard Core Tickets help desk (CrestApps.OrchardCore.Tickets) and Tickets for Contact Center. Covers ticket types with TicketPart, desks with per-desk permissions and view scopes, statuses, priorities and the priority matrix, views, boards, categories with conditional questions, replies and notes on the timeline, team assignment, service-level targets, approvals, protected information, the Tickets Portal, the Ticket Form widget, the api/tickets/v1 API, e-mails and notifications, workflows, webhooks, AI tools and assistant, jobs, reports, Contact Center queue routing, the Service Desk menu and the Ticket recipe steps. Use this skill for help desk, service desk, support ticket, IT or HR request and customer portal work. Strong matches include TicketPart, TicketDesk, TicketStatus, ITicketService, ITicketObserver, ITicketAccessService, TicketsPermissions and TicketDeskQueueSettings.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -64,7 +64,7 @@ Integrations switch on with other features (no feature of their own): Workflows,
 |---|---|
 | `CrestApps.OrchardCore.Tickets.Abstractions` | `TicketPart`, `TicketStatus`, `TicketPriority`, `TicketDesk`, `TicketView`, `TicketBoard`, requests and results, `ITicketService`, `ITicketAccessService`, `ITicketBoardService`, `ITicketCategoryService`, `ITicketObserver`, `ITicketActionSource`, `ITicketReplyTemplateSource`, `ITicketAgreementResolver`, `TicketsPermissions`, `TicketsConstants` |
 | `CrestApps.OrchardCore.Tickets.Core` | `TicketIndex`, `TicketLinkIndex`, `TicketBacklogIndex`, `DefaultTicketService`, `DefaultTicketAccessService`, `DefaultTicketBoardService`, `TicketScopeFilter`, `TicketLifecycle`, auto closer, backlog recorder, e-mail observer, service-level scope and observer, API models |
-| `CrestApps.OrchardCore.Tickets` (module) | Pages, drivers, background tasks, workflow activities, webhooks, audit trail, data sets and reports, API, portal, web form, approvals, AI tools, migrations, recipe and deployment steps |
+| `CrestApps.OrchardCore.Tickets` (module) | Pages, drivers, jobs, workflow activities, webhooks, audit trail, data sets and reports, API, portal, web form, approvals, AI tools, migrations, recipe and deployment steps |
 
 ## Admin Menu
 
@@ -84,7 +84,7 @@ Other pages: **New ticket** `Admin/tickets/new/{contentType?}`, ticket page `Adm
 
 | Record | Key members |
 |---|---|
-| `TicketDesk` | `Name`, `Description`, `Audience` (`Customers`, `Internal`), `DefaultTeamId`, `HoursScheduleId` (for **Time elapsed** in business hours), `ServiceLevelPolicyId`, `TicketTypes`, `ReopenWindowDays` (7), `AutoCloseDays` (4), `DeleteProtectedInformationDays`, `AssignmentStrategy` (`LeastLoaded` default, `RoundRobin`, empty for nobody), `AvailabilitySources` (`WorkforceShifts`, `CalendarAbsences`, `ContactCenterPresence`; `null` = shifts and absences), `NotifyRequester`, `NotifyAssignee`, `RatingRequestDelayHours`, `PriorityMatrix`, `Properties` |
+| `TicketDesk` | `Name`, `Description`, `Audience` (`Customers`, `Internal`), `DefaultTeamId`, `HoursScheduleId` (for **Time elapsed** in business hours), `ServiceLevelPolicyId`, `TicketTypes`, `ReopenWindowDays` (7), `AutoCloseDays` (4), `DeleteProtectedInformationDays`, `AssignmentStrategy` (`LeastLoaded`, which a new desk gets when it is left out, `RoundRobin`, `null` or empty for nobody), `AvailabilitySources` (`WorkforceShifts`, `CalendarAbsences`, `ContactCenterPresence`; `null` = shifts and absences), `NotifyRequester`, `NotifyAssignee`, `RatingRequestDelayHours`, `PriorityMatrix`, `Properties` |
 | `TicketStatus` | `Name`, `Category`, `CustomerLabel`, `PausesTimers`, `Color`, `Order` |
 | `TicketPriority` | `Name`, `Rank` (higher is more urgent), `Color` |
 | `TicketView` | `Name`, `Query` (`TicketQuery`), `OwnerId` (personal) or `SharedWithTeamId`, `Order` |
@@ -130,7 +130,7 @@ Administrators get the global permissions by default. Opening a board needs only
 | `TicketViews` | `Views` | `ItemId`; personal views carry `OwnerUserName` |
 | `TicketBoards` | `Boards` | `ItemId`; columns validated; personal boards carry `OwnerUserName` |
 
-Each step needs `OrchardCore.Recipes.Core`; each has a deployment step (needs `OrchardCore.Deployment`) and, with CrestApps Recipes on, JSON schemas. Colors must be hex or a color name. Order: `BusinessHoursSchedules` → `ServiceLevelPolicies` → `TicketStatuses` → `TicketPriorities` → `TicketDesks` → `ContentDefinition` (ticket types) → `Content` (category taxonomy) → `TicketViews` → `TicketBoards`.
+Each step needs `OrchardCore.Recipes.Core`; each has a deployment step (needs `OrchardCore.Deployment`), as do the e-mail templates (**Ticket e-mail templates**, the `TicketEmailSettings` of the `Settings` step), and, with CrestApps Recipes on, JSON schemas. Colors must be hex or a color name. Order: `BusinessHoursSchedules` → `ServiceLevelPolicies` → `TicketStatuses` → `TicketPriorities` → `TicketDesks` → `ContentDefinition` (ticket types) → `Content` (category taxonomy) → `TicketViews` → `TicketBoards`.
 
 ```json
 {
@@ -165,7 +165,7 @@ Tickets registers the `Tickets` scope (metrics **First response** `FirstResponse
 
 ## Notifications and E-mails
 
-- Requester messages `ticket-received`, `ticket-reply` (public replies only), `ticket-solved`, `ticket-rating` are templated under **Settings > Service desk** and go through the shared E-mail Outbox (`ITemplatedEmailOutbox`, retries at 5 min, 15 min, 1 h, 4 h, 12 h). A requester with a site account gets them as notifications (`TicketRequestReceived`, `TicketReplied`, `TicketRequestSolved`, `TicketRatingRequested`); others by e-mail. Links need the site's **Base URL**.
+- Requester messages `ticket-received`, `ticket-reply` (public replies only), `ticket-solved`, `ticket-rating` are templated under **Settings > Service desk** and go through the shared E-mail Outbox (`ITemplatedEmailOutbox`, retries at 5 min, 15 min, 1 h, 4 h, 12 h; to send your own module's e-mail through it, see `orchardcore-email-outbox`). A requester with a site account gets them as notifications (`TicketRequestReceived`, `TicketReplied`, `TicketRequestSolved`, `TicketRatingRequested`); others by e-mail. Links need the site's **Base URL**.
 - Agents get notification types `TicketAssigned`, `TicketTeamAssigned`, `TicketRequesterReplied`, `TicketNoteAdded`, `TicketStatusChanged`, `TicketServiceLevel`, `TicketMerged`, `TicketWorkflow` and, with Approvals, `TicketApprovalRequested`. The person who made the change is never told.
 
 ## Workflows, Webhooks and Audit Trail
@@ -182,14 +182,14 @@ Events can be narrowed to desks, ticket types and categories. Workflow-caused ch
 
 With `CrestApps.OrchardCore.AI.Agent` on, selectable AI tools (category **Tickets**, with the caller's ticket permissions on the desk): `listTicketOptions`, `searchTickets`, `getTicket`, `createTicket`, `addTicketReply`, `updateTicket`. With `CrestApps.OrchardCore.AI` on, **Settings > Service desk** gets **AI profile for replies** (`TicketAISettings.ReplyProfileId`); each desk can use it, another profile or none (`TicketDeskAISettings`), and the ticket page gets an **AI assistant** panel with **Suggest a reply** and **Triage**. See [references/automation-and-ai.md](references/automation-and-ai.md).
 
-## Background Tasks
+## Jobs
 
 | Task | Schedule | Registered by |
 |---|---|---|
 | Close solved tickets | every 15 min | Tickets |
 | Solve incidents of solved problems | every 5 min | Tickets |
 | Record the ticket backlog | hourly at :05 | Tickets |
-| Send templated e-mails | every minute | E-mail Outbox |
+| Send templated e-mails | every 5 min | E-mail Outbox |
 | Ask requesters to rate solved tickets | hourly at :20 | Tickets Portal |
 | Ticket time elapsed | every 15 min | Workflows integration |
 | Service levels | every minute | Service Levels |
@@ -260,4 +260,4 @@ Observers run after the change commits and the ticket's lock is released. More s
 | No files on replies | `CrestApps.OrchardCore.Attachments` is off. |
 | Ticket not offered in Contact Center | Desk has no queue, the ticket already has an assignee or waits for approval, or Tickets for Contact Center is off. |
 
-Related skills: `orchardcore-knowledge-base`, `orchardcore-service-levels`, `orchardcore-business-hours`, `orchardcore-timeline`, `orchardcore-attachments`, `orchardcore-agreements`, `orchardcore-teams`, `orchardcore-accounts`, `orchardcore-contact-center`, `orchardcore-work-orders`, `orchardcore-time-tracker`, `orchardcore-staff`, `orchardcore-ai-tools`, `orchardcore-workflows`, `orchardcore-webhooks`, `orchardcore-notifications`.
+Related skills: `orchardcore-email-outbox`, `orchardcore-knowledge-base`, `orchardcore-service-levels`, `orchardcore-business-hours`, `orchardcore-timeline`, `orchardcore-attachments`, `orchardcore-agreements`, `orchardcore-teams`, `orchardcore-accounts`, `orchardcore-contact-center`, `orchardcore-work-orders`, `orchardcore-time-tracker`, `orchardcore-staff`, `orchardcore-ai-tools`, `orchardcore-workflows`, `orchardcore-webhooks`, `orchardcore-notifications`.

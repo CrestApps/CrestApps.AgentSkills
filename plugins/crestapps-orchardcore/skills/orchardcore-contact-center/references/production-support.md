@@ -124,7 +124,7 @@ The old names `contactcenter.outbox.redelivered`, `contactcenter.outbox.dead_let
 ## Shutdown, Drain and Feature Lifecycle
 
 - Disabling a feature quiesces then drains its participants for up to `FeatureLifecycle:DrainTimeoutSeconds` (30). Host shutdown stops Queues, Dialer and Paced Dialing admission and waits `ShutdownDrainTimeoutSeconds` (5); live AI calls are handed off within ten seconds; webhooks are accepted until exit.
-- Third-party background recovery must gate on `IContactCenterFeatureWorkManager` in an `IBackgroundTask`, not run during tenant activation.
+- Third-party background recovery must gate on `IContactCenterFeatureWorkManager` in a job (see `orchardcore-crestapps-jobs`), not run during tenant activation.
 - On IIS disable periodic recycling, set Idle Time-out to 0, Start Mode `AlwaysRunning` and Preload Enabled. With Telnyx set a Webhook Failover URL.
 
 ## Runbooks
@@ -156,6 +156,6 @@ Deployments: every migration is additive (expand, migrate, contract), so rolling
 | Tenant starts but refuses work | Topology or option validation failed; read critical startup log entries |
 | Realtime AI calls silent | Voice Media enabled, realtime conversation deployment, public `https` site base URL and node affinity for Telnyx media streams |
 | Report empty or refused | Date range (defaults to today), filters, `ViewContactCenterReports`, workforce 31-day limit |
-| Duplicate or missed provider events after restart | `ProviderCallStateReconciliationBackgroundTask` repairs known calls each minute; calls with no local record are reported by the Telnyx orphan pass |
+| Duplicate or missed provider events after restart | `ProviderCallStateReconciliationJob` repairs known calls each minute; calls with no local record are reported by the Telnyx orphan pass |
 
 Production credentials: a production host refuses to activate a tenant whose `CrestApps:Asterisk:Default` uses a published development credential or an obvious placeholder.

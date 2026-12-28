@@ -23,9 +23,11 @@ You are an Orchard Core expert. Generate configuration, recipes, and extension c
 - OAuth settings protect the client secret; API-key settings protect the provider API key with ASP.NET Core Data Protection. With `OrchardCore.Secrets` on, both can come from Orchard Core secrets, named in `CopilotSecretSettings.ClientSecretSecretName` and `ApiKeySecretName`. Save the settings page after a secret changes (see `orchardcore-credentials-and-secrets`).
 - API-key mode supports `openai`, `azure`, and `anthropic` provider types.
 - Azure API-key mode requires an Azure API version and API key. Keep the base URL at the Azure resource URL.
-- Select a model, effort `Default`, `Low`, `Medium`, or `High`, and whether to allow all tool executions per profile, template, or interaction.
+- Select a model and effort `Default`, `Low`, `Medium`, or `High` per profile, template, or interaction, and whether to allow all tool executions per profile or template.
 - In OAuth mode, interactions normally use encrypted user credentials. Profile edit flows can store credentials on the profile for shared profile-scoped access.
 - Profile credentials are shared by everyone who uses that profile. Treat them as an administrator-controlled capability.
+- A run in OAuth mode without a GitHub token is refused. A workflow, a post-session task or another run without a person uses only the profile's credentials.
+- A stored API key is used only for the server it was entered for: a base URL on another server asks for the key again. The `Settings` recipe step replaces the Copilot settings as a whole without that check, so remove the old `ProtectedApiKey` when a recipe changes the base URL, then enter the new key on the settings page.
 - `CopilotAuthController` validates local return URLs and uses `__popup__` only for the profile-editor popup flow.
 - Install CrestApps packages in the web/startup project.
 
@@ -121,7 +123,7 @@ Use `completions` for the compatible chat-completions wire format. Use `response
 5. Decide whether **Allow all tool executions** is appropriate.
 6. Save the profile.
 
-Copilot does not use the ordinary connection and deployment fields. `AIProfileCopilotDisplayDriver` instead stores `CopilotSessionMetadata`. The orchestrator resolves profile credentials before user credentials. Model pickers show each model's Copilot cost multiplier, for example `(x1)` or `(x3)`, when GitHub reports one. **Allow all tool executions** is checked by default.
+Copilot does not use the ordinary connection and deployment fields. `AIProfileCopilotDisplayDriver` instead stores `CopilotSessionMetadata`. The orchestrator resolves profile credentials before user credentials. Model pickers show each model's Copilot cost multiplier, for example `(x1)` or `(x3)`, when GitHub reports one. **Allow all tool executions** (`AllowAllPermissions` in JSON) is off by default and works on profiles only: chat interactions ignore it.
 
 The orchestrator is registered under the name `copilot`. A recipe sets it with `OrchestratorName` and the per-profile values in `CopilotSessionMetadata`:
 
@@ -140,7 +142,7 @@ The orchestrator is registered under the name `copilot`. A recipe sets it with `
             "CopilotSessionMetadata": {
               "CopilotModel": "gpt-4o",
               "ReasoningEffort": "Default",
-              "IsAllowAll": false
+              "AllowAllPermissions": false
             }
           }
         }
@@ -178,7 +180,7 @@ Enable the interactions feature when creating ad-hoc sessions:
 }
 ```
 
-`ChatInteractionCopilotDisplayDriver` and `CopilotChatInteractionSettingsHandler` save Copilot model, reasoning effort, and allow-all settings as `CopilotSessionMetadata`.
+`ChatInteractionCopilotDisplayDriver` and `CopilotChatInteractionSettingsHandler` save the Copilot model and reasoning effort as `CopilotSessionMetadata`.
 
 ### Authentication Callback Endpoints
 

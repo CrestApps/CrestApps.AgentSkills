@@ -15,26 +15,26 @@ Controller views are thin frames (breadcrumb, heading, account menu) around a na
 
 The account frame is `CommerceAccountPage` (`Title`, `Content`, `Actions`); override `CommerceAccountPage.cshtml` to change every account page. The account menu shape is `CommerceAccountNavigation`. Both now ship with the Users module's My Account feature (`CrestApps.OrchardCore.Users.Account`), which Commerce Foundation depends on; the shape names are unchanged.
 
-## Storefront theme
+## The store's theme
 
-`CrestApps.OrchardCore.StorefrontTheme` (base theme TheTheme) overrides `Layout` with a sticky header (logo, search box posting `q` to the home listing, the `Navbar` shape with cart link, market picker and user menu), the `alias:main-menu` menu, the `Title`, `Header`, `Messages` and `Footer` zones, and a footer from the typed `ReceiptSettings` (the Receipts module need not be on). Restyle a child theme with `--storefront-accent`, `--storefront-header-bg` and `--storefront-footer-bg`.
+The **CrestApps Theme** (`CrestApps.OrchardCore.CrestAppsTheme`, base theme TheTheme) shows the logo and site name, the `alias:main-menu` menu and the `Navbar` shape (cart link, market picker, user menu) in its header, and has the `Header`, `Title`, `Messages` and `Footer` zones. Search and filters are on the home page's listing. Change colors, fonts and the logo in the admin, or build a child theme (see `orchardcore-crestapps-theme`).
 
-## Background tasks
+## Jobs
 
-Each runs per tenant while its feature is on; manage them under **Tools > Background tasks**.
+Each runs once per tenant, whatever the number of servers, while its feature is on; manage them under **Tools > Jobs > Schedules**.
 
 | Task | Feature | Schedule |
 | --- | --- | --- |
-| Checkout Payment Reconciliation | Checkout | Every 5 minutes |
-| Expired Carts Cleanup | Carts | Hourly |
+| Checkout payment reconciliation | Checkout | Every 5 minutes |
+| Expired carts cleanup | Carts | Hourly |
 | Abandoned orders | Orders | Every 15 minutes |
 | Checkout recovery emails | Orders | Every 15 minutes |
 | Expired stock holds | Inventory | Every 5 minutes |
 | Customer data retention | Customers | Daily at 03:30 |
-| Product Search Indexing | Products | Every minute |
-| Webhook deliveries (`WebhookDeliveriesBackgroundTask`) | Webhooks (turned on by Commerce Webhooks) | Every minute |
-| Pay Later Renewals | Pay Later | Every 30 minutes |
-| Transaction Payment Reminders | Transactions | Every 6 hours |
+| Product search indexing | Products | Every 5 minutes |
+| Webhook deliveries (`WebhookDeliveriesJob`) | Webhooks (turned on by Commerce Webhooks) | Every minute |
+| Pay Later renewals | Pay Later | Every 30 minutes |
+| Transaction payment reminders | Transactions | Hourly |
 | Agent checkout expiry | Agentic Commerce | Every 5 minutes |
 | Signing key rotation (store signing keys) | Agentic Commerce (shared signing keys) | Daily at 03:17 |
 | Agent product feeds push | Agent Product Feeds | Daily at 02:30 |

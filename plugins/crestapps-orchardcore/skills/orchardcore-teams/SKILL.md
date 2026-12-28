@@ -242,15 +242,15 @@ Business hours are no longer a library-only block: they are the **Business Hours
 |---|---|
 | `PartyRef(Kind, Id)` | A `readonly record struct`; `ToString()` writes `Kind:Id`, `TryParse` reads it, `IsEmpty`. |
 | `PartyKinds` | `User`, `Customer`, `Account`, `Contact`, `Guest` (the kind is an open string). |
-| `IPartySource` | `Kind`, `SearchAsync(query, count)` returning `PartyOption(Id, Name)`, `GetNamesAsync(ids)`. Register with `services.AddPartySource<T>()`. |
-| `IPartyDirectory` | `Kinds`, `GetSource(kind)` (case-insensitive, first registered wins), `SearchAsync(kind, query, count)`, `GetNameAsync(party)`, `GetNamesAsync(parties)` (one lookup per kind). Register with `services.AddPartyDirectory()` (`AddPartySource` calls it). |
+| `IPartySource` | `Kind`, `SearchAsync(query, count)` returning `PartyOption(Id, Name)`, `GetNamesAsync(ids)`, and two with empty defaults: `GetContactInfoAsync(ids)` (how to reach them) and `FindIdsByEmailAsync(email)` (the parties whose own e-mail address it is, whatever its case). Implement the last when your parties are people with an address, so requests to export or erase personal data find their records. Register with `services.AddPartySource<T>()`, or `AddPartySource<T>(kind, displayName, searchPermission)` to offer the kind in the party picker. |
+| `IPartyDirectory` | `Kinds`, `GetSource(kind)` (case-insensitive, first registered wins), `SearchAsync(kind, query, count)`, `GetNameAsync(party)`, `GetNamesAsync(parties)` (one lookup per kind), `GetContactInfoAsync(party)`. Register with `services.AddPartyDirectory()` (`AddPartySource` calls it). |
 
 | Source | Project | Registered by |
 |---|---|---|
 | `UserPartySource` | `CrestApps.OrchardCore.Users.Core` | CrestApps Users, and Assets when `OrchardCore.Users` is on |
 | `CustomerPartySource` | `CrestApps.OrchardCore.Customers.Core` | Customers |
 | `AccountPartySource` | `CrestApps.OrchardCore.Accounts.Core` | Accounts |
-| `ContactPartySource` | Assets module | Assets, when Omnichannel Management is on |
+| `ContactPartySource` | `CrestApps.OrchardCore.Omnichannel.Core` | Omnichannel Management |
 
 `IAssetOwnerSource` and `AssetOwnerOption` were replaced by `IPartySource` and `PartyOption`. Stored values did not change: an asset's `Customer` owner and `WorkOrder.CustomerId` still hold a **user id** (party kind `User`). See `orchardcore-assets`, `orchardcore-accounts` and `orchardcore-crestapps-users`.
 
