@@ -1,6 +1,6 @@
 ---
 name: orchardcore-ai-tool-instances
-description: Skill for CrestApps Orchard Core AI Tool Instances (CrestApps.OrchardCore.AI.ToolInstances), administrator-created functions built from registered sources. Covers the sources http-api-request (HttpApiRequestToolSettings, authentication types, declared parameters), sitemap-documentation, search-index-documentation, algolia-documentation, website-search, data-source-search and Workflow (a workflow started by the AI Tool Called event), assigning instances to profiles, templates, chat interactions, workflow tasks, MCP and WebMCP, the ManageAIToolInstances and AccessAITool_{functionName} permissions, the AIToolInstances recipe and deployment steps, IAIToolInstanceHandler secret stripping, and custom sources with AddAIToolInstanceSource and AIToolInstancesDisplayDriverBase with IAIToolInstanceAccessor. Use this skill when requests mention AI tool instances, HTTP API tools, documentation or website search tools, data source search tools, workflow tools, or docs for MCP clients.
+description: Skill for CrestApps Orchard Core AI Tool Instances (CrestApps.OrchardCore.AI.ToolInstances), administrator-created functions built from registered sources. Covers the sources http-api-request (HttpApiRequestToolSettings, authentication types, declared parameters), sitemap-documentation, search-index-documentation, algolia-documentation, website-search, data-source-search and Workflow (a workflow started by the AI Tool Called event), assigning instances to profiles, templates, chat interactions, workflow tasks, MCP and WebMCP, who may use an instance (AIToolInstanceAccessMetadata, AccessAITool_{functionName}), the AIToolInstances recipe and deployment steps, IAIToolInstanceHandler secret stripping, and custom sources with AddAIToolInstanceSource and AIToolInstancesDisplayDriverBase with IAIToolInstanceAccessor. Use this skill when requests mention AI tool instances, HTTP API tools, documentation or website search tools, data source search tools, workflow tools, or docs for MCP clients.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -22,7 +22,8 @@ An AI tool instance is a function an administrator creates from a developer-regi
 - Enable `CrestApps.OrchardCore.AI.ToolInstances` (depends on `CrestApps.OrchardCore.AI`). It adds **Artificial intelligence > Tool instances**.
 - The **Name** is unique and cannot change after creation, because it derives the function name: `tool_instance_` plus the sanitized name, with a short hash suffix when sanitizing changed the name or it is too long. The MCP allow-list accepts either the name or the function name.
 - The **Description** is what the model uses to choose between instances of the same source. Describe the concrete purpose.
-- Secrets are encrypted with ASP.NET Core Data Protection. Leaving a secret field empty when editing keeps the stored value.
+- **Set who may use each instance** on its **Who may use it** card. A new instance needs its own permission, `AccessAITool_{functionName}`, so only administrators can use it until you change that.
+- Secrets are encrypted with ASP.NET Core Data Protection. Leaving a secret field empty when editing keeps the stored value, while the instance stays on the same server: a new scheme, host or port (or Algolia application, or token endpoint) asks for it again.
 - Instances can be used on profiles, chat interactions, and the direct-config workflow task, and can be exposed to MCP clients.
 
 ## Built-in sources
@@ -53,6 +54,8 @@ Calls a configured endpoint and returns the response to the model.
 - `Binding` - where the value goes: `Query:name`, `Path:name`, `Header:name`, or `Body:name`.
 
 Use `Context` fill for anything identifying the caller so the model cannot impersonate another user.
+
+The address stays under `BaseUrl`: a path the model supplies can't leave it, and redirects are not followed (see `crestapps-core-tool-instances`). HTTP API requests reach outside the site, so a person always approves each call; they are never exposed to MCP clients or browser agents, and don't run from a workflow or on a voice call. Use a **Workflow** instance there.
 
 ### Documentation and website search
 
@@ -95,9 +98,7 @@ Turns one existing AI data source into a callable vector search, so the model se
 | MCP Server | **Settings > Artificial intelligence**, **Exposed tools** card, **Tool instances** | `McpServerOptions.Tools` |
 | WebMCP | **Settings > Artificial intelligence**, **Exposed tools** card, or a content item's **WebMCP tools** part | See [orchardcore-ai-webmcp](../orchardcore-ai-webmcp/SKILL.md) |
 
-Unlike tools registered in code, an instance declares no rule about who may call it, so attach it only to profiles whose least-privileged user may use it.
-
-Selectors list only the instances the editing user may access. To expose documentation sites to external AI agents, select their instances on the MCP Server card (`orchardcore-ai-mcp-server`).
+Selectors list only the instances the editing user may pick; one that someone with more access picked stays, greyed out. The MCP server and WebMCP never offer an instance that requires approval. To expose documentation sites to external AI agents, select their instances on the MCP Server card (`orchardcore-ai-mcp-server`).
 
 ## Permissions
 
@@ -105,13 +106,23 @@ Selectors list only the instances the editing user may access. To expose documen
 |---|---|
 | `ManageAIToolInstances` | Reach the list and manage your own instances |
 | `ManageAIToolInstancesCreatedByOthers` | Also manage other users' instances; implies `ManageAIToolInstances` |
-| `AccessAITool_{functionName}` | Generated per instance; required to select it, and checked again when a chat interaction sends a message |
+| `AccessAITool_{functionName}` | The instance's own permission, implied by **Access any AI tool**. On the **Roles** page only while the instance's rule falls back to it |
 
-The feature uses the default tool instance registry: access is enforced when an instance is selected in an editor (and re-checked for chat interactions at send time), not on every AI profile session. See `orchardcore-ai-tools` for the full access model.
+### Who may use an instance
+
+The rule on the **Who may use it** card (`AIToolInstanceAccessMetadata`) decides who may pick the instance, who is offered it and who may call it, whichever profile, agent, MCP client or workflow asks:
+
+- **Who may call it**: holders of its own permission (default), anyone, signed-in users, or holders of permissions you pick. **Anyone** is offered only for sources that allow it, such as documentation, website and data source searches.
+- **What it does**: at least what the source does. An HTTP API request reaches outside the site, a workflow changes data, a documentation search reads data.
+- **Requires approval**: always on for an instance that reaches outside the site, deletes data or changes security settings.
+
+For a public chat widget, set its search instances to **Anyone**. See "Tools configured as data" in `orchardcore-ai-tools` for the rules that apply to every such record.
 
 ## Recipe and deployment
 
-With `OrchardCore.Deployment` enabled, the **AI tool instances** deployment step exports all or selected instances. Each source's `IAIToolInstanceHandler` blanks its secrets (HTTP API key, bearer token, password, client secret and cached OAuth tokens; the Algolia API key). Re-enter credentials after import, or keep them in Orchard Core secrets: the instance then stores and exports only the names (`Properties.SecretReferences`, see `orchardcore-credentials-and-secrets`). The parameters marked as secret can't use one.
+With `OrchardCore.Deployment` enabled, the **AI tool instances** deployment step exports all or selected instances. Each source's `IAIToolInstanceHandler` blanks its secrets (HTTP API key, bearer token, password, client secret, cached OAuth tokens, header values and secret parameters; the Algolia API key). Re-enter credentials after import, or keep them in Orchard Core secrets: the instance then stores and exports only the names (`Properties.SecretReferences`, see `orchardcore-credentials-and-secrets`). The parameters marked as secret can't use one.
+
+An import that leaves a credential out or blank keeps the stored one while the instance stays on the same server. One that moves the instance, or its token endpoint, removes the credentials it doesn't bring again and logs a warning. Give credentials in clear text or as secret names; encrypted text is not accepted.
 
 The `AIToolInstances` step matches each entry by `ItemId`, then by `Name`; a match is updated, otherwise a new instance is created from `Source`, which must be registered on the target tenant.
 
@@ -146,6 +157,12 @@ The `AIToolInstances` step matches each entry by `ItemId`, then by `Name`; a mat
                   "Binding": "Path:orderNumber"
                 }
               ]
+            },
+            "AIToolInstanceAccessMetadata": {
+              "Callers": "Permissions",
+              "Permissions": [ "ManageOrders" ],
+              "Kind": "External",
+              "RequiresApproval": true
             }
           }
         },
@@ -156,6 +173,10 @@ The `AIToolInstances` step matches each entry by `ItemId`, then by `Name`; a mat
           "Properties": {
             "SitemapDocumentationToolSettings": {
               "BaseUrl": "https://docs.orchardcore.net"
+            },
+            "AIToolInstanceAccessMetadata": {
+              "Callers": "Anyone",
+              "Kind": "Read"
             }
           }
         },
@@ -237,6 +258,7 @@ Derive from `AIToolInstancesDisplayDriverBase<TModel>` (`CrestApps.OrchardCore.A
 
 ## Upgrading from 2.x
 
+- Every instance now has a rule. Existing ones need `AccessAITool_{functionName}`, also for the people who chat with a profile that uses them. Set **Who may use it** on each instance.
 - `website-search` and `data-source-search` (with AI Data Sources) are new sources, alongside the documentation search sources (sitemap, search index, Algolia DocSearch). Prefer them over pointing `http-api-request` at a static documentation index, which returns the whole index unfiltered.
 - The Algolia search-only key is encrypted with Data Protection at rest and blanked in exports.
 - Tool instances are not exposed to MCP clients until selected on the MCP Server card.
@@ -248,6 +270,9 @@ Derive from `AIToolInstancesDisplayDriverBase<TModel>` (`CrestApps.OrchardCore.A
 |---|---|
 | A source is missing from **Add tool instance** | Its feature is disabled (data source search needs `CrestApps.OrchardCore.AI.DataSources`). |
 | Recipe import fails for an instance | `Source` is not registered on the target tenant. |
+| The instance works for administrators only | Its **Who may use it** rule still needs its own permission. |
+| The instance stopped working after its address changed | Its credential was removed or must be entered again. |
+| An HTTP API request never runs from a workflow, voice call or MCP client | Nobody can approve it there. |
 | The model never calls the instance | The description is vague, or the instance is not selected on the profile or interaction. |
 | First documentation search is slow | The sitemap or index is crawled on first use; later searches use the cache. |
 | A data source search filter is ignored | The index provider cannot filter (Azure AI Search knowledge base indexes declare no filters field). |

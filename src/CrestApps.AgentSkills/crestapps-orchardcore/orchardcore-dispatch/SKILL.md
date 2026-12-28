@@ -185,7 +185,7 @@ The **Dispatch agent** (`dispatch-agent`) carries them, except `workOrderCreate`
 | `dispatchFindTechnician` | Who can do a visit on a day, best first, and who is ruled out and why. | Read | `ViewDispatch` |
 | `dispatchOptimizeAndExplain` | Proposes a better day; called again with `apply` and the approved visit numbers, applies only those. | Write | `ManageDispatch` |
 | `dispatchRescheduleVisit` | Moves a visit to another time or technician, with the board's checks. | Write | `ManageDispatch` |
-| `dispatchWhereIsMyTechnician` | The caller's own visits, found by their phone number or tracking token, with status, window, ETA and first name. | Read | Anyone |
+| `dispatchWhereIsMyTechnician` | The caller's own visits, found by the number on the line or the tracking token, with status, window, ETA and first name. | Read | Anyone |
 | `getDispatchBoard` | A day of the dispatch board. | Read | `ViewDispatch` |
 | `getFieldServiceKpis` | The field service KPIs for a range of days. | Read | `ViewDispatch` |
 | `getVisit` | Gets one visit with its work order, technicians, times and history. | Read | `ViewDispatch` |
@@ -196,7 +196,7 @@ The **Dispatch agent** (`dispatch-agent`) carries them, except `workOrderCreate`
 | `workOrderStatus` | A work order's status, priority, target times and visits. | Read | `ViewWorkOrders` |
 | `workOrderSummarize` | The details and history of a work order, for a briefing. | Read | `ViewWorkOrders` |
 
-`dispatchWhereIsMyTechnician` is for assistants and voice lines that talk to customers. It finds visits only by the caller's own phone number or tracking token.
+`dispatchWhereIsMyTechnician` is for assistants and voice lines that talk to customers. On a call or in a text conversation it uses the number of the customer on the line, which must match the work order's contact phone (E.164); in a chat it needs the token of the tracking link. Only a caller with `ViewDispatch` may name a phone number.
 
 ## Field Service API and Technician Mobile
 

@@ -140,7 +140,7 @@ Defaults: Administrator holds all; Editor holds the *own* variants (manage, publ
 | `SurveyOverrides` | Accommodations, people by user name | Id |
 | `SurveyInvitations` | Invitations, token hashes only (import before `SurveyResponses`) | Id |
 
-Deployment steps: **Surveys**, **Survey templates**, **Question banks**, **Survey responses**, **Survey accommodations**, **Survey invitations**. The responses, invitations and accommodations steps write records only for a user with **Export survey responses with respondent identity**.
+Deployment steps: **Surveys**, **Survey templates**, **Question banks**, **Survey responses**, **Survey accommodations**, **Survey invitations**, and **Survey settings** (`SurveySettings` in the `Settings` step). The responses, invitations and accommodations steps write records only for a user with **Export survey responses with respondent identity**.
 
 ```json
 {

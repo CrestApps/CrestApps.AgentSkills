@@ -1,56 +1,64 @@
 # Orchard Core Background Tasks Examples
 
-## Example 1: Content Cleanup Task
+## Example 1: Clean Up the Temporary Files of the Server
 
-A background task that removes unpublished draft content older than 30 days:
+Each server has its own temporary folder, so each server has to clean it. That makes it a background task:
 
 ```csharp
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using OrchardCore.BackgroundTasks;
-using OrchardCore.ContentManagement;
-using OrchardCore.ContentManagement.Records;
+using OrchardCore.Environment.Shell;
 using OrchardCore.Localization;
-using YesSql;
 
 [BackgroundTask(
-    Schedule = "0 2 * * *",
-    Description = "Removes draft content items older than 30 days.")]
-public sealed class DraftCleanupTask : IBackgroundTask
+    Schedule = "0 * * * *",
+    Description = "Deletes the temporary export files of this server after a day.")]
+public sealed class ExportFilesCleanupTask : IBackgroundTask
 {
-    public static LocalizationSource Title { get; } = LocalizationSource.Create<DraftCleanupTask>("Draft cleanup");
+    public static LocalizationSource Title { get; } = LocalizationSource.Create<ExportFilesCleanupTask>("Export files cleanup");
 
-    private readonly ILogger<DraftCleanupTask> _logger;
+    private readonly ShellSettings _shellSettings;
+    private readonly ILogger<ExportFilesCleanupTask> _logger;
 
-    public DraftCleanupTask(ILogger<DraftCleanupTask> logger)
+    public ExportFilesCleanupTask(ShellSettings shellSettings, ILogger<ExportFilesCleanupTask> logger)
     {
+        _shellSettings = shellSettings;
         _logger = logger;
     }
 
-    public async Task DoWorkAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)
+    public Task DoWorkAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)
     {
-        var session = serviceProvider.GetRequiredService<ISession>();
-        var contentManager = serviceProvider.GetRequiredService<IContentManager>();
-        var cutoffDate = DateTime.UtcNow.AddDays(-30);
+        // The folder is per tenant, so a tenant never deletes the files of another one.
+        var folder = new DirectoryInfo(Path.Combine(Path.GetTempPath(), "contoso-exports", _shellSettings.Name));
 
-        var oldDrafts = await session
-            .Query<ContentItem, ContentItemIndex>(x =>
-                x.Latest && !x.Published && x.ModifiedUtc < cutoffDate)
-            .ListAsync();
-
-        var count = 0;
-        foreach (var draft in oldDrafts)
+        if (!folder.Exists)
         {
-            if (cancellationToken.IsCancellationRequested)
-            {
-                break;
-            }
-
-            await contentManager.RemoveAsync(draft);
-            count++;
+            return Task.CompletedTask;
         }
 
-        _logger.LogInformation("Draft cleanup completed. Removed {Count} old drafts.", count);
+        var limit = DateTime.UtcNow.AddDays(-1);
+
+        foreach (var file in folder.EnumerateFiles())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (file.LastWriteTimeUtc >= limit)
+            {
+                continue;
+            }
+
+            try
+            {
+                file.Delete();
+            }
+            catch (IOException exception)
+            {
+                // The file is in use. The next run tries again.
+                _logger.LogDebug(exception, "Couldn't delete '{FileName}'.", file.Name);
+            }
+        }
+
+        return Task.CompletedTask;
     }
 }
 ```
@@ -58,13 +66,25 @@ public sealed class DraftCleanupTask : IBackgroundTask
 ## Example 2: Registering the Task
 
 ```csharp
+using Microsoft.Extensions.DependencyInjection;
 using OrchardCore.BackgroundTasks;
+using OrchardCore.Modules;
 
 public sealed class Startup : StartupBase
 {
     public override void ConfigureServices(IServiceCollection services)
     {
-        services.AddSingleton<IBackgroundTask, DraftCleanupTask>();
+        services.AddSingleton<IBackgroundTask, ExportFilesCleanupTask>();
     }
 }
 ```
+
+## Example 3: Not a Background Task
+
+Deleting the drafts that nobody changed for 30 days looks similar, but the servers share the database. As a background task, every server would load and delete the same drafts. Write it as a job with a schedule, which one server runs, and which keeps its runs and errors:
+
+```csharp
+services.AddJob<DraftCleanupJob>(DraftCleanupJob.Name, job => job.Schedule = "0 2 * * *");
+```
+
+See `orchardcore-jobs` for the job itself.

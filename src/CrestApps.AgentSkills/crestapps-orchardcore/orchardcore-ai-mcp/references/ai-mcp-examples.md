@@ -36,7 +36,7 @@
 }
 ```
 
-Add your AI provider connection and deployment with the steps described in `orchardcore-ai-connections` and `orchardcore-ai-providers`, then select the connection on an AI profile's **Capabilities** tab.
+Add your AI provider connection and deployment with the steps described in `orchardcore-ai-connections` and `orchardcore-ai-providers`, open the connection's **Tools** page and accept its tools, set who may use them on its **Who may use it** card, then select the connection on an AI profile's **Capabilities** tab.
 
 ## Recipe: MCP client with a local Docker server (stdio)
 
@@ -143,9 +143,9 @@ Enabling the features exposes nothing yet. Opt in the tools on the **Exposed too
 }
 ```
 
-Use `OpenId` for these tools: enable the Orchard Core OpenID server, register a client application, and give the user or application that calls the server a role with `AccessMcpServer` and the permission each tool needs (`EditContent` for `searchForContentItems`, `ViewContent` for the other two).
+Use `OpenId` for these tools: set the site's **Base URL**, enable the Orchard Core OpenID server, add a scope whose resource is `https://your-orchard-site.com/mcp`, register a client application that may request it, and give the user or application that calls the server a role with `AccessMcpServer` and the permission each tool needs (`EditContent` for `searchForContentItems`, `ViewContent` for the other two).
 
-A client with the server's API key has no roles, so `searchForContentItems` is refused. Use `ApiKey` only for tools every signed-in user may call and for tool instances, such as a documentation search named `orchardcore-docs`:
+A client with the server's API key is a visitor unless **The settings key acts as** names a role, so `searchForContentItems` is not offered to it. Without a role, use `ApiKey` only for tools anyone may call, such as a documentation search named `orchardcore-docs` whose **Who may use it** rule is **Anyone**:
 
 ```json
 {
@@ -181,7 +181,7 @@ Never grant a manage permission to the Anonymous or Authenticated role to let su
         "type": "http",
         "url": "https://your-orchard-site.com/mcp",
         "headers": {
-          "Authorization": "ApiKey your-secure-api-key"
+          "Authorization": "ApiKey your-long-secure-random-api-key"
         }
       }
     }
@@ -267,6 +267,8 @@ public sealed class ApiEndpointResourceHandler : McpResourceTypeHandlerBase
 ```
 
 ## Recipe: create MCP resources
+
+Pick the new resources on the **Exposed prompts and resources** card, and set who may read them on their **Who may use it** card.
 
 `Uri` may be the path portion; the import expands it to `{source}://{itemId}/{path}`. A `file` resource reads only the tenant's `App_Data/Sites/{tenant}/McpFiles` folder, or, with a `{providerName}/{fileName}` template, the provider the client names from those registered with `McpFileProviderOptions` (a literal provider name in the template is only part of the path).
 

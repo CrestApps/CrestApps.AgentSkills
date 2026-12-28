@@ -64,7 +64,7 @@ Orchard Core 4.0 no longer prefixes configuration sections with `OrchardCore_`. 
 | `OrchardCore_X`, `OrchardCore_Twitter` | `X` |
 | `OrchardCore_YesSql` | `YesSql` |
 
-The Azure and Amazon S3 image cache sections are renamed from their 3.0 names (`..._ImageSharp_Cache`), which are still supported even though ImageSharp itself was removed in 4.0.
+The Azure and Amazon S3 image cache sections are renamed from their 3.0 names (`..._ImageSharp_Cache`), which are still read. They apply whatever the image processing engine is (ImageSharp by default, or NetVips).
 
 ## Before and after
 

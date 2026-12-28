@@ -142,7 +142,7 @@ Buttons render under **Checkout**; Orders' `QuoteCartActionProvider` adds **Requ
 | --- | --- |
 | `AddToCart` | **Actions** zone of the product's `ProductAction` display (cards and pages); shows availability and the variant picker |
 | `Cart` | `/cart` (`CartController`) |
-| `CartLink` | The `Navbar` shape (TheTheme and the Storefront theme render it); also hosts the mini cart |
+| `CartLink` | The `Navbar` shape (TheTheme and the CrestApps Theme render it); also hosts the mini cart |
 | `MiniCart` | Offcanvas loaded from `GET cart/mini` (route `CartMini`) |
 | `GroupedProducts` | Grouped products' quantities, posted to `cart/add-many` |
 

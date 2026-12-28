@@ -18,13 +18,13 @@ You are an Orchard Core expert. Generate code and configuration for Redis integr
 - Enable `OrchardCore.Redis` as the base feature for Redis configuration support.
 - Enable `OrchardCore.Redis.Cache` for distributed caching using Redis as the `IDistributedCache` backend.
 - Enable `OrchardCore.Redis.Bus` for distributed `ISignal` service, making cache invalidation work across multiple application instances.
-- Enable `OrchardCore.Redis.Lock` for distributed locking using Redis.
+- Enable `OrchardCore.Redis.Lock` for distributed locking using Redis. Jobs (see `orchardcore-jobs`) run once without it.
 - Enable `OrchardCore.Redis.DataProtection` for storing ASP.NET Core Data Protection keys in Redis.
 - Configure the Redis connection string via `OrchardCore:Redis:Configuration` (env var `OrchardCore__Redis__Configuration`, Key Vault secret `OrchardCore--Redis--Configuration`). Without it (or when it is invalid) an error is logged and the tenant keeps running without Redis: Cache, Bus, Lock, DataProtection and the SignalR backplane fall back to the default implementations, and the health check reports Redis as unhealthy.
 - Use `InstancePrefix` to namespace all Redis keys and prevent collisions between environments or applications.
 - Data Protection keys must be stored in durable storage; ensure Redis persistence (AOF or RDB) is enabled.
 - The Redis module provides a health check for monitoring Redis server status.
-- For multi-instance deployments, enable Redis Bus so that `ISignal` cache invalidation propagates across all nodes.
+- For multi-instance deployments, enable Redis Bus so that `ISignal` cache invalidation propagates across all nodes. Also enable `OrchardCore.Tenants.Distributed` with Redis Cache: options built from site settings, enabled features and tenant states are synchronized by it, not by Redis Bus.
 - All recipe JSON must be wrapped in `{ "steps": [...] }`.
 - All C# classes must use the `sealed` modifier.
 - `OrchardCore.SignalR.Redis` reuses the same connection for the SignalR backplane.
@@ -358,12 +358,13 @@ For load-balanced or multi-instance Orchard Core deployments using Redis:
 1. **Enable `OrchardCore.Redis`** and configure the connection string.
 2. **Enable `OrchardCore.Redis.Cache`** so all instances share the same distributed cache.
 3. **Enable `OrchardCore.Redis.Bus`** so `ISignal` cache invalidation propagates across all nodes.
-4. **Enable `OrchardCore.Redis.Lock`** to coordinate background tasks and prevent duplicate work.
+4. **Enable `OrchardCore.Redis.Lock`** so that code taking an `IDistributedLock` and background tasks with a `LockTimeout` don't overlap across servers. It doesn't make a background task run once: write a job for that (see `orchardcore-jobs`).
 5. **Enable `OrchardCore.Redis.DataProtection`** so all instances share data protection keys.
 6. **Set `InstancePrefix`** to namespace keys and prevent collisions with other applications sharing the same Redis instance.
 7. **Enable Redis persistence** (AOF or RDB) to prevent data loss on Redis restart.
 8. **Set `AllowAdmin: true`** in configuration so the module can verify persistence is enabled.
-9. **Enable `OrchardCore.SignalR.Redis`** when SignalR features (such as `OrchardCore.Media.SignalR`) must reach clients on every instance.
+9. **Enable `OrchardCore.Tenants.Distributed`** on the Default tenant, so that every server applies the settings, features and tenant changes saved on another one.
+10. **Enable `OrchardCore.SignalR.Redis`** when SignalR features (such as `OrchardCore.Media.SignalR`) must reach clients on every instance.
 
 ### Upgrading from 3.x
 

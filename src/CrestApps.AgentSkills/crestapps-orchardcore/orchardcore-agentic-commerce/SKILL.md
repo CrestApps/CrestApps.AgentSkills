@@ -140,7 +140,7 @@ A platform in test mode sees only the test handler; a non-empty **Payment handle
 
 ## Recipes and deployment
 
-The **AI agent platforms** deployment step and the `AgentPlatforms` recipe step move platforms (matched as catalog entries). API key hashes, hints and signing secrets are never exported or read; the ACP signature settings, the public key included, do travel.
+The **AI agent platforms** deployment step and the `AgentPlatforms` recipe step move platforms (matched as catalog entries). API key hashes, hints and signing secrets are never exported or read. The **Agentic commerce settings** step exports `AgenticCommerceSettings` for the `Settings` step; the ACP signature settings, the public key included, do travel.
 
 ```json
 {
@@ -232,7 +232,7 @@ With Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) on, these tools ca
 - Agentic commerce admin (`CrestApps.OrchardCore.AgenticCommerce`): `listAgentCheckouts`
 - Agent product feed (`CrestApps.OrchardCore.AgenticCommerce.Feeds`): `getAgentFeedStatus`, `pushAgentFeeds`*
 
-The ready-made `shop-agent` agent uses the storefront tools, and a role needs **Access AI agent - *agent name*** to reach it in a chat.
+The ready-made `shop-agent` agent uses the storefront tools, and anyone may use it.
 
 See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
 

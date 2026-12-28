@@ -210,7 +210,7 @@ With the Subscribe task any Orchard Core form can sign people up, for example wi
 }
 ```
 
-The deployment steps are **Mailing lists** and **Mailing list members** (personal data, so only when someone adds it). `MailingListEmailSettings`, `MailingListConsentSettings` and `MailchimpSettings` travel in the `Settings` step.
+The deployment steps are **Mailing lists** and **Mailing list members** (personal data, so only when someone adds it). `MailingListEmailSettings`, `MailingListConsentSettings` and `MailchimpSettings` travel in the `Settings` step (deployment steps **Mailing list e-mail templates**, **Mailing list consent settings** and **Mailchimp settings**).
 
 ## Settings and Background Tasks
 

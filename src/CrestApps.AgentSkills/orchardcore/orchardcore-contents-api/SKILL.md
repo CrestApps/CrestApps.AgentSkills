@@ -89,7 +89,7 @@ Every endpoint requires `AccessContentApi`. It also checks content permissions a
 |---|---|
 | `GET /api/content/{contentItemId}` | `ViewContent` on the item |
 | `POST /api/content` for a new item | `EditContent` and `PublishContent` on the new item, then `EditContent` again on the merged item |
-| `POST /api/content` for an existing item | `EditContent` on the item before and after the merge, `PublishContent` unless `draft=true`, and `EditContentOwner` when the payload changes the owner |
+| `POST /api/content` for an existing item | `EditContent` on the item before and after the merge, `PublishContent` unless `draft=true` (also with `draft=true` when the payload changes the schedule in `PublishLaterPart` or `ArchiveLaterPart`), and `EditContentOwner` when the payload changes the owner |
 | `DELETE /api/content/{contentItemId}` | `DeleteContent` on the item |
 
 A payload without an `Owner` keeps the current owner of an existing item. A denied update is cancelled as a whole.

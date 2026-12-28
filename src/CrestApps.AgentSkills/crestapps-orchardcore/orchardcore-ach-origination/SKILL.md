@@ -51,7 +51,7 @@ The ACH library (`CrestApps.OrchardCore.Ach.Abstractions` and `CrestApps.Orchard
 
 ## Originators
 
-An `AchOriginatorProfile` belongs to one of the business's own checking or savings accounts, and one per account can be on. The `AchOriginatorProfiles` step (deployment step **ACH originators**) matches by id, then by name. Import `BankAccounts` first.
+An `AchOriginatorProfile` belongs to one of the business's own checking or savings accounts, and one per account can be on. The `AchOriginatorProfiles` step (deployment step **ACH originators**) matches by id, then by name. Import `BankAccounts` first. `AchOriginationSettings` travels in the `Settings` step (deployment step **ACH origination settings**).
 
 ```json
 {

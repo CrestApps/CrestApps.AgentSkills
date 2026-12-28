@@ -1,0 +1,110 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "const": "SiteResources",
+      "description": "Recipe step discriminator. Must be \u0027SiteResources\u0027."
+    },
+    "Resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ItemId": {
+            "type": "string",
+            "description": "The resource\u0027s 26-character id; omit it to create a new one."
+          },
+          "Name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "maxLength": 100,
+            "description": "The unique name templates ask for and the resource\u0027s address ends with."
+          },
+          "Description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the resource is for."
+          },
+          "Type": {
+            "type": "string",
+            "enum": [
+              "Stylesheet",
+              "Script"
+            ],
+            "description": "Whether the resource is CSS or JavaScript."
+          },
+          "Content": {
+            "type": "string",
+            "description": "The CSS or JavaScript as written; it is minified on import when Minify is on."
+          },
+          "Minify": {
+            "type": "boolean",
+            "description": "Whether the resource is served minified. True by default."
+          },
+          "Target": {
+            "type": "string",
+            "enum": [
+              "Frontend",
+              "Admin",
+              "Everywhere"
+            ],
+            "description": "The pages the resource is offered to."
+          },
+          "Themes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The identifiers of the themes the resource is limited to, such as TheBlogTheme; empty or absent for every theme."
+          },
+          "Placement": {
+            "type": "string",
+            "enum": [
+              "Global",
+              "OnDemand"
+            ],
+            "description": "Global adds it to every page of its target; OnDemand only where a template asks for it by name."
+          },
+          "Location": {
+            "type": "string",
+            "enum": [
+              "Foot",
+              "Head"
+            ],
+            "description": "Where a script goes. Stylesheets always go in the head."
+          },
+          "Dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The resources that must be on the page first, such as jQuery or bootstrap."
+          },
+          "Position": {
+            "type": "integer",
+            "description": "The order the resources added to every page are added, smallest first."
+          },
+          "Enabled": {
+            "type": "boolean",
+            "description": "Whether the resource is offered to pages. True by default."
+          }
+        },
+        "required": [
+          "Name",
+          "Type",
+          "Content"
+        ],
+        "additionalProperties": true
+      },
+      "description": "The stylesheets and scripts to create or update, matched by ItemId."
+    }
+  },
+  "required": [
+    "name",
+    "Resources"
+  ],
+  "additionalProperties": true
+}

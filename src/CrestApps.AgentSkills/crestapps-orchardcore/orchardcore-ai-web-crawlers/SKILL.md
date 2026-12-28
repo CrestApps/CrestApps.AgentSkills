@@ -53,7 +53,7 @@ A recipe can create the Web data source (`"Source": "Web"` in the `AIDataSource`
 }
 ```
 
-The **Web crawlers** deployment step (**Artificial intelligence** category) exports every crawler with its strategy settings in `Properties`. Secrets are never exported, and a recipe that leaves one out keeps the stored one. With **AI Chat WebAPI**, crawlers are also managed through `/api/ai/v1/web-crawlers` (see `orchardcore-ai-conversations`).
+The **Web crawlers** deployment step (**Artificial intelligence** category) exports every crawler with its strategy settings in `Properties`. Secrets are never exported, and a recipe that leaves one out keeps the stored one, unless it moves the crawler to another server. With **AI Chat WebAPI**, crawlers are also managed through `/api/ai/v1/web-crawlers` (see `orchardcore-ai-conversations`).
 
 ### Shared crawler fields
 

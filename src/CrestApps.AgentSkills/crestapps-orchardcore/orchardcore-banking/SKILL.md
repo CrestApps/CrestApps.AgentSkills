@@ -243,7 +243,7 @@ Administrators get all of them by default.
 }
 ```
 
-`PlaidSettings` and `PlaidTransferSettings` travel in Orchard's `Settings` step; with CrestApps Recipes on, `PlaidSettingsSchema` and `PlaidTransferSettingsSchema` describe them. More step samples (layouts, register, disbursements) and the **Checks: positive pay file** recipe (`ChecksPositivePay`) are in [references/checks-and-disbursements.md](references/checks-and-disbursements.md).
+`PlaidSettings` and `PlaidTransferSettings` travel in Orchard's `Settings` step (deployment steps **Plaid settings**, which names the secret but never holds it, and **Plaid Transfer settings**); with CrestApps Recipes on, `PlaidSettingsSchema` and `PlaidTransferSettingsSchema` describe them. More step samples (layouts, register, disbursements) and the **Checks: positive pay file** recipe (`ChecksPositivePay`) are in [references/checks-and-disbursements.md](references/checks-and-disbursements.md).
 
 ## Data Sets
 

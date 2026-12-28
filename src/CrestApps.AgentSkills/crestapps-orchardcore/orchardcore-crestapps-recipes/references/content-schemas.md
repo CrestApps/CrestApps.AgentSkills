@@ -222,4 +222,18 @@ public sealed class RecipesSchemaStartup : StartupBase
 }
 ```
 
-This is the pattern CrestApps modules use (for example `PhoneFieldSchemaDefinition` and `AddressFieldSchemaDefinition` in Content Fields, `RolePickerPartSchemaDefinition` in Roles, `UserFullNamePartSchemaDefinition` in Users).
+To describe only a settings object that your module adds to a part or field another module describes, no class is needed (namespace `CrestApps.OrchardCore.Recipes.Core.Schemas`):
+
+```csharp
+services.AddContentPartSettingsSchema("TitlePart", "TitleBadgeSettings", () => new JsonSchemaBuilder()
+    .Type(SchemaValueType.Object)
+    .Properties(("ShowBadge", RecordSchemaBuilders.Flag("Shows a badge beside the title."))));
+
+services.AddContentFieldSettingsSchema("HintIconSettings", () => new JsonSchemaBuilder()
+    .Type(SchemaValueType.Object)
+    .Properties(("Icon", RecordSchemaBuilders.Text("The icon's CSS class."))), ["TextField", "NumericField"]);
+```
+
+`RecordSchemaBuilders` also has `WholeNumber`, `DecimalNumber`, `UtcDateTime`, `CalendarDate`, `Choice<TEnum>`, `TextList`, `ListOf`, `MapOf`, `Record`, `Party` and `PostalAddress`.
+
+Registering a class is the pattern CrestApps modules use for their own parts and fields (for example `PhoneFieldSchemaDefinition` and `AddressFieldSchemaDefinition` in Content Fields, `RolePickerPartSchemaDefinition` in Roles, `UserFullNamePartSchemaDefinition` in Users).

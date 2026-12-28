@@ -122,7 +122,7 @@ CrestApps.OrchardCore 3.0 (#1303) made every module show dates and times in the 
 
 | Rule | Do |
 |---|---|
-| Razor | `@await DisplayAsync(await New.DateTime(Utc: value, Format: "g"))`, or `ILocalClock.ConvertToLocalAsync` |
+| Razor | `@await DisplayAsync(await New.DateTime(Utc: value, Format: "g"))`, or `ILocalClock.ConvertToLocalAsync`. The shape renders a `<time>` element: in an attribute, a `<title>` or an `<option>`, use `ILocalClock` |
 | C# | Inject `ILocalClock` and call `ConvertToLocalAsync(utc)` |
 | Value read back from YesSql or JSON | Mark it first: `DateTime.SpecifyKind(utc, DateTimeKind.Utc)`; an unspecified kind is treated as server-local |
 | Never | `DateTime.ToLocalTime()` (the server's zone, UTC in production), formatting a stored UTC value directly (`utc.ToString("g")`, `T["... {0:g}", utc]`), or a "(UTC)" label |

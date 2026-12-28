@@ -64,8 +64,9 @@ They come from **Set Conversation Variables**, starting handlers, **Create AI Ac
 ### Liquid in the system message
 
 When the composed system message contains Liquid, `AIConversationLiquidCompletionContextBuilderHandler`
-renders it with `Variables`, `Conversation` (`AIConversationTemplateModel`), `Session`, `Profile`, `Contact`
-and each `Values` entry. A template that fails is logged and used as written.
+renders the author's own instructions in it (not what other handlers add) with `Variables`, `Conversation` (`AIConversationTemplateModel`), `Session`, `Profile`, `Contact`
+and each `Values` entry. Only the standard Liquid filters and `date`, `format_date`, `local`, `utc` and `t` are
+available. A template that fails, or uses another filter, is logged and used as written.
 
 ```liquid
 You are talking to {{ Variables.first_name }}, a {{ Variables.tier }} customer on {{ Conversation.Channel }}.
@@ -77,7 +78,7 @@ You are talking to {{ Variables.first_name }}, a {{ Variables.tier }} customer o
 | Moment | How |
 | --- | --- |
 | Before the first message | **AI Conversation Starting** event. `IAIConversationStartingService` runs every `IAIConversationStartingHandler` (budget 3 s inbound, 30 s outbound; failures and timeouts start the conversation anyway). Tasks: **Set Conversation Variables** (`name: value` per line), **Use AI Profile** (another profile, or a saved **Version** of one), **Decline Conversation** (cancels an outbound call or text, refuses an inbound call; not a web chat) |
-| During it | A **Workflow** tool instance runs a workflow that starts with **AI Tool Called** (`Workflow.Input.Arguments`, `ToolName`) and returns its `Output`. **AI Conversation Turn** runs after each saved turn (`Text`, `Role`) |
+| During it | A **Workflow** tool instance runs a workflow that starts with **AI Tool Called** (`Workflow.Input.Arguments`, `ToolName`) and returns its `Output`. **AI Conversation Turn** runs once for each saved message (`Text`, `Role`); in a web chat, when an answer is complete, with the messages sent during it or left by a stopped answer |
 | In stages | **AI Conversation Flow Started** plus **AI Conversation Stage** tasks (stage name, Liquid instructions, ways out `Name: when to take it`). The AI gets a `moveToStage` tool; pick the flow on the profile's **Instructions** tab (**Conversation flow**, optional **Flexible**). Progress is kept in `AIConversationFlowState` |
 | After it | **AI Chat Session Field Extracted**, **Closed**, **Post-Processed** (with `Variables`, `Transcript`, `Turns`); see `orchardcore-ai-workflows` |
 
@@ -92,7 +93,8 @@ The `Workflow` source (`WorkflowToolConstants.SourceName`, settings `WorkflowToo
 `TimeoutSeconds`) binds declared parameters with `AIToolParameterBinder` (an instance without parameters
 takes one `request` string), starts the workflow correlated to the session, and returns the workflow's
 `Output` as JSON, `{"status":"accepted"}` when it halted on a blocking activity, or
-`{"status":"error","message":...}` when it faulted. Parameters can be bound to `conversation.channel`,
+`{"status":"error","message":...}` when it faulted. A workflow instance counts as a tool that changes data
+(`Write`) or more, and its **Who may use it** card decides who may run it (`orchardcore-ai-tool-instances`). Parameters can be bound to `conversation.channel`,
 `conversation.direction`, `conversation.session_id`, `conversation.customer_address`,
 `conversation.business_address`, `activity.id`, `contact.id`, `contact.name` and `variables.<name>`.
 
@@ -114,7 +116,9 @@ an `AIProfileVersion` (indexed by `AIProfileVersionIndex`, read through `IAIProf
 compares and restores versions; a restore is saved as a new version and keeps the `ItemId`, `Name`, `Type`,
 `OwnerId` and `CreatedUtc`. Each session records the version that answered it (`ProfileVersion` in the
 **Chat sessions** data set). **Use AI Profile** with a **Version** copies that version once to a profile
-named such as *Support (version 3)*, reported as that version of the original.
+named such as *Support (version 3)*, reported as that version of the original. The copy follows the original's
+current access and approval settings, and keeps its **Run post-session tasks as** role only while its tasks, tools and
+deployments are the same. Restoring a version checks that the user may choose what it holds.
 
 ### Evaluations and simulations
 
@@ -124,7 +128,8 @@ named such as *Support (version 3)*, reported as that version of the original.
   `AIConversationEvaluation` through `IAIConversationEvaluationStore` (index `AIConversationEvaluationIndex`).
 - `AIConversationSimulator` plays a profile against a customer played by the utility deployment (scenario
   as its system message, `[END]` to finish), with `IsSimulation` on the scope and `Simulation` in workflow
-  input so tool workflows can return test data.
+  input so tool workflows can return test data. Its tools run as a visitor, or as the profile's post-session role
+  when the user who starts it may pick that role.
 - Tasks: **Evaluate AI Conversation** (Passed, Failed, Not evaluated), **Simulate AI Conversation** (Passed,
   Failed, Error), **Rerun AI Conversation Analysis**, **Split Traffic** (weighted `Name: weight` outcomes with a
   **Keep the same outcome for** sticky key, for A/B tests). Every evaluation raises **AI Conversation Evaluated**.
@@ -135,7 +140,8 @@ named such as *Support (version 3)*, reported as that version of the original.
   variables, mocked tools `tool name: result`, most customer turns, customer and judge models). **Run** or
   **Run 5 times** queues runs; **Create test** on a chat session replays that customer.
 - **QA**: cohorts score a sample of real conversations of chosen profiles every ten minutes (label
-  `QA: <cohort name>`), optionally checking answers against the knowledge base for hallucinations. The **AI
+  `QA: <cohort name>`), up to 50 at a time, each once; one that can't be scored is tried up to four more times over
+  about a day. They optionally check answers against the knowledge base for hallucinations. The **AI
   QA dashboard** report (needs Reports) shows scores, issues, sentiment and the lowest-scored sessions.
 - **Alert rules**: watch a metric with a threshold, window, minimum samples and check interval; notify by
   email, the `alert.triggered` / `alert.resolved` webhooks and the **AI Alert Triggered** / **AI Alert Resolved**
@@ -217,9 +223,13 @@ on the site's own network. The secret is protected per tenant and cannot travel 
 Tests**, **AI Chat**). Callers use an OpenID bearer token (client credentials; add `ai.*` scopes on the OpenID
 server to narrow a client) or an API key; no cookies or antiforgery. Errors are RFC 9457 problem details.
 
-- **Server key** (`cak_...`, secret, shown once): acts with chosen roles in the ticked scopes, can expire.
+- **Server key** (`cak_...`, secret, shown once): acts with the permissions of its roles plus the Anonymous role's,
+  never the Authenticated role's, in the ticked scopes; can expire. Only roles whose every permission the user holds
+  are offered, never Administrator or a role that can change security or run the site. A role that stops qualifying is
+  ignored and logged; a key without a usable role is a visitor.
 - **Browser key** (`cpk_...`, public): may only chat with chosen profiles through
-  `POST /api/ai/completion/chat` from listed origins (pair with an Orchard Core CORS policy).
+  `POST /api/ai/completion/chat` from listed origins (pair with an Orchard Core CORS policy). It acts as a visitor.
+- Someone who may not choose a key's role can only disable the key or shorten its life.
 - Send it as `X-Api-Key: cak_...` or `Authorization: Bearer cak_...`.
 
 | Scope | Endpoints |
@@ -236,7 +246,13 @@ server to narrow a client) or an API key; no cookies or antiforgery. Errors are 
 
 Each endpoint also checks its Orchard permission (for example `ManageAIProfiles`, `ManageAIQuality`, or the
 activity permissions for calls). Calls and texts are automated activities, so opt-out, do-not-call and
-calling-window checks still apply.
+calling-window checks still apply. A template prompt profile needs the query permission for that profile and the chat
+profile.
+
+- With `OrchardCore.RateLimits` on, one caller may send 600 requests a minute to `api/ai/completion/chat` and
+  `api/ai/v1/agui` together (group `ai-chat-api`).
+- Responses never hold credentials. A `PUT` that leaves a credential out keeps it, and `null` removes it. One that
+  moves a record to another server without its credentials answers `400` and names them.
 
 ```http
 POST /api/ai/v1/profiles/{profileId}/simulations

@@ -291,7 +291,13 @@ Saving **General** no longer reloads the tenant: `GeneralAIOptions` is refreshed
 - `ChatModeProfileSettings` holds `ChatMode` (`TextInput`, `AudioInput`, `Conversation`),
   `ConversationDeploymentName`, `VoiceName` and `EnableTextToSpeechPlayback`. See
   `orchardcore-ai-realtime-voice`.
-- For an `Agent`, add `"AgentMetadata": { "Availability": "OnDemand" }` (or `AlwaysAvailable`) to `Properties`.
+- For an `Agent`, add `"AgentMetadata": { "Availability": "OnDemand" }` (or `AlwaysAvailable`) to `Properties`,
+  and `AIAgentAccessMetadata` for who may use it (`orchardcore-ai-agent`).
+- `Settings` also takes `AIServiceIdentitySettings` (`RoleName`, the role post-session tasks run as; see
+  `orchardcore-ai-tools`) and `AIClientToolSettings` (`AllowClientTools`; see `orchardcore-ai-chat`).
+- The system message, opening message and prompt template may use Liquid with the standard filters and `date`,
+  `format_date`, `local`, `utc` and `t`. Text that uses another filter, such as `query` or `users_by_name`, is
+  used as written and the reason is logged.
 - To start from a profile template use `CreateAIProfileFromTemplate` (`orchardcore-ai-profile-templates`).
 
 ### Profile in a migration
@@ -413,7 +419,10 @@ public sealed class TranscriptionService
 | `AIToolInstances` | AI Tool Instances | `InstanceIds` |
 | `AIPersonas` | AI Personas | `PersonaIds` |
 
-Every deployment step supports `IncludeAll`. Exported connections have their API keys blanked. The
+Every deployment step supports `IncludeAll`. Exports leave credentials out. An import that leaves a credential
+out keeps the stored one while the record stays on the same server; one that moves the record to another server
+removes it and logs a warning. Give credentials in clear text or as secret names: encrypted text is refused (see
+`orchardcore-credentials-and-secrets`). The
 CrestApps Recipes feature publishes the JSON schemas of these steps (see `orchardcore-crestapps-recipes`).
 
 ## Upgrading from 2.x

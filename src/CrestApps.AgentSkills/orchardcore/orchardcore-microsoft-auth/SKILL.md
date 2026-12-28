@@ -24,8 +24,9 @@ tenant `common` instead of the Microsoft Account feature.
 ## Microsoft Account
 
 The default callback path is `/signin-microsoft`. The module's recipe step is
-named `MicrosoftAccountSettings` and replaces `AppId`, `AppSecret`, and
-`CallbackPath`:
+named `MicrosoftAccountSettings`. It replaces `AppId`, `AppSecret`, and
+`CallbackPath`, and keeps the current `SaveTokens` and `AppSecretSecretName`
+when they are left out:
 
 ```json
 {
@@ -48,8 +49,7 @@ named `MicrosoftAccountSettings` and replaces `AppId`, `AppSecret`, and
 The handler decrypts the stored `AppSecret` with data protection, as saved
 from the admin page; a recipe-imported secret is stored as is and fails to
 decrypt. Supply the secret from the admin page or configuration, and note that
-re-running the step clears it. The generic `Settings` step also accepts a
-`MicrosoftAccountSettings` object with `SaveTokens`.
+re-running the step clears it.
 
 In 4.0, `MicrosoftAccountSettings.AppSecretSecretName` can name a `TextSecret`
 of the Secrets module instead; it takes precedence over `AppSecret`. With the
@@ -57,8 +57,8 @@ of the Secrets module instead; it takes precedence over `AppSecret`. With the
 (suggested name `MicrosoftAccount.AppSecret`), and a saved secret can be moved
 without retyping it from **Tools → Security → Migrate secrets**. The generic
 `Settings` step can set `"AppSecretSecretName": "MicrosoftAccount.AppSecret"`
-after a `Secrets` step created the secret; the dedicated step has no
-secret-name property. Microsoft Entra ID has no client secret setting. See
+after a `Secrets` step created the secret, and so can the dedicated step, where
+an empty string removes the reference. Microsoft Entra ID has no client secret setting. See
 [orchardcore-secrets](../orchardcore-secrets/SKILL.md).
 
 ## Microsoft Entra ID
@@ -87,6 +87,11 @@ email. The Entra recipe step is `AzureADSettings`:
   ]
 }
 ```
+
+The step also accepts `SaveTokens`, which keeps its current value when omitted.
+Both steps read their values from the step itself, as above, or from a nested
+object with the name of the step, which is the format of exported deployment
+plans.
 
 | `TenantId` | Who can sign in |
 |---|---|

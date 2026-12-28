@@ -17,7 +17,7 @@ Use deployment plans to export configuration or content as a recipe package, the
 2. In **Tools → Deployments → Plans**, select **Add deployment plan**, then open the plan and use **Add step**. The step picker groups steps by category and can be filtered by category.
 3. Configure each step and arrange the steps in the order they should be written to `Recipe.json`.
 4. Select **Execute**, then a deployment target. **File download** generates a `.zip` package; `OrchardCore.Deployment.Remote` adds remote instances as targets.
-5. On the target site, go to **Tools → Deployments** and use **Package import** (`.zip` package or `.json` recipe) or **JSON import** (recipe JSON in an editor). Importing executes the recipe immediately.
+5. On the target site, go to **Tools → Deployments** and use **Package import** (`.zip` package or `.json` recipe) or **JSON import** (recipe JSON in an editor). With `OrchardCore.Jobs` enabled, the import is queued as a run of the **Deployment package import** job (`DeploymentImport`): the server that received the package executes it as the user who imported it, and the run shows its errors under **Tools → Jobs → Runs** (see `orchardcore-jobs`). Without it, importing executes the recipe in the request.
 
 Order steps deliberately. For example, enable features first, define content types before content, configure indexes before requesting a rebuild, and create workflow definitions only after their activity-providing features are enabled.
 
@@ -271,6 +271,7 @@ public sealed class DeploymentStartup : StartupBase
 - PO contexts of the built-in step labels changed: shared categories such as "Content management" use `msgctxt "OrchardCore.Localization.CommonLocalizationSources"`, and titles use the module's `*LocalizationSources` class (for example `OrchardCore.Lucene.LuceneLocalizationSources`) instead of the step type. Update the `msgctxt` of PO entries that translated these labels; entries without `msgctxt` still apply.
 - Code that displayed `step.Category` or `step.Title` reads them from the matching `IDeploymentStepFactory` (match on `StepType`) and translates them with `IStringLocalizerFactory.Localize(factory.Title)`.
 - `OrchardCore.Deployment.CommonPermissions` and `OrchardCore.Deployment.Remote.Permissions` were removed. Use `DeploymentPermissions.ManageDeploymentPlan`, `Export`, `Import`, `ManageRemoteInstances`, `ManageRemoteClients`, and `ExportRemoteInstances` (replaces `Remote.Permissions.Export`). Stored role permission names are unchanged.
+- The import page posts to its `Index` action with the file in `ImportedPackage` (it was the `Import` action and `importedPackage`). Only `.zip` and `.json` files are accepted, and the JSON of a recipe is checked before it's imported.
 - Deployment and recipe archives are written under `OrchardCore:TempDirectory:Path` instead of `Path.GetTempPath()`.
 - Custom File step file names and paths passed to `TemporaryFileBuilder.SetFileAsync()` (the `result.FileBuilder` of file exports) that are rooted, drive-qualified or contain `..` segments escaping the package folder are now rejected.
 

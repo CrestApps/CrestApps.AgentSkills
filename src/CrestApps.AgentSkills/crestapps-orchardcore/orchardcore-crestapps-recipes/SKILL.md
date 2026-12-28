@@ -19,7 +19,7 @@ You are an Orchard Core expert. The CrestApps Recipes module publishes JSON Sche
 - Wrap every recipe JSON example in the root `{ "steps": [ ... ] }` format.
 - A schema is not a handler. A step still executes only when its owning feature registers the Orchard Core recipe handler.
 - Schemas are feature gated. Each step, part, field or contribution is registered from a `[RequireFeatures(...)]` startup, so the composed schema lists only what the tenant can import.
-- Register a custom `IRecipeStep` as a scoped service. A step schema must declare a `name` property with a `const` value; that const keys the step's branch in the composed schema.
+- Register a custom `IRecipeStep` as a scoped service. A step schema must declare a `name` property with a `const` value (or an `enum` of its casings); it keys the step's branch in the composed schema.
 - Extend a composed step (`Layers`, `Sitemaps`, `deployment`, `AdminMenu`, `Queries`, `UrlRewriting`, `Placements`, `WorkflowType`) with a per-type contribution and its `Add...Schema<T>()` extension. Do not replace the step.
 - Surface dynamic values (content types, roles, cultures, index profiles) as non-restrictive `examples`, never as `enum`, so custom values stay valid.
 - Keep contributions open (additional properties allowed) unless the type can never receive an extra member.
@@ -48,13 +48,13 @@ You are an Orchard Core expert. The CrestApps Recipes module publishes JSON Sche
 
 ## What the module provides
 
-- Always registered: `settings`, `custom-settings`, `command` and `recipes` step schemas (step names match case insensitively), `RecipeSchemaService`, `RecipeExecutionService`, `IRecipeSchemaExampleService` and `IContentItemSchemaService`.
+- Always registered: `Settings`, `Command`, `Recipes` and `ReloadTenant` step schemas (step names match case insensitively; `custom-settings` needs `OrchardCore.CustomSettings`), `RecipeSchemaService`, `RecipeExecutionService`, `IRecipeSchemaExampleService` and `IContentItemSchemaService`.
 - Feature gated Orchard Core steps such as `Feature`, `Themes`, `ContentDefinition`, `ReplaceContentDefinition`, `DeleteContentDefinition`, `Content`, `Users`, `Roles`, media, templates, Lucene, Elasticsearch, Azure AI Search, index profiles, OpenID and external login settings, translations and feature profiles.
 - Composed polymorphic steps (`Layers`, `Sitemaps`, `deployment`, `AdminMenu`, `Queries`, `UrlRewriting`, `Placements`, `WorkflowType`).
 - Content part and field schemas for Orchard Core parts and fields, plus contributions registered by CrestApps modules themselves when Recipes is enabled (for example `PhoneField`, `AddressField`, `RolePickerPart`, `UserFullNamePart`, `AIProfilePart`, `OmnichannelContactPart`, `ProductPart`, `SubscriptionPart`, `TaxationPart`, and the `RolePickerPartContentAccessControlSettings` envelope).
-- About 80 `Settings` step contributions (`ISiteSettingsSchemaDefinition`) for Orchard Core and CrestApps site settings, such as `DisplayNameSettings` and `UserAvatarOptions`.
+- `Settings` step contributions (`ISiteSettingsSchemaDefinition`) for the Orchard Core and CrestApps site settings, such as `DisplayNameSettings` and `UserAvatarOptions`.
 - CrestApps step schemas, each gated on its feature: `AIProfile`, `CreateAIProfileFromTemplate`, `AIProfileTemplate`, `AIDeployment`, `DeleteAIDeployments`, `AIProviderConnections`, `AIDataSource`, `AIToolInstances`, `McpConnection`, `McpPrompt`, `McpResource`, `A2AConnection`, `AIPersonas`, `TimeZoneMaps`, `IndexUsers`, `Currencies`, `StripeSettings`, and the Contact Center, Omnichannel, Telephony, Telnyx and Asterisk configuration steps. See [references/crestapps-step-schemas.md](references/crestapps-step-schemas.md).
-- Most other CrestApps modules register the schemas of their own steps next to their recipe handlers, gated on their feature and on `CrestApps.OrchardCore.Recipes` (for example Business Hours, Mailing Lists (`MailingLists`, `MailingListMembers`), Consent (`ConsentAddressOptOuts`), Agreements, Proposals, Follow-ups, Payment Authorizations, Bank Debits, Tickets, Knowledge Base, Service Levels, Timeline, Invoicing, Payroll, Banking, Approvals, Learning, Staff, Reports, Webhooks and Tenant Hierarchy), so they appear in the composed schema only when both are on.
+- Most other CrestApps modules register the schemas of their own steps next to their recipe handlers, gated on their feature and on `CrestApps.OrchardCore.Recipes` (for example Business Hours, Mailing Lists (`MailingLists`, `MailingListMembers`), Consent (`ConsentAddressOptOuts`), Agreements, Proposals, Follow-ups, Payment Authorizations, Bank Debits, Tickets, Knowledge Base, Service Levels, Timeline, Invoicing, Payroll, Banking, Approvals, Learning, Staff, Reports, Webhooks, Tenant Hierarchy, Site Resources (`SiteResources`) and Theming (`ThemeSchemes`)), so they appear in the composed schema only when both are on.
 - Recent schema changes: `ContactCenterBusinessHoursCalendar` is kept only for older recipes (each calendar is imported as a Business Hours schedule with the same id; new recipes use `BusinessHoursSchedules`); `OmnichannelLeadStatus` gained `IsContacted`; `OmnichannelMessageTemplate` gained `Scope` and `FillsPlaceholders`; the `AIChatAdminWidgetSettings` section gained `SendPageContext` and `DisplayMode` (`Floating` or `Offcanvas`); `ContactCenterDialerProfile` gained `AnsweringMachineDetectionSeconds`; `MarketingCampaigns` gained `AudienceKind`, `MailingListId` and `SenderAddress`; `MessagingBroadcasts` gained `AudienceProvider` and `AudienceId`; settings and records gained the names of Orchard Core secrets (`...SecretName`, `SecretReferences`, see `orchardcore-credentials-and-secrets`); the `AICostSettings` section is gone (the carrier price is `TelephonyCostSettings` in the `Settings` step, which now has a schema).
 
 ### Schema-aware JSON import
@@ -281,6 +281,8 @@ public sealed class DeploymentSchemaStartup : StartupBase
 }
 ```
 
+Shortcuts for deployment steps that export records or one settings section are in the composed step reference.
+
 Read these references for the full contract, built-in coverage and examples of each family:
 
 - [references/composed-step-schemas.md](references/composed-step-schemas.md) for rule conditions and operators, sitemap sources, deployment steps, admin menu nodes, query sources, URL rewrite rules and placement node filters.
@@ -329,7 +331,7 @@ Validate generated JSON against `RecipeSchemaService` first, authorize the calle
 ## Troubleshooting
 
 - A specialized schema is missing: the owning feature (or CrestApps Recipes) is disabled for the tenant.
-- A custom step does not show its properties: its schema has no `name` property with a `const`, so it is not keyed into the composed union.
+- A custom step does not show its properties: its schema has no `name` property with a `const` or an `enum`, so it is not keyed into the composed union.
 - Custom part or field settings are absent from `ContentDefinition`: the `IContentSchemaDefinition` was not registered while Recipes is enabled.
 - Do not add a part contributor only to restate its fields; the `Content` schema composes attached fields through their own definitions.
 - A composed contribution is missing: confirm the matching `Add...Schema<T>()` call sits behind the right `[RequireFeatures(...)]` gate.

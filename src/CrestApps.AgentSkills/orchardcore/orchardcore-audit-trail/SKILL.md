@@ -22,7 +22,8 @@ You are an Orchard Core expert. Generate audit trail configurations, custom even
 - Content events show version history, diffs, and allow restoring previous versions or deleted items. Restored content items are created as drafts that must be manually published. The restore fails, and nothing is saved, when a handler cancels the creation of the restored version.
 - Attach `AuditTrailPart` to content types to let editors add comments to audit trail entries on save.
 - Client IP address logging is optional and may require GDPR/privacy compliance considerations.
-- Trimming settings control how long events are retained in the database (default 10 days).
+- Trimming settings control how long events are retained in the database (default 10 days). The **Audit trail trimming** job (`AuditTrailTrimming`) deletes the older ones every day at midnight, on a single server. Its schedule and its runs are under **Tools → Jobs** (see `orchardcore-jobs`).
+- `OrchardCore.AuditTrail` depends on `OrchardCore.Jobs`, which is enabled with it.
 - Permissions are `AuditTrailPermissions.ViewAuditTrail` and `AuditTrailPermissions.ManageAuditTrailSettings`.
 - The admin list renders through the shared `AdminList` shape under the list name `AuditTrail`, so it follows the site's List/Grid layout (see `orchardcore-admin-lists`).
 - Always seal classes.
@@ -371,6 +372,7 @@ Only events for selected content types will be recorded, reducing noise in the a
 - The single `AuditTrailEventTags_SummaryAdmin` shape (event and category badges together) was replaced by `AuditTrailEventName_SummaryAdmin` in the `EventName` zone and `AuditTrailEventCategory_SummaryAdmin` in the `EventCategory` zone. Move overrides of `AuditTrailEventTags.SummaryAdmin.cshtml` to the two new templates.
 - The list now has a separate **Category** column; rows read `Event`, `Category`, `Details`, and `Actions`.
 - Rows of the `Grid` layout use the `SummaryAdminGrid` display type and cell templates `AdminListCell-AuditTrail-{Column}.cshtml`; `SummaryAdmin` placement only applies to the `List` layout.
+- The trimming is a job: `AuditTrailBackgroundTask` was removed, and a schedule or a disabled state set on the **Audit Trail Events Purger** background task isn't carried over. Set it again under **Tools → Jobs → Schedules**.
 - Filter card templates (`AuditTrailAdminFilters-*.Thumbnail.cshtml`) must use the new card markup shown above instead of the old `ocat-wrapper` layout.
 
 ### Best Practices

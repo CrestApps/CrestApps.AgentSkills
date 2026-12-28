@@ -416,7 +416,7 @@ services.Configure<SubjectActionOptions>(options =>
   create `Automated` activities driven by a Chat profile with **Start the
   conversation automatically**, plus an optional cadence and Business Hours
   schedule (see [references/cadences.md](references/cadences.md)).
-- `AutomatedActivitiesProcessorBackgroundTask` (`*/5 * * * *`) skips numbers
+- `AutomatedActivitiesProcessorBackgroundTask` (`* * * * *`) skips numbers
   known not in service, asks each `IAutomatedActivityScreener` for the channel
   (email cancels suppressed addresses), then dispatches due `NotStated` or
   `Scheduled` automated activities to the `IOmnichannelProcessor` for their

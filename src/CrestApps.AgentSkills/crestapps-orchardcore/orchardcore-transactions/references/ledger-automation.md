@@ -120,6 +120,8 @@ With Commerce Webhooks (`CrestApps.OrchardCore.Commerce.Webhooks`), the ledger p
 
 ## Moving the ledger between sites
 
+The **Transaction reminder settings** deployment step exports `TransactionReminderSettings` for the `Settings` step.
+
 With Deployment on, the **Transactions** deployment step writes one `Transactions` recipe step with every transaction (with `Events`) and, with Checkout, the payment attempts, refunds and payment issues:
 
 ```json

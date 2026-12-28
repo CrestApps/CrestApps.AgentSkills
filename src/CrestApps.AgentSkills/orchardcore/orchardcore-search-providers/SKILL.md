@@ -31,6 +31,7 @@ You are an Orchard Core expert. Generate code and configuration for implementing
 - Implement source managers using `IIndexManager`, `IDocumentIndexManager`,
   and `IIndexNameProvider`; `AddIndexingSource` registers them as keyed
   services by provider name.
+- Tell whether each server keeps its own copy of the indexes. A provider that writes to the disk of the server sets `IsLocal = true` with `IndexingOptions.AddIndexingProvider`, so each server updates its copy. Leave it out for a remote service such as OpenSearch: one server then updates the index, in a run of the **Content indexing** job (see `orchardcore-indexing`).
 - Use `IndexingPermissions.QuerySearchIndex` and the dynamic
   `QueryIndex_{name}` permissions for index access instead of defining a
   second generic query-index permission.

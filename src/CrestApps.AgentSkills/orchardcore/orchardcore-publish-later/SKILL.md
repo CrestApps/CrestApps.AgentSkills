@@ -15,17 +15,17 @@ You are an Orchard Core expert. Generate content definitions and integration cod
 
 ### Guidelines
 
-- Enable the `OrchardCore.PublishLater` feature. Its module dependency is `OrchardCore.Contents`.
+- Enable the `OrchardCore.PublishLater` feature. It depends on `OrchardCore.Contents` and `OrchardCore.Jobs`.
 - Attach `PublishLaterPart` to each content type that editors may schedule.
 - `PublishLaterPart.ScheduledPublishUtc` is a nullable UTC `DateTime`. The editor converts the editor's local date and time through `ILocalClock` (user time zone when **User Time Zone** is enabled, else site time zone, else server time zone). Local times skipped or repeated by a daylight-saving transition fail conversion and the schedule is not saved.
 - Selecting **Publish later** saves the latest version as a draft with its schedule; an existing published version stays live until then. Past times are accepted and publish on the next run.
 - Editors need the normal `PublishContent` permission (with owner and per-type variants) to set or cancel the schedule. There is no dedicated permission, and custom endpoints must authorize themselves.
-- The feature registers `ScheduledPublishingBackgroundTask` (title **Scheduled Content Items Publisher**) as an `IBackgroundTask`. Its schedule is `* * * * *`, so due content is checked every minute. Publication can happen after, never before, the scheduled time, and only while the tenant is running.
+- The feature registers `ScheduledPublishingBackgroundTask` (title **Scheduled Content Items Publisher**) as an `IBackgroundTask`. Its schedule is `* * * * *`, so due content is checked every minute, and it queues a run of the **Publish later** job (`PublishLaterJob`) for each due item. A single server executes the run, so an item is published once in a web farm. Publication can happen after, never before, the scheduled time, and only while the tenant is running.
 - Because it uses `IContentManager.PublishAsync`, handlers, workflows, indexing, and notifications run as for a manual publish. A handler can still cancel publication.
 - The schedule is shown in the admin content list by `PublishLaterPart_SummaryAdmin`: `Meta:25` in the `List` layout (`SummaryAdmin`) and `Modified:25` in the `Grid` layout (`SummaryAdminGrid`). The editor shape `PublishLaterPart_Edit` is placed at `Actions:25` (it was `Actions:10` before the 4.0 action bar order: Cancel and Delete first, then Preview, Archive Later at `Actions:20.5`, Publish Later, and Publish last at `Actions:40`).
 - The task queries `PublishLaterPartIndex` for latest, unpublished items whose scheduled UTC time is earlier than the current UTC clock value.
-- The task clears `ScheduledPublishUtc`, applies the part, then calls `IContentManager.PublishAsync`.
-- Do not create an independent timer or publish job for attached content types. The index and background task handle tenancy and content versioning.
+- The job checks that the item is still due, clears `ScheduledPublishUtc`, applies the part, then calls `IContentManager.PublishAsync`.
+- Do not create an independent timer or publish job for attached content types. The index, background task and job handle tenancy, content versioning and several servers.
 - All recipe JSON must be wrapped in the root `{ "steps": [...] }` format.
 - All C# classes must use the `sealed` modifier, except View Models.
 
@@ -202,7 +202,11 @@ public sealed class ScheduledPublicationQuery
 
 ### Background Task Behavior
 
-`ScheduledPublishingBackgroundTask` publishes each due latest version independently. It obtains the latest item, clears its schedule, logs at debug level, and publishes it. The `PublishLaterPartIndexProvider` excludes already published or non-latest versions and removes stale indexes when the part is removed from a type definition.
+1. `ScheduledPublishingBackgroundTask` runs on every server and only reads the database: it queues one run of the `PublishLater` job for each due latest version. An item whose run didn't end yet isn't queued again.
+2. The run gets the latest version. When the schedule was changed or cancelled, or the item was published or deleted since, it does nothing. Otherwise it clears the schedule and publishes the item.
+3. A run that fails is attempted up to 3 times, then the item is tried again an hour later. The other due items aren't affected.
+
+The runs are listed with their title, outcome and error under **Tools → Jobs → Runs** (see `orchardcore-jobs`). The `PublishLaterPartIndexProvider` excludes already published or non-latest versions and removes stale indexes when the part is removed from a type definition.
 
 ### Troubleshooting
 
@@ -212,5 +216,5 @@ public sealed class ScheduledPublicationQuery
 | Content is not published | Verify it is latest, unpublished, and its UTC time has passed. |
 | Time is offset | Store and compare UTC values; let the built-in editor use `ILocalClock`. |
 | Old item is published | Confirm an editor did not create a newer draft after scheduling the item. |
-| Some due items stay drafts | An exception while publishing one item stops the current run; fix the failing handler, the next run retries. With the Background Tasks feature enabled, check the task is enabled in the `/Admin/BackgroundTasks` list. |
+| Some due items stay drafts | Open the failed run of the **Publish later** job under **Tools → Jobs → Runs**, read its error and fix the failing handler; the item is tried again an hour later, or publish it by hand. With the Background Tasks feature enabled, check that the task is enabled in the `/Admin/BackgroundTasks` list. |
 | Schedule not saved near a DST change | Choose an unambiguous local time. |

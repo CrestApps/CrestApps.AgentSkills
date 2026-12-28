@@ -74,6 +74,30 @@
                 },
                 "additionalProperties": true
               },
+              "AIAgentAccessMetadata": {
+                "type": "object",
+                "description": "Who may call the agent. An agent without it needs its own permission (AccessAIAgent_{name}).",
+                "properties": {
+                  "Callers": {
+                    "type": "string",
+                    "enum": [
+                      "Default",
+                      "Anyone",
+                      "SignedInUsers",
+                      "Permissions"
+                    ],
+                    "description": "Who may call: Default (the record\u0027s own permission), Anyone, SignedInUsers, or Permissions (any of the permissions listed)."
+                  },
+                  "Permissions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Names of Orchard Core permissions, any of which lets a caller in, when Callers is Permissions. Unknown names let nobody in."
+                  }
+                },
+                "additionalProperties": true
+              },
               "AIProfileMetadata": {
                 "type": "object",
                 "description": "Known prompt and model tuning metadata for the profile.",
@@ -406,9 +430,9 @@
                     "type": "string",
                     "description": "Copilot model override for this profile."
                   },
-                  "IsAllowAll": {
+                  "AllowAllPermissions": {
                     "type": "boolean",
-                    "description": "Whether Copilot should run with the allow-all flag."
+                    "description": "Whether Copilot approves every permission request of the session without asking."
                   },
                   "ReasoningEffort": {
                     "type": "string",
@@ -665,6 +689,17 @@
                 },
                 "additionalProperties": true
               },
+              "AIClientToolSettings": {
+                "type": "object",
+                "description": "Whether the profile offers the model the tools an AG-UI client declares and runs itself. Off when missing.",
+                "properties": {
+                  "AllowClientTools": {
+                    "type": "boolean",
+                    "description": "Offer the tools a client declares."
+                  }
+                },
+                "additionalProperties": true
+              },
               "ResponseHandlerProfileSettings": {
                 "type": "object",
                 "description": "Known response handler settings.",
@@ -834,6 +869,17 @@
                       "additionalProperties": true
                     },
                     "description": "Tasks executed after the chat session closes."
+                  }
+                },
+                "additionalProperties": true
+              },
+              "AIServiceIdentitySettings": {
+                "type": "object",
+                "description": "Who the post-session tasks run as.",
+                "properties": {
+                  "RoleName": {
+                    "type": "string",
+                    "description": "The role the post-session tasks act as. Leave it out to run them as a visitor. The Administrator role, a role that holds the site owner permission or a permission that runs the site (tenants, features, settings, the OpenID server, secrets, AI API keys), and a role that does not exist are cleared on import."
                   }
                 },
                 "additionalProperties": true

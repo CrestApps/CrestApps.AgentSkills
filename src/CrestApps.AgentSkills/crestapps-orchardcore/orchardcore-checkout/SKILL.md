@@ -384,4 +384,4 @@ See `orchardcore-ai-tools` and `orchardcore-ai-agent`.
 | Begin endpoint returns 403 | Cross-site request (`Origin` host or `Sec-Fetch-Site` mismatch) |
 | Charged twice concern | Begin is idempotent per obligation; a refreshed page resumes the same attempts |
 | `CheckoutRejectedException` from `StartAsync` | A handler called `context.Reject`; show `Errors` to the buyer (for example transactions of different customers or currencies) |
-| 500 when saving a deployment plan with the **Coupons** step | Fixed in 3.0 (#1228); a custom deployment step that overrides `Category` or `Title` with a `LocalizationSource` must mark them `[JsonIgnore]` on Orchard Core `4.0.0-preview-19272`, which CrestApps.OrchardCore uses. Later Orchard Core declares them as static members of `IDeploymentStepDescriptor`, which are never serialized (see `orchardcore-deployments`) |
+| 500 when saving a deployment plan with the **Coupons** step | Fixed in 3.0 (#1228). A custom step must not have instance `LocalizationSource` properties that are serialized; declare `Name`, `Category` and `Title` as the static members of `IDeploymentStepDescriptor` (see `orchardcore-deployments`) |

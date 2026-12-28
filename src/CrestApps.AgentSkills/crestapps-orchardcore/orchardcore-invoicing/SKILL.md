@@ -82,6 +82,8 @@ The transaction an invoice posts has `ReferenceType` `Invoice`, `ReferenceId` th
 
 **Credit notes** (`ICreditNoteCommandService`, under the invoice's lock): `CreateDraftAsync(invoiceId)` drafts one line per creditable invoice line (one draft at a time); `CreateDraftAsync(invoiceId, amounts, reason, creditNoteId)` credits only the lines named, by amount before tax; `IssueAsync(creditNoteId)` validates against what is creditable, takes the number (kind `CreditNote`) and moves the money by `Disposition`: `ReduceBalance` (a `Credit` adjustment), `Refund` (`ITransactionCommandService.RefundAsync`), `CustomerCredit` (`ICustomerCreditService.AddAsync`, needs Customers Store Credit) or `RefundedElsewhere` (used by Orders; nothing moves). An issued credit note is never deleted.
 
+When a `Refund` over several payments stops part way, the credit note stays a draft without a number and keeps what went back in `AmountRefunded`. Issue it again to refund only the rest, or lower it to what went back and issue it. Until then it can't be deleted, issued for less than that amount or given another disposition.
+
 ## Delivery, customers and payment
 
 - `IInvoiceDocumentBuilder` builds a `BusinessDocument` of kind `Invoice` or `CreditNote` (`InvoicingConstants.BusinessDocumentKinds`); `IInvoiceDocumentContributor` adds to it; `IInvoicePdfService` renders it. Issuing archives the PDF in a private tenant store (`App_Data/Sites/{tenant}/InvoiceArchives`) and later downloads and e-mails use that file.
@@ -171,6 +173,8 @@ Payment terms are the Transactions **Payment Terms** feature's (`PaymentTerms` s
 | `RecurringPlans` | `Plans` | Recurring | |
 | `LateFeePolicies` | `Policies` | Collections | |
 | `UsageMeters` | `Meters` | Billing | Meters only, not usage |
+
+`InvoicingSettings` travels in the `Settings` step; its deployment step is **Invoicing settings**.
 
 An open invoice whose transaction is not on the site can't be paid there until the `Transactions` step brings it. Samples are in [references/invoicing-features.md](references/invoicing-features.md#recipes).
 

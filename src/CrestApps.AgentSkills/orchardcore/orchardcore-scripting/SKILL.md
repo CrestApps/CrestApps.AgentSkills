@@ -184,7 +184,7 @@ Rules for `Jint.Options`:
 - **Register constraints with the factory overload** `options.Constraint(() => new MyConstraint())`. `options.Constraint(new MyConstraint())` shares one instance, and its per-execution state, across every concurrently running engine of the tenant.
 - **Always pass the budget you mean.** `MaxStatements(int.MaxValue)`, `LimitMemory(long.MaxValue)`, `TimeoutInterval(TimeSpan.MaxValue)`, and `MaxStatements()` with no argument register nothing and also remove any earlier limit of that kind. Omit the call instead of passing a maximum.
 - **No execution budget is configured by default.** `while (true) {}` runs until the process is recycled unless you set a limit.
-- **Do not register an `IObjectConverter` that handles `Delegate`.** Global methods are delegates; such a converter would change the shape of lazily created globals only.
+- **Do not register an `IObjectConverter` that handles `Delegate`.** Global methods are delegates; such a converter would replace every global of the engine.
 - **Do not write to `Engine.Advanced.HostDefined`** on an engine obtained through `JavaScriptScope.Engine`. Orchard Core carries the evaluation's services in that slot to build lazy globals.
 - **`Constraints.StackOverflowGuard` is on by default.** Unbounded recursion (`function f() { return 1 + f(); }`, a self-reentrant getter or `valueOf`, a self-evaluating `eval`) raises a catchable `RangeError` instead of killing the process. Budgets do not substitute for it. It costs about 2% on deeply recursive code; turn it off only after measuring:
 
@@ -412,7 +412,7 @@ JavaScriptEngine        — Declares registered globals lazily on the shared Jin
 - Registered globals are declared on every engine but built only when a script reads the name. `[js: uuid()]` only invokes the `uuid` factory. The properties still exist (`in`, `hasOwnProperty()`), are non-enumerable, and keep a stable identity for the evaluation.
 - The factory runs **once per evaluation that uses the name**, with **that evaluation's** service provider. After the scope is disposed the global is reset and the next evaluation builds it again from its own services.
 - When a script is evaluated outside a tenant (no shell scope), the factory receives a **`null` service provider**. Handle it instead of throwing a `NullReferenceException`.
-- Eager exceptions: methods passed directly to `CreateScope()`, a name contributed by more than one provider, and a method with an `AsyncMethod` whose `<name>Async` global is also claimed by a method literally named `<name>Async` are created eagerly, once per engine.
+- The methods passed to `CreateScope()` work the same way: their factories run when the script reads the name, and not at all when it doesn't. They win over registered globals with the same name.
 
 ### The GlobalMethod Delegate Pattern
 
