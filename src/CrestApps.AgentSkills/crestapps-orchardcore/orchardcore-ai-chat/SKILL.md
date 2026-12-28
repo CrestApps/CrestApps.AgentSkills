@@ -258,7 +258,6 @@ Enable `CrestApps.OrchardCore.AI.Chat.AdminWidget`, then pick the profile, the h
         "MaxSessions": 10,
         "DisplayMode": "Offcanvas",
         "PrimaryColor": "#41b670",
-        "DisplayMode": "Offcanvas",
         "SendPageContext": true
       }
     }
@@ -271,7 +270,7 @@ Enable `CrestApps.OrchardCore.AI.Chat.AdminWidget`, then pick the profile, the h
 The chat page, the admin widget, the frontend widget and the profile test page run the chat as an [AG-UI](https://docs.ag-ui.com) agent over the AI chat hub (`RunAgent`, from CrestApps.Core; see `crestapps-core-ag-ui`). Nothing needs to be enabled.
 
 - **Tool cards.** Each tool call shows as a card in the message with the tool's title (`.WithTitle(...)`), input and result, also after the chat reloads. The UI texts are localized by `AIChatUIConfiguration`.
-- **Tool approvals.** A tool whose kind is Destructive, External or Security, or that is registered with `.RequireApproval()`, waits for the user: the run ends with an interrupt, the card shows **Allow** and **Deny**, and the answer starts a new run. The tool's access rule is still checked. Where nobody can answer (SMS, voice, workflows, MCP clients), such a tool does not run. The **Orchard Core AI Agent** tools that delete, disable, import, set up tenants or send email/SMS ask first.
+- **Tool approvals.** A tool whose kind is Destructive, External or Security, or that is registered with `.RequireApproval()`, waits for the user: the run ends with an interrupt, the card shows **Allow** and **Deny**, and the answer starts a new run. The tool's access rule is still checked. Where nobody can answer (SMS, voice, workflows, MCP clients), such a tool does not run. The **Orchard Core AI Agent** tools that delete, disable, import, publish, set up tenants or send email/SMS ask first.
 - **Page context.** The admin widget sends the page title and address, the selected text and what the page is about (at most 10 entries of 1,000 characters, read by the model as data). Built-in providers: `ContentItemPageContextProvider` (content item being edited or viewed, or the type being created; needs `OrchardCore.Contents`) and `SitePageContextProvider` (site name and tenant). `SendPageContext = false` turns all of it off.
 - **Page tools.** With WebMCP and a profile that has **Allow page tools**, the assistant reads the page (`page_read_content`), outlines the field, button or record it means, fills in forms, saves a form once the user allows it, and opens other site pages; a `page_navigate` run continues on the next page (up to five pages in a row, then a **Keep going** button). See `orchardcore-ai-webmcp`.
 
@@ -304,6 +303,19 @@ services.AddScoped<IAIChatPageContextProvider, OrderPageContextProvider>();
 ```
 
 **AG-UI endpoint.** With **AI Chat WebAPI** (`CrestApps.OrchardCore.AI.Chat.Api`), any AG-UI client (such as a CopilotKit front end) runs chat profiles at `POST /api/ai/v1/agui` with a `RunAgentInput`, answered as Server-Sent Events. Put the profile id in `forwardedProps.profileId` and the session id in `threadId` (empty starts a session). Authenticate with an AI API key whose areas include `ai.chat` (`X-Api-Key` header or bearer) or an OpenID bearer token; others get `401`. The hub then authorizes the profile and session. JSON only, no antiforgery token.
+
+With `OrchardCore.RateLimits` on, one caller may send 600 requests a minute to this endpoint and `api/ai/completion/chat` together (group `ai-chat-api`; see `orchardcore-rate-limits`).
+
+**Tools of the client.** An AG-UI client can declare tools that run in its own page. The profile accepts them only with **Allow tools declared by the browser** on the **Tools of the client** card (`AIClientToolSettings.AllowClientTools` in the profile's `Settings`, off by default).
+
+### Messages Sent While the AI Answers
+
+The chat page, the widgets and chat interactions take messages during an answer. Each one waits on a card above the message box, where the user can edit or remove it, and is sent when the answer is complete. **Send now** delivers it at once: it joins an answer that is working through tool calls, or stops the answer and starts a new turn. **Stop** keeps what was written, marked as stopped.
+
+- An answer goes on when the page is reloaded or left; the next page shows it. After two minutes without a page it ends as stopped.
+- `IAIChatSessionHandler.MessageCompletedAsync`, and the workflow events built on it, run once per complete answer. The messages of a stopped answer come with the next one.
+- A view that renders its own chat adds the `chat-queue` script resource before the chat script and shows `isStopped` messages; see `orchardcore-crestapps-resources` and `crestapps-core-chat-interactions`.
+- The account of a signed-in user is read again at each turn. When it was disabled, or its roles or password changed, no tool runs until the user signs in again.
 
 ### Frontend Widget
 
@@ -394,6 +406,8 @@ The hub is mapped with `SignalRHubRoutes.GetHubPath<AIChatHub>()`, and `Configur
 | `RateMessage` | Thumbs up or down |
 | `HandleNotificationAction` | Run a notification action, see `orchardcore-ai-chat-notifications` |
 | `RunAgent` | Run one AG-UI turn (the chat UI and widgets use it; tool cards, approvals and page context ride on it) |
+| `SteerRun` / `WithdrawSteer` | Hand a message to the answer being written, or take it back |
+| `WatchAnswer` / `StopAnswer` | Follow or stop an answer that another page or connection started |
 | `SetPageTools` / `ClearPageTools` | Register or clear the WebMCP tools of the user's current page (WebMCP bridge) |
 
 ### Resources

@@ -1,5 +1,5 @@
 {
-  "GeneratedUtc": "2026-12-23T08:22:51.3493841+00:00",
+  "GeneratedUtc": "2026-12-28T19:56:26.6117806+00:00",
   "RootSchema": "recipe.schema.json",
   "Steps": [
     {
@@ -651,6 +651,10 @@
       "File": "Sitemaps.schema.json"
     },
     {
+      "Name": "SiteResources",
+      "File": "SiteResources.schema.json"
+    },
+    {
       "Name": "Skills",
       "File": "Skills.schema.json"
     },
@@ -757,6 +761,10 @@
     {
       "Name": "Themes",
       "File": "Themes.schema.json"
+    },
+    {
+      "Name": "ThemeSchemes",
+      "File": "ThemeSchemes.schema.json"
     },
     {
       "Name": "TicketBoards",

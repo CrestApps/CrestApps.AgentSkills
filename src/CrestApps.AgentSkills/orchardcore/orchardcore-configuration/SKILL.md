@@ -382,10 +382,18 @@ Orchard Core 4.0 adds a post-commit, signal-backed refresh pipeline for options 
 - Opt an options type in with `services.AddSignalOptionsChangeTokenSource<TOptions>()`.
 - After a settings editor changes the source data, call `IOptionsUpdateNotifier.RequestUpdate<TOptions>()`. The invalidation is dispatched only after the YesSql session commits successfully; there is no API to cancel a request.
 - For named options, register `SignalOptionsChangeTokenSource<TOptions>` with the name and call `RequestUpdate<TOptions>(name)`.
-- In multi-node deployments use a distributed `ISignal` (for example the Redis Bus feature) so every node refreshes.
+- With several servers, enable `OrchardCore.Tenants.Distributed` (on the Default tenant, with a distributed cache). The server that saves the settings refreshes its options without a restart, and the others release the tenant, which rebuilds its options on the next request. A distributed `ISignal` such as Redis Bus doesn't replace it.
 - Keep `IOptions<TOptions>` for values that are immutable for the shell lifetime (startup code, static configuration).
 
 See `orchardcore-site-settings` for a complete settings-backed options example.
+
+### Server Identifier
+
+Features that must know which server they run on, such as Jobs, read `OrchardCore.Modules.NodeOptions.Id`. It defaults to the machine name and the process ID. Set `OrchardCore:Node:Id` in the application configuration (not per tenant) only to a value that is different on each running instance, such as the pod name:
+
+```text
+OrchardCore__Node__Id=web-1
+```
 
 ### Custom App_Data Location
 

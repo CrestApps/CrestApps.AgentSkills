@@ -222,6 +222,7 @@
               "ShippingZones",
               "ShortcodeTemplates",
               "Sitemaps",
+              "SiteResources",
               "Skills",
               "Staff",
               "Stock",
@@ -249,6 +250,7 @@
               "TenantHierarchyAccessGrants",
               "TenantHierarchyChildOwners",
               "Themes",
+              "ThemeSchemes",
               "TicketBoards",
               "TicketDesks",
               "TicketPriorities",
@@ -456,6 +458,46 @@
                             },
                             "additionalProperties": true,
                             "description": "The secrets the record uses instead of credentials of its own, by the name of the credential. The names are exported; the values never are."
+                          },
+                          "A2AConnectionAccessMetadata": {
+                            "type": "object",
+                            "description": "Who may call the connection\u0027s remote agents, what they do and whether each call needs an approval. A connection without it needs its own permission (AccessA2AConnection_{id}) and is External.",
+                            "properties": {
+                              "Callers": {
+                                "type": "string",
+                                "enum": [
+                                  "Default",
+                                  "Anyone",
+                                  "SignedInUsers",
+                                  "Permissions"
+                                ],
+                                "description": "Who may call: Default (the record\u0027s own permission), Anyone, SignedInUsers, or Permissions (any of the permissions listed)."
+                              },
+                              "Permissions": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "Names of Orchard Core permissions, any of which lets a caller in, when Callers is Permissions. Unknown names let nobody in."
+                              },
+                              "Kind": {
+                                "type": "string",
+                                "enum": [
+                                  "Unspecified",
+                                  "Read",
+                                  "Write",
+                                  "External",
+                                  "Destructive",
+                                  "Security"
+                                ],
+                                "description": "What the remote tools do. Unspecified reads as External."
+                              },
+                              "RequiresApproval": {
+                                "type": "boolean",
+                                "description": "Whether a person approves each call, on top of what the kind needs."
+                              }
+                            },
+                            "additionalProperties": true
                           }
                         },
                         "additionalProperties": true
@@ -15087,6 +15129,30 @@
                             },
                             "additionalProperties": true
                           },
+                          "AIAgentAccessMetadata": {
+                            "type": "object",
+                            "description": "Who may call the agent. An agent without it needs its own permission (AccessAIAgent_{name}).",
+                            "properties": {
+                              "Callers": {
+                                "type": "string",
+                                "enum": [
+                                  "Default",
+                                  "Anyone",
+                                  "SignedInUsers",
+                                  "Permissions"
+                                ],
+                                "description": "Who may call: Default (the record\u0027s own permission), Anyone, SignedInUsers, or Permissions (any of the permissions listed)."
+                              },
+                              "Permissions": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "Names of Orchard Core permissions, any of which lets a caller in, when Callers is Permissions. Unknown names let nobody in."
+                              }
+                            },
+                            "additionalProperties": true
+                          },
                           "AIProfileMetadata": {
                             "type": "object",
                             "description": "Known prompt and model tuning metadata for the profile.",
@@ -15419,9 +15485,9 @@
                                 "type": "string",
                                 "description": "Copilot model override for this profile."
                               },
-                              "IsAllowAll": {
+                              "AllowAllPermissions": {
                                 "type": "boolean",
-                                "description": "Whether Copilot should run with the allow-all flag."
+                                "description": "Whether Copilot approves every permission request of the session without asking."
                               },
                               "ReasoningEffort": {
                                 "type": "string",
@@ -15523,6 +15589,17 @@
                               "IsRemovable": {
                                 "type": "boolean",
                                 "description": "Controls whether the profile can be deleted from the admin UI."
+                              }
+                            },
+                            "additionalProperties": true
+                          },
+                          "AIClientToolSettings": {
+                            "type": "object",
+                            "description": "Whether the profile offers the model the tools an AG-UI client declares and runs itself. Off when missing.",
+                            "properties": {
+                              "AllowClientTools": {
+                                "type": "boolean",
+                                "description": "Offer the tools a client declares."
                               }
                             },
                             "additionalProperties": true
@@ -15696,6 +15773,17 @@
                                   "additionalProperties": true
                                 },
                                 "description": "Tasks executed after the chat session closes."
+                              }
+                            },
+                            "additionalProperties": true
+                          },
+                          "AIServiceIdentitySettings": {
+                            "type": "object",
+                            "description": "Who the post-session tasks run as.",
+                            "properties": {
+                              "RoleName": {
+                                "type": "string",
+                                "description": "The role the post-session tasks act as. Leave it out to run them as a visitor. The Administrator role, a role that holds the site owner permission or a permission that runs the site (tenants, features, settings, the OpenID server, secrets, AI API keys), and a role that does not exist are cleared on import."
                               }
                             },
                             "additionalProperties": true
@@ -16191,6 +16279,30 @@
                             },
                             "additionalProperties": true
                           },
+                          "AIAgentAccessMetadata": {
+                            "type": "object",
+                            "description": "Who may call the agent. An agent without it needs its own permission (AccessAIAgent_{name}).",
+                            "properties": {
+                              "Callers": {
+                                "type": "string",
+                                "enum": [
+                                  "Default",
+                                  "Anyone",
+                                  "SignedInUsers",
+                                  "Permissions"
+                                ],
+                                "description": "Who may call: Default (the record\u0027s own permission), Anyone, SignedInUsers, or Permissions (any of the permissions listed)."
+                              },
+                              "Permissions": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "Names of Orchard Core permissions, any of which lets a caller in, when Callers is Permissions. Unknown names let nobody in."
+                              }
+                            },
+                            "additionalProperties": true
+                          },
                           "AIProfileMetadata": {
                             "type": "object",
                             "description": "Known prompt and model tuning metadata for the profile.",
@@ -16523,9 +16635,9 @@
                                 "type": "string",
                                 "description": "Copilot model override for this profile."
                               },
-                              "IsAllowAll": {
+                              "AllowAllPermissions": {
                                 "type": "boolean",
-                                "description": "Whether Copilot should run with the allow-all flag."
+                                "description": "Whether Copilot approves every permission request of the session without asking."
                               },
                               "ReasoningEffort": {
                                 "type": "string",
@@ -16782,6 +16894,17 @@
                             },
                             "additionalProperties": true
                           },
+                          "AIClientToolSettings": {
+                            "type": "object",
+                            "description": "Whether the profile offers the model the tools an AG-UI client declares and runs itself. Off when missing.",
+                            "properties": {
+                              "AllowClientTools": {
+                                "type": "boolean",
+                                "description": "Offer the tools a client declares."
+                              }
+                            },
+                            "additionalProperties": true
+                          },
                           "ResponseHandlerProfileSettings": {
                             "type": "object",
                             "description": "Known response handler settings.",
@@ -16951,6 +17074,17 @@
                                   "additionalProperties": true
                                 },
                                 "description": "Tasks executed after the chat session closes."
+                              }
+                            },
+                            "additionalProperties": true
+                          },
+                          "AIServiceIdentitySettings": {
+                            "type": "object",
+                            "description": "Who the post-session tasks run as.",
+                            "properties": {
+                              "RoleName": {
+                                "type": "string",
+                                "description": "The role the post-session tasks act as. Leave it out to run them as a visitor. The Administrator role, a role that holds the site owner permission or a permission that runs the site (tenants, features, settings, the OpenID server, secrets, AI API keys), and a role that does not exist are cleared on import."
                               }
                             },
                             "additionalProperties": true
@@ -17954,6 +18088,46 @@
                             },
                             "additionalProperties": true,
                             "description": "The secrets the record uses instead of credentials of its own, by the name of the credential. The names are exported; the values never are."
+                          },
+                          "AIToolInstanceAccessMetadata": {
+                            "type": "object",
+                            "description": "Who may call the instance, what it does and whether each call needs an approval. An instance without it needs its own permission (AccessAITool_{name}) and has its source\u0027s minimum kind.",
+                            "properties": {
+                              "Callers": {
+                                "type": "string",
+                                "enum": [
+                                  "Default",
+                                  "Anyone",
+                                  "SignedInUsers",
+                                  "Permissions"
+                                ],
+                                "description": "Who may call: Default (the record\u0027s own permission), Anyone, SignedInUsers, or Permissions (any of the permissions listed)."
+                              },
+                              "Permissions": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "Names of Orchard Core permissions, any of which lets a caller in, when Callers is Permissions. Unknown names let nobody in."
+                              },
+                              "Kind": {
+                                "type": "string",
+                                "enum": [
+                                  "Unspecified",
+                                  "Read",
+                                  "Write",
+                                  "External",
+                                  "Destructive",
+                                  "Security"
+                                ],
+                                "description": "What the instance does. Raised to its source\u0027s minimum, never lowered."
+                              },
+                              "RequiresApproval": {
+                                "type": "boolean",
+                                "description": "Whether a person approves each call, on top of what the kind needs."
+                              }
+                            },
+                            "additionalProperties": true
                           }
                         },
                         "additionalProperties": true,
@@ -19242,6 +19416,37 @@
                 "CallbackPath": {
                   "type": "string",
                   "description": "Relative callback path that Azure AD redirects back to after sign-in."
+                },
+                "SaveTokens": {
+                  "type": "boolean",
+                  "description": "Whether to save the access and refresh tokens in the authentication properties. The current value is kept when it is omitted."
+                },
+                "AzureADSettings": {
+                  "type": "object",
+                  "properties": {
+                    "DisplayName": {
+                      "type": "string",
+                      "description": "Display caption shown for the Azure AD login option."
+                    },
+                    "AppId": {
+                      "type": "string",
+                      "description": "Azure AD application (client) ID."
+                    },
+                    "TenantId": {
+                      "type": "string",
+                      "description": "Azure AD tenant identifier that owns the application."
+                    },
+                    "CallbackPath": {
+                      "type": "string",
+                      "description": "Relative callback path that Azure AD redirects back to after sign-in."
+                    },
+                    "SaveTokens": {
+                      "type": "boolean",
+                      "description": "Whether to save the access and refresh tokens in the authentication properties. The current value is kept when it is omitted."
+                    }
+                  },
+                  "additionalProperties": true,
+                  "description": "The same properties in a nested object, as deployment plans export them. When it is set, the properties of the step itself are ignored."
                 }
               },
               "required": [
@@ -37977,6 +38182,30 @@
                             },
                             "additionalProperties": true
                           },
+                          "AIAgentAccessMetadata": {
+                            "type": "object",
+                            "description": "Who may call the agent. An agent without it needs its own permission (AccessAIAgent_{name}).",
+                            "properties": {
+                              "Callers": {
+                                "type": "string",
+                                "enum": [
+                                  "Default",
+                                  "Anyone",
+                                  "SignedInUsers",
+                                  "Permissions"
+                                ],
+                                "description": "Who may call: Default (the record\u0027s own permission), Anyone, SignedInUsers, or Permissions (any of the permissions listed)."
+                              },
+                              "Permissions": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "Names of Orchard Core permissions, any of which lets a caller in, when Callers is Permissions. Unknown names let nobody in."
+                              }
+                            },
+                            "additionalProperties": true
+                          },
                           "AIProfileMetadata": {
                             "type": "object",
                             "description": "Known prompt and model tuning metadata for the profile.",
@@ -38309,9 +38538,9 @@
                                 "type": "string",
                                 "description": "Copilot model override for this profile."
                               },
-                              "IsAllowAll": {
+                              "AllowAllPermissions": {
                                 "type": "boolean",
-                                "description": "Whether Copilot should run with the allow-all flag."
+                                "description": "Whether Copilot approves every permission request of the session without asking."
                               },
                               "ReasoningEffort": {
                                 "type": "string",
@@ -38413,6 +38642,17 @@
                               "IsRemovable": {
                                 "type": "boolean",
                                 "description": "Controls whether the profile can be deleted from the admin UI."
+                              }
+                            },
+                            "additionalProperties": true
+                          },
+                          "AIClientToolSettings": {
+                            "type": "object",
+                            "description": "Whether the profile offers the model the tools an AG-UI client declares and runs itself. Off when missing.",
+                            "properties": {
+                              "AllowClientTools": {
+                                "type": "boolean",
+                                "description": "Offer the tools a client declares."
                               }
                             },
                             "additionalProperties": true
@@ -38586,6 +38826,17 @@
                                   "additionalProperties": true
                                 },
                                 "description": "Tasks executed after the chat session closes."
+                              }
+                            },
+                            "additionalProperties": true
+                          },
+                          "AIServiceIdentitySettings": {
+                            "type": "object",
+                            "description": "Who the post-session tasks run as.",
+                            "properties": {
+                              "RoleName": {
+                                "type": "string",
+                                "description": "The role the post-session tasks act as. Leave it out to run them as a visitor. The Administrator role, a role that holds the site owner permission or a permission that runs the site (tenants, features, settings, the OpenID server, secrets, AI API keys), and a role that does not exist are cleared on import."
                               }
                             },
                             "additionalProperties": true
@@ -43060,6 +43311,7 @@
                                 "SecuritySettings_SiteSettingsPropertyDeploymentStep",
                                 "ServiceLevelPoliciesDeploymentStep",
                                 "ShippingZonesDeploymentStep",
+                                "SiteResourcesDeploymentStep",
                                 "SiteSettingsDeploymentStep",
                                 "SkillsDeploymentStep",
                                 "StaffDeploymentStep",
@@ -43085,6 +43337,7 @@
                                 "TelephonyExtensionDeploymentStep",
                                 "TelnyxSettingsDeploymentStep",
                                 "TelnyxSmsSettingsDeploymentStep",
+                                "ThemeSchemesDeploymentStep",
                                 "ThemesDeploymentStep",
                                 "TicketBoardsDeploymentStep",
                                 "TicketDesksDeploymentStep",
@@ -48010,6 +48263,27 @@
                               "if": {
                                 "properties": {
                                   "Type": {
+                                    "const": "SiteResourcesDeploymentStep"
+                                  }
+                                },
+                                "required": [
+                                  "Type"
+                                ]
+                              },
+                              "then": {
+                                "properties": {
+                                  "Step": {
+                                    "type": "object",
+                                    "description": "Site resources step. Exports all the site\u0027s stylesheets and scripts. Payload for the \u0027SiteResourcesDeploymentStep\u0027 deployment step.",
+                                    "additionalProperties": true
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "Type": {
                                     "const": "SiteSettingsDeploymentStep"
                                   }
                                 },
@@ -48657,6 +48931,27 @@
                                   "Step": {
                                     "type": "object",
                                     "description": "Telnyx SMS settings step. Exports the Telnyx SMS settings, without the secrets they hold. Payload for the \u0027TelnyxSmsSettingsDeploymentStep\u0027 deployment step.",
+                                    "additionalProperties": true
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "Type": {
+                                    "const": "ThemeSchemesDeploymentStep"
+                                  }
+                                },
+                                "required": [
+                                  "Type"
+                                ]
+                              },
+                              "then": {
+                                "properties": {
+                                  "Step": {
+                                    "type": "object",
+                                    "description": "Color schemes of the site theme step. Exports the color schemes visitors can pick from, and which one is the default. Payload for the \u0027ThemeSchemesDeploymentStep\u0027 deployment step.",
                                     "additionalProperties": true
                                   }
                                 }
@@ -52427,7 +52722,14 @@
                 },
                 "AppSecret": {
                   "type": "string",
-                  "description": "Facebook application secret. The step stores the value as given, and Orchard Core decrypts it with the tenant\u0027s Data Protection keys, so a clear value does not work. Prefer a secret: create it with the \u0027Secrets\u0027 step and reference it with \u0027AppSecretSecretName\u0027 in the \u0027FacebookSettings\u0027 property of the \u0027Settings\u0027 step."
+                  "description": "The Facebook application secret, protected with the tenant\u0027s ASP.NET Core Data Protection keys. A clear value does not work. In recipes, set \u0027AppSecretSecretName\u0027 instead."
+                },
+                "AppSecretSecretName": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Facebook application secret. It takes precedence over the protected value. The current value is kept when it is omitted, and an empty string stops using a secret. Create the secret with the \u0027Secrets\u0027 recipe step."
                 },
                 "SdkJs": {
                   "type": "string",
@@ -52443,7 +52745,7 @@
                 },
                 "Version": {
                   "type": "string",
-                  "description": "Facebook Graph API version to target, for example \u0027v20.0\u0027."
+                  "description": "Facebook Graph API version to target, for example \u0027v20.0\u0027. Defaults to \u0027v3.2\u0027."
                 }
               },
               "required": [
@@ -52474,6 +52776,10 @@
                 "CallbackPath": {
                   "type": "string",
                   "description": "Relative callback path that Facebook redirects back to after sign-in."
+                },
+                "SaveTokens": {
+                  "type": "boolean",
+                  "description": "Whether to save the access and refresh tokens in the authentication properties. The current value is kept when it is omitted."
                 }
               },
               "required": [
@@ -52657,6 +52963,7 @@
                       "CrestApps.OrchardCore.ContentTransfer",
                       "CrestApps.OrchardCore.ContentTransfer.Azure",
                       "CrestApps.OrchardCore.ContentTransfer.OpenXml",
+                      "CrestApps.OrchardCore.CrestAppsTheme",
                       "CrestApps.OrchardCore.Customers",
                       "CrestApps.OrchardCore.Customers.Api",
                       "CrestApps.OrchardCore.Customers.CheckoutDetails",
@@ -52816,6 +53123,7 @@
                       "CrestApps.OrchardCore.SignalR.Redis",
                       "CrestApps.OrchardCore.Signatures",
                       "CrestApps.OrchardCore.Signatures.SigningLink",
+                      "CrestApps.OrchardCore.SiteResources",
                       "CrestApps.OrchardCore.Skills",
                       "CrestApps.OrchardCore.Skills.IssuedCertificates",
                       "CrestApps.OrchardCore.Staff",
@@ -52858,6 +53166,7 @@
                       "CrestApps.OrchardCore.TenantHierarchy.Child",
                       "CrestApps.OrchardCore.TenantHierarchy.Parent",
                       "CrestApps.OrchardCore.TenantHierarchy.Platform",
+                      "CrestApps.OrchardCore.Theming",
                       "CrestApps.OrchardCore.Tickets",
                       "CrestApps.OrchardCore.Tickets.Api",
                       "CrestApps.OrchardCore.Tickets.Approvals",
@@ -52968,6 +53277,7 @@
                       "OrchardCore.Https",
                       "OrchardCore.Indexing",
                       "OrchardCore.Indexing.Worker",
+                      "OrchardCore.Jobs",
                       "OrchardCore.Layers",
                       "OrchardCore.Liquid",
                       "OrchardCore.Liquid.Core",
@@ -52986,10 +53296,12 @@
                       "OrchardCore.Media.Azure.ImageSharpImageCache",
                       "OrchardCore.Media.Azure.Storage",
                       "OrchardCore.Media.Cache",
+                      "OrchardCore.Media.ImageSharp",
                       "OrchardCore.Media.Indexing",
                       "OrchardCore.Media.Indexing.OpenXML",
                       "OrchardCore.Media.Indexing.Pdf",
                       "OrchardCore.Media.Indexing.Text",
+                      "OrchardCore.Media.NetVips",
                       "OrchardCore.Media.Security",
                       "OrchardCore.Media.SignalR",
                       "OrchardCore.Media.Slugify",
@@ -53260,6 +53572,7 @@
                       "CrestApps.OrchardCore.ContentTransfer",
                       "CrestApps.OrchardCore.ContentTransfer.Azure",
                       "CrestApps.OrchardCore.ContentTransfer.OpenXml",
+                      "CrestApps.OrchardCore.CrestAppsTheme",
                       "CrestApps.OrchardCore.Customers",
                       "CrestApps.OrchardCore.Customers.Api",
                       "CrestApps.OrchardCore.Customers.CheckoutDetails",
@@ -53419,6 +53732,7 @@
                       "CrestApps.OrchardCore.SignalR.Redis",
                       "CrestApps.OrchardCore.Signatures",
                       "CrestApps.OrchardCore.Signatures.SigningLink",
+                      "CrestApps.OrchardCore.SiteResources",
                       "CrestApps.OrchardCore.Skills",
                       "CrestApps.OrchardCore.Skills.IssuedCertificates",
                       "CrestApps.OrchardCore.Staff",
@@ -53461,6 +53775,7 @@
                       "CrestApps.OrchardCore.TenantHierarchy.Child",
                       "CrestApps.OrchardCore.TenantHierarchy.Parent",
                       "CrestApps.OrchardCore.TenantHierarchy.Platform",
+                      "CrestApps.OrchardCore.Theming",
                       "CrestApps.OrchardCore.Tickets",
                       "CrestApps.OrchardCore.Tickets.Api",
                       "CrestApps.OrchardCore.Tickets.Approvals",
@@ -53571,6 +53886,7 @@
                       "OrchardCore.Https",
                       "OrchardCore.Indexing",
                       "OrchardCore.Indexing.Worker",
+                      "OrchardCore.Jobs",
                       "OrchardCore.Layers",
                       "OrchardCore.Liquid",
                       "OrchardCore.Liquid.Core",
@@ -53589,10 +53905,12 @@
                       "OrchardCore.Media.Azure.ImageSharpImageCache",
                       "OrchardCore.Media.Azure.Storage",
                       "OrchardCore.Media.Cache",
+                      "OrchardCore.Media.ImageSharp",
                       "OrchardCore.Media.Indexing",
                       "OrchardCore.Media.Indexing.OpenXML",
                       "OrchardCore.Media.Indexing.Pdf",
                       "OrchardCore.Media.Indexing.Text",
+                      "OrchardCore.Media.NetVips",
                       "OrchardCore.Media.Security",
                       "OrchardCore.Media.SignalR",
                       "OrchardCore.Media.Slugify",
@@ -62929,6 +63247,108 @@
                             },
                             "additionalProperties": true,
                             "description": "The secrets the record uses instead of credentials of its own, by the name of the credential. The names are exported; the values never are."
+                          },
+                          "McpConnectionAccessMetadata": {
+                            "type": "object",
+                            "description": "Who may call the connection\u0027s remote tools, what they do and whether each call needs an approval, with per-tool overrides. A connection without it needs its own permission (AccessMcpConnection_{id}) and is External.",
+                            "properties": {
+                              "Callers": {
+                                "type": "string",
+                                "enum": [
+                                  "Default",
+                                  "Anyone",
+                                  "SignedInUsers",
+                                  "Permissions"
+                                ],
+                                "description": "Who may call: Default (the record\u0027s own permission), Anyone, SignedInUsers, or Permissions (any of the permissions listed)."
+                              },
+                              "Permissions": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "Names of Orchard Core permissions, any of which lets a caller in, when Callers is Permissions. Unknown names let nobody in."
+                              },
+                              "Kind": {
+                                "type": "string",
+                                "enum": [
+                                  "Unspecified",
+                                  "Read",
+                                  "Write",
+                                  "External",
+                                  "Destructive",
+                                  "Security"
+                                ],
+                                "description": "What the remote tools do. Unspecified reads as External."
+                              },
+                              "RequiresApproval": {
+                                "type": "boolean",
+                                "description": "Whether a person approves each call, on top of what the kind needs."
+                              },
+                              "Tools": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": "object",
+                                  "description": "The rule of one remote tool. Callers Default and Kind Unspecified fall back to the connection\u0027s.",
+                                  "properties": {
+                                    "Callers": {
+                                      "type": "string",
+                                      "enum": [
+                                        "Default",
+                                        "Anyone",
+                                        "SignedInUsers",
+                                        "Permissions"
+                                      ],
+                                      "description": "Who may call: Default (the record\u0027s own permission), Anyone, SignedInUsers, or Permissions (any of the permissions listed)."
+                                    },
+                                    "Permissions": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string"
+                                      },
+                                      "description": "Names of Orchard Core permissions, any of which lets a caller in, when Callers is Permissions. Unknown names let nobody in."
+                                    },
+                                    "Kind": {
+                                      "type": "string",
+                                      "enum": [
+                                        "Unspecified",
+                                        "Read",
+                                        "Write",
+                                        "External",
+                                        "Destructive",
+                                        "Security"
+                                      ],
+                                      "description": "What the remote tools do. Unspecified reads as External."
+                                    },
+                                    "RequiresApproval": {
+                                      "type": "boolean",
+                                      "description": "Whether a person approves each call, on top of what the kind needs."
+                                    }
+                                  },
+                                  "additionalProperties": true
+                                },
+                                "description": "Per-tool overrides, keyed by the remote tool\u0027s name."
+                              }
+                            },
+                            "additionalProperties": true
+                          },
+                          "McpConnectionToolPins": {
+                            "type": "object",
+                            "description": "The remote tools an administrator accepted: a hash of each tool\u0027s name, description and input schema. A tool that is new or changed is not offered until it is accepted.",
+                            "properties": {
+                              "Tools": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": "string"
+                                },
+                                "description": "The accepted hash of each tool, keyed by the tool\u0027s name."
+                              },
+                              "AcceptedUtc": {
+                                "type": "string",
+                                "description": "When tools were last accepted."
+                              }
+                            },
+                            "additionalProperties": true
                           }
                         },
                         "additionalProperties": true
@@ -63073,7 +63493,33 @@
                       },
                       "Properties": {
                         "type": "object",
-                        "description": "Additional prompt metadata. No built-in MCP prompt metadata objects are currently exported here, but extra keys are allowed for future extensions.",
+                        "description": "Additional prompt metadata, grouped by metadata object name. Extra keys are allowed for future extensions.",
+                        "properties": {
+                          "McpCapabilityAccessMetadata": {
+                            "type": "object",
+                            "description": "Which clients of the MCP server may list and read the prompt. A prompt without it needs its own permission (AccessMcpPrompt_{ItemId}).",
+                            "properties": {
+                              "Callers": {
+                                "type": "string",
+                                "enum": [
+                                  "Default",
+                                  "Anyone",
+                                  "SignedInUsers",
+                                  "Permissions"
+                                ],
+                                "description": "Who may call: Default (the record\u0027s own permission), Anyone, SignedInUsers, or Permissions (any of the permissions listed)."
+                              },
+                              "Permissions": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "Names of Orchard Core permissions, any of which lets a caller in, when Callers is Permissions. Unknown names let nobody in."
+                              }
+                            },
+                            "additionalProperties": true
+                          }
+                        },
                         "additionalProperties": true
                       }
                     },
@@ -63187,6 +63633,10 @@
                                 "type": "string",
                                 "description": "FTP or FTPS server host name."
                               },
+                              "RootPath": {
+                                "type": "string",
+                                "description": "The folder on the server a resource reads under, such as /public/reports. A request can\u0027t reach outside it. Missing reads from the server\u0027s root."
+                              },
                               "Port": {
                                 "type": "integer",
                                 "description": "Optional FTP server port. Common defaults are 21 for FTP and 990 for implicit FTPS."
@@ -63237,6 +63687,14 @@
                               "RetryAttempts": {
                                 "type": "integer",
                                 "description": "How many times failed FTP operations should be retried."
+                              },
+                              "MaxResourceBytes": {
+                                "type": "integer",
+                                "description": "The most bytes an MCP resource read downloads from this server. A larger file is refused. Missing allows 5 MB."
+                              },
+                              "MaxFileBytes": {
+                                "type": "integer",
+                                "description": "The most bytes of one file that a file source reads from this server. A larger file is not ingested. Missing allows 100 MB."
                               }
                             },
                             "additionalProperties": true
@@ -63249,13 +63707,17 @@
                                 "type": "string",
                                 "description": "SFTP server host name."
                               },
+                              "RootPath": {
+                                "type": "string",
+                                "description": "The folder on the server a resource reads under, such as /public/reports. A request can\u0027t reach outside it. Missing reads from the server\u0027s root."
+                              },
                               "Port": {
                                 "type": "integer",
                                 "description": "Optional SFTP server port. The usual default is 22."
                               },
                               "HostKeyFingerprint": {
                                 "type": "string",
-                                "description": "Fingerprint of the server\u0027s host key, such as \u0027SHA256:...\u0027 as \u0027ssh-keygen -lf\u0027 prints it, or several separated by commas. The connection is refused without one, and when the server shows another key."
+                                "description": "Fingerprint of the server\u0027s host key, such as SHA256:..., as ssh-keyscan -p PORT HOST | ssh-keygen -lf - prints it, or several separated by commas. The connection is refused without one, and when the server shows another key."
                               },
                               "Username": {
                                 "type": "string",
@@ -63306,6 +63768,14 @@
                               "KeepAliveInterval": {
                                 "type": "integer",
                                 "description": "Optional keep-alive interval in seconds to keep idle SFTP sessions active."
+                              },
+                              "MaxResourceBytes": {
+                                "type": "integer",
+                                "description": "The most bytes an MCP resource read downloads from this server. A larger file is refused. Missing allows 5 MB."
+                              },
+                              "MaxFileBytes": {
+                                "type": "integer",
+                                "description": "The most bytes of one file that a file source reads from this server. A larger file is not ingested. Missing allows 100 MB."
                               }
                             },
                             "additionalProperties": true
@@ -63336,6 +63806,30 @@
                             },
                             "additionalProperties": true,
                             "description": "The secrets the record uses instead of credentials of its own, by the name of the credential. The names are exported; the values never are."
+                          },
+                          "McpCapabilityAccessMetadata": {
+                            "type": "object",
+                            "description": "Which clients of the MCP server may list and read the resource. A resource without it needs its own permission (AccessMcpResource_{ItemId}).",
+                            "properties": {
+                              "Callers": {
+                                "type": "string",
+                                "enum": [
+                                  "Default",
+                                  "Anyone",
+                                  "SignedInUsers",
+                                  "Permissions"
+                                ],
+                                "description": "Who may call: Default (the record\u0027s own permission), Anyone, SignedInUsers, or Permissions (any of the permissions listed)."
+                              },
+                              "Permissions": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "Names of Orchard Core permissions, any of which lets a caller in, when Callers is Permissions. Unknown names let nobody in."
+                              }
+                            },
+                            "additionalProperties": true
                           }
                         },
                         "additionalProperties": true
@@ -64174,11 +64668,52 @@
                 },
                 "AppSecret": {
                   "type": "string",
-                  "description": "Microsoft application client secret. The step stores the value as given, and Orchard Core decrypts it with the tenant\u0027s Data Protection keys, so a clear value does not work. Prefer a secret: create it with the \u0027Secrets\u0027 step and reference it with \u0027AppSecretSecretName\u0027 in the \u0027MicrosoftAccountSettings\u0027 property of the \u0027Settings\u0027 step."
+                  "description": "The Microsoft application (client) secret, protected with the tenant\u0027s ASP.NET Core Data Protection keys. A clear value does not work. In recipes, set \u0027AppSecretSecretName\u0027 instead."
+                },
+                "AppSecretSecretName": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Microsoft application (client) secret. It takes precedence over the protected value. The current value is kept when it is omitted, and an empty string stops using a secret. Create the secret with the \u0027Secrets\u0027 recipe step."
                 },
                 "CallbackPath": {
                   "type": "string",
                   "description": "Relative callback path that Microsoft redirects back to after sign-in."
+                },
+                "SaveTokens": {
+                  "type": "boolean",
+                  "description": "Whether to save the access and refresh tokens in the authentication properties. The current value is kept when it is omitted."
+                },
+                "MicrosoftAccountSettings": {
+                  "type": "object",
+                  "properties": {
+                    "AppId": {
+                      "type": "string",
+                      "description": "Microsoft application (client) ID."
+                    },
+                    "AppSecret": {
+                      "type": "string",
+                      "description": "The Microsoft application (client) secret, protected with the tenant\u0027s ASP.NET Core Data Protection keys. A clear value does not work. In recipes, set \u0027AppSecretSecretName\u0027 instead."
+                    },
+                    "AppSecretSecretName": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Microsoft application (client) secret. It takes precedence over the protected value. The current value is kept when it is omitted, and an empty string stops using a secret. Create the secret with the \u0027Secrets\u0027 recipe step."
+                    },
+                    "CallbackPath": {
+                      "type": "string",
+                      "description": "Relative callback path that Microsoft redirects back to after sign-in."
+                    },
+                    "SaveTokens": {
+                      "type": "boolean",
+                      "description": "Whether to save the access and refresh tokens in the authentication properties. The current value is kept when it is omitted."
+                    }
+                  },
+                  "additionalProperties": true,
+                  "description": "The same properties in a nested object, as deployment plans export them. When it is set, the properties of the step itself are ignored."
                 }
               },
               "required": [
@@ -65582,6 +66117,155 @@
                 "UseReferenceAccessTokens": {
                   "type": "boolean",
                   "description": "Whether reference access tokens should be issued instead of self-contained tokens."
+                },
+                "OpenIdServerSettings": {
+                  "type": "object",
+                  "properties": {
+                    "AccessTokenFormat": {
+                      "type": "string",
+                      "enum": [
+                        "DataProtection",
+                        "JsonWebToken"
+                      ],
+                      "default": "DataProtection",
+                      "description": "Format used when issuing access tokens."
+                    },
+                    "Authority": {
+                      "type": "string",
+                      "description": "Public authority or issuer URL exposed by the OpenID server."
+                    },
+                    "DisableAccessTokenEncryption": {
+                      "type": "boolean",
+                      "description": "Whether encrypted access tokens should be disabled."
+                    },
+                    "EncryptionCertificateStoreLocation": {
+                      "type": "string",
+                      "enum": [
+                        "CurrentUser",
+                        "LocalMachine"
+                      ],
+                      "description": "Windows certificate store location that contains the encryption certificate."
+                    },
+                    "EncryptionCertificateStoreName": {
+                      "type": "string",
+                      "enum": [
+                        "AddressBook",
+                        "AuthRoot",
+                        "CertificateAuthority",
+                        "Disallowed",
+                        "My",
+                        "Root",
+                        "TrustedPeople",
+                        "TrustedPublisher"
+                      ],
+                      "description": "Windows certificate store name that contains the encryption certificate."
+                    },
+                    "EncryptionCertificateThumbprint": {
+                      "type": "string",
+                      "description": "Thumbprint of the certificate used for token encryption."
+                    },
+                    "SigningCertificateStoreLocation": {
+                      "type": "string",
+                      "enum": [
+                        "CurrentUser",
+                        "LocalMachine"
+                      ],
+                      "description": "Windows certificate store location that contains the signing certificate."
+                    },
+                    "SigningCertificateStoreName": {
+                      "type": "string",
+                      "enum": [
+                        "AddressBook",
+                        "AuthRoot",
+                        "CertificateAuthority",
+                        "Disallowed",
+                        "My",
+                        "Root",
+                        "TrustedPeople",
+                        "TrustedPublisher"
+                      ],
+                      "description": "Windows certificate store name that contains the signing certificate."
+                    },
+                    "SigningCertificateThumbprint": {
+                      "type": "string",
+                      "description": "Thumbprint of the certificate used for signing tokens."
+                    },
+                    "EnableTokenEndpoint": {
+                      "type": "boolean",
+                      "description": "Whether the token endpoint is enabled."
+                    },
+                    "EnableAuthorizationEndpoint": {
+                      "type": "boolean",
+                      "description": "Whether the authorization endpoint is enabled."
+                    },
+                    "EnableLogoutEndpoint": {
+                      "type": "boolean",
+                      "description": "Whether the logout endpoint is enabled."
+                    },
+                    "EnableUserInfoEndpoint": {
+                      "type": "boolean",
+                      "description": "Whether the user info endpoint is enabled."
+                    },
+                    "EnableIntrospectionEndpoint": {
+                      "type": "boolean",
+                      "description": "Whether the introspection endpoint is enabled."
+                    },
+                    "EnablePushedAuthorizationEndpoint": {
+                      "type": "boolean",
+                      "description": "Whether the pushed authorization endpoint is enabled."
+                    },
+                    "EnableRevocationEndpoint": {
+                      "type": "boolean",
+                      "description": "Whether the revocation endpoint is enabled."
+                    },
+                    "AllowPasswordFlow": {
+                      "type": "boolean",
+                      "description": "Whether the resource owner password flow is allowed."
+                    },
+                    "AllowClientCredentialsFlow": {
+                      "type": "boolean",
+                      "description": "Whether the client credentials flow is allowed."
+                    },
+                    "AllowAuthorizationCodeFlow": {
+                      "type": "boolean",
+                      "description": "Whether the authorization code flow is allowed."
+                    },
+                    "AllowRefreshTokenFlow": {
+                      "type": "boolean",
+                      "description": "Whether refresh tokens can be exchanged for new access tokens."
+                    },
+                    "AllowHybridFlow": {
+                      "type": "boolean",
+                      "description": "Whether hybrid response types are allowed."
+                    },
+                    "AllowImplicitFlow": {
+                      "type": "boolean",
+                      "description": "Whether implicit response types are allowed."
+                    },
+                    "DisableRollingRefreshTokens": {
+                      "type": "boolean",
+                      "description": "Whether refresh token rolling should be disabled."
+                    },
+                    "RequireProofKeyForCodeExchange": {
+                      "type": "boolean",
+                      "description": "Whether PKCE is required for authorization code flows."
+                    },
+                    "RequirePushedAuthorizationRequests": {
+                      "type": "boolean",
+                      "description": "Whether clients must use pushed authorization requests."
+                    },
+                    "RequireEndSessionConfirmation": {
+                      "type": "boolean",
+                      "default": true,
+                      "description": "Whether the logout endpoint asks the user to confirm the sign-out. Defaults to true when omitted."
+                    },
+                    "UseReferenceAccessTokens": {
+                      "type": "boolean",
+                      "description": "Whether reference access tokens should be issued instead of self-contained tokens."
+                    }
+                  },
+                  "additionalProperties": true,
+                  "description": "The same properties in a nested object, as deployment plans export them. When it is set, the properties of the step itself are ignored."
                 }
               },
               "required": [
@@ -65628,6 +66312,33 @@
                 "Tenant": {
                   "type": "string",
                   "description": "Optional tenant or issuer hint used by the validation handler."
+                },
+                "OpenIdValidationSettings": {
+                  "type": "object",
+                  "properties": {
+                    "MetadataAddress": {
+                      "type": "string",
+                      "description": "Absolute URL of the OpenID Connect metadata document."
+                    },
+                    "Audience": {
+                      "type": "string",
+                      "description": "Expected token audience for validation."
+                    },
+                    "Authority": {
+                      "type": "string",
+                      "description": "Authority or issuer base URL used for token validation."
+                    },
+                    "DisableTokenTypeValidation": {
+                      "type": "boolean",
+                      "description": "Whether token type checks should be skipped during validation."
+                    },
+                    "Tenant": {
+                      "type": "string",
+                      "description": "Optional tenant or issuer hint used by the validation handler."
+                    }
+                  },
+                  "additionalProperties": true,
+                  "description": "The same properties in a nested object, as deployment plans export them. When it is set, the properties of the step itself are ignored."
                 }
               },
               "required": [
@@ -86286,8 +86997,12 @@
                             "AccessAITool",
                             "AccessAdminDashboard",
                             "AccessAdminPanel",
+                            "AccessAnyA2AConnection",
                             "AccessAnyAIAgent",
                             "AccessAnyAITool",
+                            "AccessAnyMcpConnection",
+                            "AccessAnyMcpPrompt",
+                            "AccessAnyMcpResource",
                             "AccessCalendars",
                             "AccessContactCenterSharedVoicemail",
                             "AccessContentApi",
@@ -86380,6 +87095,7 @@
                             "LocalizeOwnContent",
                             "LockTimesheets",
                             "ManageA2AConnections",
+                            "ManageA2AHostSettings",
                             "ManageAIApiKeys",
                             "ManageAIDataSources",
                             "ManageAIDeployments",
@@ -86498,6 +87214,7 @@
                             "ManageInventory",
                             "ManageInvoices",
                             "ManageInvoicingSettings",
+                            "ManageJobs",
                             "ManageLaborRules",
                             "ManageLayers",
                             "ManageLearningClasses",
@@ -86589,6 +87306,8 @@
                             "ManageShipping",
                             "ManageShortcodeTemplates",
                             "ManageSignatureRequests",
+                            "ManageSiteResources",
+                            "ManageSiteTheme",
                             "ManageSitemaps",
                             "ManageSkills",
                             "ManageSmsSettings",
@@ -86683,8 +87402,11 @@
                             "RunSeoAudits",
                             "SearchUsers",
                             "SellAtRegister",
+                            "SendEmailWithAITools",
                             "SendGroupMessages",
                             "SendMessagesDuringQuietHours",
+                            "SendNotificationsWithAITools",
+                            "SendSmsWithAITools",
                             "SetHomepage",
                             "SetUpStore",
                             "ShareReportsPublicly",
@@ -86737,6 +87459,7 @@
                             "ViewInteractions",
                             "ViewInventory",
                             "ViewInvoices",
+                            "ViewJobs",
                             "ViewKnowledgeBaseFeedback",
                             "ViewLearnerRecords",
                             "ViewLearningReports",
@@ -87862,6 +88585,29 @@
                   ],
                   "description": "Controls Orchard cache behavior for the tenant."
                 },
+                "A2AHostSettings": {
+                  "type": "object",
+                  "description": "The agent profiles the A2A host exposes. None are exposed until they are picked; a caller still sees and runs only the agents they may chat with.",
+                  "properties": {
+                    "ExposeAllAgents": {
+                      "type": "boolean",
+                      "default": false,
+                      "description": "Whether every agent profile, including the ones added later, is exposed. When true, Agents is ignored."
+                    },
+                    "Agents": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The technical names of the agent profiles exposed when ExposeAllAgents is false."
+                    },
+                    "KeyRoleName": {
+                      "type": "string",
+                      "description": "The role a client that signs in with the settings key acts as. Leave it out for a visitor. The Administrator role and a role that holds the site owner permission are ignored."
+                    }
+                  },
+                  "additionalProperties": true
+                },
                 "AIChatAdminWidgetSettings": {
                   "type": "object",
                   "description": "Configuration for the AI chat widget displayed in the admin dashboard.",
@@ -87895,7 +88641,7 @@
                       "default": true
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": true
                 },
                 "AIContactMemorySettings": {
                   "type": "object",
@@ -91273,7 +92019,14 @@
                         "null",
                         "string"
                       ],
-                      "description": "The API key clients send when AuthenticationType is ApiKey. It is used as given (not encrypted), so a recipe should not carry a production key: name a secret in \u0027ApiKeySecretName\u0027 instead."
+                      "description": "The API key clients send when AuthenticationType is ApiKey. The site keeps only its SHA-256 hash: the import replaces the key with ApiKeyHash. A recipe should still not carry a production key: name a secret in \u0027ApiKeySecretName\u0027 instead."
+                    },
+                    "ApiKeyHash": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "The SHA-256 hash, in lowercase hexadecimal, of the API key. Set instead of ApiKey to keep the key itself out of the recipe."
                     },
                     "ApiKeySecretName": {
                       "type": [
@@ -91298,6 +92051,63 @@
                         "type": "string"
                       },
                       "description": "The names of the tools and tool instances exposed when ExposeAllTools is false."
+                    },
+                    "KeyRoleName": {
+                      "type": "string",
+                      "description": "The role a client that signs in with the settings key acts as. Leave it out for a visitor. The Administrator role and a role that holds the site owner permission are ignored."
+                    },
+                    "ExposeAllPrompts": {
+                      "type": "boolean",
+                      "default": false,
+                      "description": "Whether every prompt, including the ones added later, is exposed. When true, Prompts is ignored."
+                    },
+                    "Prompts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The names of the prompts exposed when ExposeAllPrompts is false. None by default."
+                    },
+                    "ExposeAllResources": {
+                      "type": "boolean",
+                      "default": false,
+                      "description": "Whether every resource, including the ones added later, is exposed. When true, Resources is ignored."
+                    },
+                    "Resources": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The ids of the resources exposed when ExposeAllResources is false. None by default."
+                    },
+                    "AllowedHosts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The host names the MCP server answers to besides loopback names, such as example.com or *.example.com. Once one is listed, other hosts are refused."
+                    },
+                    "AllowedOrigins": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The origins a browser may call the MCP server from, such as https://app.example.com."
+                    },
+                    "OpenIdAudience": {
+                      "type": "string",
+                      "description": "Another audience an OpenID access token may carry. A token for the MCP server URL is accepted when the site\u0027s base URL or allowed hosts are set."
+                    },
+                    "OpenIdScopes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The scopes MCP clients ask for, published in the protected resource metadata."
+                    },
+                    "OpenIdAuthorizationServer": {
+                      "type": "string",
+                      "description": "The issuer published in the protected resource metadata. Leave it out when this site issues the tokens."
                     }
                   },
                   "additionalProperties": true
@@ -92801,7 +93611,7 @@
                       "default": 20,
                       "minimum": 1,
                       "maximum": 200,
-                      "description": "The most pages the background task audits each time it runs, every five minutes."
+                      "description": "The most pages the background job audits each time it runs, every five minutes."
                     },
                     "ContentTypes": {
                       "type": "array",
@@ -94383,6 +95193,35 @@
                   },
                   "additionalProperties": false
                 },
+                "ThemeBrandingSettings": {
+                  "type": "object",
+                  "description": "The logo and the site name in the header of a front-end theme built on Theming, such as the CrestApps theme.",
+                  "properties": {
+                    "ShowSiteName": {
+                      "type": "boolean",
+                      "description": "Whether the site\u0027s name is shown. The default is true. It is always shown while there is no logo to show."
+                    },
+                    "ShowLogo": {
+                      "type": "boolean",
+                      "description": "Whether the logo is shown. The default is true."
+                    },
+                    "LogoPath": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "The path of the logo in the media library, such as images/logo.png."
+                    },
+                    "DarkLogoPath": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "The path of the logo for dark mode in the media library. When only one of the two logos is set, it is shown in both modes."
+                    }
+                  },
+                  "additionalProperties": true
+                },
                 "TicketAISettings": {
                   "type": [
                     "null",
@@ -95573,6 +96412,128 @@
               },
               "required": [
                 "name"
+              ],
+              "additionalProperties": true
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "name": {
+                  "const": "SiteResources"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "const": "SiteResources",
+                  "description": "Recipe step discriminator. Must be \u0027SiteResources\u0027."
+                },
+                "Resources": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ItemId": {
+                        "type": "string",
+                        "description": "The resource\u0027s 26-character id; omit it to create a new one."
+                      },
+                      "Name": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+                        "maxLength": 100,
+                        "description": "The unique name templates ask for and the resource\u0027s address ends with."
+                      },
+                      "Description": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "description": "What the resource is for."
+                      },
+                      "Type": {
+                        "type": "string",
+                        "enum": [
+                          "Stylesheet",
+                          "Script"
+                        ],
+                        "description": "Whether the resource is CSS or JavaScript."
+                      },
+                      "Content": {
+                        "type": "string",
+                        "description": "The CSS or JavaScript as written; it is minified on import when Minify is on."
+                      },
+                      "Minify": {
+                        "type": "boolean",
+                        "description": "Whether the resource is served minified. True by default."
+                      },
+                      "Target": {
+                        "type": "string",
+                        "enum": [
+                          "Frontend",
+                          "Admin",
+                          "Everywhere"
+                        ],
+                        "description": "The pages the resource is offered to."
+                      },
+                      "Themes": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "The identifiers of the themes the resource is limited to, such as TheBlogTheme; empty or absent for every theme."
+                      },
+                      "Placement": {
+                        "type": "string",
+                        "enum": [
+                          "Global",
+                          "OnDemand"
+                        ],
+                        "description": "Global adds it to every page of its target; OnDemand only where a template asks for it by name."
+                      },
+                      "Location": {
+                        "type": "string",
+                        "enum": [
+                          "Foot",
+                          "Head"
+                        ],
+                        "description": "Where a script goes. Stylesheets always go in the head."
+                      },
+                      "Dependencies": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "The resources that must be on the page first, such as jQuery or bootstrap."
+                      },
+                      "Position": {
+                        "type": "integer",
+                        "description": "The order the resources added to every page are added, smallest first."
+                      },
+                      "Enabled": {
+                        "type": "boolean",
+                        "description": "Whether the resource is offered to pages. True by default."
+                      }
+                    },
+                    "required": [
+                      "Name",
+                      "Type",
+                      "Content"
+                    ],
+                    "additionalProperties": true
+                  },
+                  "description": "The stylesheets and scripts to create or update, matched by ItemId."
+                }
+              },
+              "required": [
+                "name",
+                "Resources"
               ],
               "additionalProperties": true
             }
@@ -115632,6 +116593,190 @@
             "if": {
               "properties": {
                 "name": {
+                  "const": "ThemeSchemes"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "const": "ThemeSchemes",
+                  "description": "Recipe step discriminator. Must be \u0027ThemeSchemes\u0027."
+                },
+                "Schemes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ItemId": {
+                        "type": "string",
+                        "description": "The scheme\u0027s 26-character id. Without one, a scheme with the same name is updated, or a new one is added."
+                      },
+                      "Name": {
+                        "type": "string",
+                        "description": "The name visitors see in the scheme picker. It is unique."
+                      },
+                      "Position": {
+                        "type": "integer",
+                        "description": "The place of the scheme in the picker, lowest first."
+                      },
+                      "IsDefault": {
+                        "type": "boolean",
+                        "description": "Whether pages use the scheme until a visitor picks another. One scheme is the default; setting another one clears it."
+                      },
+                      "Primary": {
+                        "type": "string",
+                        "pattern": "^#[0-9A-Fa-f]{6}$",
+                        "description": "The color of buttons and links. Written #RRGGBB."
+                      },
+                      "Deep": {
+                        "type": "string",
+                        "pattern": "^#[0-9A-Fa-f]{6}$",
+                        "description": "The color of the navigation bar and headings. Written #RRGGBB."
+                      },
+                      "Ink": {
+                        "type": "string",
+                        "pattern": "^#[0-9A-Fa-f]{6}$",
+                        "description": "The darkest color, which others are darkened toward when text would be too faint. Written #RRGGBB."
+                      },
+                      "Accent": {
+                        "type": "string",
+                        "pattern": "^#[0-9A-Fa-f]{6}$",
+                        "description": "The color of links in dark mode. Written #RRGGBB."
+                      },
+                      "LightNavbar": {
+                        "type": "boolean",
+                        "description": "Whether the navigation bar is light in light mode."
+                      },
+                      "Hue": {
+                        "type": [
+                          "null",
+                          "number"
+                        ],
+                        "minimum": 0,
+                        "maximum": 360,
+                        "description": "The hue of the page, borders and dark surfaces. The deep color\u0027s when null."
+                      },
+                      "Saturation": {
+                        "type": [
+                          "null",
+                          "number"
+                        ],
+                        "minimum": 0,
+                        "maximum": 1,
+                        "description": "How colorful those surfaces are, from 0 (gray) to 1."
+                      },
+                      "OnPrimary": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "pattern": "^#[0-9A-Fa-f]{6}$",
+                        "description": "The color of text on the primary color. Picked for its contrast when null. Written #RRGGBB."
+                      },
+                      "Page": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "pattern": "^#[0-9A-Fa-f]{6}$",
+                        "description": "The color of the page in light mode, which must be light. Written #RRGGBB."
+                      },
+                      "Tint": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "pattern": "^#[0-9A-Fa-f]{6}$",
+                        "description": "The tint of the page\u0027s gradient in light mode. No gradient when null. Written #RRGGBB."
+                      },
+                      "TintDark": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "pattern": "^#[0-9A-Fa-f]{6}$",
+                        "description": "The tint of the page\u0027s gradient in dark mode. No gradient when null. Written #RRGGBB."
+                      },
+                      "FontFamily": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "description": "The font of the text: one or more names separated by commas. The visitor\u0027s system font when null."
+                      },
+                      "HeadingFontFamily": {
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "description": "The font of headings. The font of the text when null."
+                      },
+                      "FontScale": {
+                        "type": [
+                          "null",
+                          "number"
+                        ],
+                        "minimum": 0.875,
+                        "maximum": 1.125,
+                        "description": "The size of the text, where 1 is 16 pixels."
+                      },
+                      "RadiusScale": {
+                        "type": [
+                          "null",
+                          "number"
+                        ],
+                        "minimum": 0,
+                        "maximum": 1.5,
+                        "description": "How round corners are, where 0 is square and 1 is Bootstrap\u0027s own."
+                      },
+                      "Density": {
+                        "type": [
+                          "null",
+                          "number"
+                        ],
+                        "minimum": 0.75,
+                        "maximum": 1.25,
+                        "description": "How much space controls, lists and tables take, where 1 is Bootstrap\u0027s own."
+                      },
+                      "ContentWidth": {
+                        "type": [
+                          "null",
+                          "number"
+                        ],
+                        "minimum": 960,
+                        "maximum": 2560,
+                        "description": "The maximum width of the content in pixels, on a large screen."
+                      }
+                    },
+                    "required": [
+                      "Name",
+                      "Primary",
+                      "Deep",
+                      "Ink",
+                      "Accent"
+                    ],
+                    "additionalProperties": true
+                  },
+                  "description": "The color schemes to add or update."
+                }
+              },
+              "required": [
+                "name",
+                "Schemes"
+              ],
+              "additionalProperties": true
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "name": {
                   "const": "TicketBoards"
                 }
               },
@@ -116035,8 +117180,11 @@
                         "description": "Days after a ticket is closed that its protected information is deleted; 0 keeps it."
                       },
                       "AssignmentStrategy": {
-                        "type": "string",
-                        "description": "How a new ticket with a team and no assignee is given to a member: LeastLoaded, RoundRobin, or empty to leave it for an agent."
+                        "type": [
+                          "null",
+                          "string"
+                        ],
+                        "description": "How a new ticket with a team and no assignee is given to a member: LeastLoaded, RoundRobin, or empty to leave it for an agent. A new desk that omits it gets LeastLoaded."
                       },
                       "RatingRequestDelayHours": {
                         "type": "integer",
@@ -118708,6 +119856,7 @@
                                 "InvoiceViewedEvent",
                                 "InvoiceVoidedEvent",
                                 "IssueInvoiceTask",
+                                "JobRunCompletedEvent",
                                 "JoinTask",
                                 "LeadConvertedEvent",
                                 "LearnerEnrolledEvent",
@@ -118784,6 +119933,7 @@
                                 "RetrieveContentTask",
                                 "ReturnCourseworkTask",
                                 "RunDataPipelineTask",
+                                "RunJobTask",
                                 "RunReportTask",
                                 "ScheduleCallbackTask",
                                 "ScheduleDialerRetryTask",
@@ -119136,6 +120286,7 @@
                                       "InvoiceSentEvent",
                                       "InvoiceViewedEvent",
                                       "InvoiceVoidedEvent",
+                                      "JobRunCompletedEvent",
                                       "LeadConvertedEvent",
                                       "LearnerEnrolledEvent",
                                       "LearnerInactiveEvent",
@@ -119799,6 +120950,10 @@
                                       "ResultPropertyName": {
                                         "type": "string",
                                         "description": "The workflow output property name where the AI response will be stored. Prefix with \u0027AI-\u0027 to avoid conflicts with other workflow properties."
+                                      },
+                                      "RunToolsAsRoleName": {
+                                        "type": "string",
+                                        "description": "The role the AI tools of the task run as. Leave it out to run them as a visitor. The Administrator role, and a role that holds the site owner permission, are ignored."
                                       }
                                     },
                                     "required": [
@@ -120029,6 +121184,10 @@
                                       "ResultPropertyName": {
                                         "type": "string",
                                         "description": "The workflow output property name where the AI response will be stored. Prefix with \u0027AI-\u0027 to avoid conflicts with other workflow properties."
+                                      },
+                                      "RunToolsAsRoleName": {
+                                        "type": "string",
+                                        "description": "The role the AI tools of the task run as. Leave it out to run them as a visitor. The Administrator role, and a role that holds the site owner permission, are ignored."
                                       }
                                     },
                                     "required": [
@@ -138217,6 +139376,62 @@
                               "if": {
                                 "properties": {
                                   "Name": {
+                                    "const": "JobRunCompletedEvent"
+                                  }
+                                },
+                                "required": [
+                                  "Name"
+                                ]
+                              },
+                              "then": {
+                                "properties": {
+                                  "Properties": {
+                                    "type": "object",
+                                    "properties": {
+                                      "ActivityMetadata": {
+                                        "type": "object",
+                                        "properties": {
+                                          "Title": {
+                                            "type": [
+                                              "null",
+                                              "string"
+                                            ],
+                                            "description": "A custom title displayed for this activity in the workflow editor."
+                                          }
+                                        },
+                                        "additionalProperties": false,
+                                        "description": "Editor metadata shared by every workflow activity."
+                                      },
+                                      "OutputBindings": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                          "type": "string"
+                                        },
+                                        "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                                      },
+                                      "JobName": {
+                                        "type": "string",
+                                        "description": "The name of the job whose runs trigger the event. Leave it out for every job."
+                                      },
+                                      "Status": {
+                                        "type": "string",
+                                        "enum": [
+                                          "Succeeded",
+                                          "Failed"
+                                        ],
+                                        "description": "The runs that trigger the event: Succeeded, or Failed for the runs that failed or were canceled. Leave it out for every run."
+                                      }
+                                    },
+                                    "additionalProperties": true,
+                                    "description": "Properties for the \u0027JobRunCompletedEvent\u0027 workflow event. Category: Background. Starts or resumes a workflow when a run of a job ends. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "Name": {
                                     "const": "JoinTask"
                                   }
                                 },
@@ -144561,6 +145776,169 @@
                                     ],
                                     "additionalProperties": true,
                                     "description": "Properties for the \u0027RunDataPipelineTask\u0027 workflow task. Category: Data. Queues a run of the published version of a data pipeline. When it waits for the run, the workflow halts and resumes once the run ends, with the run in the \u0027DataPipelineRun\u0027 output and as the last result. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Succeeded, Queued, Failed, Skipped. Additional outcomes are derived from this activity\u0027s own configuration."
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "Name": {
+                                    "const": "RunJobTask"
+                                  }
+                                },
+                                "required": [
+                                  "Name"
+                                ]
+                              },
+                              "then": {
+                                "properties": {
+                                  "Properties": {
+                                    "type": "object",
+                                    "properties": {
+                                      "ActivityMetadata": {
+                                        "type": "object",
+                                        "properties": {
+                                          "Title": {
+                                            "type": [
+                                              "null",
+                                              "string"
+                                            ],
+                                            "description": "A custom title displayed for this activity in the workflow editor."
+                                          }
+                                        },
+                                        "additionalProperties": false,
+                                        "description": "Editor metadata shared by every workflow activity."
+                                      },
+                                      "OutputBindings": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                          "type": "string"
+                                        },
+                                        "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                                      },
+                                      "ActivityRetryPolicy": {
+                                        "type": "object",
+                                        "properties": {
+                                          "MaxRetries": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 10,
+                                            "description": "How many times the task is retried when it faults, from 0 to 10."
+                                          },
+                                          "DelaySeconds": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                                          },
+                                          "Backoff": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string",
+                                                "enum": [
+                                                  "Fixed",
+                                                  "Exponential"
+                                                ]
+                                              },
+                                              {
+                                                "type": "integer",
+                                                "enum": [
+                                                  0,
+                                                  1
+                                                ]
+                                              }
+                                            ],
+                                            "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                                          },
+                                          "OnFailure": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string",
+                                                "enum": [
+                                                  "FaultWorkflow",
+                                                  "FollowFailedOutcome"
+                                                ]
+                                              },
+                                              {
+                                                "type": "integer",
+                                                "enum": [
+                                                  0,
+                                                  1
+                                                ]
+                                              }
+                                            ],
+                                            "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                                          }
+                                        },
+                                        "additionalProperties": true,
+                                        "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                                      },
+                                      "JobName": {
+                                        "type": "string",
+                                        "description": "The name of the job to run. Only the jobs that can be run from the admin can be run from a workflow."
+                                      },
+                                      "RunTitle": {
+                                        "type": "object",
+                                        "properties": {
+                                          "Expression": {
+                                            "type": [
+                                              "null",
+                                              "string"
+                                            ],
+                                            "description": "The expression evaluated at runtime."
+                                          },
+                                          "Syntax": {
+                                            "type": [
+                                              "null",
+                                              "string"
+                                            ],
+                                            "examples": [
+                                              "Literal",
+                                              "Liquid",
+                                              "JavaScript"
+                                            ],
+                                            "description": "The syntax of the expression: \u0027Literal\u0027, \u0027Liquid\u0027, \u0027JavaScript\u0027 or another registered syntax. Only the activities that let each expression choose its syntax read it; the other activities always use their own syntax."
+                                          }
+                                        },
+                                        "additionalProperties": false,
+                                        "description": "What the run is about, shown next to the title of the job. Supports Liquid syntax."
+                                      },
+                                      "Parameters": {
+                                        "type": "object",
+                                        "properties": {
+                                          "Expression": {
+                                            "type": [
+                                              "null",
+                                              "string"
+                                            ],
+                                            "description": "The expression evaluated at runtime."
+                                          },
+                                          "Syntax": {
+                                            "type": [
+                                              "null",
+                                              "string"
+                                            ],
+                                            "examples": [
+                                              "Literal",
+                                              "Liquid",
+                                              "JavaScript"
+                                            ],
+                                            "description": "The syntax of the expression: \u0027Literal\u0027, \u0027Liquid\u0027, \u0027JavaScript\u0027 or another registered syntax. Only the activities that let each expression choose its syntax read it; the other activities always use their own syntax."
+                                          }
+                                        },
+                                        "additionalProperties": false,
+                                        "description": "The parameters of the run, a JSON object. Supports Liquid syntax."
+                                      },
+                                      "WaitForCompletion": {
+                                        "type": "boolean",
+                                        "description": "When true, the workflow waits for the run and ends with Succeeded or Failed. When false, it goes on at once with Queued. Defaults to true."
+                                      }
+                                    },
+                                    "required": [
+                                      "JobName"
+                                    ],
+                                    "additionalProperties": true,
+                                    "description": "Properties for the \u0027RunJobTask\u0027 workflow task. Category: Background. Queues a run of a job, which a single server executes in the background, and can wait for it to end. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Succeeded, Queued, Failed."
                                   }
                                 }
                               }

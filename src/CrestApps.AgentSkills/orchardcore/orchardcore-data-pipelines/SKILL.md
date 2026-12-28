@@ -21,7 +21,7 @@ Related skills:
 
 | Feature / module | Description |
 |------------------|-------------|
-| `OrchardCore.DataPipelines.Core` (Data Pipelines Core) | Data sources, file formats, formulas, data operations and shared links, shared with other features such as reports. Enabled by dependency only. |
+| `OrchardCore.DataPipelines.Core` (Data Pipelines Core) | Data sources, file formats, formulas, data operations and shared links, shared with other features such as reports. Enabled by dependency only. Depends on `OrchardCore.Jobs`. |
 | `OrchardCore.DataPipelines` (Data Pipelines) | Designer, runs, and the steps that read, transform, create and zip files, share links and call web APIs. Depends on Data Pipelines Core and `OrchardCore.Users`. |
 | `OrchardCore.DataPipelines.Ftp` (Data Pipelines - FTP) | **Upload to an FTP server** step (FluentFTP). Separate module so the core module doesn't depend on the library. |
 | `OrchardCore.DataPipelines.Sftp` (Data Pipelines - SFTP) | **Upload to an SFTP server** step (SSH.NET). |
@@ -193,10 +193,10 @@ Unknown placeholders stay as they are. Characters a file name can't hold, such a
 ## Runs
 
 - Started by **Run now** (pipeline **Actions** menu) or **Run** (designer), which require `RunDataPipelines`, or by the **Run Data Pipeline Task**. Disabled or never-published pipelines don't run.
-- Runs execute in the background: a run is queued and starts once the request that queued it ends; a background task starts queued runs every minute.
+- Each run executes in the background as a run of the **Data pipeline** job (see `orchardcore-jobs`): it is queued when the request ends, and one server executes it, whatever their number.
 - A run reads and writes with the access of the user who published the pipeline; if that user no longer exists or is disabled, runs fail until the pipeline is published again.
-- One run per pipeline at a time (others wait in the queue); at most `MaxConcurrentRuns` (4) per tenant.
-- A running run that stops reporting progress for 10 minutes (such as after a restart) is marked failed. A failing step stops the run.
+- One run per pipeline at a time (others wait in the queue); a server executes at most `OrchardCore:Jobs:MaxConcurrentRuns` (4) runs of the tenant at once.
+- A run whose server stops (such as after a restart) is marked failed within a few minutes, and isn't started again. A failing step stops the run.
 - Run files and spill files live under `App_Data/Sites/{TenantName}/DataPipelines/Runs/{RunId}`, deleted when the run ends.
 
 ### Incremental runs
@@ -213,7 +213,7 @@ Use a workflow: a **Timer Event** (cron) followed by **Run Data Pipeline Task**.
 
 ### Run history
 
-**Tools > Data pipelines > Run history** lists runs, most recent first: status (queued, running, succeeded, failed, cancelled), version, queued time, duration, trigger and user; search by pipeline name and filter by status. **Run history** in a pipeline's **Actions** menu lists that pipeline's runs. A run page shows queued/started/ended times and the error, each step with status, rows and files read and written and warnings, the deliveries, and the log (last 200 messages). `RunDataPipelines` can cancel a queued run (at once) or a running one (at its next batch). Runs are deleted `RunRetentionDays` (30) after they end.
+**Tools > Data pipelines > Run history** lists runs, most recent first: status (queued, running, succeeded, failed, cancelled), version, queued time, duration, trigger and user; search by pipeline name and filter by status. **Run history** in a pipeline's **Actions** menu lists that pipeline's runs. A run page shows queued/started/ended times and the error, each step with status, rows and files read and written and warnings, the deliveries, and the log (last 200 messages). `RunDataPipelines` can cancel a queued run (at once) or a running one (at its next batch), whichever server executes it. The **Data pipeline runs cleanup** job deletes runs `RunRetentionDays` (30) after they end.
 
 ## Workflows
 
@@ -260,7 +260,7 @@ Passwords, private keys, passphrases, tokens and API keys of steps are encrypted
 - a link works until it expires, reaches its maximum uses (counted with one atomic database update per use), or is revoked;
 - a wrong token is answered as if the link didn't exist.
 
-**Tools > Shared links** lists the links of every module (search by name or by what shared them) with kind, recipients, expiry and use count; links can be revoked or deleted with their resource. A link is deleted with its resource a day after it stops working. For **Share a download link**, a copy of each file is kept in the tenant's `App_Data` folder (outside the media library), and the run warns about recipients who couldn't be emailed (for example, without an email address).
+**Tools > Shared links** lists the links of every module (search by name or by what shared them) with kind, recipients, expiry and use count; links can be revoked or deleted with their resource. The **Shared links cleanup** job deletes a link with its resource a day after it stops working. For **Share a download link**, a copy of each file is kept in the tenant's `App_Data` folder (outside the media library), and the run warns about recipients who couldn't be emailed (for example, without an email address).
 
 ### SFTP host keys
 
@@ -359,7 +359,6 @@ The `DataPipelines` recipe step imports pipelines. Step settings are in `Propert
   "OrchardCore": {
     "DataPipelines": {
       "StepMemoryLimitMegabytes": 32,
-      "MaxConcurrentRuns": 4,
       "RunRetentionDays": 30,
       "PreviewRowLimit": 100
     }
@@ -370,7 +369,6 @@ The `DataPipelines` recipe step imports pipelines. Step settings are in `Propert
 | Option | Default | Description |
 |--------|---------|-------------|
 | `StepMemoryLimitMegabytes` | `32` | Memory of a step that sees many rows at once (sort rows, join right input, groups, distinct keys); the rest spills to run files. |
-| `MaxConcurrentRuns` | `4` | Runs of the tenant executing at once. |
 | `RunRetentionDays` | `30` | Days runs are kept after they end; `0` keeps them. |
 | `PreviewRowLimit` | `100` | Rows each source reads in a preview. |
 
@@ -378,7 +376,6 @@ The `DataPipelines` recipe step imports pipelines. Step settings are in `Propert
 services.Configure<DataPipelineOptions>(options =>
 {
     options.StepMemoryLimitMegabytes = 128;
-    options.MaxConcurrentRuns = 2;
 });
 ```
 

@@ -179,6 +179,7 @@ Both are on the same **Data processing and metrics** tab and come with AI Chat.
 - Task names are unique and use letters, digits and underscores. A `PredefinedOptions` task needs at least one option with unique values, and enabling processing needs at least one task.
 - Each task is tried up to 3 times; malformed or truncated structured output counts as a failed attempt. When every task is `Succeeded` or `Failed`, the **AI Chat Session Post-Processed** workflow event fires (see `orchardcore-ai-workflows`).
 - Tools selected on the post-session **Capabilities** tab (`ToolNames`) are available only during post-session processing.
+- The tasks, and **Analyze again**, run as a visitor. Tools that need a permission, such as `sendNotification`, `sendEmail` or `sendSmsMessage`, run only when **Run post-session tasks as** on the **Post-session processing** card names a role that holds it (`"AIServiceIdentitySettings": { "RoleName": "..." }` in the profile's `Settings`). See "Run AI work as a role" in `orchardcore-ai-tools`.
 
 ### AI Tools
 

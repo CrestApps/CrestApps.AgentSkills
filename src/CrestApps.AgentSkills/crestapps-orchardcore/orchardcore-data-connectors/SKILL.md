@@ -114,7 +114,7 @@ Section `OrchardCore:CrestApps:DataConnectors` (`DataConnectorsOptions`) and `..
 | `DataConnection` (array `Connections`) | **Data connections** | `ItemId`, then `Name` |
 | `ConnectedDataSet` (array `DataSets`) | **Connected data sets** | `ItemId`, then `Name` |
 
-Exports leave out secrets, rows and refresh history. Pass secrets in clear text under `Secrets`; an imported data set with no rows is queued and refreshed within a minute. With **CrestApps Recipes** (`CrestApps.OrchardCore.Recipes`) enabled, both steps have JSON schemas.
+Exports leave out secrets, rows and refresh history. Pass secrets in clear text under `Secrets`. A secret left out keeps the stored one, unless the recipe would send it to another server or token endpoint, or signs in another way: then it is removed with a warning. A custom `IDataConnector` says where each secret goes with `GetSecretDestinations(DataConnection)`; without it, any changed setting drops the stored secrets. A settings object in `Properties` replaces the stored one whole. An imported data set with no rows is queued and refreshed within a minute. With **CrestApps Recipes** (`CrestApps.OrchardCore.Recipes`) enabled, both steps have JSON schemas.
 
 ```json
 {

@@ -48,11 +48,17 @@ You are an Orchard Core expert. Generate code, configuration, and recipes for ad
 |---|---|
 | `ListChatInteractions` | Open **Artificial intelligence > Chat interactions** |
 | `ListChatInteractionsForOthers` | See other users' interactions |
-| `EditChatInteractions` / `EditOwnChatInteractions` | Change interaction settings; changing the site chat mode needs `EditChatInteractions` |
+| `EditOwnChatInteractions` | Start, open and change one's own interactions, and add files to them |
+| `EditChatInteractions` | The same for any interaction, and the site chat mode |
 | `DeleteChatInteraction` / `DeleteOwnChatInteraction` | Delete interactions |
 | `ManageChatInteractionSettings` | Chat interaction memory settings |
 
 The list renders through Orchard Core's `AdminList` shape as `AIChatInteractions` (rows `ChatInteraction_SummaryAdmin`; grid columns `Name`, `Modified`, `Actions`; bulk **Delete**). Add a column with an `IAdminListColumnsProvider` for `AIChatInteractions`; see `orchardcore-admin-lists`. AI Profile Builder sessions are kept out of this list; see `orchardcore-ai-profile-builder`.
+
+### Tools and Messages
+
+- The user picks tools, tool instances, agents and connections, and only ones they may use. Each is checked again at every message, so one they lost access to is left out.
+- Messages sent while the AI answers wait on cards and go out in order, **Send now** delivers one at once, and a stopped answer stays in the conversation. See `orchardcore-ai-chat`.
 
 ### Knowledge Panel
 
@@ -151,6 +157,8 @@ Implement `IChatInteractionSettingsHandler` to persist extra fields that the set
 |---|---|
 | `LoadInteraction` | Load an interaction and join its group |
 | `SendMessage` | Stream a reply to a typed prompt |
+| `SteerRun` / `WithdrawSteer` | Hand a message to the answer being written, or take it back |
+| `WatchAnswer` / `StopAnswer` | Follow or stop an answer that another page or connection started |
 | `SaveSettings` | Persist interaction settings, including agents, tools and persona |
 | `ClearHistory` | Clear the interaction's messages |
 | `SendAudioStream` | Stream audio for dictation |

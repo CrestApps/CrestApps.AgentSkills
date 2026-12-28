@@ -79,7 +79,7 @@ be able to hand SMS conversations to people (see Live Agent Handoff).
    reply delay, optional cadence and Business Hours schedule. Run **Actions >
    Load activities**.
 
-`AutomatedActivitiesProcessorBackgroundTask` (every five minutes) hands each due
+`AutomatedActivitiesProcessorBackgroundTask` (every minute) hands each due
 automated `SMS` activity to `SmsOmnichannelProcessor`, which checks opt-outs,
 renders and sends the opening message, and sets the activity to
 `AwaitingCustomerAnswer`.
@@ -135,6 +135,14 @@ Twilio number's *A message comes in* to that URL with HTTP POST.
   lead is converted first (see `orchardcore-omnichannel-management`).
 - The subject's AI settings decide whether the AI may update the contact or the
   subject.
+
+- Anyone can text the number, so the AI is offered only the profile's tools a
+  visitor may call: tools marked safe for anyone, and those whose permission
+  the **Anonymous** role holds (or whose **Who may use it** rule says anyone).
+  The transfer to a person is added while someone is available. Tools that ask
+  for approval don't run.
+- A reply that is generated again after a failure uses the results of the tools
+  that already ran; a tool that only reads may run again with other arguments.
 
 ### Background Tasks
 

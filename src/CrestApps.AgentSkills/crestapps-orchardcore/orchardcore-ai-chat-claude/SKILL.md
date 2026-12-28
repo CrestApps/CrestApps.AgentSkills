@@ -20,6 +20,7 @@ You are an Orchard Core expert. Generate configuration, recipes, and extension c
 - Tenant `BaseUrl` and `DefaultModel` override corresponding shell values only when populated.
 - Use the **Authentication** card of **Settings > Artificial intelligence** to set tenant authentication, API key, base URL, and default model.
 - API-key authentication stores `ProtectedApiKey` encrypted with ASP.NET Core Data Protection. With `OrchardCore.Secrets` on, the key can come from an Orchard Core secret, named in `ClaudeSecretSettings.ApiKeySecretName` (see `orchardcore-credentials-and-secrets`). Never put a production Anthropic key in a recipe, source file, or committed configuration.
+- A stored key is used only for the server it was entered for: a base URL on another server asks for the key again. The `Settings` recipe step replaces the Claude settings as a whole without that check, so remove the old `ProtectedApiKey` when a recipe changes `BaseUrl`, then enter the new key on the settings page.
 - Claude is considered configured only when its authentication type is `ApiKey` and an API key exists, stored encrypted or in the secret it names.
 - `ClaudeSettingsDisplayDriver` exposes the tenant settings editor and `ClaudeModelSelectListFactory` obtains models from the configured Claude endpoint.
 - Model selectors remain unavailable until the tenant has valid API-key configuration.

@@ -249,7 +249,7 @@ Listing configuration, theming shapes, search servers and SEO are in [references
 | Product listing: real estate sample | *Property* type listed but never sold, a **Homes for sale** listing at `/homes` |
 | Product listing: vehicle dealership sample | *Vehicle* type, some sold online, a **Vehicles** listing at `/vehicles` |
 
-The samples need a Bootstrap 5 front-end theme such as TheTheme.
+The samples need a Bootstrap 5 front-end theme such as the CrestApps Theme (`orchardcore-crestapps-theme`).
 
 ## Permissions
 

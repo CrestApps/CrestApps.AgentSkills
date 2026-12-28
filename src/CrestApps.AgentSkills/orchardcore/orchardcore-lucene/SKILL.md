@@ -325,7 +325,7 @@ A `PermissionMigrations` deferred task rewrites the legacy per-index role claims
 
 ### Lucene Worker
 
-Enable `OrchardCore.Search.Lucene.Worker` to synchronize the local file system index across multiple instances. This creates a background task that keeps indexes in sync in a farm scenario.
+Enable `OrchardCore.Search.Lucene.Worker` to synchronize the local file system index across multiple instances. Its background task runs on every server and updates the copy of that server from the indexing task log, without a distributed lock. Resetting or rebuilding an index runs on the server that handled the request.
 
 Do **not** enable the Worker if:
 - You are running a single instance.

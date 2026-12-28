@@ -196,7 +196,7 @@ Exposure is opt-in. Nothing is listed or callable until the settings allow it **
 | `Agents` | allow-list of agent profile names |
 | `ExposeAllAgents` | every agent profile (`AIProfileType.Agent`) that has a description, except system agents (`IsSystem`), which must be named in `Agents` |
 | `Prompts`, `ExposeAllPrompts` | prompts, by name |
-| `Resources`, `ExposeAllResources` | resources and templates, by name, URI or catalog id |
+| `Resources`, `ExposeAllResources` | resources and templates, by name, URI or catalog id. An entry that is a catalog resource's id exposes only that resource, whatever name or URI another one has |
 
 - An MCP client cannot approve a call, so a tool that requires an approval (`.RequireApproval()`, or a `Destructive`, `External` or `Security` kind) is exposed only when it opts out with `.RequireApproval(false)`.
 - A catalog `McpPrompt` or `McpResource` also stores who may use it in `McpCapabilityAccessMetadata`; without it, it needs its default permission. Prompts and resources registered in code are served to authenticated clients only.

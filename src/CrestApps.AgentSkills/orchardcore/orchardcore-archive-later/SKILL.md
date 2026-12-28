@@ -15,16 +15,16 @@ You are an Orchard Core expert. Generate content definitions and integration cod
 
 ### Guidelines
 
-- Enable the `OrchardCore.ArchiveLater` feature. Its module dependency is `OrchardCore.Contents`.
+- Enable the `OrchardCore.ArchiveLater` feature. It depends on `OrchardCore.Contents` and `OrchardCore.Jobs`.
 - Attach `ArchiveLaterPart` to each content type whose items editors may schedule for archiving.
 - `ArchiveLaterPart.ScheduledArchiveUtc` is a nullable UTC `DateTime`. The editor (rendered in the `Actions` zone) converts the editor's local date and time to UTC with `ILocalClock`; clearing the date or using the cancel button removes the schedule.
 - Editors need the normal `PublishContent` permission (`CommonPermissions.PublishContent`) for the item to set or cancel the schedule; otherwise the posted value is ignored.
-- The feature registers `ScheduledArchivingBackgroundTask` (title **Content Items Archiver**) as an `IBackgroundTask`. Its schedule is `* * * * *`, so due content is checked every minute, and only while the tenant is running.
+- The feature registers `ScheduledArchivingBackgroundTask` (title **Content Items Archiver**) as an `IBackgroundTask`. Its schedule is `* * * * *`, so due content is checked every minute, and only while the tenant is running. It queues a run of the **Archive later** job (`ArchiveLaterJob`) for each due item, which a single server executes, so an item is archived once in a web farm.
 - The task queries `ArchiveLaterPartIndex` for rows that are `Latest` and `Published` and whose `ScheduledArchiveDateTimeUtc` is earlier than `IClock.UtcNow`.
 - The scheduled date is shown in the admin content list by the `ArchiveLaterPart_SummaryAdmin` shape: `Meta:25` in the `List` layout (`SummaryAdmin`) and `Modified:25` in the `Grid` layout (`SummaryAdminGrid`). Override placement for each display type separately.
-- The task clears `ScheduledArchiveUtc`, applies the part, then calls `IContentManager.UnpublishAsync` so the item is removed from the published set while the draft is retained.
+- The job checks that the item is still due, clears `ScheduledArchiveUtc`, applies the part, then calls `IContentManager.UnpublishAsync` so the item is removed from the published set while the draft is retained.
 - "Archive Later" is the counterpart of "Publish Later" — Publish Later publishes a draft in the future, Archive Later unpublishes a published item in the future.
-- Do not create an independent timer or unpublish job for attached content types. The index and background task handle tenancy and content versioning.
+- Do not create an independent timer or unpublish job for attached content types. The index, background task and job handle tenancy, content versioning and several servers.
 - All recipe JSON must be wrapped in the root `{ "steps": [...] }` format.
 - All C# classes must use the `sealed` modifier, except View Models.
 
@@ -129,9 +129,10 @@ var due = await _session
 
 ### How the Background Task Works
 
-- `ScheduledArchivingBackgroundTask` runs every minute (`* * * * *`).
+- `ScheduledArchivingBackgroundTask` runs every minute (`* * * * *`) on every server, and only reads the database.
 - It uses `IClock` to read the current UTC time, then queries `ArchiveLaterPartIndex` for latest, published items whose `ScheduledArchiveDateTimeUtc` is due.
-- For each due item it clears `ScheduledArchiveUtc`, applies the part, and calls `IContentManager.UnpublishAsync`.
+- For each due item it queues a run of the `ArchiveLater` job, unless a run for the item didn't end yet. The run does nothing when the schedule was changed or cancelled in between; otherwise it clears `ScheduledArchiveUtc`, applies the part, and calls `IContentManager.UnpublishAsync`.
+- A run that fails is attempted up to 3 times, then the item is tried again an hour later. The runs and their errors are listed under **Tools → Jobs → Runs** (see `orchardcore-jobs`).
 - Because it uses an index and the content manager, it is tenant-aware and respects draft/published versioning.
 
 ### Notes

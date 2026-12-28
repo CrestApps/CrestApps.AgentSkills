@@ -139,7 +139,7 @@ using Microsoft.Extensions.AI;
 
 var chatClient = await clientFactory.CreateChatClientAsync(deployment, builder =>
 {
-    builder.UseFunctionInvocation(loggerFactory, invocation => invocation.UseTextToolResults());
+    builder.UseToolInvocation(loggerFactory, invocation => invocation.UseTextToolResults());
 
     if (defaultOptions.EnableOpenTelemetry)
     {
@@ -148,7 +148,7 @@ var chatClient = await clientFactory.CreateChatClientAsync(deployment, builder =
 });
 ```
 
-`UseTextToolResults()` sends each tool call through `AIToolInvocation`, the traced invoker that records `crestapps.tool.invoke` and `crestapps.core.ai.tool.duration`. A custom tool loop calls `AIToolInvocation.InvokeAsync(function, arguments, cancellationToken)` itself. A tool that returns its failure to the model as text calls `AIToolInvocation.ReportFailure()`, so the call still counts as an error.
+`UseToolInvocation()` runs tool calls as `UseFunctionInvocation()` does, sends each one through `AIToolInvocation`, the traced invoker that records `crestapps.tool.invoke` and `crestapps.core.ai.tool.duration`, and marks failed calls so the chat shows them as failed. `UseTextToolResults()` hands results to the model as text. A custom tool loop calls `AIToolInvocation.InvokeAsync(function, arguments, cancellationToken)` itself. A tool that returns its failure to the model as text calls `AIToolInvocation.ReportFailure()`, so the call counts as an error and shows as **Failed**.
 
 ## Policies
 

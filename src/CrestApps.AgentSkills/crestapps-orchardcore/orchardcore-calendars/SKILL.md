@@ -87,7 +87,7 @@ Scheduling adds Appointments, Appointment Types, Scheduling Resources and Waitli
 
 The user search behind the calendar user pickers (`GET Admin/api/calendars/users/search?query=`, route name `CalendarsUserSearch`) is a minimal API, so it checks access itself: the caller needs both `AccessCalendars` and `AccessAdminPanel`, else `403` (a signed-in storefront customer can't list users). It returns up to 30 enabled users matched by user name; emails are matched and returned only to callers with `ViewUsers` (`UsersPermissions.ViewUsers`, implied by Manage Users). Build its URL with `Url.RouteUrl("CalendarsUserSearch")` so tenants with a URL prefix work.
 
-The calendar view uses FullCalendar 7.1.4 from CrestApps Resources (`fullcalendar`, `fullcalendar-locales`, `fullcalendar-theme` scripts, minified locally unless resource debug mode is on; CDN URLs carry SRI hashes). See `orchardcore-crestapps-resources`.
+The calendar view uses FullCalendar 7.2.0 from CrestApps Resources (`fullcalendar`, `fullcalendar-locales`, `fullcalendar-theme` scripts, minified locally unless resource debug mode is on; CDN URLs carry SRI hashes). See `orchardcore-crestapps-resources`.
 
 ## Permissions and Access
 

@@ -84,7 +84,7 @@ Other pages: **New ticket** `Admin/tickets/new/{contentType?}`, ticket page `Adm
 
 | Record | Key members |
 |---|---|
-| `TicketDesk` | `Name`, `Description`, `Audience` (`Customers`, `Internal`), `DefaultTeamId`, `HoursScheduleId` (for **Time elapsed** in business hours), `ServiceLevelPolicyId`, `TicketTypes`, `ReopenWindowDays` (7), `AutoCloseDays` (4), `DeleteProtectedInformationDays`, `AssignmentStrategy` (`LeastLoaded` default, `RoundRobin`, empty for nobody), `AvailabilitySources` (`WorkforceShifts`, `CalendarAbsences`, `ContactCenterPresence`; `null` = shifts and absences), `NotifyRequester`, `NotifyAssignee`, `RatingRequestDelayHours`, `PriorityMatrix`, `Properties` |
+| `TicketDesk` | `Name`, `Description`, `Audience` (`Customers`, `Internal`), `DefaultTeamId`, `HoursScheduleId` (for **Time elapsed** in business hours), `ServiceLevelPolicyId`, `TicketTypes`, `ReopenWindowDays` (7), `AutoCloseDays` (4), `DeleteProtectedInformationDays`, `AssignmentStrategy` (`LeastLoaded`, which a new desk gets when it is left out, `RoundRobin`, `null` or empty for nobody), `AvailabilitySources` (`WorkforceShifts`, `CalendarAbsences`, `ContactCenterPresence`; `null` = shifts and absences), `NotifyRequester`, `NotifyAssignee`, `RatingRequestDelayHours`, `PriorityMatrix`, `Properties` |
 | `TicketStatus` | `Name`, `Category`, `CustomerLabel`, `PausesTimers`, `Color`, `Order` |
 | `TicketPriority` | `Name`, `Rank` (higher is more urgent), `Color` |
 | `TicketView` | `Name`, `Query` (`TicketQuery`), `OwnerId` (personal) or `SharedWithTeamId`, `Order` |
@@ -130,7 +130,7 @@ Administrators get the global permissions by default. Opening a board needs only
 | `TicketViews` | `Views` | `ItemId`; personal views carry `OwnerUserName` |
 | `TicketBoards` | `Boards` | `ItemId`; columns validated; personal boards carry `OwnerUserName` |
 
-Each step needs `OrchardCore.Recipes.Core`; each has a deployment step (needs `OrchardCore.Deployment`) and, with CrestApps Recipes on, JSON schemas. Colors must be hex or a color name. Order: `BusinessHoursSchedules` → `ServiceLevelPolicies` → `TicketStatuses` → `TicketPriorities` → `TicketDesks` → `ContentDefinition` (ticket types) → `Content` (category taxonomy) → `TicketViews` → `TicketBoards`.
+Each step needs `OrchardCore.Recipes.Core`; each has a deployment step (needs `OrchardCore.Deployment`), as do the e-mail templates (**Ticket e-mail templates**, the `TicketEmailSettings` of the `Settings` step), and, with CrestApps Recipes on, JSON schemas. Colors must be hex or a color name. Order: `BusinessHoursSchedules` → `ServiceLevelPolicies` → `TicketStatuses` → `TicketPriorities` → `TicketDesks` → `ContentDefinition` (ticket types) → `Content` (category taxonomy) → `TicketViews` → `TicketBoards`.
 
 ```json
 {

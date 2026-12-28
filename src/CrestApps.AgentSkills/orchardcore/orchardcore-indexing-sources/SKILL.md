@@ -204,7 +204,7 @@ public sealed class ProductDocumentIndexHandler : IDocumentIndexHandler
 }
 ```
 
-4. Processing trigger and profile lifecycle. Run the service from a background task, mirroring the built-in "Indexes Content Updater", and add an `IndexProfileHandlerBase` (namespace `OrchardCore.Indexing.Core.Handlers`) that syncs on `SynchronizedAsync` and rewinds the cursor on `ResetAsync`.
+4. Processing trigger and profile lifecycle. A Lucene index is on the disk of each server, so update it from a background task, which every server runs. An index that the servers share (Elasticsearch, Azure AI Search) only needs one server: call the service from a job instead (see `orchardcore-jobs`), as the built-in **Content indexing** job does. Also add an `IndexProfileHandlerBase` (namespace `OrchardCore.Indexing.Core.Handlers`) that syncs on `SynchronizedAsync`, which runs in the **Index synchronization** job, and rewinds the cursor on `ResetAsync`.
 
 ```csharp
 using Microsoft.Extensions.DependencyInjection;
@@ -238,7 +238,7 @@ public sealed class ProductIndexProfileHandler : IndexProfileHandlerBase
 
     public override Task SynchronizedAsync(IndexProfileSynchronizedContext context)
         => context.IndexProfile.Type == ProductIndexingService.Category
-            ? _indexingService.ProcessRecordsAsync([context.IndexProfile.Id])
+            ? _indexingService.ProcessRecordsAsync([context.IndexProfile.Id], context.CancellationToken)
             : Task.CompletedTask;
 
     public override async Task ResetAsync(IndexProfileResetContext context)
@@ -254,6 +254,66 @@ public sealed class ProductIndexProfileHandler : IndexProfileHandlerBase
         {
             await documentIndexManager.SetLastTaskIdAsync(context.IndexProfile, 0);
         }
+    }
+}
+```
+
+To support both kinds of providers, let the background task update the local indexes and queue a job for the others. This replaces the body of `DoWorkAsync`; the feature depends on `OrchardCore.Jobs`:
+
+```csharp
+var options = serviceProvider.GetRequiredService<IOptions<IndexingOptions>>().Value;
+var indexingService = serviceProvider.GetRequiredService<ProductIndexingService>();
+var profiles = await serviceProvider.GetRequiredService<IIndexProfileStore>().GetByTypeAsync(ProductIndexingService.Category);
+
+var local = profiles.Where(profile => options.IsLocalProvider(profile.ProviderName)).Select(profile => profile.Id).ToArray();
+var shared = profiles.Where(profile => !options.IsLocalProvider(profile.ProviderName)).Select(profile => profile.Id).ToArray();
+
+// Queues nothing while the shared indexes are up to date.
+if (await indexingService.HasPendingTasksAsync(shared))
+{
+    await serviceProvider.GetRequiredService<IJobManager>().EnqueueAsync<ProductIndexingJob>(configure: request =>
+    {
+        request.DeduplicationKey = ProductIndexingJob.Name;
+        request.ConcurrencyKey = ProductIndexingJob.Name;
+    });
+}
+
+await indexingService.ProcessRecordsAsync(local, cancellationToken);
+```
+
+The job updates the shared indexes, on a single server. Register it with `services.AddJob<ProductIndexingJob>(ProductIndexingJob.Name)`:
+
+```csharp
+using Microsoft.Extensions.Options;
+using OrchardCore.Indexing;
+using OrchardCore.Indexing.Core;
+using OrchardCore.Jobs;
+
+public sealed class ProductIndexingJob : IJob
+{
+    public const string Name = "ProductIndexing";
+
+    private readonly IIndexProfileStore _indexProfileStore;
+    private readonly ProductIndexingService _indexingService;
+    private readonly IndexingOptions _indexingOptions;
+
+    public ProductIndexingJob(
+        IIndexProfileStore indexProfileStore,
+        ProductIndexingService indexingService,
+        IOptions<IndexingOptions> indexingOptions)
+    {
+        _indexProfileStore = indexProfileStore;
+        _indexingService = indexingService;
+        _indexingOptions = indexingOptions.Value;
+    }
+
+    public async Task ExecuteAsync(JobExecutionContext context, CancellationToken cancellationToken)
+    {
+        var profiles = await _indexProfileStore.GetByTypeAsync(ProductIndexingService.Category);
+
+        await _indexingService.ProcessRecordsAsync(
+            profiles.Where(profile => !_indexingOptions.IsLocalProvider(profile.ProviderName)).Select(profile => profile.Id).ToArray(),
+            cancellationToken);
     }
 }
 ```

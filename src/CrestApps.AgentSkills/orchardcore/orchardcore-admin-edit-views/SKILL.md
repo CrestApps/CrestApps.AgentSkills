@@ -194,6 +194,26 @@ When the validation message sits inside the input group (as in the user name and
 
 Give every control an accessible name: an icon-only button gets `aria-label` (and `title`), and a checkbox whose label is visually empty holds `<span class="visually-hidden">@T["Select {0}", name]</span>`.
 
+### Cron Expression
+
+`OrchardCore.Admin.Abstractions` has two tag helpers for schedules. Add `@addTagHelper *, OrchardCore.Admin.Abstractions` to `_ViewImports.cshtml`.
+
+```cshtml
+<div class="ocat-wrapper" asp-validation-class-for="Schedule">
+    <label asp-for="Schedule" class="ocat-label ocat-label-required">@T["Schedule"]</label>
+    <div class="ocat-end">
+        <cron-expression-editor asp-for="Schedule" default-value="@Model.DefaultSchedule" />
+        <span asp-validation-for="Schedule"></span>
+    </div>
+</div>
+```
+
+- The editor describes the expression and its next three occurrences while the user types, and offers a **Common schedules** menu. It doesn't validate: check the expression in the driver or the controller.
+- The expression applies to the time zone of the site. Set `utc="true"` for UTC, `site-time-zone-for` to a boolean property (a checkbox of the form) that switches from UTC to the site's time zone, or `time-zone-for` to a property that holds a time zone identifier.
+- To display one, use `<cron-expression value="@Model.Schedule" />`, with `description="Text"` (default), `"Tooltip"` or `"None"`, and `time-zone` or `utc`.
+
+They render the `CronExpressionEditor` and `CronExpression` shapes, which a theme can override.
+
 ### Limited Width
 
 ```cshtml
@@ -279,6 +299,7 @@ context.Updater.ModelState.AddModelError(Prefix, nameof(model.Pattern), S["A pat
 
 - `context.Updater.ModelState.AddModelError(Prefix, S["..."])` reports a model-level error shown in the page's validation summary.
 - Full pages render the summary once, above the form: `<div asp-validation-summary="ModelOnly"></div>` (or `@Html.ValidationSummary()` as the settings page does). Editors never render one.
+- When the browser refuses to submit a form because of an invalid field (`required`, `pattern`, `type="url"`) in a hidden tab, TheAdmin shows that tab first. Editors need no script for it.
 - Return the editor from `UpdateAsync` (`return Edit(model, context);`) so the posted values and errors re-render.
 
 ## Hints

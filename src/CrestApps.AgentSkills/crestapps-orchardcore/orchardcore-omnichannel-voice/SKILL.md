@@ -119,6 +119,9 @@ and the handoff rules. A silent inbound caller is never treated as voicemail.
   `OrchestrationContext.MustIncludeTools`), so ordinary AI
   chats never see them and a call is offered the transfer only while someone
   can take it.
+- **Profile tools**: the caller is a visitor, on realtime and turn-based calls,
+  whoever placed the call. The AI is offered only the profile's tools a visitor
+  may call, and tools that ask for approval don't run.
 - **Handoff**: with **Live agent handoff** on the subject, the AI uses
   `transferToLiveAgent` to transfer to the handoff queue; the
   `voice-handoff-summary` prompt briefs the agent, and the briefing is saved on

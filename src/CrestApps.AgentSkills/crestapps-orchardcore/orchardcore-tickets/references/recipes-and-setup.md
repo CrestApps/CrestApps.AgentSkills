@@ -78,7 +78,7 @@ A site already has seeded statuses and priorities (created on first enable when 
 | Desk member | Notes |
 |---|---|
 | `Audience` | `Customers` desks serve the portal and web form; `Internal` desks are for staff (portal shows them to staff with Staff on) |
-| `AssignmentStrategy` | `LeastLoaded`, `RoundRobin` (`TeamAssignmentStrategies`) or empty for nobody |
+| `AssignmentStrategy` | `LeastLoaded`, `RoundRobin` (`TeamAssignmentStrategies`), or `null` or empty for **Nobody: an agent takes them**. A new desk that leaves it out gets `LeastLoaded` |
 | `AvailabilitySources` | Names of `ITeamMemberAvailabilitySource`s: `WorkforceShifts` (Workforce), `CalendarAbsences` (Calendars), `ContactCenterPresence` (Contact Center); `null` means shifts and absences |
 | `TicketTypes` | Content types the desk takes; empty for every ticket type |
 | `RatingRequestDelayHours` | 0 never asks (Tickets Portal sends the rating e-mail) |

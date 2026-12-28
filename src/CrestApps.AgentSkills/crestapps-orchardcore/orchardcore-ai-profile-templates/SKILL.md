@@ -84,7 +84,7 @@ You help customers with order status and shipping questions. Never promise deliv
 | `Order` | Position within the category (a category's first scenario places the category) |
 | `RequiresFeatures` | Comma-separated feature IDs that must be enabled |
 | `ProfileDescription` | The agent's own description (what other agents read), separate from the card text. In the template editor it is the **Description** of the agent fields; left blank, the agent takes the template's description. A theme that overrides `AIProfileTemplateGeneralFields.Edit.cshtml` must bind `AgentDescription` |
-| `InitialPrompt` | The **Opening message**; turns on **Start the conversation automatically**. May use Liquid |
+| `InitialPrompt` | The **Opening message**; turns on **Start the conversation automatically**. May use Liquid with the standard filters and `date`, `format_date`, `local`, `utc` and `t` |
 | `AgentAvailability` | `OnDemand` or `AlwaysAvailable`, copied to the agent profile's **Availability** |
 | `AllowToolInvocation` | `true` turns on **Let this agent use its tools** (`AgentMetadata.AllowToolInvocation`); without it an agent runs with no tools when another assistant calls it. Also a box in the template editor |
 | `ToolNames`, `AgentNames` | Comma-separated tool names and agent profile names ticked on the profile's **Capabilities** tab |
@@ -189,7 +189,9 @@ one made on the page. AI Profile Documents uses this hook to give the profile it
 Templates can select tools, tool instances, agents, MCP and A2A connections, data sources, documents,
 memory, persona and prompt templates when those features are enabled; profiles created from the template
 inherit them. Live capabilities and post-session processing tools (`AIProfilePostSessionSettings.ToolNames`)
-are separate selections; configure both when post-session work needs the same tools.
+are separate selections; configure both when post-session work needs the same tools. A template can also name the
+role post-session tasks run as (**Run post-session tasks as**); a profile gets it only when the user who creates the
+profile may pick that role.
 
 ## Upgrading from 2.x
 

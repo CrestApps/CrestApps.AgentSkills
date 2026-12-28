@@ -27,7 +27,8 @@ Step-by-step creation of a module for an Orchard Core site built on NuGet packag
 | **Settings** | Site-wide configuration | Settings class, `SiteDisplayDriver`, options |
 | **Admin Feature** | Admin pages/tools | Controller, Views with `<breadcrumb>` and `<admin-list>`, Menu |
 | **API** | JSON endpoints | Minimal API endpoint class + Startup route registration |
-| **Background Task** | Scheduled jobs | `IBackgroundTask` |
+| **Job** | Background or scheduled work that has to happen once, whatever the number of servers | `IJob`, `services.AddJob<T>`, `OrchardCore.Jobs` dependency (see `orchardcore-jobs`) |
+| **Background Task** | Work every server has to do, such as cleaning its own files or memory | `IBackgroundTask` (see `orchardcore-background-tasks`) |
 
 ### Step 2: Scaffold the Project
 

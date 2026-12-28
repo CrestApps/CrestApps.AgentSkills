@@ -184,7 +184,7 @@ Each date names the product by `ContentItemId` and gives `Date` (`yyyy-MM-dd`) o
 ## Cancellation and Requests to Book
 
 - `BookingService.QuoteCancellationAsync` returns the fee (policy percent for the days left), what was paid (the unpaid balance tender is not counted) and the refund.
-- `CancelAsync` refunds through `IOrderRefunder` (or a staff amount), waives the remaining balance, releases dates, notes the order and emails the buyer. It refuses while a payment of the balance is being processed. When other bookings of the order stay booked, only the canceled ones' share of the balance is waived.
+- `CancelAsync` refunds through `IOrderRefunder` (or a staff amount), waives the remaining balance, releases dates, notes the order and emails the buyer. When nothing could be refunded the booking stays booked; when only a part went back it is canceled with that part. The errors say why. It refuses while a payment of the balance is being processed. When other bookings of the order stay booked, only the canceled ones' share of the balance is waived.
 - With `RequestToBook`, `BookingCartActionProvider` adds **Request to book** to the cart. `bookings/request` (`BookingRequest` route) calls `IOrderRequestService` to make a quote, the booking is held as `Requested`, and the buyer pays from the quote link once staff send it.
 
 ## Travelers

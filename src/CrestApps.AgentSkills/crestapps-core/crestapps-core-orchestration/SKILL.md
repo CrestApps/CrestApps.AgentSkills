@@ -209,6 +209,25 @@ A custom orchestrator that hands tools to the model takes them from `IToolRegist
 
 The completion context already carries the system message the handlers built, so a custom orchestrator does not add it again. Set `AIProfile.OrchestratorName` to route a profile to it.
 
+### Take Messages During an Answer
+
+The chat's **Send now** hands a message to an answer that works through tool calls. Orchestrators that stream through `IAICompletionService` get it for free. One that builds its own chat client adds `UseTurnSteering()` right after the function-invoking client and calls `ClaimTurnSteering` before each streaming request; without them, **Send now** stops the answer and sends the message as a new turn.
+
+```csharp
+using CrestApps.Core.AI.Orchestration;
+using CrestApps.Core.AI.Tooling;
+using Microsoft.Extensions.AI;
+
+var client = new ChatClientBuilder(innerClient)
+    .UseToolInvocation()
+    .UseTurnSteering()
+    .Build(services);
+
+client.ClaimTurnSteering(chatOptions);
+```
+
+`UseToolInvocation()` replaces `UseFunctionInvocation()` and marks failed calls, so the chat shows them as failed (see `crestapps-core-ag-ui`).
+
 ## Errors
 
 | Situation | Behavior |

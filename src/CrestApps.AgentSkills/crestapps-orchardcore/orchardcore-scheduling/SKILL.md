@@ -170,7 +170,7 @@ Applied only to self-service calls (`AppointmentRequest.SelfService = true`, `se
 | `CancelNoticeMinutes` | No cancelling within this many minutes of the start |
 | `RescheduleNoticeMinutes` | No moving within this many minutes of the start |
 
-The booking page and manage link are always self-service; admin screens, the API, the AI tools and workflows never are. `CustomerCanCancel` / `CustomerCanReschedule` tell a page whether to offer the actions. `MinimumNoticeMinutes`, `HorizonDays`, `MaxPerDay` and `MaxPerWeek` shape open times for everyone.
+The booking page and manage link are always self-service, and so are the AI tools for a caller without `ManageAppointments`; admin screens, the API and workflows never are. `CustomerCanCancel` / `CustomerCanReschedule` tell a page whether to offer the actions. `MinimumNoticeMinutes`, `HorizonDays`, `MaxPerDay` and `MaxPerWeek` shape open times for everyone.
 
 ## Self-Service and Waitlist
 
@@ -277,7 +277,7 @@ A taken time or duplicate booking is `409` Problem Details; a missing body or ba
 
 With `CrestApps.OrchardCore.AI.Agent` on, these tools can be ticked on an AI profile. The rule in the last column is checked before every call, and ticking a tool gives nobody its permission. Destructive, External and Security tools, and those marked "asks", wait for the person to allow the call. See `orchardcore-ai-tools`.
 
-The **Visitor help agent** (`visitor-help-agent`) lets a visitor find a time and book; give the **Anonymous** role its **Access AI agent** permission. The **Calendar agent** (`orchardcore-calendars`) carries the staff tools.
+The **Visitor help agent** (`visitor-help-agent`) lets a visitor find a time and book; anyone may use it. The **Calendar agent** (`orchardcore-calendars`) carries the staff tools.
 
 | Tool | What it does | Kind | Who may call it |
 | --- | --- | --- | --- |
@@ -295,7 +295,7 @@ The **Visitor help agent** (`visitor-help-agent`) lets a visitor find a time and
 | `saveAppointmentType` | Creates or updates an appointment type with the editor's rules; only the fields given change. | Write | `ManageScheduling` |
 | `setAppointmentStatus` | Confirms a held or requested appointment, or marks a booked one completed or no-show. | Write, asks | `ManageAppointments` |
 
-The four customer tools offer every enabled appointment type, whether or not it allows self-service, and don't apply the per-customer limit or the cancel and reschedule notice. Give a public profile these tools only when customers may book every enabled type. `changeAppointment` needs the manage code, or the email or phone on the appointment, from everyone, staff included. Scheduling resources are the `schedulingResource` kind of the generic record tools (`ManageScheduling`).
+The four customer tools give a customer what the public booking pages allow: types with **Allow self-service**, the per-customer limit, a booking only with an email address, and a cancel or move only with the manage code, inside the type's notice. A caller with `ManageAppointments` gets every enabled type without those limits, and may change an appointment with the manage code or its email or phone number. Scheduling resources are the `schedulingResource` kind of the generic record tools (`ManageScheduling`).
 
 ## Report Builder Data Source
 

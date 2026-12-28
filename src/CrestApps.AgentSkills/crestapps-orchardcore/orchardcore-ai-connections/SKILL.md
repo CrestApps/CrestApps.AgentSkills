@@ -176,6 +176,9 @@ connections (`IncludeAll`) or selected ones (`ConnectionIds`) as an `AIProviderC
 API keys are written as empty strings, so re-enter them after import through the admin, a follow-up
 recipe, or configuration.
 
+A stored key belongs to the server it was entered for. An import with an empty key keeps it while the endpoint stays
+on that server; an endpoint on another server removes the key and logs a warning, and the editor asks for it again.
+
 ## Troubleshooting
 
 | Symptom | Check |
@@ -183,6 +186,7 @@ recipe, or configuration.
 | Recipe step `AIProviderConnections` is unknown | Enable `CrestApps.OrchardCore.AI.ConnectionManagement` before the step runs |
 | Provider missing from **Add connection** | Enable the provider feature |
 | Stored key fails after redeploy or on another node | Data protection keys were not shared or persisted |
+| The key is gone after the endpoint changed | A key is never sent to another server; enter the new server's key |
 | A configuration connection cannot be edited | It is read-only by design; change configuration instead |
 | A deployment cannot find its connection | `ConnectionName` must match the connection `Name` exactly |
 

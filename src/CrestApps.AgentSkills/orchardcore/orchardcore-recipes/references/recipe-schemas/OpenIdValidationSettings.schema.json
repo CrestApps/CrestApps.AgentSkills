@@ -25,6 +25,33 @@
     "Tenant": {
       "type": "string",
       "description": "Optional tenant or issuer hint used by the validation handler."
+    },
+    "OpenIdValidationSettings": {
+      "type": "object",
+      "properties": {
+        "MetadataAddress": {
+          "type": "string",
+          "description": "Absolute URL of the OpenID Connect metadata document."
+        },
+        "Audience": {
+          "type": "string",
+          "description": "Expected token audience for validation."
+        },
+        "Authority": {
+          "type": "string",
+          "description": "Authority or issuer base URL used for token validation."
+        },
+        "DisableTokenTypeValidation": {
+          "type": "boolean",
+          "description": "Whether token type checks should be skipped during validation."
+        },
+        "Tenant": {
+          "type": "string",
+          "description": "Optional tenant or issuer hint used by the validation handler."
+        }
+      },
+      "additionalProperties": true,
+      "description": "The same properties in a nested object, as deployment plans export them. When it is set, the properties of the step itself are ignored."
     }
   },
   "required": [

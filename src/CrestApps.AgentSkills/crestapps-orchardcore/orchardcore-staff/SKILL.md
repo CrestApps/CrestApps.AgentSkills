@@ -275,7 +275,7 @@ The `Staff` step (`StaffConstants.RecipeStepName`) first saves `Capabilities` (c
 
 - The **Staff** deployment step (category **Organization**) exports the capability definitions and every staff member with teams by name and the user by user name. It never exports pay, badges or `Properties`, and leaves out `dateOfBirth` unless **Include sensitive data** (`IncludeSensitiveData`) is ticked.
 - `payBasis` is `Hourly` or `Salary`; the older `PerUnit` is still read and paid as hourly. Payroll pays in the employer's currency, so nothing reads a `currency` given here.
-- `StaffSettings` (`LimitPickersToStaff`, `ShowPlaceOfWork`) travels in Orchard Core's `Settings` step.
+- `StaffSettings` (`LimitPickersToStaff`, `ShowPlaceOfWork`) travels in Orchard Core's `Settings` step (deployment step **Staff settings**).
 - Workforce's `Workforce` step still accepts a `Workers` section, saved as staff members (`orchardcore-workforce`).
 
 ## Reports, Workflows and AI
