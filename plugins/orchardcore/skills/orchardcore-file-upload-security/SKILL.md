@@ -283,6 +283,7 @@ Handler rules:
 
 ### Upgrading from 3.x
 
+- The Azure Blob and Amazon S3 file stores refuse a path with a `.` or `..` segment: writing throws a `FileStoreException`, and a lookup finds nothing. A custom `IFileStore` that builds URLs or keys from paths should check `this.HasRelativeSegments(path)` (`OrchardCore.FileStorage`).
 - The pipeline is new in 4.0. Custom code that wrote uploads directly to `IFileStore`, disk or blob storage should now call `FileCreationService.CreateAsync()` first and `CreatedAsync()` after storing.
 - Before: `await mediaFileStore.CreateFileFromStreamAsync(path, stream)` for a user upload. After: `await mediaFileStore.CreateFileFromStreamAsync(fileCreationService, path, stream, length: file.Length, contentType: file.ContentType)`.
 - `IMediaCreatingEventHandler` is unchanged and still runs inside `IMediaFileStore`; use `IFileEventHandler` for checks that must cover every upload surface.

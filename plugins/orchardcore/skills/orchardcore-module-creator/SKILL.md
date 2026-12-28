@@ -27,7 +27,8 @@ Step-by-step creation of a module for an Orchard Core site built on NuGet packag
 | **Settings** | Site-wide configuration | Settings class, `SiteDisplayDriver`, options |
 | **Admin Feature** | Admin pages/tools | Controller, Views with `<breadcrumb>` and `<admin-list>`, Menu |
 | **API** | JSON endpoints | Minimal API endpoint class + Startup route registration |
-| **Background Task** | Scheduled jobs | `IBackgroundTask` |
+| **Job** | Background or scheduled work that has to happen once, whatever the number of servers | `IJob`, `services.AddJob<T>`, `OrchardCore.Jobs` dependency (see `orchardcore-jobs`) |
+| **Background Task** | Work every server has to do, such as cleaning its own files or memory | `IBackgroundTask` (see `orchardcore-background-tasks`) |
 
 ### Step 2: Scaffold the Project
 
@@ -97,7 +98,17 @@ public sealed class Startup : StartupBase
     }
 }
 
-// Extends another module only when it is enabled; no extra feature to manage.
+// Recipe steps and deployment services are only used by optional features,
+// so register them only when those features are enabled.
+[RequireFeatures("OrchardCore.Recipes.Core")]
+public sealed class RecipesStartup : StartupBase
+{
+    public override void ConfigureServices(IServiceCollection services)
+    {
+        services.AddRecipeExecutionStep<YourStep>();
+    }
+}
+
 [RequireFeatures("OrchardCore.Deployment")]
 public sealed class DeploymentStartup : StartupBase
 {
@@ -107,6 +118,8 @@ public sealed class DeploymentStartup : StartupBase
     }
 }
 ```
+
+Never register a service that nothing can use. If the manifest of the feature already depends on `OrchardCore.Recipes.Core` or `OrchardCore.Deployment`, directly or through another dependency, register in the feature's own startup instead. A startup for a feature other than the main feature of the module also needs its `[Feature("...")]` attribute. Do the same for workflow activities (`OrchardCore.Workflows`), GraphQL types (`OrchardCore.Apis.GraphQL`) and any other service that only an optional feature uses. See `orchardcore-features` for the full rule.
 
 ### Startup Attributes
 

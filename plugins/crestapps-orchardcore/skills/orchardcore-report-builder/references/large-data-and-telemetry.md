@@ -24,7 +24,7 @@
 ## Scheduled views
 
 - `ReportView.RefreshIntervalMinutes`: `0` live; the builder offers 15, 60, 360 and 1440 (`ReportViewRefreshIntervals`); other values are raised to at least 15 on save and import.
-- The **Report view refresh** background task (`ReportViewSnapshotBackgroundTask`, every 5 minutes, distributed lock) refreshes due views with the owner's access and keeps the previous rows on failure. Each refresh also takes a per-view distributed lock, so a view already refreshing on another node reports `busy` instead of running twice.
+- The **Report view refresh** job (`ReportViewSnapshotJob`, every 5 minutes, distributed lock) refreshes due views with the owner's access and keeps the previous rows on failure. Each refresh also takes a per-view distributed lock, so a view already refreshing on another node reports `busy` instead of running twice.
 - `POST /Admin/reports/views/{id}/refresh` (**Refresh now** on the view's **Settings** tab) refreshes at once.
 - The stored rows (`ReportViewSnapshot`, index `ReportViewSnapshotIndex`) are dropped when the query changes, the view turns live, or an import replaces it with a changed or live view. At most `MaxRowsPerDataSet` rows are stored.
 - A view that other reports or views read cannot be deleted; the message names them.
@@ -120,7 +120,7 @@ Designed run spans carry `crestapps.report.id`, `crestapps.report.title`, `crest
 | `crestapps.report.widget.requests` | Counter | `crestapps.report.kind` (`design`, `coded`), `crestapps.report.cache` (`hit`, `miss`, `off`), `outcome` |
 | `crestapps.report.hub.denied` | Counter | `operation` |
 
-Both background tasks also report `crestapps.background_task.items`; builder notifications run as the deferred task `report_design_notify`.
+Both jobs also report `crestapps.background_task.items`; builder notifications run as the deferred task `report_design_notify`.
 
 A coded report that reads an index in one go can record how many rows it read, which warns at 50,000:
 

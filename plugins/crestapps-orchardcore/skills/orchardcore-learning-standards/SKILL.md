@@ -84,6 +84,8 @@ Multi-frame packages (Articulate Rise and Storyline 360 with `scormdriver/scormd
 }
 ```
 
+The **Learning package content host** deployment step exports it.
+
 On the content host every path except `/learning/packages/run/{token}/{path}` and `/learning/packages/frame/{token}` returns 404, and `Cookie` and `Authorization` headers are stripped. Run-time details, launch tokens, the SCORM data models and cmi5 are in [SCORM and cmi5 runtime](references/scorm-cmi5-runtime.md).
 
 ### cmi5

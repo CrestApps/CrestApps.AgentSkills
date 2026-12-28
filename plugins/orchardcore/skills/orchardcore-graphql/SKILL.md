@@ -100,6 +100,10 @@ Settings come from the tenant-aware `OrchardCore:Apis:GraphQL` section (formerly
 | `DefaultNumberOfResults` / `MaxNumberOfResults` | `100` / `1000` |
 | `MaxNumberOfResultsValidationMode` | `Default` (error in Development, truncate and log otherwise), `Enabled`, or `Disabled` |
 
+`MaxNumberOfResults` applies to `first` and `last`, whether they are written in the query or passed as variables. A negative value counts as `0`.
+
+Lists that hold secured items only return what the caller can view: the `widgets` of a layer, and the files and folders of `mediaAssets` (see `orchardcore-media`).
+
 Control which content types, parts, and fields are exposed:
 
 ```csharp
@@ -181,10 +185,17 @@ public sealed class ProductIndexAliasProvider : IIndexAliasProvider
 }
 ```
 
-Register it with its intended lifetime:
+Register it with its intended lifetime, in a startup that only runs when GraphQL is enabled:
 
 ```csharp
-services.AddScoped<IIndexAliasProvider, ProductIndexAliasProvider>();
+[RequireFeatures("OrchardCore.Apis.GraphQL")]
+public sealed class GraphQLStartup : StartupBase
+{
+    public override void ConfigureServices(IServiceCollection services)
+    {
+        services.AddScoped<IIndexAliasProvider, ProductIndexAliasProvider>();
+    }
+}
 ```
 
 ## Upgrading from 3.x

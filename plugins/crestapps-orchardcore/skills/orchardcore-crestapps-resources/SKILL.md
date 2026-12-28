@@ -1,6 +1,6 @@
 ---
 name: orchardcore-crestapps-resources
-description: Skill for the CrestApps Resources module in Orchard Core. Covers the shared script and stylesheet manifest, FullCalendar 7.1.4, Leaflet, the d3-org-chart chart, the AI chat UI resources, the DateRangePicker, ItemSelector, PartyPicker and RecordPicker view components, the crestapps-repeater rows, the SignaturePad, EmailHtmlEditor, FileDropInput, PageSections and templated email editor shapes, public form trap and challenge, IRecordSource record kinds, list-management-ui, admin confirm buttons and the Vite asset build. Use this skill when requests mention CrestApps shared resources, a date range picker, an item, party or record picker, add and remove rows in a form, a drawn signature, an e-mail editor with preview, protecting a public form from robots, a file drop zone, page sections, a confirm dialog, or building CrestApps front-end assets. Strong matches include CrestApps.OrchardCore.Resources, ResourceManagementOptionsConfiguration, data-repeater, IPublicFormChallenge and AddPageSection.
+description: Skill for the CrestApps Resources module in Orchard Core. Covers the shared script and stylesheet manifest, FullCalendar 7.2.0, Leaflet, the d3-org-chart chart, the AI chat UI resources, the DateRangePicker, ItemSelector, PartyPicker and RecordPicker view components, the crestapps-repeater rows, the SignaturePad, EmailHtmlEditor, FileDropInput, PageSections and templated email editor shapes, public form trap and challenge, IRecordSource record kinds, list-management-ui, admin confirm buttons and the Vite asset build. Use this skill when requests mention CrestApps shared resources, a date range picker, an item, party or record picker, add and remove rows in a form, a drawn signature, an e-mail editor with preview, protecting a public form from robots, a file drop zone, page sections, a confirm dialog, or building CrestApps front-end assets. Strong matches include CrestApps.OrchardCore.Resources, ResourceManagementOptionsConfiguration, data-repeater, IPublicFormChallenge and AddPageSection.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -62,36 +62,37 @@ All names are registered in `ResourceManagementOptionsConfiguration`, added thro
 | `email-html-editor` | Script and style | - | Behind the `EmailHtmlEditor` shape; loads Orchard Core's `monaco`, local only |
 | `tool-instance-parameters` | Script | - | AI tool instance parameter editor, local only |
 | `easymde` | Script and style | - | EasyMDE 2.21.0, local only |
-| `chart.js` | Script | - | Chart.js 4.5.1, jsDelivr fallback |
-| `medium-zoom` | Script | - | medium-zoom 1.1.0, enlarges chat figures, jsDelivr fallback |
-| `marked` | Script | - | marked 18.0.14, bundled to `window.marked`, jsDelivr fallback |
+| `chart.js` | Script | - | Chart.js 4.6.3, jsDelivr fallback |
+| `medium-zoom` | Script | - | medium-zoom 1.1.2, enlarges chat figures, jsDelivr fallback |
+| `marked` | Script | - | marked 18.4.4, bundled to `window.marked`, jsDelivr fallback |
 | `flatpickr` | Script and style | - | Flatpickr 4.6.13, jsDelivr fallback |
 | `flatpickr-culture` | Script | - | `flatpickrCulture.createLocalizedDateConfig` / `createLocalizedDateTimeConfig` helpers that map .NET culture patterns to Flatpickr |
 | `date-range-picker` | Script | `flatpickr`, `flatpickr-culture` | Date-range dropdown, see below |
-| `dompurify` | Script | - | DOMPurify 3.4.16, jsDelivr fallback |
-| `highlightjs` | Script and style | - | Highlight.js 11.12.0; the script is CDN only (cdnjs), the GitHub style has a local copy |
+| `dompurify` | Script | - | DOMPurify 3.5.2, jsDelivr fallback |
+| `highlightjs` | Script and style | - | Highlight.js 11.13.0; the script is CDN only (cdnjs), the GitHub style has a local copy |
 | `technical-name-generator` | Script | - | From `@crestapps/ai-chat-ui` |
 | `document-drop-zone` | Script and style | - | From `@crestapps/ai-chat-ui` |
 | `chat-markers` | Script | `chart.js` | `window.CoreAIChatMarkers`, turns `[doc:N]`, `[fig:N]`, `[chart:{...}]`, `[tbl:N]` markers into citations, pictures, charts and tables |
+| `chat-queue` | Script | - | `window.CoreAIChatQueue`, keeps the messages a person sends while a reply is still being written |
 | `chat-image-carousel` | Script and style | - | `window.CoreAIChatImageCarousel`, stacks two or more pictures of one answer into a swipeable carousel |
 | `realtime-audio` | Script | `signalr`, `dompurify` | `window.CoreAIRealtime`, speech-to-speech audio controller |
-| `intl-tel-input` | Script and style | - | intl-tel-input 29.5.3 with utils, jsDelivr fallback |
+| `intl-tel-input` | Script and style | - | intl-tel-input 29.5.13 with utils, jsDelivr fallback |
 | `sip.js` | Script | - | sip.js 0.21.2 bundled to `window.SIP`, local only |
 | `telnyx-webrtc` | Script | - | Telnyx WebRTC SDK bundled to `window.TelnyxWebRTC`, local only |
-| `fullcalendar` | Script and style | - | FullCalendar 7.1.4 global build (script) and its skeleton CSS (style); local scripts are minified by the asset build (readable in debug mode), jsDelivr fallback with SRI |
+| `fullcalendar` | Script and style | - | FullCalendar 7.2.0 global build (script) and its skeleton CSS (style); local scripts are minified by the asset build (readable in debug mode), jsDelivr fallback with SRI |
 | `fullcalendar-locales` | Script | `fullcalendar` | FullCalendar locales |
 | `fullcalendar-theme` | Script and style | `fullcalendar` | The classic theme plugin and theme CSS; FullCalendar 7 draws nothing without a theme |
 | `fullcalendar-palette` | Style | `fullcalendar-theme` | The classic theme palette |
 | `leaflet` | Script and style | - | Leaflet 1.9.4, jsDelivr fallback with SRI |
 | `leaflet-markercluster` | Script | `leaflet` | Leaflet.markercluster 2.0.0, its global build |
 | `leaflet-markercluster-default` | Style | `leaflet` | The cluster styles. The separate `leaflet-markercluster` style is gone |
-| `leaflet-geoman` | Script and style | `leaflet` | Geoman free 2.20.4 drawing tools |
-| `crestapps-map` | Script | `leaflet` | Map wrapper that reads the site's tile settings from the map element, local only |
-| `d3` | Script | - | d3 7.9.0, local only |
+| `leaflet-geoman` | Script and style | `leaflet` | Geoman free 2.20.9 drawing tools |
+| `crestapps-map` | Script | `leaflet` | Map wrapper that reads the site's tile settings from the map element; labels are shown as text; local only |
+| `d3` | Script | - | d3 7.9.2, local only |
 | `d3-flextree` | Script | `d3` | d3-flextree 2.1.2, local only |
 | `d3-org-chart` | Script | `d3`, `d3-flextree` | d3-org-chart 3.1.1, organization charts with zoom, pan, expand and collapse (the staff organization chart, see `orchardcore-staff`), local only |
 
-The AI chat resources come from the `@crestapps/ai-chat-ui` package. Their CDN URLs are built from the shared `AIChatUiCdn.DistUrl` constant (`CrestApps.OrchardCore.Abstractions`, `AIChatUiCdn.Version` is `2.0.0-preview.298` at the time of writing), so one constant moves every chat UI resource; local copies and SRI hashes are updated with it. The `AIChatApp` and `ChatInteractionApp` scripts declare dependencies on `chat-markers`, `chat-image-carousel`, `realtime-audio` and `medium-zoom`, so pages that require those apps need no change.
+The AI chat resources come from the `@crestapps/ai-chat-ui` package. Their CDN URLs are built from the shared `AIChatUiCdn.DistUrl` constant (`CrestApps.OrchardCore.Abstractions`, `AIChatUiCdn.Version` is `2.0.0-preview.304` at the time of writing), so one constant moves every chat UI resource; local copies and SRI hashes are updated with it. The `AIChatApp` and `ChatInteractionApp` scripts declare dependencies on `chat-markers`, `chat-queue`, `chat-image-carousel`, `realtime-audio` and `medium-zoom`, so pages that require those apps need no change.
 
 ## Register resources in Razor
 
@@ -264,7 +265,7 @@ Add `SetCdn(...)` and `SetCdnIntegrity(...)` only when a published artifact with
 - The Gulp build is gone. Convert any custom `Assets.json` to the `action` / `name` / `source` / `dest` format and run `npm install` at the repository root.
 - Built scripts are bundled per source file. A top-level `var` no longer becomes a page global; assign page APIs to `window` explicitly.
 - The AI chat resources moved to `@crestapps/ai-chat-ui` 2.0 previews and gained `chat-markers`, `chat-image-carousel`, `realtime-audio` and `medium-zoom`.
-- FullCalendar moved to 7.1.4. The local `fullcalendar`, `fullcalendar-locales` and `fullcalendar-theme` scripts are now `.min.js` files built by the asset build (the readable file in debug mode); the CDN serves the published readable files with SRI hashes.
+- FullCalendar moved to 7.2.0. The local `fullcalendar`, `fullcalendar-locales` and `fullcalendar-theme` scripts are now `.min.js` files built by the asset build (the readable file in debug mode); the CDN serves the published readable files with SRI hashes.
 - New: `file-drop`, `email-html-editor`, `d3`, `d3-flextree`, `d3-org-chart`, the `PartyPicker` and `RecordPicker` view components with their endpoints, and the `FileDropInput`, `EmailHtmlEditor`, `PageSections` and `TemplatedEmailTemplatesEditor` shapes.
 - Payroll's `data-confirm-submit` partial (`ConfirmSubmitScript`) was removed; confirm buttons use Orchard Core's `data-url-af="RemoveUrl UnsafeUrl"` anchors.
 

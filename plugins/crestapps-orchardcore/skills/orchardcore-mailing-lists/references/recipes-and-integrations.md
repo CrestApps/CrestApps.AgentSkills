@@ -77,6 +77,7 @@ Entries under `Members`, matched by `ItemId`, then by list and address. `ListId`
 |---|---|---|
 | **Mailing lists** (`MailingListsDeploymentStep`) | Mailing Lists | Every list with its settings, without members |
 | **Mailing list members** (`MailingListMembersDeploymentStep`) | Mailing Lists | Members (personal data: only when someone adds the step to a plan) |
+| **Mailing list e-mail templates**, **Mailing list consent settings**, **Mailchimp settings** | - | One settings section each, for the `Settings` step. Mailchimp's names the secret and never holds the key |
 
 The e-mail templates (`MailingListEmailSettings`: `Layout`, `Templates` by kind, each `IsEnabled`, `Subject`, `Body`), the proof-of-consent mode (`MailingListConsentSettings`) and `MailchimpSettings` travel with the `Settings` step. A `Settings` step that sets `MailingListConsentSettings` starts the background conversion of members' stored addresses (`MailingListConsentSettingsRecipeEvents`). A hash or a cipher belongs to the tenant that made it.
 

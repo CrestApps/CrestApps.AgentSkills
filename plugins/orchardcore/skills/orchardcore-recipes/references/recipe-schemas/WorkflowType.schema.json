@@ -362,6 +362,7 @@
                     "InvoiceViewedEvent",
                     "InvoiceVoidedEvent",
                     "IssueInvoiceTask",
+                    "JobRunCompletedEvent",
                     "JoinTask",
                     "LeadConvertedEvent",
                     "LearnerEnrolledEvent",
@@ -438,6 +439,7 @@
                     "RetrieveContentTask",
                     "ReturnCourseworkTask",
                     "RunDataPipelineTask",
+                    "RunJobTask",
                     "RunReportTask",
                     "ScheduleCallbackTask",
                     "ScheduleDialerRetryTask",
@@ -790,6 +792,7 @@
                           "InvoiceSentEvent",
                           "InvoiceViewedEvent",
                           "InvoiceVoidedEvent",
+                          "JobRunCompletedEvent",
                           "LeadConvertedEvent",
                           "LearnerEnrolledEvent",
                           "LearnerInactiveEvent",
@@ -1453,6 +1456,10 @@
                           "ResultPropertyName": {
                             "type": "string",
                             "description": "The workflow output property name where the AI response will be stored. Prefix with \u0027AI-\u0027 to avoid conflicts with other workflow properties."
+                          },
+                          "RunToolsAsRoleName": {
+                            "type": "string",
+                            "description": "The role the AI tools of the task run as. Leave it out to run them as a visitor. The Administrator role, and a role that holds the site owner permission, are ignored."
                           }
                         },
                         "required": [
@@ -1683,6 +1690,10 @@
                           "ResultPropertyName": {
                             "type": "string",
                             "description": "The workflow output property name where the AI response will be stored. Prefix with \u0027AI-\u0027 to avoid conflicts with other workflow properties."
+                          },
+                          "RunToolsAsRoleName": {
+                            "type": "string",
+                            "description": "The role the AI tools of the task run as. Leave it out to run them as a visitor. The Administrator role, and a role that holds the site owner permission, are ignored."
                           }
                         },
                         "required": [
@@ -19871,6 +19882,62 @@
                   "if": {
                     "properties": {
                       "Name": {
+                        "const": "JobRunCompletedEvent"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "JobName": {
+                            "type": "string",
+                            "description": "The name of the job whose runs trigger the event. Leave it out for every job."
+                          },
+                          "Status": {
+                            "type": "string",
+                            "enum": [
+                              "Succeeded",
+                              "Failed"
+                            ],
+                            "description": "The runs that trigger the event: Succeeded, or Failed for the runs that failed or were canceled. Leave it out for every run."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027JobRunCompletedEvent\u0027 workflow event. Category: Background. Starts or resumes a workflow when a run of a job ends. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
                         "const": "JoinTask"
                       }
                     },
@@ -26215,6 +26282,169 @@
                         ],
                         "additionalProperties": true,
                         "description": "Properties for the \u0027RunDataPipelineTask\u0027 workflow task. Category: Data. Queues a run of the published version of a data pipeline. When it waits for the run, the workflow halts and resumes once the run ends, with the run in the \u0027DataPipelineRun\u0027 output and as the last result. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Succeeded, Queued, Failed, Skipped. Additional outcomes are derived from this activity\u0027s own configuration."
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Name": {
+                        "const": "RunJobTask"
+                      }
+                    },
+                    "required": [
+                      "Name"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Properties": {
+                        "type": "object",
+                        "properties": {
+                          "ActivityMetadata": {
+                            "type": "object",
+                            "properties": {
+                              "Title": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A custom title displayed for this activity in the workflow editor."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Editor metadata shared by every workflow activity."
+                          },
+                          "OutputBindings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Writes outputs of the activity to workflow variables: an object of output names, such as \u0027Result\u0027, to the names of declared variables."
+                          },
+                          "ActivityRetryPolicy": {
+                            "type": "object",
+                            "properties": {
+                              "MaxRetries": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 10,
+                                "description": "How many times the task is retried when it faults, from 0 to 10."
+                              },
+                              "DelaySeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "The delay before the first retry, in seconds. With 0, the task is retried at once, in the same run."
+                              },
+                              "Backoff": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Fixed",
+                                      "Exponential"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "How the delay grows from one retry to the next. Defaults to \u0027Fixed\u0027. Accepted values: Fixed, Exponential."
+                              },
+                              "OnFailure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FaultWorkflow",
+                                      "FollowFailedOutcome"
+                                    ]
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "enum": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                ],
+                                "description": "What the failure does once the attempts are spent: fault the workflow, or follow the \u0027Failed\u0027 outcome. Defaults to \u0027FaultWorkflow\u0027. Accepted values: FaultWorkflow, FollowFailedOutcome."
+                              }
+                            },
+                            "additionalProperties": true,
+                            "description": "How the task is retried when it faults, and what its failure does once the attempts are spent. When \u0027OnFailure\u0027 is \u0027FollowFailedOutcome\u0027, the task gets a \u0027Failed\u0027 outcome."
+                          },
+                          "JobName": {
+                            "type": "string",
+                            "description": "The name of the job to run. Only the jobs that can be run from the admin can be run from a workflow."
+                          },
+                          "RunTitle": {
+                            "type": "object",
+                            "properties": {
+                              "Expression": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "The expression evaluated at runtime."
+                              },
+                              "Syntax": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "examples": [
+                                  "Literal",
+                                  "Liquid",
+                                  "JavaScript"
+                                ],
+                                "description": "The syntax of the expression: \u0027Literal\u0027, \u0027Liquid\u0027, \u0027JavaScript\u0027 or another registered syntax. Only the activities that let each expression choose its syntax read it; the other activities always use their own syntax."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "What the run is about, shown next to the title of the job. Supports Liquid syntax."
+                          },
+                          "Parameters": {
+                            "type": "object",
+                            "properties": {
+                              "Expression": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "The expression evaluated at runtime."
+                              },
+                              "Syntax": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "examples": [
+                                  "Literal",
+                                  "Liquid",
+                                  "JavaScript"
+                                ],
+                                "description": "The syntax of the expression: \u0027Literal\u0027, \u0027Liquid\u0027, \u0027JavaScript\u0027 or another registered syntax. Only the activities that let each expression choose its syntax read it; the other activities always use their own syntax."
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "The parameters of the run, a JSON object. Supports Liquid syntax."
+                          },
+                          "WaitForCompletion": {
+                            "type": "boolean",
+                            "description": "When true, the workflow waits for the run and ends with Succeeded or Failed. When false, it goes on at once with Queued. Defaults to true."
+                          }
+                        },
+                        "required": [
+                          "JobName"
+                        ],
+                        "additionalProperties": true,
+                        "description": "Properties for the \u0027RunJobTask\u0027 workflow task. Category: Background. Queues a run of a job, which a single server executes in the background, and can wait for it to end. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Succeeded, Queued, Failed."
                       }
                     }
                   }

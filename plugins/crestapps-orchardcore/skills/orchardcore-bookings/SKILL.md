@@ -165,11 +165,11 @@ Each date names the product by `ContentItemId` and gives `Date` (`yyyy-MM-dd`) o
 ## Cart, Orders and Booking Status
 
 - `BookingCartLineHandler` (order 10, before add-ons) validates dates in Prepare, prices one unit from each date's price, weekend price or the product price (converted with `CartLineEvaluateContext.ConvertAsync`), then through every `IBookingPriceProvider`, sets `PeoplePerUnit` so per-person add-ons charge each person, and caps `MaxQuantity` to what is left on the fullest date.
-- `BookingOrderEventHandler` uses `BookingService`: Created makes a `Booking` per line and holds dates; Paid confirms, commits and emails the buyer; Canceled releases; LinesChanged rebooks.
-- Before a payment starts, `BookingHoldPaymentGate` renews the order's holds. When a hold ran out and the dates are full, the payment is refused before any provider is charged. A payment that still arrives late confirms the booking over capacity and reports it with `OrderPaidContext.ReportOversold`.
+- `BookingOrderEventHandler` uses `BookingService`: Created makes a `Booking` per line, or one for each time of a series, and holds the dates, all or none; Paid confirms, commits and emails the buyer; Canceled releases; LinesChanged rebooks.
+- Before a payment starts, `BookingHoldPaymentGate` (an `ICheckoutPaymentGate`) calls `BookingService.RenewHoldsAsync(order)`: holds still in place last another `HoldTime`, and expired bookings take their dates again. When those dates are full, the payment is refused before any provider is charged. A payment that still arrives late confirms the booking over capacity: `BookingCapacityService.SellOverCapacityAsync(booking)` counts its seats as sold, and `OrderPaidContext.ReportOversold` tells staff (see `orchardcore-orders`).
 - `BookingStatus`: `Held` (released after `BookingService.HoldTime`, 60 minutes, unpaid), `Requested`, `Confirmed`, `Completed`, `NoShow`, `Canceled`, `Expired`.
 - `BookingCapacityService` also asks every `IBookingSlotFilter` in `GetRemainingAsync` (a closed date shows as full) and in `HoldAsync` (it can't be held).
-- `BookingsBackgroundTask` runs every five minutes, releasing expired holds, ending and passing on waitlist offers, and handing due balances to the saved card charge service (it reports items released and adopted through the measured task run).
+- `BookingsJob` runs every five minutes, releasing expired holds, ending and passing on waitlist offers, and handing due balances to the saved card charge service (it reports items released and adopted through the measured task run).
 
 ## Deposits and the Balance
 
@@ -178,13 +178,13 @@ Each date names the product by `ContentItemId` and gives `Date` (`yyyy-MM-dd`) o
 - `BookingBalanceTenderProvider.DebitAsync` records the balance as an outstanding Transactions ledger entry with reminders and a pay link, and a `BookingBalance` record.
 - The balance's transaction carries its charge from the start (`DeferredBalanceDebit.AutoCharge`, built by `BookingBalanceCharger.NewAutoCharge(depositSessionId, dueUtc)`): the card the deposit's checkout kept (`SourceSessionId`), charged on the due date and retried a day later twice (`RetryDays` `[1, 1]`, three charges in all). The Transactions feature's `ISavedPaymentMethodChargeService` charges it without the buyer present, as it does invoices and installment plans (see `orchardcore-transactions`); Bookings no longer drives the checkout itself.
 - `BookingBalanceChargeHandler` (a `TransactionEventHandlerBase`) keeps the `BookingBalance` in step: a decline records the attempt, failure and next attempt and reports a failure that isn't final; an abandoned charge marks the balance `Failed` and reports a final one. `BookingBalancePaymentHandler` marks it `Paid` once its invoice is paid.
-- `BookingsBackgroundTask` hands a due balance whose invoice has no scheduled charge yet (made before this change) to the service (`AdoptAsync`) and settles one paid or canceled meanwhile.
+- `BookingsJob` hands a due balance whose invoice has no scheduled charge yet (made before this change) to the service (`AdoptAsync`) and settles one paid or canceled meanwhile.
 - Staff's **Charge the card now** on the booking detail (for a `Scheduled` or `Failed` balance) charges it now through the same service (`BookingBalanceCharger.ChargeAsync`). The `BookingBalanceChargeResult` tells a payment taken, one still being processed, one refused, and a balance no longer owed. A bank payment being processed keeps the balance `Scheduled`; one the bank returns later makes a paid balance `Failed` and owed again.
 
 ## Cancellation and Requests to Book
 
 - `BookingService.QuoteCancellationAsync` returns the fee (policy percent for the days left), what was paid (the unpaid balance tender is not counted) and the refund.
-- `CancelAsync` refunds through `IOrderRefunder` (or a staff amount), waives the remaining balance, releases dates, notes the order and emails the buyer. It refuses while a payment of the balance is being processed. When other bookings of the order stay booked, only the canceled ones' share of the balance is waived.
+- `CancelAsync` refunds through `IOrderRefunder` (or a staff amount), waives the remaining balance, releases dates, notes the order and emails the buyer. When nothing could be refunded the booking stays booked; when only a part went back it is canceled with that part. The errors say why. It refuses while a payment of the balance is being processed. When other bookings of the order stay booked, only the canceled ones' share of the balance is waived.
 - With `RequestToBook`, `BookingCartActionProvider` adds **Request to book** to the cart. `bookings/request` (`BookingRequest` route) calls `IOrderRequestService` to make a quote, the booking is held as `Requested`, and the buyer pays from the quote link once staff send it.
 
 ## Travelers
@@ -344,7 +344,7 @@ The **Bookings agent** (`bookings-agent`) carries them all.
 | Product card has no Add to cart | Expected. Booking products are chosen on the product page |
 | A departure date cannot be booked | Add the date with the admin Dates page or the `BookingDates` step |
 | Order refused at checkout | The dates are gone, or a `RequestToBook` product was checked out without a quote |
-| Balance never charged | The deposit must be paid with a provider that saves cards; the Transactions saved card charge service runs the scheduled charge, and `BookingsBackgroundTask` must run (tenant has served a request) to hand older balances to it |
+| Balance never charged | The deposit must be paid with a provider that saves cards; the Transactions saved card charge service runs the scheduled charge, and `BookingsJob` must run (tenant has served a request) to hand older balances to it |
 | Balance `Failed` after three tries | The card was declined on the due date and the two daily retries, or the bank asked the buyer to approve it; the buyer pays from the invoice's pay link, or staff use **Charge the card now** |
 | `BookingDates` step not found | Enable `OrchardCore.Recipes.Core` and place the step inside `{ "steps": [...] }` |
 | Traveler editors missing | The `Traveler` type needs fields, and the part needs `AskForTravelers` |

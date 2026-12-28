@@ -134,13 +134,13 @@ Groups are picked in order and never take the same resource twice; the appointme
 | `RescheduleAsync(appointment, startUtc, resourceId, actor, selfService)` | Move; keeps resources when all are still free and valid |
 | `CancelAsync(appointment, reason, actor, selfService)` | Cancel and free the time (offered to the waitlist) |
 | `CompleteAsync(appointment, noShow, actor)` | Took place, or no-show |
-| `ExpireHoldsAsync()` | End holds that ran out (background task every minute) |
+| `ExpireHoldsAsync()` | End holds that ran out (job every minute) |
 
 For an appointment with a `SessionId`, `IAppointmentService` hands off to the session service: confirming a held place accepts the offer, cancelling gives the place to the session's waitlist, completing records attendance, and rescheduling is refused (register in another session instead).
 
 `AppointmentRequest`: `AppointmentTypeId`, `StartUtc`, `ResourceId`, `CustomerName`, `CustomerEmail`, `CustomerPhone`, `UserId`, `Notes`, `TimeZoneId`, `Source`, `SourceId`, `Actor`, `Hold`, `SelfService`. Results are `AppointmentResult` (`Appointment`, `Errors`, `Succeeded`, `Conflict`).
 
-Every booking and reschedule locks `SCHEDULING_RESOURCE_{id}` for every resource it could take plus their calendars' `CALENDAR_{id}` keys (and `SCHEDULING_CUSTOMER_{typeId}_{identifier}` with a per-customer limit) in one ordinal-ordered set, re-checks availability, picks resources, bumps every taken resource's `BookingVersion` with YesSql's concurrency check, then writes the appointment and its calendar event (tentative while held or requested) with `CalendarLocksHeld`. A booking for a customer who already has that type at that time is a `Conflict`, so retries can't take a second place.
+Every booking and reschedule locks `SCHEDULING_RESOURCE_{id}` for every resource it could take plus the `CALENDAR_{id}` keys of their calendars and of every calendar above or below them (`ICalendarService.GetLinkedCalendarIdsAsync`) (and `SCHEDULING_CUSTOMER_{typeId}_{identifier}` with a per-customer limit) in one ordinal-ordered set, re-checks availability, picks resources, bumps every taken resource's `BookingVersion` with YesSql's concurrency check, then writes the appointment and its calendar event (tentative while held or requested) with `CalendarLocksHeld`. A booking for a customer who already has that type at that time is a `Conflict`, so retries can't take a second place.
 
 ```csharp
 var result = await _appointmentService.BookAsync(new AppointmentRequest
@@ -170,7 +170,7 @@ Applied only to self-service calls (`AppointmentRequest.SelfService = true`, `se
 | `CancelNoticeMinutes` | No cancelling within this many minutes of the start |
 | `RescheduleNoticeMinutes` | No moving within this many minutes of the start |
 
-The booking page and manage link are always self-service; admin screens, the API, the AI tools and workflows never are. `CustomerCanCancel` / `CustomerCanReschedule` tell a page whether to offer the actions. `MinimumNoticeMinutes`, `HorizonDays`, `MaxPerDay` and `MaxPerWeek` shape open times for everyone.
+The booking page and manage link are always self-service, and so are the AI tools for a caller without `ManageAppointments`; admin screens, the API and workflows never are. `CustomerCanCancel` / `CustomerCanReschedule` tell a page whether to offer the actions. `MinimumNoticeMinutes`, `HorizonDays`, `MaxPerDay` and `MaxPerWeek` shape open times for everyone.
 
 ## Self-Service and Waitlist
 
@@ -211,7 +211,7 @@ if (result.Waitlisted)
 }
 ```
 
-A registration is an `Appointment` with `SessionId` (one per person for every meeting); the session's single calendar event sits on its first resource's calendar with the registered people as attendees. Changes reach `IAppointmentObserver` after commit, with `WaitlistSlotAvailable` when a place frees up. The appointment holds background task also calls `ExpireOffersAsync` every minute. The full member list, waitlist modes and attendance are in [references/scheduling-sessions.md](references/scheduling-sessions.md).
+A registration is an `Appointment` with `SessionId` (one per person for every meeting); the session's single calendar event sits on its first resource's calendar with the registered people as attendees. Changes reach `IAppointmentObserver` after commit, with `WaitlistSlotAvailable` when a place frees up. The appointment holds job also calls `ExpireOffersAsync` every minute. The full member list, waitlist modes and attendance are in [references/scheduling-sessions.md](references/scheduling-sessions.md).
 
 ## Extension Points
 
@@ -277,7 +277,7 @@ A taken time or duplicate booking is `409` Problem Details; a missing body or ba
 
 With `CrestApps.OrchardCore.AI.Agent` on, these tools can be ticked on an AI profile. The rule in the last column is checked before every call, and ticking a tool gives nobody its permission. Destructive, External and Security tools, and those marked "asks", wait for the person to allow the call. See `orchardcore-ai-tools`.
 
-The **Visitor help agent** (`visitor-help-agent`) lets a visitor find a time and book; give the **Anonymous** role its **Access AI agent** permission. The **Calendar agent** (`orchardcore-calendars`) carries the staff tools.
+The **Visitor help agent** (`visitor-help-agent`) lets a visitor find a time and book; anyone may use it. The **Calendar agent** (`orchardcore-calendars`) carries the staff tools.
 
 | Tool | What it does | Kind | Who may call it |
 | --- | --- | --- | --- |
@@ -295,7 +295,7 @@ The **Visitor help agent** (`visitor-help-agent`) lets a visitor find a time and
 | `saveAppointmentType` | Creates or updates an appointment type with the editor's rules; only the fields given change. | Write | `ManageScheduling` |
 | `setAppointmentStatus` | Confirms a held or requested appointment, or marks a booked one completed or no-show. | Write, asks | `ManageAppointments` |
 
-The four customer tools offer every enabled appointment type, whether or not it allows self-service, and don't apply the per-customer limit or the cancel and reschedule notice. Give a public profile these tools only when customers may book every enabled type. `changeAppointment` needs the manage code, or the email or phone on the appointment, from everyone, staff included. Scheduling resources are the `schedulingResource` kind of the generic record tools (`ManageScheduling`).
+The four customer tools give a customer what the public booking pages allow: types with **Allow self-service**, the per-customer limit, a booking only with an email address, and a cancel or move only with the manage code, inside the type's notice. A caller with `ManageAppointments` gets every enabled type without those limits, and may change an appointment with the manage code or its email or phone number. Scheduling resources are the `schedulingResource` kind of the generic record tools (`ManageScheduling`).
 
 ## Report Builder Data Source
 

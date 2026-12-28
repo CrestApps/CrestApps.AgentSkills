@@ -69,7 +69,7 @@ Orders (new in CrestApps.OrchardCore 3.0) checks a cart out through the Checkout
 ## Checking out
 
 1. The cart is priced again and refused if a line can't be bought.
-2. `IOrderService.CreateFromCartAsync` freezes it into a **Draft** order (product version, title, SKU, price, quantity, tax codes, categories, `Order.Culture`) and runs `CreatedAsync` handlers, which may refuse it.
+2. `IOrderService.CreateFromCartAsync` freezes it into a **Draft** order (product version, title, SKU, price, quantity, tax codes, categories, `Order.Culture`; `OrderLine.ExcludeFromTax` for a product whose **Taxable** is off, which the checkout then leaves untaxed) and runs `CreatedAsync` handlers, which may refuse it.
 3. Earlier unpaid orders from the same cart are canceled as `Replaced`.
 4. A checkout session starts with reference `CheckoutReferenceTypes.Order`. `OrderCheckoutHandler` bills one line per order line.
 5. On completion the order is **Paid** with its total, tax lines (`Order.TaxLines`), discounts (`Order.Discounts`, `DiscountTotal`) and tenders (`Order.Tenders`); bought lines leave the cart and the confirmation is emailed once.
@@ -81,7 +81,7 @@ Orders (new in CrestApps.OrchardCore 3.0) checks a cart out through the Checkout
 | Paid | Checkout completed |
 | Canceled | `CancelReason`: `Replaced`, `PaymentFailed`, `CheckoutCanceled`, `CheckoutExpired`, `Abandoned`, `Unavailable`, `CanceledByStore`, `Declined` (a declined quote), `Rejected` |
 
-Refunds are tracked beside the status in `Order.Refunds`, `RefundedAmount` and `RefundStatus` (`PartiallyRefunded`, `Refunded`). `AbandonedOrdersBackgroundTask` cancels stale unpaid orders every 15 minutes.
+Refunds are tracked beside the status in `Order.Refunds`, `RefundedAmount` and `RefundStatus` (`PartiallyRefunded`, `Refunded`). `AbandonedOrdersJob` cancels stale unpaid orders every 15 minutes.
 
 ## Order events
 
@@ -144,7 +144,7 @@ Register with `services.AddScoped<IOrderEventHandler, GiftWrapOrderHandler>();`.
 
 `IOrderOperationsService` (Orders.Core, implemented by the Orders feature's `OrderOperationsService`; permission `ManageOrders`) backs the order page and the staff API, and is how other modules act on orders (Point of Sale refunds a till return through it). `OrderOperationResult`, `OrderMoney` and `OrderPermissions` are in Orders.Core too:
 
-- **Refund** an amount or everything: online payments through `ICheckoutRefundService` (newest first), Pay Later through `ITransactionCommandService.RefundAsync`, then balances (gift card, store credit, points) through `ICheckoutTenderLedger.ReturnAsync`. With `asStoreCredit`, the amount goes to the buyer through `IOrderStoreCreditRefunder` instead.
+- **Refund** an amount or everything: online payments through `ICheckoutRefundService` (newest first), Pay Later through `ITransactionCommandService.RefundAsync`, then balances (gift card, store credit, points) through `ICheckoutTenderLedger.ReturnAsync`. With `asStoreCredit`, the amount goes to the buyer through `IOrderStoreCreditRefunder` instead. A refund that fails, is refused, or meets an earlier refund of the same payment still waiting to be settled by hand **stops there**: nothing goes to the next payment or balance. `Refunded` is what went back, and `Errors` says why it stopped. Refunds of one order take turns; one that waits more than ten seconds is refused and moves nothing. `RefundAsync` saves the session, so read the order again afterwards.
 - **Cancel** as `CanceledByStore`, optionally refunding everything and restocking.
 - **Send the confirmation again**, and **Notes** that record who did what. Notes and history now live on the order's **Timeline** (`ITimelineService`, subject `RecordRef(OrderConstants.RecordKind, order.ItemId)`, record kind `Order`): write them with `IOrderService.AddNoteAsync(order, text, OrderNoteKind, authorName)`. `Order.Notes` is `[Obsolete]`; on upgrade the `OrderNotesStep` resumable step (and `OrderNotesUpgrade`) moves stored notes to internal timeline entries in the background, a few batches a minute, idempotently. The staff API still returns every note oldest first, read from the timeline. Buttons that only had a confirm message (cancel, refund, delete) now ask through the admin confirm dialog.
 

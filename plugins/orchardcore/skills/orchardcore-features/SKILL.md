@@ -113,7 +113,7 @@ public sealed class ContentWorkflowStartup : StartupBase
     {
         // Registered only when both Contents and Workflows are enabled.
         // No separate feature is added for the user to discover or toggle.
-        services.AddScoped<IWorkflowTask, PublishContentTask>();
+        services.AddActivity<ArchiveContentTask, ArchiveContentTaskDisplayDriver>();
     }
 }
 ```
@@ -121,6 +121,56 @@ public sealed class ContentWorkflowStartup : StartupBase
 A module may have several `StartupBase` classes: an unattributed one for its
 core services, plus `[RequireFeatures(...)]` classes that light up integrations
 as their target features come online.
+
+### Register services only where something uses them
+
+Don't add a service to the container when the only feature that uses it can be
+disabled. Register it when that feature is enabled too:
+
+| Registration | Feature that must be enabled |
+|---|---|
+| `AddRecipeExecutionStep` | `OrchardCore.Recipes.Core` |
+| `AddDeployment`, `AddDeploymentWithoutSource`, `AddDeploymentTargetHandler`, `AddSiteSettingsPropertyDeploymentStep` | `OrchardCore.Deployment` |
+| `AddActivity` | `OrchardCore.Workflows` |
+| `AddShortcode` | `OrchardCore.Shortcodes` |
+| GraphQL types, `IIndexAliasProvider` | `OrchardCore.Apis.GraphQL` |
+
+Choose the startup in this order:
+
+1. **The manifest already guarantees it.** When the feature depends on the
+   consuming feature, directly or through another dependency, register in the
+   feature's own startup. `[RequireFeatures]` would only repeat the dependency.
+2. **Otherwise**, use a separate startup with `[RequireFeatures]` that names only
+   the missing feature. Don't list the module's main feature: a startup without
+   `[Feature]` already belongs to it.
+3. **For any other feature of the module**, keep `[Feature("...")]` on that
+   startup too. Without it the startup belongs to the main feature, so the
+   service is registered even when its own feature is disabled.
+
+```csharp
+[RequireFeatures("OrchardCore.Recipes.Core")]
+public sealed class RecipesStartup : StartupBase
+{
+    public override void ConfigureServices(IServiceCollection services)
+    {
+        services.AddRecipeExecutionStep<MyStep>();
+    }
+}
+
+// Serves 'MyModule.Reports', not the main feature of the module.
+[Feature("MyModule.Reports")]
+[RequireFeatures("OrchardCore.Deployment")]
+public sealed class ReportsDeploymentStartup : StartupBase
+{
+    public override void ConfigureServices(IServiceCollection services)
+    {
+        services.AddDeployment<ReportsDeploymentSource, ReportsDeploymentStep, ReportsDeploymentStepDriver>();
+    }
+}
+```
+
+Don't add a manifest dependency on Recipes or Deployment just to avoid the
+second startup: it would force the feature on every site that uses the module.
 
 ### Compose a startup for every tenant with `RequiredStartupAttribute`
 

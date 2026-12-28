@@ -91,6 +91,30 @@ These return an `AgreementCommandResult`. Authorize the user first.
 - An agreement renewed before its end stays `Active` until then, and becomes `Renewed` the day after.
 - List usage for `IAgreementVersionService.ListIdsAsync(agreement)` (it and the versions before it) when your records keep the agreement they were made under.
 
+## Account Scope
+
+A user with only `ViewAccountAgreements` sees the agreements of the accounts every registered `IAccountScopeService` (`CrestApps.OrchardCore.Accounts.Services`, Accounts.Abstractions) lists for them. No module registers one, so until yours does the permission shows no agreement.
+
+```csharp
+public sealed class PortfolioAccountScopeService : IAccountScopeService
+{
+    private readonly IPortfolioStore _portfolios;
+
+    public PortfolioAccountScopeService(IPortfolioStore portfolios)
+    {
+        _portfolios = portfolios;
+    }
+
+    // The content item ids of the accounts the user looks after, or none.
+    public Task<IReadOnlyCollection<string>> GetAccountIdsAsync(string userId, CancellationToken cancellationToken = default)
+        => _portfolios.ListAccountIdsAsync(userId, cancellationToken);
+}
+
+// Startup: services.AddScoped<IAccountScopeService, PortfolioAccountScopeService>();
+```
+
+`IPortfolioStore` stands for your own store.
+
 ## Upgrading
 
-An agreement stored with only `Hours` is read as one Hours entitlement; the resumable step `Agreements.EntitlementsFromHours` writes it, and Tickets' `Tickets.AgreementCoverageFromTerms` writes ticket terms as coverage rules. Until the second has verified, a ticket takes the earliest agreement whose terms cover it.
+An agreement stored with only `Hours` is read as one Hours entitlement; the resumable step `Agreements.EntitlementsFromHours` writes it, and Tickets' `Tickets.AgreementCoverageFromTerms` writes ticket terms as coverage rules. Until the second has verified, a ticket of an account whose agreements have ticket terms takes the earliest one in force whose terms cover it; every other ticket goes through the coverage service.

@@ -17,7 +17,7 @@ A code-defined tool is a Microsoft.Extensions.AI `AIFunction` registered under a
 - Register with `AddCoreAITool<TTool>(name)`. Tools are singletons. The keyed `AITool` service under the name (and `IAIToolsService.GetByNameAsync`) returns the tool wrapped in its access check; use `tool.GetService<MyTool>()` to reach the class.
 - Declare exactly one access rule: `.AnonymousSafe()`, `.RequireSignedInUser()`, `.RequirePermission(...)` or `.RequirePolicy<TPolicy>()`. **A tool without a rule is never offered and never runs.** Do not check permissions in the tool itself (see `crestapps-core-tool-access`).
 - A tool is a **system** tool by default (hidden from pickers, added by the orchestrator by purpose or context). Call `.Selectable()` for tools users attach to profiles, and `.Hidden()` for helper tools only explicitly configured profiles or agents may use; hidden tools stay out of picker and shared MCP listings.
-- Catch failures and return a descriptive result the model can act on. Never return `null`.
+- Catch failures and return a descriptive result the model can act on. Never return `null`. Call `AIToolInvocation.ReportFailure()` before you return an error as text, or the chat shows the call with a green tick; a thrown exception and a refusal of the access gate are marked by themselves.
 - Purpose values are snake case strings (`content_generation`, not `ContentGeneration`); always use the `AIToolPurposes` constants.
 - Resolve scoped services from `AIFunctionArguments.Services`, not from the constructor (the tool is a singleton).
 - The deployment must declare `toolCalling`, or capability enforcement removes every tool from the request.
@@ -59,6 +59,7 @@ builder.Services
 
 ```csharp
 using System.Text.Json;
+using CrestApps.Core.AI.Tooling;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -92,6 +93,8 @@ public sealed class WeatherTool : AIFunction
 
         if (!arguments.TryGetValue("location", out var raw) || raw?.ToString() is not { Length: > 0 } location)
         {
+            AIToolInvocation.ReportFailure();
+
             return """{"error":"A location is required."}""";
         }
 
@@ -105,6 +108,8 @@ public sealed class WeatherTool : AIFunction
         }
         catch (HttpRequestException)
         {
+            AIToolInvocation.ReportFailure();
+
             return """{"error":"The weather service is unavailable. Try again later."}""";
         }
     }
@@ -178,7 +183,7 @@ builder.Services
 
 - `DefaultToolMaterializer` reads `ToolRegistryEntry.RequiresApproval`. When `ToolMaterializationOptions.SupportsToolApproval` is `true` (an AG-UI chat run, where `AIChatResponseHandler` sets `AICompletionContextKeys.ToolApprovalSupported`), the tool is wrapped in Microsoft.Extensions.AI's `ApprovalRequiredAIFunction`: the run pauses with an interrupt and the chat shows **Allow** and **Deny**. Inside an agent, the agent pauses and the assistant's run asks (see `crestapps-core-ai-agents` and `crestapps-core-ag-ui`).
 - When `SupportsToolApproval` is `false` (the text-only `SendMessage` stream, chat interactions, realtime sessions, workflows, SMS and voice channels, post-session processing, an agent an MCP client calls, the Claude and Copilot orchestrators, background work), the model still sees the tool, but it is replaced with an internal stand-in (same name and schema) whose result says the tool was not run because it needs a person's approval this conversation cannot ask for, so the model tells the user. Each one counts on `crestapps.core.ai.tool.denied` with `reason=approval`.
-- A call the access gate would refuse never shows an approval card. The framework's clients do this with `ChatClientBuilder.UseToolApprovalAccessCheck()`; add it just before `UseFunctionInvocation()` on a chat client you build yourself.
+- A call the access gate would refuse never shows an approval card. The framework's clients do this with `ChatClientBuilder.UseToolApprovalAccessCheck()`; add it just before `UseToolInvocation()` on a chat client you build yourself.
 - After **Deny** the model is told the user decided against the call and must not retry it in that reply, but may call it again when a later message asks (`ToolApprovalRequests.NotAllowedReason`; `NotAnsweredReason` when the client answered nothing).
 - An approval runs only the tool it was given for (`ChatTurnToolCall.ToolIdentity`). When the name now belongs to another source, the person is asked again.
 - A tool that is not an `AIFunction` and requires an approval is left out of every request, AG-UI runs included, with a warning.
@@ -266,7 +271,7 @@ public sealed class FeatureFlagToolRegistryProvider : IToolRegistryProvider
                     sourceId: "beta",
                     AIToolAccessRule.AnonymousSafe,
                     AIToolKind.Read),
-                CreateAsync = services => ValueTask.FromResult<AITool>(services.GetRequiredService<WeatherTool>()),
+                CreateAsync = services => ValueTask.FromResult(services.GetRequiredKeyedService<AITool>(WeatherTool.TheName)),
             },
         ];
     }

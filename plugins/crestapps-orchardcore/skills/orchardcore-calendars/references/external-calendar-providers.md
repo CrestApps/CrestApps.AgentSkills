@@ -14,7 +14,7 @@ Only the contracts for incremental and two-way providers ship (`IIncrementalCale
 
 ## What the Feature Does for You
 
-`CalendarSyncBackgroundTask` runs every five minutes, asks `CalendarSyncService.ListDueAsync` for due calendars, and syncs each in its own child scope. A calendar is due when its interval has passed since the last attempt (doubling after each failure, up to 32 times) or when it has local changes waiting (`PendingPush`). A subscription that `NeedsReconnect` is skipped until saved again.
+`CalendarSyncJob` runs every five minutes, asks `CalendarSyncService.ListDueAsync` for due calendars, and syncs each in its own child scope. A calendar is due when its interval has passed since the last attempt (doubling after each failure, up to 32 times) or when it has local changes waiting (`PendingPush`). A subscription that `NeedsReconnect` is skipped until saved again.
 
 One run:
 

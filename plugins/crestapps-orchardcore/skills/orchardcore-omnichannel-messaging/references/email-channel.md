@@ -124,7 +124,7 @@ Fill **IMAP server**, **IMAP user name**, **IMAP password**, **Folder**
 (`INBOX`), **Once received** (**Mark it as read** or **Mark it as read and move
 it to a folder**), **On first connect** (unread mail of the last N days; 0
 reads only new mail) and **Trusted authentication server**. The **Email Mailbox
-Reader** background task (every minute) reads each mailbox, backs off up to
+Reader** job (every minute) reads each mailbox, backs off up to
 once an hour on errors and shows the last error on the card. Mail over 30 MB or
 unreadable mail is left unread and logged.
 
@@ -257,8 +257,9 @@ With **Email Omnichannel Automation** enabled:
   email from the last 30 minutes lost to a restart.
 
 Safeguards: the customer's subject reaches the AI inside the customer message
-(one line, 200 characters), never as an instruction; the profile's own tools
-are not offered (only the transfer to a person); a redelivered message is
+(one line, 200 characters), never as an instruction; only the profile's tools a
+visitor may call are offered (as for SMS), plus the transfer to a person; a
+redelivered message is
 answered once; at most five AI messages per conversation per hour, then handoff;
 when the should-respond check cannot decide, nothing is sent. Automated replies
 count against the address's limits and pauses. Usage is recorded under the

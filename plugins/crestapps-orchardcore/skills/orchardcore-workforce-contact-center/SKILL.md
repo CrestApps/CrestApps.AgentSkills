@@ -73,7 +73,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension g
 - `AdherenceCalculator` (pure) builds the schedule from published shifts and compares each moment with the agent's state. **Adherence** = time in adherence over scheduled time less exceptions; **conformance** = time in a working state (available, reserved, busy, wrap-up) over scheduled work.
 - `AdherenceRuleSet` (`Name`, `TeamIds`, `Rules`): one `AdherenceRule` per activity `Kind` or `ActivityCodeId`, with `AllowedStatuses` (`AgentPresenceStatus` names such as `Available`, `Reserved`, `Busy`, `WrapUp`, `Break`, `Away`, `Offline`, `Meeting`, `Training`), `AllowedReasons`, `StartGraceMinutes`, `EndGraceMinutes`, `MinimumOutMinutes`, `AlertAfterMinutes`. A team uses its own set or its nearest parent's, else `AdherenceCalculator.DefaultRules` (grace 2, shortest slip 1, alert after 5 minutes).
 - `AdherenceService`: `CurrentAsync`, `BoardAsync` (live board), `RaiseAlertsAsync` (once per out-of-adherence episode, recorded in `AdherenceAlert`), `ComputeDayAsync`, `SaveDayAsync` (an `AdherenceDay` with segments, in the worker's zone from `IWorkerTimeZoneService`), exceptions as `AdherenceException` documents.
-- Background tasks: **Workforce adherence alerts** (every minute) and **Workforce adherence history** (hourly at :15, saves each agent's finished previous day).
+- Jobs: **Workforce adherence alerts** (every minute) and **Workforce adherence history** (hourly at :15, saves each agent's finished previous day).
 - Agent state spans come from the Contact Center's `IAgentStateHistory` (in `CrestApps.OrchardCore.ContactCenter.Core`).
 - With the My Work Portal on, `Admin/my-work/adherence` shows the worker's latest 14 saved days; **Adherence** appears in the My Work menu once a day is saved (`MyAdherenceLinkProvider`).
 
@@ -104,7 +104,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension g
 | **Workforce > Forecasting > Intraday** | `workforce/intraday` | `ManageWorkforceForecasts` |
 | **Workforce > Forecasting > Forecasts**, **Planning groups**, **Capacity plans**, **Forecast events** | `workforce/forecasts`, `workforce/forecasting/planning-groups`, `workforce/capacity-plans`, `workforce/forecasting/events` | `ManageWorkforceForecasts` |
 | **Time tracker > Contact center stages** | `time/contact-center-stages` | `ManageTimeTrackerSettings` |
-| Contact Center interval statistics (rebuild) | `contact-center/interval-statistics` | Contact Center |
+| Contact center interval statistics (rebuild) | `contact-center/interval-statistics` | Contact Center |
 
 ## Permissions
 
@@ -196,7 +196,7 @@ Punches with your source then go through `ITimeClockService.PunchAsync` with one
 
 ## Telemetry and Indexes
 
-- The adherence background tasks report each run (items raised or saved, errors) to the background task telemetry, and out-of-adherence alerts are counted on the `CrestApps.OrchardCore.Workforce` meter (`WorkforceTelemetry.RecordAdherenceAlert`, tagged with the scheduled activity kind and status). See `orchardcore-observability`.
+- The adherence jobs report each run (items raised or saved, errors) on `crestapps.background_task.*`, and out-of-adherence alerts are counted on the `CrestApps.OrchardCore.Workforce` meter (`WorkforceTelemetry.RecordAdherenceAlert`, tagged with the scheduled activity kind and status). See `orchardcore-observability`.
 - Every index of the module (adherence rule sets, exceptions, days and alerts, forecasts, planning groups, capacity plans, forecast events and intraday offers) declares `.ExclusiveToDocumentType()` and `.SingleRecordPerDocument()`.
 
 ## Gotchas

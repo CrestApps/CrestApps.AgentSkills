@@ -105,7 +105,7 @@ A report subscription emails the report as it looks on screen and attaches the e
 
 - `EnableAIResolutionDetection` defaults to `true`. It lets an AI review a closed session and mark it resolved even when the user simply stopped chatting.
 - Goal names use letters, digits and underscores; `Description` is required; `MinScore` defaults to `0` and `MaxScore` to `10`, and the maximum must exceed the minimum.
-- Sessions idle past the inactivity timeout (default 30 minutes) are closed as abandoned by a background task that runs every 10 minutes.
+- Sessions idle past the inactivity timeout (default 30 minutes) are closed as abandoned by a job that runs every 10 minutes.
 - When session metrics are on, thumbs up and down appear on assistant messages in the admin chat, the admin widget and the frontend widget. The rating is per session.
 
 In code:
@@ -179,6 +179,7 @@ Both are on the same **Data processing and metrics** tab and come with AI Chat.
 - Task names are unique and use letters, digits and underscores. A `PredefinedOptions` task needs at least one option with unique values, and enabling processing needs at least one task.
 - Each task is tried up to 3 times; malformed or truncated structured output counts as a failed attempt. When every task is `Succeeded` or `Failed`, the **AI Chat Session Post-Processed** workflow event fires (see `orchardcore-ai-workflows`).
 - Tools selected on the post-session **Capabilities** tab (`ToolNames`) are available only during post-session processing.
+- The tasks, and **Analyze again**, run as a visitor. Tools that need a permission, such as `sendNotification`, `sendEmail` or `sendSmsMessage`, run only when **Run post-session tasks as** on the **Post-session processing** card names a role that holds it (`"AIServiceIdentitySettings": { "RoleName": "..." }` in the profile's `Settings`). See "Run AI work as a role" in `orchardcore-ai-tools`.
 
 ### AI Tools
 

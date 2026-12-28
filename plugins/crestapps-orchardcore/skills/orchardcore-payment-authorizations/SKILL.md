@@ -157,11 +157,11 @@ services.AddPaymentAuthorizationRail(
     defaultTextVersion: 1);
 ```
 
-## Copies, Workflows and Background Tasks
+## Copies, Workflows and Jobs
 
 - The signer gets the full text when it is granted and a confirmation when it is revoked; the payer's billing contact and billing managers get a copy too. E-mail kinds `PaymentAuthorizationCopy`, `PaymentAuthorizationPayerCopy` and `PaymentAuthorizationRevoked` of the group `Payment authorizations`. With **Notifications** on, people with an account also get the type **Payment authorizations** (`PaymentAuthorizationChanged`).
 - Events **Payment Authorization Granted** and **Payment Authorization Revoked** give `PaymentAuthorizationId`, `PayerKind`, `PayerId`, `PayerName`, `Rail`, `SourceKind`, `SourceId`, `MaxAmount`, `Currency`, `Frequency` and `Status`. There is no task and no HTTP API.
-- **Payment authorization follow-ups** (every minute) tells the observers; **Payment authorization upkeep** (hourly) closes unsigned ones and expires others. The nightly retention deletes an ended authorization with its signed copy after the years set when it ended, and leaves an audit row.
+- **Payment authorization follow-ups** (every five minutes) tells the observers; **Payment authorization upkeep** (hourly) closes unsigned ones and expires others. The nightly retention deletes an ended authorization with its signed copy after the years set when it ended, and leaves an audit row.
 
 ## Troubleshooting
 

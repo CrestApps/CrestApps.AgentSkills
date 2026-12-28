@@ -47,7 +47,7 @@ You are an Orchard Core expert. Generate code and configuration for reading site
 |----------|------|-------------|
 | `SiteName` | `string` | Display name of the site. |
 | `PageTitleFormat` | `string` | Liquid format of the page `<title>`. |
-| `BaseUrl` | `string` | Absolute `http`/`https` base URL used when an absolute URL must be generated; no query string or fragment. Stored as a `Uri`, so it reads back normalized (`https://example.com` becomes `https://example.com/`) and setting a non-absolute value throws `UriFormatException`. |
+| `BaseUrl` | `string` | Base URL used when an absolute URL must be generated, such as in emails and background work. The editor accepts an absolute `http`/`https` URL without query string or fragment, or nothing. The value is stored and read back as it was set, with or without a trailing slash; recipes and code can store any value, so check it there. |
 | `TimeZoneId` | `string` | Default time zone identifier (e.g. `America/New_York`). |
 | `Calendar` | `string` | Default calendar system. |
 | `PageSize` | `int` | Default number of items per page. |
@@ -55,7 +55,7 @@ You are an Orchard Core expert. Generate code and configuration for reading site
 | `MaxPagedCount` | `int` | Maximum number of items that can be paged through; lists report it as the total instead of counting (unless the current page isn't full). When `0`, `OrchardCore:Navigation:PagerOptions:MaxPagedCount` from configuration is used. |
 | `AllowPageSizeSelection` | `bool` | Shows an **Items per page** selector next to pagers (4.0). |
 | `PageSizeOptions` | `int[]` | Allowed page sizes, default `10, 25, 50, 100` (4.0). |
-| `UseCdn` / `CdnBaseUrl` | `bool` / `string` | Serve framework assets from a CDN. `CdnBaseUrl` must be an absolute URL (any scheme) without query string or fragment, and is normalized the same way. |
+| `UseCdn` / `CdnBaseUrl` | `bool` / `string` | Serve framework assets from a CDN. The editor accepts the same URLs in `CdnBaseUrl` as in `BaseUrl`. A stored value that isn't an `http`/`https` URL, or that has characters such as quotes, `<` or spaces, is ignored with a warning in the log. |
 | `ResourceDebugMode` | `ResourceDebugMode` | Serve non-minified resources. |
 | `AppendVersion` | `bool` | Append a version token to static asset URLs. |
 | `CacheMode` | `CacheMode` | Default resource caching behavior. |
@@ -330,7 +330,7 @@ Without `AddSiteSettingsPermission`, users need the broad `ManageSettings` permi
 
 ### Options Populated from Site Settings (Refresh Without a Shell Release)
 
-Use this pattern when services consume settings through options. The options are rebuilt after the settings are committed, on every node when a distributed `ISignal` (Redis Bus) is enabled.
+Use this pattern when services consume settings through options. The options are rebuilt after the settings are committed, without restarting the tenant. On several servers, also enable `OrchardCore.Tenants.Distributed`: the other servers release the tenant and read the new settings. A distributed `ISignal` (Redis Bus) doesn't replace it.
 
 ```csharp
 public sealed class WeatherSettings
@@ -572,6 +572,6 @@ Use the **Site settings** deployment step to export the built-in settings, and `
 - Liquid: the site salt was removed from Liquid output, so `{{ Site.SiteSalt }}` now only returns `[REDACTED]`, and `{{ Site.Properties.X }}` is empty until `X` is listed in `OrchardCore:Liquid:PermittedSiteProperties`.
 - `site.As<T>()` is obsolete; use `TryGet<T>()` or `GetOrCreate<T>()`.
 - Settings editors are grouped in cards: add `.Card(source, "10")`, with a `LocalizationSource`, to the location of each editor shape and remove any card or heading markup from the views. Overrides of the general settings must target the split `Settings_Edit__*` shapes.
-- `BaseUrl` and `CdnBaseUrl` are validated: the editor rejects relative URLs, a `BaseUrl` that isn't `http`/`https`, and any query string or fragment. Both are normalized through `Uri.AbsoluteUri`, so a host-only value gains a trailing `/`; build URLs with `new Uri(new Uri(site.BaseUrl), path)` or trim the slash instead of concatenating `site.BaseUrl + "/path"`. A recipe or code that sets a non-absolute value now throws.
+- The editors of `BaseUrl` and `CdnBaseUrl` only accept absolute `http`/`https` URLs without query string or fragment. Values that are already stored are kept as they are, but an unsafe `CdnBaseUrl` is no longer used. A value can end with a slash or not: use `site.BaseUrl?.TrimEnd('/') + "/path"` rather than concatenating it directly.
 
 See `references/site-settings-examples.md` for complete examples.

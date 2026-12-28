@@ -87,6 +87,8 @@ With a conversation deployment, role-play can be spoken and spoken replies can r
 | **Update the AI profile** | Writes the same values onto the profile the session started from or last saved to |
 | **Copy system message** | Copies the current instructions |
 
+Saving is refused when it adds or removes a tool, tool instance, agent or connection the user may not pick.
+
 A conversation deployment on the session sets the new profile's chat mode to `Conversation` with the same conversation deployment and voice.
 
 ### How It Is Built

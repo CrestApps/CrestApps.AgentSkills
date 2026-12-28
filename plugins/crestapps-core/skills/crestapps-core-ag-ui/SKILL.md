@@ -1,6 +1,6 @@
 ---
 name: crestapps-core-ag-ui
-description: Skill for running the CrestApps.Core 2.0 AI chat as an AG-UI agent. Covers the CrestApps.Core.AI.AGUI package (AGUIRunEventWriter, AGUIRunRequest, AGUIJson), AIChatHubCore.RunAgent over SignalR and MapAGUIChat with Server-Sent Events, the RunAgentInput members and streamed events, tool approvals with RequireApproval or an approval tool kind, ApprovalRequiredAIFunction, interrupts and resume, approvals inside agents, page context with crestAppsAGUI.registerContextProvider, shared state with registerStateProvider and update_shared_state, frontend tools, stored tool calls (ChatTurnToolActivity), runs that continue on the next page, AGUIChatOptions.DisconnectedRunTimeout, the protocol and sendPageContext chat options, and the AICompletionContextKeys and ChatResponseHandlerContext members. Use it when showing tool calls in the chat, asking a person before a tool runs, sharing page state with the agent, connecting CopilotKit or another AG-UI client, or troubleshooting approvals and continued runs.
+description: Skill for running the CrestApps.Core 2.0 AI chat as an AG-UI agent. Covers the CrestApps.Core.AI.AGUI package, AIChatHubCore.RunAgent over SignalR and MapAGUIChat with Server-Sent Events, the RunAgentInput members and streamed events, tool approvals with RequireApproval or an approval tool kind, ApprovalRequiredAIFunction, interrupts and resume, approvals inside agents, page context with crestAppsAGUI.registerContextProvider, shared state with registerStateProvider and update_shared_state, frontend tools, stored tool calls (ChatTurnToolActivity), failed calls, runs that continue on the next page or whose page is gone, SteerRun, AGUIChatOptions.DisconnectedRunTimeout, the protocol and sendPageContext chat options, and the AICompletionContextKeys and ChatResponseHandlerContext members. Use it when showing tool calls in the chat, asking a person before a tool runs, sharing page state with the agent, connecting CopilotKit or another AG-UI client, or troubleshooting approvals and continued runs.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -46,7 +46,7 @@ builder.Services.AddCrestAppsCore(crestApps => crestApps
     )
 );
 
-// Optional: how long a run keeps going after its connection drops (two minutes by default; TimeSpan.Zero ends it with the connection).
+// Optional: how long a run keeps going while no page shows its chat (two minutes by default; TimeSpan.Zero ends it with the connection).
 builder.Services.Configure<AGUIChatOptions>(options => options.DisconnectedRunTimeout = TimeSpan.FromMinutes(1));
 
 var app = builder.Build();
@@ -92,11 +92,28 @@ app.MapAGUIChat<AIChatHub>()
 | `RUN_STARTED` / `RUN_FINISHED` / `RUN_ERROR` | Every run. `RUN_FINISHED` has a `success` outcome (with `pendingToolCallIds` when frontend tools wait) or an `interrupt` outcome. Hub errors (unknown profile, refused session, rate limit) end with `RUN_ERROR`; a refused session start has the code `session_start_rejected` |
 | `TEXT_MESSAGE_START` / `CONTENT` / `END` | The answer. Its message id is the stored assistant message id; text written again after a tool call is a new message whose id ends with `-1`, `-2`, ... |
 | `REASONING_START` ... `REASONING_END` | Visible reasoning, when the model streams it |
-| `TOOL_CALL_START` / `ARGS` / `END` / `RESULT` | Every tool call and result (profile, MCP, agent, page and shared state tools). Results are cut to 4,000 characters |
+| `TOOL_CALL_START` / `ARGS` / `END` / `RESULT` | Every tool call and result (profile, MCP, agent, page and shared state tools). Results are cut to 4,000 characters. The `RESULT` of a [failed call](#failed-calls) has `"metadata": { "failed": true }` |
 | `STATE_SNAPSHOT` / `STATE_DELTA` | The shared state and each change, as JSON Patch |
-| `CUSTOM` | `crestapps.assistant_message`, `crestapps.references`, `crestapps.message_replaced` (output checks replaced what streamed), `crestapps.tool_calls_resolved`, `crestapps.tool_call_display` (a call's title, such as the agent's title, right after its `TOOL_CALL_END`), `crestapps.continues_on_next_page` |
+| `CUSTOM` | `crestapps.assistant_message`, `crestapps.references`, `crestapps.message_replaced` (output checks replaced what streamed), `crestapps.tool_calls_resolved`, `crestapps.tool_call_display` (a call's title, such as the agent's title, right after its `TOOL_CALL_END`), `crestapps.continues_on_next_page`, `crestapps.turn_failed` (the text that streamed is the error), `crestapps.steer_applied` and `crestapps.steer_not_applied` (see [Messages During a Run](#messages-during-a-run)) |
 
-Tool calls are stored with the assistant message as a `ChatTurnToolActivity` (`ToolCalls` of `ChatTurnToolCall`: `CallId`, `Name`, `DisplayText`, `Arguments`, `Result`, `Status`, `ApprovalRequestId`, `NeedsNoApproval`, `AgentName`, `AgentDisplayText`, `AgentCallId`; `AgentRuns`, kept on the server only; `ContinuesOnNextPage`; `HasPendingCalls`). `ChatTurnToolCallStatus` is `Requested`, `Completed`, `AwaitingApproval`, `Approved`, `Rejected` or `AwaitingClient`. The session payload returns them (`AIChatResponseMessageDetailed.ToolCalls`) and the history replays calls and results to the model in later turns.
+Tool calls are stored with the assistant message as a `ChatTurnToolActivity` (`ToolCalls` of `ChatTurnToolCall`: `CallId`, `Name`, `DisplayText`, `Arguments`, `Result`, `Status`, `ApprovalRequestId`, `NeedsNoApproval`, `AgentName`, `AgentDisplayText`, `AgentCallId`; `AgentRuns`, kept on the server only; `ContinuesOnNextPage`; `HasPendingCalls`). `ChatTurnToolCallStatus` is `Requested`, `Completed`, `AwaitingApproval`, `Approved`, `Rejected`, `AwaitingClient`, `Stopped` (the user stopped the turn first) or `Failed`. The session payload returns them (`AIChatResponseMessageDetailed.ToolCalls`) and the history replays calls and results to the model in later turns.
+
+### Failed Calls
+
+The chat shows a warning icon and **Failed** (`aguiFailedLabel`) instead of a tick when the model asked for a tool that is not offered, the tool threw, the access gate refused it, or the tool called `AIToolInvocation.ReportFailure()`. The text of a result is never read for it, so a tool of yours that answers "Not found" keeps its tick until it reports the failure:
+
+```csharp
+using CrestApps.Core.AI.Tooling;
+
+if (order is null)
+{
+    AIToolInvocation.ReportFailure();
+
+    return $"Order '{orderNumber}' was not found.";
+}
+```
+
+`ToolCallFailures.IsFailure(functionResultContent)` tells a failed result from one that worked. A completion client or orchestrator of your own builds its pipeline with `UseToolInvocation(...)` instead of `UseFunctionInvocation(...)`, or its failed calls keep the tick.
 
 ## Tool Approvals
 
@@ -200,9 +217,30 @@ With WebMCP page tools (`AddWebMcp(webMcp => webMcp.AddPageTools<AIChatHub>())`,
 
 1. The turn is saved with `ChatTurnToolActivity.ContinuesOnNextPage` and the run sends `crestapps.continues_on_next_page`.
 2. The chat on the new page loads the session; when the same tab opened it and the last message is marked, it starts a run with `forwardedProps.continueRun = true` and `forwardedProps.continuePage` (title and address).
-3. `ContinueAGUIRunAsync` clears the mark and tells the model which page loaded (`GetContinueOnNextPagePrompt`, overridable). At most five pages chain in a row. Then the chat asks whether to keep going (`aguiKeepGoingPrompt`, `aguiKeepGoingLabel`); a click, the user's next message or an answer to an approval starts a new chain. When no page loads after a submit, the turn continues on the same page. HTTP runs have no page to continue on.
+3. `ContinueAGUIRunAsync` clears the mark and tells the model which page loaded (`GetContinueOnNextPagePrompt`, overridable). At most five pages chain in a row. Then the chat asks whether to keep going (`aguiKeepGoingPrompt`, `aguiKeepGoingLabel`); a click, the user's next message or an answer to an approval starts a new chain. When no page loads after all, the turn continues on the same page after two seconds, or after 30 when the page had begun to leave. HTTP runs have no page to continue on.
 
-A tool that ends the turn this way sets `AICompletionContextKeys.EndTurnAfterToolCalls` in `AIInvocationScope.Current.Items` when the completion context carries `AICompletionContextKeys.ContinuesOnNextPage`. A run whose connection dropped keeps going for `AGUIChatOptions.DisconnectedRunTimeout` so its answer is saved; a user Stop ends it at once, and the hub then sends the session to its group.
+A tool that ends the turn this way sets `AICompletionContextKeys.EndTurnAfterToolCalls` in `AIInvocationScope.Current.Items` when the completion context carries `AICompletionContextKeys.ContinuesOnNextPage`.
+
+## Runs Whose Page Is Gone
+
+A run on the chat hub keeps going when its page is reloaded, left or closed, or its connection drops:
+
+- The page that shows the chat next asks `WatchAnswer(sessionId)` every ten seconds, which keeps the run going, and can stop it with `StopAnswer(sessionId)`. When the run ends, the hub sends the session to its group.
+- When no page asks for `AGUIChatOptions.DisconnectedRunTimeout`, the run ends and what it had is saved, marked as stopped.
+- A message sent meanwhile waits for that run, so the model sees both in order. Deleting the chat saves nothing.
+- A page finds the run only on the server it runs on. With several servers, a page on another one shows the answer once the chat is loaded again.
+
+The text-only `SendMessage` stream of the AI chat ends with its connection.
+
+## Messages During a Run
+
+- `SteerRun(threadId, steerId, text)` hands a message to a run that works through tool calls; the model reads it at its next step. `steerId` is an id the client chooses. It returns a `SteerRunResult`: `IsAccepted`, or an `ErrorMessage` when the prompt check or the rate limit refused it, or neither (stop the run and send the message as a new turn).
+- `crestapps.steer_applied` lists accepted messages that joined the conversation (`messages` with `steerId`, `messageId`, `content`); a new `crestapps.assistant_message` starts the rest of the answer. `crestapps.steer_not_applied` lists the `steerIds` the run ended without; send those as the next turn.
+- `WithdrawSteer(threadId, steerId)` takes a message back: `true` means it is already part of the conversation.
+- Call them on the connection that started the run. The Copilot orchestrator, `MapAGUIChat` runs and a custom handler with its own loop can't be steered.
+- Stopping a run saves the text and tool calls so far with `IsStopped`; a call that was still running gets `Stopped` and tells the model that it may have run in part.
+
+The chat UI does this with `chat-queue.js`; see `crestapps-core-chat-interactions`.
 
 ## Hub Extension Points
 
@@ -228,6 +266,7 @@ curl -N -X POST https://localhost:5100/api/ai/agui -H "Content-Type: application
 - **An AG-UI client's own tools are never offered**: the profile lacks `AIClientToolSettings.AllowClientTools`, or the declaration breaks a limit.
 - **A second resume errors**: another resume of the same session is running (another tab, a retry).
 - **`RUN_ERROR` with `session_start_rejected`**: the session-start rate limit refused a new session.
+- **A failed call shows a tick**: the tool returned its error as text without `AIToolInvocation.ReportFailure()`, or a custom pipeline uses `UseFunctionInvocation()`.
 - **The turn does not continue on the next page**: the new page lacks the WebMCP or chat scripts, another tab opened it, five pages already chained, or the run came over HTTP.
 - **`415`/`400` from `MapAGUIChat`**: send `Content-Type: application/json` with a valid `RunAgentInput`.
 

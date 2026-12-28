@@ -208,7 +208,7 @@ public sealed class Startup : StartupBase
 }
 ```
 
-Read the same key the settings panel sends for your field. The built-in handlers read keys such as `toolInstanceNames`, `copilotModel` and `isAllowAll`.
+Read the same key the settings panel sends for your field. The built-in handlers read keys such as `toolInstanceNames` and `copilotModel`.
 
 ## Storing API Keys Securely
 

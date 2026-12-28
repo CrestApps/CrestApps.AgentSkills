@@ -15,7 +15,7 @@ The sub-features of `CrestApps.OrchardCore.Invoicing`, the commerce JSON API and
 - The customer page is `estimates/view/{token}` (route `InvoicingEstimateView`, signed by `EstimateShareLinkService`). Signed-in customers find theirs under **My estimates** (`/my-estimates`).
 - **Sections and recurring lines**: a `Section` line starts a section. A line of the kind `Recurring` with `EstimateOptions.Recurrence` (`Frequency` `Month`, `Quarter` or `Year`, `TermMonths`) is billed each period and stays out of the one-time total (`RecurringTotals`, `MonthlyRecurringTotal`). A heading's `EstimateOptions.ConversionTarget` names what the section becomes once accepted, through an `IEstimateConversionTarget`; Proposals registers `Agreement`.
 - **Signed online**: with Proposals an estimate can require a signature (`RequiresSignature`); see `orchardcore-proposals`.
-- **Estimate expiry** background task (`EstimateExpiryBackgroundTask`, `15 * * * *`) expires sent estimates past their date in the site's time zone.
+- **Estimate expiry** job (`EstimateExpiryJob`, `15 * * * *`) expires sent estimates past their date in the site's time zone.
 - Permission **Manage estimates** (`ManageEstimates`); making the invoice also needs **Create invoices and change drafts**.
 
 ## Recurring plans (`CrestApps.OrchardCore.Invoicing.Recurring`)
@@ -25,14 +25,14 @@ The sub-features of `CrestApps.OrchardCore.Invoicing`, the commerce JSON API and
 - `IRecurringPlanService`: **Activate**, **Pause**, **Resume** (from today, skipping what was missed), **Cancel**, **Run**.
 - A run makes each due occurrence's invoice (at most 12 per plan per sweep), `SourceType` `RecurringPlan` and `SourceId` `{planId}:{yyyy-MM-dd}`, so an occurrence is never invoiced twice. The period is written into line names, descriptions and notes with `{{ period.start }}`, `{{ period.end }}`, `{{ period.month }}`, `{{ period.year }}` or `{{ period.start | date: "MMMM yyyy" }}`.
 - The draft is saved first; issuing and sending run in their own unit of work, so a failed issue keeps the draft and the run is recorded as failed. `IssueAndCharge` marks the invoice `AutoCharge`.
-- **Recurring invoices** background task (`RecurringInvoiceBackgroundTask`, `*/30 * * * *`).
+- **Recurring invoices** job (`RecurringInvoiceJob`, `*/30 * * * *`).
 - A plan another feature keeps has a `Source`, the name of a registered `IRecurringPlanSource`, which writes the lines of each run. The pages offer no edit, pause or cancel for it, and it never runs while its source is off. Agreement Billing keeps its plans this way.
 - **Start** refuses a plan with no line or usage charge, or no customer.
 - Permission **Manage recurring invoices** (security critical).
 
 ## Collections (`CrestApps.OrchardCore.Invoicing.Collections`)
 
-**Late fees.** `LateFeePolicy`: `Name`, `Description`, `Enabled`, `Kind` (`Flat`, `Percent`), `Amount`, `Percent`, `GraceDays`, `RepeatEveryDays` (0 charges one fee), `MaxFees`, `CapAmount`, `MinimumBalance`, `Taxable`, `SendDebitNote`. `ILateFeeService` charges each step as a **debit note** (`Invoice.Kind = DebitNote`, `RelatedInvoiceId` the invoice, `SourceType` `LateFee`, `SourceId` `{invoiceId}:{policyId}:{step}`), never as a line on an issued invoice. **Invoice late fees** background task (`LateFeeBackgroundTask`, `15 * * * *`) assesses up to 200 overdue invoices per run. An invoice with `LateFeesExempt`, a debit note, or a party marked **Charge no late fees** (Transactions' `PartyCollectionSettings`) gets none. The invoice page offers **Charge the late fee due now** (**Issue invoices**).
+**Late fees.** `LateFeePolicy`: `Name`, `Description`, `Enabled`, `Kind` (`Flat`, `Percent`), `Amount`, `Percent`, `GraceDays`, `RepeatEveryDays` (0 charges one fee), `MaxFees`, `CapAmount`, `MinimumBalance`, `Taxable`, `SendDebitNote`. `ILateFeeService` charges each step as a **debit note** (`Invoice.Kind = DebitNote`, `RelatedInvoiceId` the invoice, `SourceType` `LateFee`, `SourceId` `{invoiceId}:{policyId}:{step}`), never as a line on an issued invoice. **Invoice late fees** job (`LateFeeJob`, `15 * * * *`) assesses up to 200 overdue invoices per run. An invoice with `LateFeesExempt`, a debit note, or a party marked **Charge no late fees** (Transactions' `PartyCollectionSettings`) gets none. The invoice page offers **Charge the late fee due now** (**Issue invoices**).
 
 **Statements.** `IInvoiceStatementService` builds an `InvoiceStatement` per customer and currency: `OpenItem` (owed on a day, aged not due, 1-30, 31-60, 61-90, over 90) or `Activity` (opening balance, entries with the running balance). `BuildDocumentAsync` prints it as business document kind `InvoiceStatement`; `SendAsync` e-mails the `invoice-statement` kind. **Commerce > Statements** (`StatementsAdminController`, View invoices).
 

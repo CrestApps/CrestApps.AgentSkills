@@ -76,8 +76,11 @@
             "description": "Days after a ticket is closed that its protected information is deleted; 0 keeps it."
           },
           "AssignmentStrategy": {
-            "type": "string",
-            "description": "How a new ticket with a team and no assignee is given to a member: LeastLoaded, RoundRobin, or empty to leave it for an agent."
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "How a new ticket with a team and no assignee is given to a member: LeastLoaded, RoundRobin, or empty to leave it for an agent. A new desk that omits it gets LeastLoaded."
           },
           "RatingRequestDelayHours": {
             "type": "integer",

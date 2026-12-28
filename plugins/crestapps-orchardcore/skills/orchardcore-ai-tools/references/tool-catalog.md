@@ -1,25 +1,25 @@
 # AI Tool Catalog
 
-Every tool below registers only while Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) and the features named with it are on. A tool marked `*` asks for approval: it deletes, sends or pays, changes access, or was registered with `.RequireApproval()`. Each tool declares who may call it, usually the permission of the matching admin page.
+Every tool below registers only while Orchard Core AI Agent (`CrestApps.OrchardCore.AI.Agent`) and the features named with it are on. A tool marked `*` asks for approval: it deletes, sends or pays, changes access, publishes something visitors see at once, or was registered with `.RequireApproval()`. Each tool declares who may call it, usually the permission of the matching admin page.
 
 | Area | Feature (with AI Agent) | Tools |
 |---|---|---|
 | System | None | `listTimeZones`, `listAIProfiles`, `viewAIProfile`, `listAIConversations`, `viewAIConversation`, `getAIContactMemory` |
 | AI quality | `CrestApps.OrchardCore.AI.Quality` | `summarizeAIQuality`, `listAITestCases`, `runAITests`, `listAIAlerts` |
 | Recipe | `OrchardCore.Recipes.Core` | `applySiteSettings`*, `getOrchardCoreRecipeJsonSchema`, `listOrchardCoreRecipeStepsAndSchemas`, `importOrchardCoreRecipe`*, `listNonStartupRecipes`, `executeNonStartupRecipe`* |
-| Tenant | `OrchardCore.Tenants` | `listStartupRecipes`, `createTenant`, `getTenant`, `listTenant`, `enableTenant`, `disableTenant`*, `removeTenant`*, `reloadTenant`, `setupTenant`* |
-| Content | `OrchardCore.Contents` | `searchForContentItems`, `getSampleContentItemForContentType`, `getContentItemSchema`, `publishContentItem`, `unpublishContentItem`, `getContentItemById`, `deleteContentItem`*, `cloneContentItem`, `createOrUpdateContentItem`, `getLinkForContentItem` |
+| Tenant | `OrchardCore.Tenants` | `listStartupRecipes`, `createTenant`*, `getTenant`, `listTenant`, `enableTenant`*, `disableTenant`*, `removeTenant`*, `reloadTenant`, `setupTenant`* |
+| Content | `OrchardCore.Contents` | `searchForContentItems`, `getSampleContentItemForContentType`, `getContentItemSchema`, `publishContentItem`*, `unpublishContentItem`*, `getContentItemById`, `deleteContentItem`*, `cloneContentItem`, `createOrUpdateContentItem`*, `getLinkForContentItem` |
 | Content item list, version and owner | `OrchardCore.Contents` | `getContentItem`, `listContentItems`, `listContentItemVersions`, `compareContentItemVersions`, `restoreContentItemVersion`, `discardContentItemDraft`*, `changeContentItemOwner`* |
 | Content definition | `OrchardCore.ContentTypes` | `getContentTypeDefinition`, `getContentPartDefinition`, `listContentTypesDefinitions`, `listContentPartsDefinitions`, `listContentFieldDefinitions` |
 | Shape alternates | `OrchardCore.ContentTypes` | `listShapeAlternates` |
 | Content definition recipe | `OrchardCore.ContentTypes`, `OrchardCore.Recipes.Core` | `removeContentTypeDefinition`*, `removeContentPartDefinition`*, `applyContentTypeDefinitionFromRecipe`* |
-| Content type part and field | `OrchardCore.ContentTypes` | `saveContentTypePart`, `removeContentTypePart`*, `saveContentPartField`, `removeContentPartField`* |
+| Content type part and field | `OrchardCore.ContentTypes` | `saveContentTypePart`*, `removeContentTypePart`*, `saveContentPartField`*, `removeContentPartField`* |
 | Content localization | `OrchardCore.ContentLocalization` | `localizeContentItem` |
-| Nested content item | `OrchardCore.Flows` | `saveNestedContentItem`, `removeNestedContentItem`* |
-| Content scheduling | `OrchardCore.PublishLater`, `OrchardCore.ArchiveLater` | `scheduleContentItem` |
+| Nested content item | `OrchardCore.Flows` | `saveNestedContentItem`*, `removeNestedContentItem`* |
+| Content scheduling | `OrchardCore.PublishLater`, `OrchardCore.ArchiveLater` | `scheduleContentItem`* |
 | Address and home page | `OrchardCore.Autoroute` | `setHomepage`* |
-| Menu | `OrchardCore.Menu` | `getMenuTree`, `saveMenuItem`, `deleteMenuItem`* |
-| Taxonomy | `OrchardCore.Taxonomies` | `getTaxonomyTerms`, `saveTaxonomyTerm`, `deleteTaxonomyTerm`* |
+| Menu | `OrchardCore.Menu` | `getMenuTree`, `saveMenuItem`*, `deleteMenuItem`* |
+| Taxonomy | `OrchardCore.Taxonomies` | `getTaxonomyTerms`, `saveTaxonomyTerm`*, `deleteTaxonomyTerm`* |
 | Robots.txt | `OrchardCore.Seo` | `getRobotsTxt` |
 | Sitemap | `OrchardCore.Sitemaps` | `listSitemaps`, `saveSitemap`, `deleteSitemap`* |
 | Media library | `OrchardCore.Media` | `listMediaFiles`, `getMediaFile`, `importMediaFromUrl`*, `moveMediaFiles`, `deleteMedia`* |
@@ -27,7 +27,7 @@ Every tool below registers only while Orchard Core AI Agent (`CrestApps.OrchardC
 | Search index | `OrchardCore.Indexing` | `listIndexProfiles`, `getIndexProfile`, `saveIndexProfile`, `synchronizeIndexProfile`, `rebuildIndexProfile`*, `deleteIndexProfile`* |
 | Site search | `OrchardCore.Search` | `searchIndex` |
 | Query | `OrchardCore.Queries` | `listQueries`, `runQuery` |
-| Feature management | `OrchardCore.Features` | `disableSiteFeature`*, `enableSiteFeature`, `searchSiteFeature`, `listSiteFeature`, `getSiteFeature` |
+| Feature management | `OrchardCore.Features` | `disableSiteFeature`*, `enableSiteFeature`*, `searchSiteFeature`, `listSiteFeature`, `getSiteFeature` |
 | Communication | `OrchardCore.Email`, `OrchardCore.Sms`, `OrchardCore.Notifications` | `sendNotification`*, `sendEmail`*, `sendSmsMessage`* |
 | User and role | `OrchardCore.Users`, `OrchardCore.Roles` | `getUserInfo`, `searchForUsers`, `getRoleInfo` |
 | User account | `OrchardCore.Users` | `listUsers`, `getUser`, `saveUser`*, `setUserAccountState`*, `deleteUser`* |
@@ -46,7 +46,8 @@ Every tool below registers only while Orchard Core AI Agent (`CrestApps.OrchardC
 | Admin page search | `OrchardCore.Admin` | `findAdminPage` |
 | Admin menu | `OrchardCore.AdminMenu`, `OrchardCore.Deployment` | `listAdminMenus`, `saveAdminMenu`* |
 | Tenant feature profile | `OrchardCore.Tenants.FeatureProfiles` | `listTenantFeatureProfiles`, `saveTenantFeatureProfile`* |
-| Deployment plan | `OrchardCore.Deployment` | `listDeploymentPlans`, `saveDeploymentPlan`, `deleteDeploymentPlan`* |
+| Deployment plan | `OrchardCore.Deployment` | `listDeploymentPlans`, `saveDeploymentPlan`*, `deleteDeploymentPlan`* |
+| Job | `OrchardCore.Jobs` | `listJobs`, `runJob`* |
 | Background task | `OrchardCore.BackgroundTasks` | `listBackgroundTasks`, `runBackgroundTask`* |
 | URL rewriting | `OrchardCore.UrlRewriting` | `listUrlRewriteRules`, `saveUrlRewriteRule`*, `deleteUrlRewriteRule`* |
 | Dynamic translation | `OrchardCore.DataLocalization` | `listDynamicTranslations`, `saveDynamicTranslations` |
@@ -57,9 +58,9 @@ Every tool below registers only while Orchard Core AI Agent (`CrestApps.OrchardC
 | Workflow user task | `OrchardCore.Workflows`, `OrchardCore.Contents`, `OrchardCore.Roles` | `completeWorkflowUserTask`* |
 | Data pipeline | `OrchardCore.DataPipelines` | `listDataPipelineStepTypes` |
 | Shared link | `OrchardCore.DataPipelines.Core` | `listSharedLinks`, `revokeSharedLink`*, `deleteSharedLink`* |
-| AI profile | None | `listAITools`, `saveAIProfile`, `setAIProfileCapabilities`*, `deleteAIProfile`*, `diagnoseAIProfile`, `listAIProfileVersions`, `restoreAIProfileVersion`*, `testAIProfile`* |
-| AI profile template | None | `listAIProfileTemplates`, `saveAIProfileTemplate`, `deleteAIProfileTemplate`* |
-| AI persona | `CrestApps.OrchardCore.AI.Personas` | `listAIPersonas`, `saveAIPersona`, `deleteAIPersona`* |
+| AI profile | None | `listAITools`, `saveAIProfile`*, `setAIProfileCapabilities`*, `deleteAIProfile`*, `diagnoseAIProfile`, `listAIProfileVersions`, `restoreAIProfileVersion`*, `testAIProfile`* |
+| AI profile template | None | `listAIProfileTemplates`, `saveAIProfileTemplate`*, `deleteAIProfileTemplate`* |
+| AI persona | `CrestApps.OrchardCore.AI.Personas` | `listAIPersonas`, `saveAIPersona`*, `deleteAIPersona`* |
 | AI tool instance | `CrestApps.OrchardCore.AI.ToolInstances` | `listAIToolInstances`, `saveAIToolInstance`*, `deleteAIToolInstance`* |
 | AI provider connection | `CrestApps.OrchardCore.AI.ConnectionManagement` | `listAIProviderConnections` |
 | AI deployment and voice | None | `listAIDeployments`, `saveAIDeployment`*, `setAIDeploymentPricing`, `deleteAIDeployment`*, `listAIVoices`, `deleteAIVoice`* |
@@ -67,14 +68,14 @@ Every tool below registers only while Orchard Core AI Agent (`CrestApps.OrchardC
 | AI API key | `CrestApps.OrchardCore.AI.Chat.Api` | `listAIApiKeys`, `saveAIApiKey`*, `deleteAIApiKey`* |
 | AI conversation | `CrestApps.OrchardCore.AI.Chat` | `deleteAIConversation`* |
 | MCP connection | `CrestApps.OrchardCore.AI.Mcp` | `listMcpConnections`, `saveMcpConnection`*, `deleteMcpConnection`* |
-| MCP server prompt and resource | `CrestApps.OrchardCore.AI.Mcp.Server` | `listMcpPrompts`, `saveMcpPrompt`, `deleteMcpPrompt`*, `listMcpResources`, `saveMcpResource`*, `deleteMcpResource`* |
+| MCP server prompt and resource | `CrestApps.OrchardCore.AI.Mcp.Server` | `listMcpPrompts`, `saveMcpPrompt`*, `deleteMcpPrompt`*, `listMcpResources`, `saveMcpResource`*, `deleteMcpResource`* |
 | A2A connection | `CrestApps.OrchardCore.AI.A2A` | `listA2AConnections`, `saveA2AConnection`*, `deleteA2AConnection`* |
 | AI memory | `CrestApps.OrchardCore.AI.Memory` | `clearAIUserMemory`* |
-| AI data source | `CrestApps.OrchardCore.AI.DataSources` | `listAIDataSources`, `saveAIDataSource`, `deleteAIDataSource`*, `syncAIDataSource`*, `searchAIDataSource` |
+| AI data source | `CrestApps.OrchardCore.AI.DataSources` | `listAIDataSources`, `saveAIDataSource`*, `deleteAIDataSource`*, `syncAIDataSource`*, `searchAIDataSource` |
 | AI profile document | `CrestApps.OrchardCore.AI.Documents.Profiles` | `listAIProfileDocuments` |
-| AI file source | `CrestApps.OrchardCore.AI.FileSources` | `listAIFileSources`, `saveAIFileSource`, `deleteAIFileSource`*, `runAIFileSource`* |
+| AI file source | `CrestApps.OrchardCore.AI.FileSources` | `listAIFileSources`, `saveAIFileSource`*, `deleteAIFileSource`*, `runAIFileSource`* |
 | AI web crawler | `CrestApps.OrchardCore.AI.WebCrawlers` | `listAIWebCrawlers`, `saveAIWebCrawler`*, `deleteAIWebCrawler`*, `runAIWebCrawler`* |
-| Data connector | `CrestApps.OrchardCore.DataConnectors` | `listDataConnections`, `saveDataConnection`*, `testDataConnection`, `deleteDataConnection`*, `listDataConnectionResources`, `listConnectedDataSets`, `getConnectedDataSet`, `saveConnectedDataSet`, `refreshConnectedDataSet`, `previewConnectedDataSet`, `deleteConnectedDataSet`* |
+| Data connector | `CrestApps.OrchardCore.DataConnectors` | `listDataConnections`, `saveDataConnection`*, `testDataConnection`*, `deleteDataConnection`*, `listDataConnectionResources`, `listConnectedDataSets`, `getConnectedDataSet`, `saveConnectedDataSet`, `refreshConnectedDataSet`*, `previewConnectedDataSet`, `deleteConnectedDataSet`* |
 | Content transfer | `CrestApps.OrchardCore.ContentTransfer` | `listContentTransferTypes`, `listContentTransferEntries`, `getContentTransferEntry`, `setContentImportState`, `deleteContentTransferEntry`* |
 | Report | `CrestApps.OrchardCore.Reports` | `listReports`, `getReport`, `runReport`, `exportReport` |
 | Report Builder | `CrestApps.OrchardCore.Reports.Builder` | `listReportDataSets`, `getReportDataSetSchema`, `queryReportData`, `saveReportDesign`, `shareReportDesign`*, `restoreReportDesignVersion`, `deleteReportDesign`*, `setReportShareLink`*, `listReportViews`, `saveReportView`, `deleteReportView`*, `listReportGroups`, `saveReportGroup`, `deleteReportGroup`* |
@@ -82,8 +83,8 @@ Every tool below registers only while Orchard Core AI Agent (`CrestApps.OrchardC
 | Webhook | `CrestApps.OrchardCore.Webhooks` | `listWebhooks`, `listWebhookEvents`, `saveWebhook`*, `rotateWebhookSecret`*, `deleteWebhook`*, `listWebhookDeliveries`, `sendWebhookDelivery`* |
 | Analytics | `CrestApps.OrchardCore.AI.Chat.Analytics` | `queryChatSessionMetrics` |
 | NLWeb | `CrestApps.OrchardCore.NLWeb` | `ask` |
-| Search Engine Optimization | `CrestApps.OrchardCore.Seo` | `getSchemaOrgOptions`, `configureContentTypeSchemaOrg`, `configureSiteStructuredData` |
-| Calendar | `CrestApps.OrchardCore.Calendars` | `listCalendars`, `findCalendarEvents`, `findFreeTime`, `createCalendarEvent`, `moveCalendarEvent`, `cancelCalendarEvent` |
+| Search Engine Optimization | `CrestApps.OrchardCore.Seo` | `getSchemaOrgOptions`, `configureContentTypeSchemaOrg`*, `configureSiteStructuredData` |
+| Calendar | `CrestApps.OrchardCore.Calendars` | `listCalendars`, `findCalendarEvents`, `findFreeTime`, `createCalendarEvent`*, `moveCalendarEvent`*, `cancelCalendarEvent`* |
 | Learning | `CrestApps.OrchardCore.Learning.AI`, `CrestApps.OrchardCore.Learning.Assessments` | `getMyLearningProgress`, `getMyNextLesson`, `explainMyQuizResult`, `listOverdueLearners`, `listLearnersExpiringSoon` |
 | Survey | `CrestApps.OrchardCore.Surveys.AI` | `list_surveys`, `get_survey_results`, `create_survey_draft` |
 | Scheduling | `CrestApps.OrchardCore.Scheduling` | `listAppointmentTypes`, `findAppointmentSlots`, `bookAppointment`, `changeAppointment` |
@@ -111,7 +112,7 @@ Every tool below registers only while Orchard Core AI Agent (`CrestApps.OrchardC
 | Skill and certificate | `CrestApps.OrchardCore.Skills` | `listSkills`, `saveSkill`, `deleteSkill`*, `saveCertificationType`, `deleteCertificationType`*, `getSubjectSkills`, `saveSkillAssignment`, `findSkillHolders`, `listCertificates`, `saveCertificate`, `setCertificateStatus`, `deleteCertificate`* |
 | Staff | `CrestApps.OrchardCore.Staff` | `getStaffMember`, `saveStaffMember`, `terminateStaffMember`*, `deleteStaffMember`*, `listStaffCapabilities`, `saveStaffCapability`, `deleteStaffCapability`* |
 | Store setup | `CrestApps.OrchardCore.Commerce` | `getStoreSetupGuide`, `runStoreSetupStep`* |
-| Product and currency | `CrestApps.OrchardCore.Products` | `listProducts`, `updateProductPricing`, `saveProductVariants` |
+| Product and currency | `CrestApps.OrchardCore.Products` | `listProducts`, `updateProductPricing`*, `saveProductVariants`* |
 | Product feed | `CrestApps.OrchardCore.Products.Feeds` | `getProductFeedStatus`, `regenerateProductFeedKey`* |
 | Inventory | `CrestApps.OrchardCore.Inventory` | `listStockItems`, `getStockItem`, `adjustStock`, `transferStock`, `importStockCounts`, `syncInventory`, `listStockLocations`, `saveStockLocation`, `deleteStockLocation`* |
 | Purchase order | `CrestApps.OrchardCore.Inventory.PurchaseOrders` | `listPurchaseOrders`, `getPurchaseOrder`, `savePurchaseOrder`, `markPurchaseOrderOrdered`, `receivePurchaseOrder`, `cancelPurchaseOrder`*, `deletePurchaseOrder`* |
@@ -145,7 +146,7 @@ Every tool below registers only while Orchard Core AI Agent (`CrestApps.OrchardC
 | Omnichannel activity load | `CrestApps.OrchardCore.Omnichannel.Managements` | `listActivityBatches`, `saveActivityBatch`, `previewActivityBatch`, `loadActivityBatch`*, `deleteActivityBatch`* |
 | Omnichannel cadence | `CrestApps.OrchardCore.Omnichannel.Managements` | `saveOmnichannelCadence`, `deleteOmnichannelRecord`* |
 | Omnichannel subject flow, not-in-service and AI call | `CrestApps.OrchardCore.Omnichannel.Managements` | `listSubjectFlows`, `saveSubjectAction`, `listNotInServiceNumbers`, `setNumberNotInService`, `startAIActivity`*, `recordContactOptOut`, `checkContactConsent`, `cancelAIActivity` |
-| Omnichannel address | `CrestApps.OrchardCore.Omnichannel.ChannelEndpoints` | `saveOmnichannelAddress` |
+| Omnichannel address | `CrestApps.OrchardCore.Omnichannel.ChannelEndpoints` | `saveOmnichannelAddress`* |
 | Omnichannel CRM | `CrestApps.OrchardCore.Omnichannel.Crm` | `convertLead` |
 | Messaging workspace | `CrestApps.OrchardCore.Omnichannel.Messaging` | `listMessagingConversations`, `getMessagingConversation`, `sendMessagingMessage`*, `updateMessagingConversation`, `transferMessagingConversation`, `setMessagingAvailability`, `listMessagingBroadcasts`, `sendMessagingBroadcast`* |
 | Contact Center queue | `CrestApps.OrchardCore.ContactCenter.Queues` | `saveContactCenterQueue`, `deleteContactCenterRecord`* |
@@ -163,7 +164,7 @@ Every tool below registers only while Orchard Core AI Agent (`CrestApps.OrchardC
 | Telephony soft phone | `CrestApps.OrchardCore.Telephony.SoftPhone.Core` | `dialFromSoftPhone`* |
 | Telnyx | `CrestApps.OrchardCore.Telnyx` | `getTelnyxConnectionStatus`, `listTelnyxNumbers`, `searchTelnyxAvailableNumbers`, `setTelnyxNumberCallerName`* |
 | Local do-not-call list | `CrestApps.OrchardCore.DncRegistry.Local` | `listLocalDncLists`, `importLocalDncList`*, `setLocalDncListImportState`*, `deleteLocalDncList`* |
-| Calendar management | `CrestApps.OrchardCore.Calendars` | `getCalendar`, `saveCalendar`*, `shareCalendar`*, `deleteCalendar`*, `getCalendarEvent`, `updateCalendarEvent`, `deleteCalendarEvent`*, `respondToCalendarEvent`*, `listCalendarCategories`, `saveCalendarCategory`, `deleteCalendarCategory`* |
+| Calendar management | `CrestApps.OrchardCore.Calendars` | `getCalendar`, `saveCalendar`*, `shareCalendar`*, `deleteCalendar`*, `getCalendarEvent`, `updateCalendarEvent`*, `deleteCalendarEvent`*, `respondToCalendarEvent`*, `listCalendarCategories`, `saveCalendarCategory`, `deleteCalendarCategory`* |
 | Team availability | `CrestApps.OrchardCore.Calendars.Teams` | `getTeamAvailability` |
 | Calendar feed | `CrestApps.OrchardCore.Calendars.Feeds` | `resetCalendarFeedAddress`* |
 | Scheduling administration | `CrestApps.OrchardCore.Scheduling` | `listAppointments`, `getAppointment`, `setAppointmentStatus`*, `getAppointmentType`, `saveAppointmentType`, `deleteAppointmentType`*, `listAppointmentWaitlist`, `addToAppointmentWaitlist`, `removeFromAppointmentWaitlist` |

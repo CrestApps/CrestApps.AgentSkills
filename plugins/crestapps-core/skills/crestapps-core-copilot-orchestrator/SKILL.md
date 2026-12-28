@@ -157,6 +157,8 @@ profile.Put(new CopilotSessionMetadata { CopilotModel = "gpt-4o", ReasoningEffor
 
 Each call runs as the request's caller and is checked by the access gate. Without `IsAllowAll` the session approves calls of the tools handed over and denies every other request, logging it at Warning. This orchestrator cannot pause for an approval, so a tool that requires one answers that it was not run, unless the profile's `AIToolApprovalSettings` lets that kind run without asking.
 
+A message can't join a running Copilot answer, because the SDK runs the tools itself: **Send now** in the chat stops the answer and starts a new turn.
+
 ### Isolation From the Host
 
 The runtime is always a separate process over stdio, with an empty private temporary folder per request (deleted afterwards) as its home and working directory. It loads no custom instructions, hooks, skills, plugins or MCP configuration from the machine, never signs in with the account the site runs as, and gets only an allow-list of environment variables (`PATH`, locale, Windows system variables, proxy and certificate settings, `COPILOT_CLI_PATH`). `GITHUB_TOKEN`, `GH_TOKEN` and other secrets never reach it.

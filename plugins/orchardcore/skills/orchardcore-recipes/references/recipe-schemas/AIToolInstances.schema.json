@@ -375,6 +375,46 @@
                 },
                 "additionalProperties": true,
                 "description": "The secrets the record uses instead of credentials of its own, by the name of the credential. The names are exported; the values never are."
+              },
+              "AIToolInstanceAccessMetadata": {
+                "type": "object",
+                "description": "Who may call the instance, what it does and whether each call needs an approval. An instance without it needs its own permission (AccessAITool_{name}) and has its source\u0027s minimum kind.",
+                "properties": {
+                  "Callers": {
+                    "type": "string",
+                    "enum": [
+                      "Default",
+                      "Anyone",
+                      "SignedInUsers",
+                      "Permissions"
+                    ],
+                    "description": "Who may call: Default (the record\u0027s own permission), Anyone, SignedInUsers, or Permissions (any of the permissions listed)."
+                  },
+                  "Permissions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Names of Orchard Core permissions, any of which lets a caller in, when Callers is Permissions. Unknown names let nobody in."
+                  },
+                  "Kind": {
+                    "type": "string",
+                    "enum": [
+                      "Unspecified",
+                      "Read",
+                      "Write",
+                      "External",
+                      "Destructive",
+                      "Security"
+                    ],
+                    "description": "What the instance does. Raised to its source\u0027s minimum, never lowered."
+                  },
+                  "RequiresApproval": {
+                    "type": "boolean",
+                    "description": "Whether a person approves each call, on top of what the kind needs."
+                  }
+                },
+                "additionalProperties": true
               }
             },
             "additionalProperties": true,

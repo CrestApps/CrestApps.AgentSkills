@@ -190,6 +190,19 @@ Built-in definitions include `AllContentDeploymentStep`, `ContentDeploymentStep`
 
 Helpers: `DeploymentSchemaBuilders.Boolean`, `String`, `StringArray(description)`, `StringArray(description, itemExamples)`, `IncludeAll(itemsDescription)`. `AllowAdditionalProperties` can be overridden to close the payload. See SKILL.md for a full definition.
 
+Shortcuts:
+
+- `services.AddRecordsDeploymentStepSchema(stepType, displayText, description, selectionProperty)` (namespace `Microsoft.Extensions.DependencyInjection`) describes a step that exports records. With a `selectionProperty` it adds `IncludeAll` and that list of ids; leave it out for a step that always exports everything.
+- Derive from `SiteSettingsPropertyDeploymentStepSchemaBase` and override `SettingsName` for a step added with `AddSiteSettingsPropertyDeploymentStep<TSettings, TStartup>`. Its `Type` is `{SettingsName}_SiteSettingsPropertyDeploymentStep`.
+
+```csharp
+services.AddRecordsDeploymentStepSchema(
+    "ProductCatalogDeploymentStep",
+    "Product catalog",
+    "Exports the products.",
+    "ProductIds");
+```
+
 ## Admin menu nodes (`AdminMenu`)
 
 Registered when `OrchardCore.AdminMenu` is enabled. Service: `IAdminMenuSchemaService`. `LinkAdminNode` and `PlaceholderAdminNode` are always described; `ContentTypesAdminNode` needs `OrchardCore.Contents`; `ListsAdminNode` needs `OrchardCore.Lists`.
@@ -225,7 +238,7 @@ Register with `services.AddAdminNodeSchema<WeatherAdminNodeSchema>();`. `Name` i
 
 Registered when `OrchardCore.Queries` is enabled. Service: `IQuerySchemaService`. `Sql` needs `OrchardCore.Queries.Sql`, `Lucene` needs `OrchardCore.Lucene`, `Elasticsearch` needs `OrchardCore.Elasticsearch`.
 
-Shared members: `Name` (unique query name), `Source` (discriminator), `Schema`, `ReturnContentItems`. Source members are flattened onto the query object, not nested. Queries have no `$type`.
+Shared members: `Name` (unique query name), `Source` (discriminator), `Schema`, `ReturnContentItems`. Source members are set on the query object itself. The nested `Properties` an export writes is accepted too. Queries have no `$type`.
 
 ```json
 {

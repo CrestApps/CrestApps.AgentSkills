@@ -1,6 +1,6 @@
 ---
 name: orchardcore-media
-description: Skill for managing media in Orchard Core. Covers the OrchardCore Media configuration section, MediaOptions, allowed and restricted file extensions, UploadRestrictedMedia, tenant-contained AssetsPath, temporary upload storage, on-demand image resizing with the NetVips engine, custom IImageProcessingEngine and IResizedImageCache, media profiles, Liquid filters, Razor helpers and tag helpers, MediaField editors (Standard, Gallery, Attached), Secure Media, MediaPermissions, the media and MediaProfiles recipe steps, move-attached-media-fields, media indexing, media events, and upgrading from ImageSharp and OrchardCore.Media.ImageSharpV3. Use this skill when requests mention Orchard Core Media, media library configuration, image resizing, resize_url, asset_url, media profiles, MediaField, Secure Media, media permissions, IMediaEventHandler, IMediaCreatingEventHandler, MediaPermittedStorageContext, or closely related Orchard Core implementation, setup, extension, or troubleshooting work.
+description: Skill for managing media in Orchard Core. Covers the OrchardCore Media configuration section, MediaOptions, allowed and restricted file extensions, UploadRestrictedMedia, tenant-contained AssetsPath, temporary upload storage, on-demand image resizing with the ImageSharp or NetVips engine, custom IImageProcessingEngine and IResizedImageCache, media profiles, Liquid filters, Razor helpers and tag helpers, MediaField editors (Standard, Gallery, Attached), Secure Media, MediaPermissions, the media and MediaProfiles recipe steps, move-attached-media-fields, media indexing, media events, and upgrading from ImageSharp.Web. Use this skill when requests mention Orchard Core Media, media library configuration, image resizing, resize_url, asset_url, media profiles, MediaField, Secure Media, media permissions, IMediaEventHandler, IMediaCreatingEventHandler, MediaPermittedStorageContext, or closely related Orchard Core implementation, setup, extension, or troubleshooting work.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -14,7 +14,7 @@ metadata:
 - `OrchardCore.Media` provides the media library, the `IMediaFileStore`, on-demand image resizing, media profiles and `MediaField`. Files are stored in `App_Data/Sites/{tenant}/Media` and served from `/media`.
 - The admin UI is the Vue 3 Media Gallery backed by the `api/media` Media API; see `orchardcore-media-gallery` for the gallery, the API, TUS uploads, SignalR and multi-instance setup.
 - Only one storage provider is active at a time: file system (default), Azure Blob (`orchardcore-azure-media`) or Amazon S3 (`orchardcore-amazon-s3-media`).
-- Images are resized by the built-in middleware and the NetVips engine (`IImageProcessingEngine`). Orchard Core no longer depends on ImageSharp.
+- Images are resized by a built-in middleware and an `IImageProcessingEngine`: ImageSharp by default, or NetVips when you enable `OrchardCore.Media.NetVips`. `SixLabors.ImageSharp.Web` is not used.
 - Use `resize_url`, `AssetUrl` or the `img-*` tag helper attributes instead of hand-written query strings: with `UseTokenizedQueryString` (default) the parameters are HMAC-signed per tenant.
 - Reference permissions through `OrchardCore.Media.MediaPermissions`.
 
@@ -23,6 +23,8 @@ metadata:
 | Feature ID | Purpose |
 |---|---|
 | `OrchardCore.Media` | Media library, resizing, profiles, `MediaField`, Media API. |
+| `OrchardCore.Media.ImageSharp` | The default image processing engine. Enabled with `OrchardCore.Media` only, never on its own. |
+| `OrchardCore.Media.NetVips` | Optional engine based on NetVips and the native libvips; replaces ImageSharp. |
 | `OrchardCore.Media.Cache` | Local cache of remote (Azure/S3) files; enabled by the cloud storage features. |
 | `OrchardCore.Media.Security` | Secure Media, folder-level view permissions. |
 | `OrchardCore.Media.Slugify` | SEO-friendly file and folder names (`orchardcore-media-slugify`). |
@@ -95,11 +97,41 @@ On IIS also set `<requestLimits maxAllowedContentLength="50000000" />` in
 ## Image Processing
 
 - `MediaImageProcessingMiddleware` validates the request, parses it into `ImageProcessingCommands` (`Width`, `Height`, `ResizeMode`, `Format`, `Quality`, `BackgroundColor`, `FocalPointX/Y`, `AutoOrient`) and calls `IImageProcessingEngine.ProcessAsync`.
-- The default `VipsImageProcessingEngine` outputs `jpg`, `png`, `gif` and `webp`; any other format falls back to JPEG (`bmp` and `tga` are not supported).
-- Native libvips binaries come from `NetVips.Native`. For a runtime it does not cover, add the matching `NetVips.Native.<rid>` package to the web project.
+- Both engines output `jpg`, `png`, `gif` and `webp`; any other format falls back to JPEG (`bmp` and `tga` are not supported).
+- `Quality` applies to JPEG and WebP, and is 85 when it isn't set. A WebP image is always lossy, also when the source is a PNG.
+- `BackgroundColor` fills the `pad` and `boxpad` modes, and is white when it isn't set. Set `transparent` to keep a transparent background. A URL or a profile accepts a color name, `ffff00`, `ffff0080`, `128,64,32` or `128,64,32,16`; the engine gets the hexadecimal RGB or RGBA value.
 - Resized images are cached through `IResizedImageCache`; the default writes to `<web root>/{tenant}/media-cache`, falling back to `wwwroot` under the content root when the host has no web root (the same fallback applies to the Azure/S3 remote media cache and its cleanup task, the sitemap cache, and the tenant folder removed with a tenant). Cache folders are created on demand. Azure and S3 can hold this cache (`OrchardCore.Media.Azure.ImageCache`, `OrchardCore.Media.AmazonS3.ImageCache`).
 
+### Choosing an engine
+
+| | ImageSharp (default) | NetVips |
+|---|---|---|
+| Feature | `OrchardCore.Media.ImageSharp` (**Media ImageSharp Image Processing**) | `OrchardCore.Media.NetVips` (**Media NetVips Image Processing**) |
+| Runtime | Fully managed | Native libvips from the `NetVips.Native` package; for a runtime it doesn't cover, add `NetVips.Native.<rid>` to the web project |
+| Image smaller than the requested size (`max`, `pad`, `crop` without an anchor) | Enlarged | Kept at its size |
+| `min` mode | The shortest side reaches the given dimension | Fits inside the dimensions, like `max` |
+| Animated GIF and WebP | All frames | First frame only |
+| CMYK JPEG resized to JPEG | Stays CMYK | Converted to sRGB |
+
+```json
+{
+  "steps": [
+    {
+      "name": "Feature",
+      "enable": ["OrchardCore.Media", "OrchardCore.Media.NetVips"]
+    }
+  ]
+}
+```
+
+Both packages come with `OrchardCore.Application.Cms.Targets`. Images already in the resized image cache keep the output of the engine that made them, so empty that cache (`media-cache`, or its Azure or S3 folder) after changing the engine.
+
+ImageSharp 4 asks for a Six Labors license when a project references `SixLabors.ImageSharp` directly. Sites and modules that only reference the Orchard Core packages don't need one: `OrchardCore.Media.ImageSharp` has its own. In a module you publish as a NuGet package with `CentralPackageTransitivePinningEnabled` and a pinned `SixLabors.ImageSharp` version, don't set `PrivateAssets="none"` on `OrchardCore.Media`, or the applications using your package need a license.
+
 ### Custom image processing engine
+
+Replace the engine from a feature that depends on `OrchardCore.Media`, so its startup runs after the one of the default engine:
+
 
 ```csharp
 using Microsoft.Extensions.DependencyInjection;
@@ -296,6 +328,10 @@ if (!await _authorizationService.AuthorizeAsync(User, MediaPermissions.ManageMed
 - Unauthorized and anonymous requests get `404`. Secure files are sent with `Cache-Control: no-store` unless `MaxSecureFilesBrowserCacheDays` is set.
 - Enabling it changes access immediately: only Administrators view all media, and **Authenticated** gets `ViewOwnMediaContent`. The **Anonymous** role has no view permission by default, so grant `ViewMediaContent` (or folder permissions) to Anonymous for public media. An admin notification reminds you to review roles, with a link to the **Roles** page.
 
+### GraphQL (`mediaAssets`)
+
+The `mediaAssets(path, includeSubDirectories)` query only returns the files and folders the caller can view, with the same permissions as the media URLs. Without Secure Media it returns all of them, except the users' folders and the folder of attached media fields, which need the permission to manage these folders.
+
 ## Media Events
 
 ```csharp
@@ -341,7 +377,9 @@ Standalone library files that no media field references are not indexed.
 
 ## Upgrading from 3.x
 
-- `OrchardCore.Media.ImageSharpV3` and the **Media ImageSharp Image Processing** feature were removed. Remove the package reference and the feature from recipes; NetVips processes images (tenants that had it enabled keep working). To keep ImageSharp, implement `IImageProcessingEngine` in your project and replace the registration as shown above.
+- `SixLabors.ImageSharp.Web` and its Azure and Amazon S3 providers are gone. ImageSharp 4 stays the default engine, behind `IImageProcessingEngine`; URLs, profiles, tokens and Liquid filters keep working.
+- Without `quality`, JPEG and WebP use 85 (a JPEG used to keep the quality of its source). Without `bgcolor`, `pad` and `boxpad` fill with white (it was transparent, or black for JPEG).
+- `bmp` and `tga` outputs fall back to `jpeg`, and `Format.Bmp` and `Format.Tga` are obsolete.
 - `OrchardCore.Media.Permissions`, `SecureMediaPermissions.View*` and `MediaCachePermissions.ManageAssetCache` members were removed; use `MediaPermissions.*` (role claim names are unchanged).
 - The Anonymous role no longer gets `ViewMediaContent` from Secure Media; grant it explicitly if needed.
 - `.csv` is now in the default `AllowedFileExtensions` (for example for Data Pipelines exports); sites that replace the list keep their own list.
@@ -349,7 +387,8 @@ Standalone library files that no media field references are not indexed.
 - `MediaOptions.TusTempPath` was removed; use `OrchardCore:TempDirectory:Path`.
 - Rename `OrchardCore_Media` to `Media` in configuration (env var `OrchardCore__Media__...`); the old name is deprecated but still read.
 - The Media `AdminController` AJAX endpoints were replaced by the `api/media` Media API (`orchardcore-media-gallery`).
-- Coming from 2.x: the `is-cache` folder became `media-cache`, and the Azure/S3 `ImageSharpImageCache` feature IDs became `ImageCache`.
+- The `is-cache` folder of a tenant became `media-cache`: delete the old one to reclaim disk space. The Azure/S3 `ImageSharpImageCache` feature IDs became `ImageCache`; the old IDs only enable the new features.
+- A custom `IResizedImageCache` takes the file extension: `GetAsync(cacheKey, fileExtension, cancellationToken)`.
 
 ## Videos
 

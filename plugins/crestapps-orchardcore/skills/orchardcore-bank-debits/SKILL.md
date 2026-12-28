@@ -16,7 +16,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and code for Cr
 ### Guidelines
 
 - Install `CrestApps.OrchardCore.Banking` and `CrestApps.OrchardCore.Checkout.BankDebits` in the web/startup project. Reference `CrestApps.OrchardCore.Banking.Abstractions` from your module.
-- Set up an ACH originator with debit limits first (`orchardcore-banking`), and have the authorization texts reviewed (`orchardcore-payment-authorizations`).
+- Set up an ACH originator with debit limits first (`orchardcore-ach-origination`), and have the authorization texts reviewed (`orchardcore-payment-authorizations`).
 - Tell the user to confirm the entry classes, limits, clearing time, re-presentment and a test file with their bank, and the texts with an attorney. No bank has accepted a debit file of this feature yet.
 - A debit is on its way for as long as nobody handles it: make a file and import returns every banking day.
 - A module that asks for debits registers an `IBankDebitSource` for its records. Without one its debits wait forever.
@@ -170,4 +170,4 @@ The **Bank debits** data set reports them. Audit Trail records the changes.
 | The Bank account method is missing | The balance isn't in US dollars, or the payer has no verified, authorized account. |
 | Nobody sees the bank accounts page | Grant **Manage the saved payment methods of the parties you pay for** to Authenticated on a site where Checkout was already on. |
 
-Related skills: `orchardcore-banking`, `orchardcore-payment-authorizations`, `orchardcore-checkout`, `orchardcore-transactions`, `orchardcore-invoicing`, `orchardcore-agreement-billing`. The whole path is in [contract-to-cash.md](../orchardcore-proposals/references/contract-to-cash.md).
+Related skills: `orchardcore-ach-origination`, `orchardcore-banking`, `orchardcore-payment-authorizations`, `orchardcore-checkout`, `orchardcore-transactions`, `orchardcore-invoicing`, `orchardcore-agreement-billing`. The whole path is in [contract-to-cash.md](../orchardcore-proposals/references/contract-to-cash.md).

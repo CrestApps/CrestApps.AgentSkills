@@ -152,6 +152,7 @@ These settings need no registration and are ignored until set:
 
 - `AIProfileSpeechSettings`: `SpeakingRate`, `SpeakingEmotion`, `PronunciationEntries`, `FallbackTextToSpeechDeploymentName`, `BoostedKeywords`, `RecognitionLanguages`, `InterruptionSensitivity`, `EnableBackchanneling` and `BackchannelPhrases`. The chat hub and the cascaded realtime pipeline apply them (see `crestapps-core-realtime-voice`).
 - `AIProfileLanguageSettings`: `AllowedLanguages` and `StartingLanguage`. `AICompletionContextKeys.ConversationLanguage` overrides the starting language per conversation, and `IConversationLanguageService.ReportDetectedLanguageAsync` runs every `IConversationLanguageHandler` when the host reports a different allowed language.
+- Extraction runs after a complete answer and reads every user message since the last complete one; `ExtractionCheckInterval` counts them all.
 - `DataExtractionEntry.FieldType` (`Text`, `Number`, `Boolean`, `Date`, `Enum`, `List`) and `AllowedValues`. `DataExtractionValueNormalizer` normalizes each value before it is stored and drops values that do not fit. A `List` collects items across messages, without duplicates.
 
 ```csharp

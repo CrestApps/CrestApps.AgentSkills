@@ -33,7 +33,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and extension g
 | Content part | `DigitalFilesPart` (`Files`, `DownloadLimit`, `LinkLifetimeDays`) |
 | File store | `IProtectedFileStore<DigitalDownloadFiles>` (`CrestApps.OrchardCore.FileStorage`: `SaveAsync`, `FindAsync`, `OpenAsync`, `DeleteAsync`, returning `ProtectedFile`), registered with `services.AddProtectedFileArea<DigitalDownloadFiles>(DownloadsConstants.StoreFolder)`; area folder `DigitalFiles/{fileId}/{fileName}`, under `App_Data/Sites/{tenant}` by default or in Azure Blob Storage (below). `IDigitalFileStore`, `DigitalFileStore` and `StoredDigitalFile` were removed; stored files are unchanged |
 | Entitlements | `DownloadEntitlement` in collection `Downloads`, `DownloadEntitlementIndex` |
-| Service | `DownloadService` (`GrantAsync`, `ListAsync`, `CreateUrlAsync`, `ResolveAsync`, `RecordDownloadAsync`, `RevokeOrderAsync`, `RevokeAsync`, `ResetAsync`) |
+| Service | `DownloadService` (`GrantLineAsync`, `ListAsync`, `CreateUrlAsync`, `ResolveAsync`, `RecordDownloadAsync`, `RevokeLineAsync`, `RevokeOrderAsync`, `RevokeAsync`, `ResetAsync`) |
 | Site settings | `DownloadSettings` (group `downloads`, **Settings > Commerce > Downloads**): `DownloadLimit` 5, `LinkLifetimeDays` 30 |
 | Order seams | `DownloadOrderEventHandler` (`OrderLineGrantHandlerBase<DigitalFilesPart>`), `IOrderEmailSectionProvider`, `OrderDownloadsDisplayDriver` |
 | Permission | `ManageDigitalDownloads` ("Manage digital files and downloads"; Administrator, Store manager), also guards the settings group |
@@ -84,7 +84,7 @@ Files already in `App_Data` are not moved: copy each area folder to the containe
 
 `DownloadOrderEventHandler` derives from `OrderLineGrantHandlerBase<DigitalFilesPart>` (Orders.Core), which reads each line's files from the product version the order bought (`IContentManager.GetPurchasedAsync(line)`), so editing the product later does not change what a buyer gets:
 
-- **Paid**: `DownloadService.GrantAsync(order)` creates one entitlement per file of each line's product, from the product version that was bought, inside the checkout's unit of work so the confirmation email can carry the links. Granting again adds only what is missing.
+- **Paid**: `DownloadService.GrantLineAsync(order, line, part)`, called for each line with a `DigitalFilesPart`, creates one entitlement per file of the line's product, from the product version that was bought, inside the checkout's unit of work so the confirmation email can carry the links. Granting again adds only what is missing.
 - **Canceled**: revokes the order's entitlements.
 - **Refunded**: revokes only once the order is refunded in full.
 

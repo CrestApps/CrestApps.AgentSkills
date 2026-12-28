@@ -1,6 +1,6 @@
 ---
 name: orchardcore-deferred-tasks
-description: Skill for running fire-and-forget work after a request in Orchard Core using HttpBackgroundJob.ExecuteAfterEndOfRequestAsync and ShellScope.AddDeferredTask. Covers deferring work until the YesSql session is committed, running in a fresh isolated ShellScope, restoring the current user, deferred signals, IDocumentStore.AfterCommitSuccess, the IOptionsUpdateNotifier post-commit options refresh, and choosing between deferred tasks, after-request jobs and background tasks. Use this skill when requests mention Orchard Core HttpBackgroundJob, ExecuteAfterEndOfRequestAsync, ShellScope.AddDeferredTask, AddDeferredSignal, RegisterBeforeDispose, running code after the session is saved, or closely related Orchard Core troubleshooting work. Strong matches include OrchardCore.BackgroundJobs, OrchardCore.Environment.Shell.Scope, ShellScope, IShellHost, IDocumentStore, ISignal, IHttpContextAccessor.
+description: Skill for running fire-and-forget work after a request in Orchard Core using HttpBackgroundJob.ExecuteAfterEndOfRequestAsync and ShellScope.AddDeferredTask. Covers deferring work until the YesSql session is committed, running in a fresh isolated ShellScope, restoring the current user, deferred signals, IDocumentStore.AfterCommitSuccess, the IOptionsUpdateNotifier post-commit options refresh, and choosing between deferred tasks, after-request jobs, stored jobs and background tasks. Use this skill when requests mention Orchard Core HttpBackgroundJob, ExecuteAfterEndOfRequestAsync, ShellScope.AddDeferredTask, AddDeferredSignal, RegisterBeforeDispose, running code after the session is saved, or closely related Orchard Core troubleshooting work. Strong matches include OrchardCore.BackgroundJobs, OrchardCore.Environment.Shell.Scope, ShellScope, IShellHost, IDocumentStore, ISignal, IHttpContextAccessor.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -33,7 +33,9 @@ of a request, without adding a scheduled `IBackgroundTask`. Both live in the
 | Run something as the scope disposes (no new scope) | `ShellScope.RegisterBeforeDispose` |
 | Run only if the document store commit succeeded | `IDocumentStore.AfterCommitSuccess<T>()` |
 | Refresh `IOptionsMonitor<T>` after settings are saved | `IOptionsUpdateNotifier.RequestUpdate<T>()` |
-| Recurring or scheduled work | `IBackgroundTask` (see `orchardcore-background-tasks`) |
+| Work that must not be lost, or needs retries, progress, cancellation or a later date | A job queued with `IJobManager` (see `orchardcore-jobs`) |
+| Recurring work that has to happen once | A job with a `Schedule` (see `orchardcore-jobs`) |
+| Recurring work that every server has to do | `IBackgroundTask` (see `orchardcore-background-tasks`) |
 
 ## Why "after the session is saved" works
 
@@ -117,14 +119,16 @@ ShellScope.AddDeferredTask(async scope =>
 - Pass identifiers or immutable values, then **re-load entities** inside the job
   so you read committed state.
 - `ExecuteAfterEndOfRequestAsync` requires an active `HttpContext`; if there is
-  no HTTP context it logs a warning and does nothing. For non-HTTP flows
-  (background tasks, CLI, setup) use a deferred task or run the work directly.
-- The after-request job **waits up to 60 seconds** for the current `HttpContext`
+  no HTTP context it logs a warning and does nothing. In a background task or a
+  job run there is no request to wait for: it then runs once the current scope
+  ends, as a deferred task.
+- After a request, the job **waits up to 60 seconds** for the current `HttpContext`
   to be released before running; keep controller work bounded.
 - The after-request job restores the **current user principal**, so authorization
   checks inside the job reflect the requesting user.
 - Make the work **idempotent**. Fire-and-forget jobs are not retried and are not
-  durable across an app restart; for guaranteed delivery use a real queue.
+  durable across an app restart. When the work can't be lost, queue a job with
+  `IJobManager` instead: its run is stored, and retried when `MaxAttempts` allows it.
 - Exceptions inside either callback are caught and logged, not surfaced to the
   client; add your own logging and compensation.
 - No feature needs to be enabled — these are framework primitives in

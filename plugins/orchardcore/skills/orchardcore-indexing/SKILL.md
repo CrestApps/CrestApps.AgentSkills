@@ -23,9 +23,10 @@ You are an Orchard Core expert. Generate code and configuration for the Orchard 
 - Use the `CreateOrUpdateIndexProfile` recipe step to create or update index profiles.
 - Use the `ResetIndex` recipe step to restart indexing without deleting existing entries.
 - Use the `RebuildIndex` recipe step to delete and recreate the full index.
-- Reset and rebuild operations run asynchronously in the background.
+- Reset, rebuild and synchronization run in the background as runs of the **Index synchronization** job, listed under **Tools → Jobs → Runs** (see `orchardcore-jobs`).
 - The admin UI is available under Search > Indexes for index lifecycle management.
-- Enable `OrchardCore.Indexing.Worker` (depends on `OrchardCore.Contents`) for the background task that keeps indexes in sync with content item changes.
+- `OrchardCore.Indexing` depends on `OrchardCore.Jobs`.
+- Enable `OrchardCore.Indexing.Worker` (depends on `OrchardCore.Contents`) to keep indexes in sync with content item changes, with a background task for the local indexes and a job for the shared ones.
 - Reference permissions from `OrchardCore.Indexing.Core.IndexingPermissions`: `ManageIndexes`, `QuerySearchIndex` and the per-profile `CreateDynamicPermission(indexProfile)` (`QueryIndex_{ProfileName}`).
 - Indexing sources are not the data sources of data pipelines (`IDataSource`, see `orchardcore-data-sources`).
 - Index profiles (full-text documents in Lucene, Elasticsearch or Azure AI Search) are not YesSql `MapIndex` tables (relational lookups created in migrations, see `orchardcore-yessql-indexes`) and not saved queries (see `orchardcore-content-queries`).
@@ -62,9 +63,25 @@ The indexing module uses an append-only task log where each entry represents eit
 With `OrchardCore.Contents` enabled, content changes reach index profiles of type `Content` by two paths.
 
 1. Immediate. `IndexingContentHandler` collects items created, updated, published, unpublished, saved as draft or removed during the request (preview requests are ignored) and, in a `ShellScope` deferred task after the request, rebuilds their documents in every `Content` profile whose `IndexedContentTypes`, `Culture` and `IndexLatest` match.
-2. Task log. `CreateIndexingTaskContentHandler` also appends an `Update` or `Delete` task with the `Content` category (`IndexingConstants.ContentsIndexSource`). With `OrchardCore.Indexing.Worker` enabled, `ContentIndexingBackgroundTask` ("Indexes Content Updater", every minute) calls `ContentIndexingService.ProcessRecordsForAllIndexesAsync()`, which reads tasks after each profile's last task id in batches of 100 under a distributed lock and catches up anything missed (other nodes, failures, resets).
+2. Task log. `CreateIndexingTaskContentHandler` also appends an `Update` or `Delete` task with the `Content` category (`IndexingConstants.ContentsIndexSource`). With `OrchardCore.Indexing.Worker` enabled, `ContentIndexingBackgroundTask` ("Indexes Content Updater", every minute, on each server) calls `ContentIndexingService.ProcessRecordsAsync` for the [local indexes](#local-and-shared-indexes) and queues a run of the **Content indexing** job for the shared ones. It reads tasks after each profile's last task id in batches of 100 and catches up anything missed (other nodes, failures, resets).
 
 Both paths build a `ContentItemDocumentIndex`, run every `IDocumentIndexHandler` (the content coordinator in turn calls each `IContentPartIndexHandler` and `IContentFieldIndexHandler`), and write through the provider's `IDocumentIndexManager` (`AddOrUpdateDocumentsAsync` is an upsert, `DeleteDocumentsAsync` removes). The worker then advances the cursor with `SetLastTaskIdAsync`. A profile whose physical index does not exist is skipped with a warning; rebuild it.
+
+### Local and Shared Indexes
+
+| Provider | Where the index is | Who updates it from the task log |
+|----------|--------------------|----------------------------------|
+| Lucene | On the disk of each server, with its own cursor | Each server, in the background task |
+| Elasticsearch, Azure AI Search | In a service that all the servers share | One server at a time, in a run of the **Content indexing** job (`ContentIndexing`) |
+
+A run is only queued when a shared index has pending tasks, and only failed runs are kept. A provider is shared unless it is registered as local:
+
+```csharp
+services.Configure<IndexingOptions>(options =>
+    options.AddIndexingProvider("ProviderName", provider => provider.IsLocal = true));
+```
+
+Read it back with `IndexingOptions.IsLocalProvider(providerName)`.
 
 ### Index Handler Contracts
 
@@ -162,7 +179,7 @@ public sealed class {{FieldName}}IndexHandler : ContentFieldIndexHandler<{{Field
 
 ### Reset Index Step
 
-Restarts the indexing process from the beginning. Existing entries are preserved; new or updated items are added. The operation runs asynchronously in the background.
+Restarts the indexing process from the beginning. Existing entries are preserved; new or updated items are added. The operation runs in the background.
 
 ```json
 {
@@ -193,7 +210,7 @@ To reset all indices:
 
 ### Rebuild Index Step
 
-Deletes the existing index and rebuilds from scratch. The operation runs asynchronously in the background.
+Deletes the existing index and rebuilds from scratch. The operation runs in the background.
 
 ```json
 {
@@ -397,7 +414,7 @@ public sealed class ArticleIndexSetup
 | `NewAsync(providerName, type, data)` | Build a profile for a registered provider and source category. |
 | `ValidateAsync` / `CreateAsync` / `UpdateAsync(profile, data)` / `DeleteAsync` | Validate and persist the profile. |
 | `FindByIdAsync`, `FindByNameAsync`, `FindByNameAndProviderAsync`, `GetAllAsync`, `GetByProviderAsync`, `GetAsync(provider, type)`, `PageAsync` | Look up profiles. |
-| `SynchronizeAsync` | Run the profile handlers' synchronization (indexing the source records) in a background job after the request. |
+| `SynchronizeAsync` | Queue a run of the **Index synchronization** job (`IndexingConstants.SynchronizeJobName`), which runs the profile handlers' `SynchronizedAsync` (indexing the source records). The server that queued it executes it for a local provider, any server for a shared one. A more recent run cancels those in progress for the same profile. During setup it runs after the request, without a job run. |
 | `ResetAsync` | Run the profile handlers' reset so the profile is re-indexed from the start. |
 
 ### Custom UI Integration

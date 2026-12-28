@@ -23,7 +23,7 @@ You are an Orchard Core expert. Generate tenant configurations and multi-tenancy
 - URL prefixes or hostnames route requests to the correct tenant.
 - A tenant name is also used as a folder name (for example `App_Data/Sites/{Tenant}` and the tenant media root), so the admin UI, the Tenants API, and the `CreateTenantTask` workflow activity all validate it with `ITenantValidator`.
 - Configure the module under `OrchardCore:Tenants` (the `OrchardCore_Tenants` section name is deprecated).
-- Other features: `OrchardCore.Tenants.FileProvider` (per-tenant static files from `App_Data/Sites/{Tenant}/wwwroot`, e.g. `robots.txt`), `OrchardCore.Tenants.FeatureProfiles`, and `OrchardCore.Tenants.Distributed` (keeps tenant states in sync across instances; see `orchardcore-shells`).
+- Other features: `OrchardCore.Tenants.FileProvider` (per-tenant static files from `App_Data/Sites/{Tenant}/wwwroot`, e.g. `robots.txt`), `OrchardCore.Tenants.FeatureProfiles`, and `OrchardCore.Tenants.Distributed` (keeps tenant states and settings-based options in sync across instances; see `orchardcore-shells`).
 - Always seal classes.
 
 ### Enabling Multi-Tenancy

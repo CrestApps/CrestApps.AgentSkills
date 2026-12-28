@@ -39,7 +39,7 @@ public interface IWebhookPublisher
 - Signature (`IWebhookSigner`, `HmacSha256WebhookSigner`) is `v1=` plus the lowercase hex HMAC-SHA256 of `{timestamp}.{body}`, keyed with the UTF-8 bytes of the whole secret including `whsec_`.
 - Named `HttpClient` `CrestApps.Webhooks` (registered with `AddEgressGuardedHttpClient`), 15-second timeout, no redirects. The egress guard refuses hosts resolving only to loopback, private or link-local addresses (loopback allowed in Development), and such a delivery fails at once instead of retrying. Subscription URLs must be absolute `https` (plain `http` only to loopback in Development).
 - Backoff after a non-`2xx`, timeout or error: 1 minute, 5 minutes, 30 minutes, 2 hours, 6 hours, 12 hours, 24 hours; failed after the eighth attempt.
-- `WebhookDeliveriesBackgroundTask` runs every minute: sends up to 20 due deliveries, then deletes up to 20 finished deliveries older than 30 days, except events a feature keeps (`WebhookDeliveryRetentionOptions`; AI Webhooks keeps every AI event, commerce deliveries keep 30 days).
+- `WebhookDeliveriesJob` runs every minute: sends up to 20 due deliveries, then deletes up to 20 finished deliveries older than 30 days, except events a feature keeps (`WebhookDeliveryRetentionOptions`; AI Webhooks keeps every AI event, commerce deliveries keep 30 days).
 - **Send again** resets a delivery; **Send a test event** posts `webhook.ping` to one subscription.
 
 ## Events

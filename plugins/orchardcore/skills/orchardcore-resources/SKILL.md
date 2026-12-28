@@ -37,7 +37,7 @@ You are an Orchard Core expert. Generate code and configuration for registering 
 | `AppendVersion`   | Appends a version hash to local scripts/styles for cache busting. On by default.             |
 | `UseCdn`          | Serves scripts/styles from configured CDN URLs instead of local files. Off by default.       |
 | `ResourceDebugMode` | Serves non-minified versions and disables CDN/CdnBaseUrl. For development use.            |
-| `CdnBaseUrl`      | Prepends this base URL to local resources served via the Resource Manager.                   |
+| `CdnBaseUrl`      | Prepends this base URL to local resources served via the Resource Manager. An absolute `http`/`https` URL; another value is ignored with a warning. |
 
 ### Built-in Named Resources
 

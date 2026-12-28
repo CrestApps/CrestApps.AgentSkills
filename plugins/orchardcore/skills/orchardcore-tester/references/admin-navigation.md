@@ -20,6 +20,7 @@
 | `/Admin/DeploymentPlan/Index` | Deployment plans |
 | `/Admin/Themes` | Themes |
 | `/Admin/BackgroundTasks` | Background tasks (bulk Enable/Disable in 4.0) |
+| `/Admin/Jobs`, `/Admin/Jobs/Runs`, `/Admin/Jobs/Schedules` | Jobs, their runs and schedules (Jobs feature) |
 
 Prefer navigating by URL; menu positions and grouping change between versions.
 

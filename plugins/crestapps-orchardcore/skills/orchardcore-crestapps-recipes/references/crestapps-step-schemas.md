@@ -106,6 +106,7 @@ Behaviour to keep in mind when writing these steps:
 - `GeneralAISettings.EnableAnalytics` is a legacy alias that exported plans still carry; it is ignored. Usage tracking is the AI Usage Analytics feature.
 - Several provider keys set through the generic `Settings` step (Google Maps, Azure Maps, Google Places, EasyPost, TaxJar) and the AzureSpeech, ElevenLabs and Cartesia deployment `ApiKey` are read back as Data Protection–protected values, so a clear key does not work there. Set them in the admin, or import a value protected for the destination tenant.
 | Staff (`orchardcore-staff`) | `Staff` |
+| Site Resources and Theming (`orchardcore-site-resources`, `orchardcore-crestapps-theme`) | `SiteResources`, `ThemeSchemes` (each + deployment step) |
 | Users audiences (`orchardcore-crestapps-users`) | `UserAudiences`, `UserCohorts` |
 | Service desk (`orchardcore-tickets`, `orchardcore-knowledge-base`, `orchardcore-service-levels`, `orchardcore-business-hours`, `orchardcore-timeline`, `orchardcore-agreements`) | `TicketDesks`, `TicketStatuses`, `TicketPriorities`, `TicketViews`, `TicketBoards`, `KnowledgeBaseZones`, `ServiceLevelPolicies`, `BusinessHoursSchedules` (replaces `ContactCenterBusinessHoursCalendar`, kept for old recipes), `TimelineEntries`, `Agreements` |
 | Learning (`orchardcore-learning`, `orchardcore-learning-assessments`, `orchardcore-learning-certifications`, `orchardcore-learning-standards`) | `LearningEnrollments`, `LearningRequirements`, `LearningSubmissions`, `LearningGradeScales`, `LearningCertificationPaths`, `LearningCreditTypes`, `LearningCredentialAwards`, `LearningExternalTools`, `LearningStatements`, `LearningPackageRuntimeStates` |
@@ -121,7 +122,7 @@ Behaviour to keep in mind when writing these steps:
 | Messaging (`orchardcore-omnichannel-messaging`) | `MessagingRoutingRules`, `EmailSuppressions` (beside `MessagingBroadcasts`) |
 | Agreements (`orchardcore-agreements`) | `AgreementTypes`, `AgreementAmendments` (beside `Agreements`) |
 | Payment authorizations and bank debits (`orchardcore-payment-authorizations`, `orchardcore-bank-debits`) | `PaymentAuthorizationSettings`, `BankDebitSettings` (own steps, not the `Settings` step) |
-| ACH origination (`orchardcore-banking`) | `AchOriginatorProfiles` |
+| ACH origination (`orchardcore-ach-origination`) | `AchOriginatorProfiles` |
 | Mailing lists and consent (`orchardcore-mailing-lists`, `orchardcore-consent`) | `MailingLists`, `MailingListMembers`, `ConsentAddressOptOuts` |
 | Waivers (`orchardcore-waivers`) | `WaiverDocuments`, `WaiverSignatures` |
 | Tenant hierarchy owners (`orchardcore-tenant-hierarchy`) | `TenantHierarchyChildOwners` (beside `TenantHierarchyAccessGrants`) |

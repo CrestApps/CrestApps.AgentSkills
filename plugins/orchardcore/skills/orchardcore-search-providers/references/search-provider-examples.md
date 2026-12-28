@@ -188,6 +188,14 @@ services.AddIndexingSource<
 `ContosoIndexManager` implements `IIndexManager`,
 `ContosoDocumentIndexManager` implements `IDocumentIndexManager`, and
 `ContosoIndexNameProvider` implements `IIndexNameProvider`. The registrations
-are keyed by provider name. Normal index authorization uses
+are keyed by provider name. When the index is stored on the disk of each server, also
+register the provider as local:
+
+```csharp
+services.Configure<IndexingOptions>(options =>
+    options.AddIndexingProvider("Contoso", provider => provider.IsLocal = true));
+```
+
+Normal index authorization uses
 `IndexingPermissions.QuerySearchIndex` and the dynamic
 `QueryIndex_{indexProfile.Name}` permission.

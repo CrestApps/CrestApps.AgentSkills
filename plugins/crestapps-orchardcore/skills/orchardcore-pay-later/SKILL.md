@@ -1,6 +1,6 @@
 ---
 name: orchardcore-pay-later
-description: Skill for the CrestApps Orchard Core Pay Later module (CrestApps.OrchardCore.PayLater), the offline payment methods of the checkout. Covers the Pay Later, Bank transfer and Cash on delivery providers (keys pay-later, bank-transfer, cash-on-delivery) built on OfflineCheckoutPaymentProvider with DefersPayment, PayLaterSettings, BankTransferSettings and CashOnDeliverySettings under Settings > Commerce > Offline payments, net terms, payment terms and due dates (PayLaterDueDateResolver), Invoicing invoices for Pay Later balances, PayLaterTransactionCheckoutHandler recording outstanding transactions, recurring commitments and PayLaterRenewalBackgroundTask, why deferred providers never settle an existing balance, and adding a custom offline method such as purchase orders. Use it when requests mention pay later, invoicing at checkout, bank transfer, cash on delivery, offline payments, payment terms, or a balance owed after checkout.
+description: Skill for the CrestApps Orchard Core Pay Later module (CrestApps.OrchardCore.PayLater), the offline payment methods of the checkout. Covers the Pay Later, Bank transfer and Cash on delivery providers (keys pay-later, bank-transfer, cash-on-delivery) built on OfflineCheckoutPaymentProvider with DefersPayment, PayLaterSettings, BankTransferSettings and CashOnDeliverySettings under Settings > Commerce > Offline payments, net terms, payment terms and due dates (PayLaterDueDateResolver), Invoicing invoices for Pay Later balances, PayLaterTransactionCheckoutHandler recording outstanding transactions, recurring commitments and PayLaterRenewalJob, why deferred providers never settle an existing balance, and adding a custom offline method such as purchase orders. Use it when requests mention pay later, invoicing at checkout, bank transfer, cash on delivery, offline payments, payment terms, or a balance owed after checkout.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -78,7 +78,7 @@ A deferred provider cannot pay off a balance that already exists (it would mark 
 
 ### Recurring commitments
 
-A Pay Later subscription records the cycle on the transaction (`TransactionRecurrence`: period, cycle number, cycle limit). `PayLaterRenewalBackgroundTask` (`*/30 * * * *`) invoices the next period once the current one ends, copying amount and tax forward, exactly once per cycle under a lock; canceled agreements and those that billed every cycle stop. A trial or delayed start records the first debt for the first real cycle.
+A Pay Later subscription records the cycle on the transaction (`TransactionRecurrence`: period, cycle number, cycle limit). `PayLaterRenewalJob` (`*/30 * * * *`) invoices the next period once the current one ends, copying amount and tax forward, exactly once per cycle under a lock; canceled agreements and those that billed every cycle stop. A trial or delayed start records the first debt for the first real cycle.
 
 ## A custom offline method
 
@@ -165,7 +165,7 @@ The panel driver returns `View("PurchaseOrderCheckoutPaymentMethod", method).Loc
 | --- | --- |
 | Method not on the payment step | Not enabled in settings, bank transfer without instructions, cash on delivery without a shipping address, or the checkout settles an existing balance |
 | No transaction after checkout | The checkout did not complete, or the method is not registered as `OfflineCheckoutPaymentProvider` |
-| Recurring Pay Later invoiced once | Background tasks not running |
+| Recurring Pay Later invoiced once | The **Pay Later renewals** schedule is off under **Tools > Jobs > Schedules** |
 | Due date ignores **Net term (days)** | The payer's billing profile or `PayLaterSettings.PaymentTermId` names a payment term, which wins |
 | **Payment term** field missing in **Settings > Commerce > Offline payments** | Enable the Payment Terms feature (Invoicing turns it on) |
 | Receipts or reminders never reach a guest | No email service, or the Contact step was off so no email was collected |
