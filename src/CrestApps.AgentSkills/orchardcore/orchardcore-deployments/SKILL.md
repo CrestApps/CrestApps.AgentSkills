@@ -131,7 +131,7 @@ Implement all three pieces in the module that owns the data.
 1. Derive a serializable model from `DeploymentStep` (which keeps only `Id`) and implement `IDeploymentStepDescriptor`: declare its static `Name` (a stable string), static `Category` and, optionally, static `Title`, the last two returning shared `LocalizationSource` instances. Add only settings that the editor needs as instance properties.
 2. Implement `IDeploymentSource`, preferably by deriving from `DeploymentSourceBase<TStep>`, and append valid recipe JSON to `DeploymentPlanResult.Steps` or files through `result.FileBuilder`.
 3. Add a `DisplayDriver<DeploymentStep, TStep>` and the corresponding summary, thumbnail, and edit Razor shapes when the step is configurable.
-4. Register the source, step factory, JSON derived type, and driver with the exact `AddDeployment<TSource, TStep, TDisplayDriver>()` overload.
+4. Register the source, step factory, JSON derived type, and driver with the exact `AddDeployment<TSource, TStep, TDisplayDriver>()` overload, in a startup that requires `OrchardCore.Deployment` (see the registration sample below).
 5. To add an execution destination (an entry of the **Execute** dialog), implement `IDeploymentTargetProvider`. To change how imported packages are processed, implement `IDeploymentTargetHandler` and register it with `AddDeploymentTargetHandler<TImplementation>()`.
 
 `Category` groups the step in the **Add step** picker. Use a member of `CommonLocalizationSources` (namespace `OrchardCore.Localization`, package `OrchardCore.Abstractions`) when steps of several modules share the category: `Configuration`, `Content`, `ContentManagement`, `Development`, `Infrastructure`, `Search`, `Security` or `Settings`. Declare a module-only category and the `Title` in an `internal static class {Module}LocalizationSources` at the module root. `Title` is the step's display name and the heading and breadcrumb of its add and edit screens, so the edit view needs no heading of its own.
@@ -253,6 +253,12 @@ public sealed class DeploymentStartup : StartupBase
     }
 }
 ```
+
+Only `OrchardCore.Deployment` uses these services, so register all of them (`AddDeployment`, `AddDeploymentWithoutSource`, `AddDeploymentTargetHandler` and `AddSiteSettingsPropertyDeploymentStep`) in a startup like this one:
+
+- When the manifest of the feature already depends on `OrchardCore.Deployment`, directly or through another dependency, register them in the feature's own startup without `[RequireFeatures]`.
+- For a feature other than the main feature of the module, add its `[Feature("MyModule.MyFeature")]` attribute. Without it the step belongs to the main feature and shows even when its own feature is disabled.
+- Register the matching recipe step separately, in a startup that requires `OrchardCore.Recipes.Core`, so the site can import the step without having Deployment enabled.
 
 `AddDeployment<TSource, TStep, TDisplayDriver>()` registers the source, a deployment-step factory, derived JSON metadata, and the display driver. Use `AddDeployment<TSource, TStep>()` for a step without an editor, and `AddDeploymentWithoutSource<TStep, TDisplayDriver>()` only for a step that has no source, such as `RecipeFileDeploymentStep`.
 

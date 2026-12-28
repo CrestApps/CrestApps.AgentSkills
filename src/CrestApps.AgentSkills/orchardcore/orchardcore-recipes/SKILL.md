@@ -446,7 +446,8 @@ using OrchardCore.Recipes;
 
 namespace MyModule;
 
-public sealed class Startup : StartupBase
+[RequireFeatures("OrchardCore.Recipes.Core")]
+public sealed class RecipesStartup : StartupBase
 {
     public override void ConfigureServices(IServiceCollection services)
     {
@@ -455,7 +456,15 @@ public sealed class Startup : StartupBase
 }
 ```
 
-The exact API is `AddRecipeExecutionStep<TImplementation>()`; it registers the handler as a scoped `IRecipeStepHandler`. Add the feature that contains this startup before the custom step in a consuming recipe.
+The exact API is `AddRecipeExecutionStep<TImplementation>()`; it registers the handler as a scoped `IRecipeStepHandler`. Enable the feature that contains this startup before the custom step in a consuming recipe.
+
+Register a step only where recipes can run:
+
+- Use a separate startup with `[RequireFeatures("OrchardCore.Recipes.Core")]`, as above. Name `OrchardCore.Recipes.Core`, the feature that runs the steps, not `OrchardCore.Recipes`.
+- When the manifest of the feature already depends on `OrchardCore.Recipes.Core`, directly or through another dependency such as `OrchardCore.Recipes`, register the step in the feature's own startup. The attribute would only repeat the dependency.
+- For a feature other than the main feature of the module, add its `[Feature("MyModule.MyFeature")]` attribute to the recipes startup too.
+
+The `orchardcore-features` skill has the full rule for services that only an optional feature uses.
 
 ## Upgrading from 3.x
 
