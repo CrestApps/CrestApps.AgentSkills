@@ -68,12 +68,23 @@ Add `OrchardCore.Tenants`, `OrchardCore.Email`, `OrchardCore.Sms`, `OrchardCore.
 | Workflows | `OrchardCore.Workflows` | `getWorkflowType`, `listWorkflowTypes` |
 | Workflow changes | `OrchardCore.Workflows` + `OrchardCore.Recipes.Core` | `createOrUpdateWorkflow`, `listWorkflowActivities` |
 | Analytics | `CrestApps.OrchardCore.AI.Chat.Analytics` | `queryChatSessionMetrics` |
+| Jobs | `OrchardCore.Jobs` | `listJobs` (schedules, next start and last run; the result and log of one run by job name or run ID), `runJob` (asks for approval) |
+| Background tasks | `OrchardCore.BackgroundTasks` | `listBackgroundTasks`, `runBackgroundTask` (asks for approval) |
 | Site settings, admin pages, records | Base feature | `listSiteSettingsGroups`, `getSiteSettings`, `updateSiteSettings`, `findAdminPage`, and the generic `listRecords`, `getRecord`, `saveRecord`, `deleteRecord` |
 
-More groups cover menus, taxonomies, media, sitemaps, search indexes, queries, user accounts, roles and permissions, OpenID, rate limits, secrets (never their values), audit trail, deployment plans, background tasks, URL rewriting, translations, workflow design and instances, and the AI modules' own setup. All names by feature are in the [tool catalog](../orchardcore-ai-tools/references/tool-catalog.md).
+More groups cover menus, taxonomies, media, sitemaps, search indexes, queries, user accounts, roles and permissions, OpenID, rate limits, secrets (never their values), audit trail, deployment plans, URL rewriting, translations, workflow design and instances, and the AI modules' own setup. All names by feature are in the [tool catalog](../orchardcore-ai-tools/references/tool-catalog.md).
 
 `listWorkflowActivities` takes no parameters and returns every workflow activity with its name, display text,
 category and whether it is an event or a task.
+
+### Jobs and background tasks
+
+Most background work of the CrestApps modules is a job, which Orchard Core runs once per site. Only work every server has to do, live-call work and one-time upgrades are background tasks. Look with `listJobs` first; `listBackgroundTasks` doesn't see jobs.
+
+- `listJobs` needs `ViewJobs`; `runJob` needs `ManageJobs` and the permission the job itself declares (`JobDescriptor.Permission`). Without both, `listJobs` leaves out the result and the log.
+- `runJob` takes one job name and no parameters. It refuses a job with `CanRunManually` false, and returns the active run instead of queuing a second one from the chat.
+- The run starts once the reply is complete, so check it with `listJobs` and the returned `runId` in a later message.
+- `lastRun` is the last run a schedule or `runJob` started. **Run now** runs are only under **Tools** → **Jobs** → **Runs**. `lastRunDeleted` usually means success: many jobs don't keep the runs that succeeded.
 
 ### Schema-driven writes
 
