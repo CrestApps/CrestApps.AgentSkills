@@ -4,7 +4,16 @@
 
 name: Copilot Setup Steps
 
-on: copilot_setup
+# Copilot finds the job by its name. These triggers only check the workflow when it changes, or by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+  pull_request:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
 
 permissions:
   contents: read
