@@ -98,7 +98,17 @@ public sealed class Startup : StartupBase
     }
 }
 
-// Extends another module only when it is enabled; no extra feature to manage.
+// Recipe steps and deployment services are only used by optional features,
+// so register them only when those features are enabled.
+[RequireFeatures("OrchardCore.Recipes.Core")]
+public sealed class RecipesStartup : StartupBase
+{
+    public override void ConfigureServices(IServiceCollection services)
+    {
+        services.AddRecipeExecutionStep<YourStep>();
+    }
+}
+
 [RequireFeatures("OrchardCore.Deployment")]
 public sealed class DeploymentStartup : StartupBase
 {
@@ -108,6 +118,8 @@ public sealed class DeploymentStartup : StartupBase
     }
 }
 ```
+
+Never register a service that nothing can use. If the manifest of the feature already depends on `OrchardCore.Recipes.Core` or `OrchardCore.Deployment`, directly or through another dependency, register in the feature's own startup instead. A startup for a feature other than the main feature of the module also needs its `[Feature("...")]` attribute. Do the same for workflow activities (`OrchardCore.Workflows`), GraphQL types (`OrchardCore.Apis.GraphQL`) and any other service that only an optional feature uses. See `orchardcore-features` for the full rule.
 
 ### Startup Attributes
 

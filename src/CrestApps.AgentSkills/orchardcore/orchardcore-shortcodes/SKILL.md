@@ -139,10 +139,11 @@ exports every template in the same format.
 
 ### Registering a Shortcode via Delegate
 
-Use `ShortcodeDelegate` for simple inline shortcodes registered in `Startup.ConfigureServices`:
+Use `ShortcodeDelegate` for simple inline shortcodes registered in a startup that only runs when `OrchardCore.Shortcodes` is enabled:
 
 ```csharp
-public sealed class Startup : StartupBase
+[RequireFeatures("OrchardCore.Shortcodes")]
+public sealed class ShortcodesStartup : StartupBase
 {
     public override void ConfigureServices(IServiceCollection services)
     {
@@ -185,10 +186,11 @@ public sealed class AlertShortcodeProvider : IShortcodeProvider
 }
 ```
 
-Register in `Startup.ConfigureServices`:
+Register it in the same kind of startup:
 
 ```csharp
-public sealed class Startup : StartupBase
+[RequireFeatures("OrchardCore.Shortcodes")]
+public sealed class ShortcodesStartup : StartupBase
 {
     public override void ConfigureServices(IServiceCollection services)
     {

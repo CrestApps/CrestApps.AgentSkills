@@ -185,10 +185,17 @@ public sealed class ProductIndexAliasProvider : IIndexAliasProvider
 }
 ```
 
-Register it with its intended lifetime:
+Register it with its intended lifetime, in a startup that only runs when GraphQL is enabled:
 
 ```csharp
-services.AddScoped<IIndexAliasProvider, ProductIndexAliasProvider>();
+[RequireFeatures("OrchardCore.Apis.GraphQL")]
+public sealed class GraphQLStartup : StartupBase
+{
+    public override void ConfigureServices(IServiceCollection services)
+    {
+        services.AddScoped<IIndexAliasProvider, ProductIndexAliasProvider>();
+    }
+}
 ```
 
 ## Upgrading from 3.x
