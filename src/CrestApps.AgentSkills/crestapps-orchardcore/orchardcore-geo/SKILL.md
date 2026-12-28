@@ -148,7 +148,7 @@ Built-in targets: Work Orders service addresses (`WorkOrderServiceAddress`), Wor
 
 ## Map Component
 
-CrestApps Resources defines the scripts and styles `leaflet` (1.9.4), `leaflet-markercluster` (2.0.0, with style `leaflet-markercluster-default`), `leaflet-geoman` (2.20.4), and the `crestapps-map` script. The Geo module's `_GeoMap` partial (model `GeoSettings`, `ViewData` `MapId`, `MapHeight`, `MapLabel`) renders a map element with the site's tiles and the scripts.
+CrestApps Resources defines the scripts and styles `leaflet` (1.9.4), `leaflet-markercluster` (2.0.0, with style `leaflet-markercluster-default`), `leaflet-geoman` (2.20.9), and the `crestapps-map` script. The Geo module's `_GeoMap` partial (model `GeoSettings`, `ViewData` `MapId`, `MapHeight`, `MapLabel`) renders a map element with the site's tiles and the scripts.
 
 ```javascript
 const map = window.crestappsMap.create('my-map');           // reads data-tile-url, data-attribution, data-latitude, data-longitude, data-zoom
