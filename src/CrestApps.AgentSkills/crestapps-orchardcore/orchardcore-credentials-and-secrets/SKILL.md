@@ -1,6 +1,6 @@
 ---
 name: orchardcore-credentials-and-secrets
-description: Skill for using Orchard Core Secrets (OrchardCore.Secrets) with the credentials of CrestApps Orchard Core modules. Covers which API keys, passwords, client secrets and connection strings accept a secret (AI connections, data sources, deployments, MCP and A2A, tool instances, Telnyx, Asterisk, Stripe, EasyPost, TaxJar, do-not-call registries, phone verification, maps, agent feeds, data connections), the SecretName setting properties and the SecretReferences entry of records, the View secrets permission, what happens when a secret changes or is deleted, recipes and deployment plans, and offering the same choice in a module with StoredSecret, ApplySecretAsync, ReadSecretAsync and the secret-input tag helper. Use this skill when requests mention storing a CrestApps API key as a secret, rotating a credential, moving credentials between sites, or a credential that reads as not entered. Strong matches include SecretReferences, ApiKeySecretName, StoredSecret and SecretInputViewModel.
+description: Skill for using Orchard Core Secrets (OrchardCore.Secrets) with the credentials of CrestApps Orchard Core modules. Covers which API keys, passwords, client secrets and connection strings accept a secret (AI connections, data sources, deployments, MCP and A2A, tool instances, Telnyx, Asterisk, Stripe, EasyPost, TaxJar, do-not-call registries, phone verification, maps, agent feeds, data connections), the SecretName setting properties and the SecretReferences entry of records, the View secrets permission, what happens when a secret changes or is deleted, credentials that stay with their server when a record moves, recipes and deployment plans, and offering the same choice in a module with StoredSecret, ApplySecretAsync, ReadSecretAsync and the secret-input tag helper. Use this skill when requests mention storing a CrestApps API key as a secret, rotating a credential, or a credential that reads as not entered. Strong matches include SecretReferences, ApiKeySecretName, StoredSecret and SecretInputViewModel.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -16,7 +16,7 @@ You are an Orchard Core expert. Set up, deploy and extend CrestApps modules so t
 ### Guidelines
 
 - A setting stores only the secret's name. When it references a secret, its protected value is removed.
-- Use text secrets. Choosing one needs the **View secrets** permission; saving a page that already uses the secret doesn't.
+- Use text secrets. Choosing one needs the **View secrets** permission; saving a page that already uses the secret doesn't, unless the record moves to another server.
 - No CrestApps feature needs `OrchardCore.Secrets` for these fields, except Plaid and Mailing Lists Mailchimp, which keep their credentials only in a secret.
 - Never write a credential's clear value in a recipe that is kept in source control. Create the secret on each site and name it in the recipe.
 - A secret that is deleted or can't be read is never replaced by an older stored value: the credential reads as not entered, and the log names the missing secret.
@@ -38,7 +38,7 @@ You are an Orchard Core expert. Set up, deploy and extend CrestApps modules so t
 | `TwilioPhoneNumberVerificationSettings` | `ApiKeySecretSecretName`, `AuthTokenSecretName` |
 | `ClaudeSecretSettings` | `ApiKeySecretName` |
 | `CopilotSecretSettings` | `ApiKeySecretName`, `ClientSecretSecretName` |
-| `McpServerSettings` | `ApiKeySecretName` |
+| `McpServerSettings` | `ApiKeySecretName` (a typed key is kept only as its hash) |
 | `EmailInboundSettings` | `MailgunSigningKeySecretName` |
 | `SubscriptionOnboardingSettings` | `ConnectionStringSecretName` |
 | `AgentFeedSettings` | `Sftp.PasswordSecretName`, `Sftp.PrivateKeyPassphraseSecretName`, `FeedApiTargets[].BearerTokenSecretName` |
@@ -72,6 +72,19 @@ AI records keep the names in `Properties.SecretReferences.Names`, by credential:
 
 These never use a secret: private keys in PEM format, the SMTP and IMAP passwords of a business email address, the secret parameters of a tool instance, and values the site makes (PINs, webhook keys, generated API keys).
 
+## When a Record Moves to Another Server
+
+A credential stays with the server it was entered for, whether the record holds its value or the name of a secret. Another scheme, host or port is another server; another path is not. A connection also moves when it changes to another AI provider, or starts to sign in with OAuth 2.0. This holds for AI provider connections, deployments, data sources, file sources, MCP and A2A connections, MCP resources, tool instances, data connections, and the Claude and Copilot settings.
+
+| Where | What happens |
+|---|---|
+| In an editor | Enter the value again. Keeping the secret needs **View secrets** |
+| In a recipe | A step that moves the record without the value, or without naming the secret again, removes both and logs a warning. MCP and A2A steps report an error when the sign-in needs the credential |
+| In `api/ai/v1` | The call is refused until it sends the value, or the caller has **View secrets** |
+| In a chat with the AI Agent | The tool refuses; change it on the page |
+
+For Claude and Copilot, a `Settings` step that changes the base URL must name the secret again in `ClaudeSecretSettings` or `CopilotSecretSettings` in the same step.
+
 ## Changing a Secret
 
 Most credentials are read on each use, so a changed secret works from the next call, and the MCP server's key within 5 seconds. Stripe, TaxJar, Telnyx and GitHub Copilot keep the credential in memory: open their settings page and save it. Asterisk uses the new password for calls at once, but its event listener keeps the old one until the site restarts.
@@ -84,8 +97,8 @@ Plans export a secret's name, never its value. Create the secret on the other si
 
 - In `StripeSettings`, `TelnyxSettings`, `TelnyxSmsSettings` and `AsteriskSettings`, a clear value replaces the reference, a name replaces the stored value, and neither keeps what the site has.
 - The `Settings` step replaces the whole settings object, so list the secret name with its other properties.
-- AI provider connections, MCP connections, and HTTP API and Algolia tools: an empty value in a step erases a credential typed on the site. A credential kept in a secret stays.
-- AI data sources: a step that sends `Properties` replaces all of them, so list `SecretReferences` each time or leave `Properties` out.
+- For a record with `SecretReferences`, a value replaces the reference and a name replaces the value. A step that gives neither, or an empty value, keeps what the record has while it stays on the same server. For a tool instance, a provider connection or a deployment, `null` removes the value.
+- Encrypted text, such as from an old export, is not accepted as a credential. Plans leave credentials out: enter them again on a new site, or name a secret.
 
 ## Offer the Choice in Your Module
 
@@ -121,6 +134,7 @@ With `@addTagHelper *, OrchardCore.Secrets.Abstractions` in `_ViewImports.cshtml
 - `ReadSecretAsync` returns nothing both when no credential is stored and when it can't be read. Code that checks a signature must refuse when `StoredSecret.IsSet` is true and nothing comes back; `ReadRequiredSecretAsync` throws instead.
 - For an `IConfigureOptions<T>`, read with `ReadOptionsSecret<TOptions>` and register `AddSecretOptionsCache<TOptions>()`. Don't keep a key that lets others in, such as an API's key, in options.
 - For an `ExtensibleEntity` record use `SetSecretName` and `GetStoredSecret`, and register `ImportedCredentialHandler<T>` so a recipe can replace a secret with a value.
+- When the same editor changes the address the credential is sent to, save it with `CredentialEditor.ApplySecretAsync` and tell it whether the address moved. In a catalog handler, call `RemoveMovedSecretNames` when a recipe moves the record.
 
 ## Troubleshooting
 

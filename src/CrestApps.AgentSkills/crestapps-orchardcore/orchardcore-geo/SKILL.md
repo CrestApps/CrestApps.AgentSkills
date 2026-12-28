@@ -158,6 +158,8 @@ window.crestappsMap.pin(map, latitudeInput, longitudeInput); // a draggable pin 
 window.crestappsMap.editShapes(map, textarea);               // Geoman drawing kept as a GeoJSON FeatureCollection
 ```
 
+A `label` is shown as text, so HTML in it isn't rendered. Pass `{ text, url }` for a link, or a DOM element you built for anything else.
+
 ## Admin UI and Permissions
 
 | Menu | Route | Permission |

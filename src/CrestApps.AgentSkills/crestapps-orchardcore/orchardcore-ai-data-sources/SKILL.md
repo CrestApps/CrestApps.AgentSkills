@@ -106,7 +106,9 @@ Field defaults for the content index: Elasticsearch uses key `ContentItemId`, ti
 - `DisplayText` and `AIKnowledgeBaseIndexProfileName` are always required, and `ContentFieldName` is required for every source except `Web`.
 - Source-specific settings go in `Properties`, for example `PostgreSQLSourceMetadata` or `ElasticsearchSourceMetadata`. See [data source examples](references/data-sources-examples.md) for each source type, the knowledge base index recipe, and the profile recipe.
 
-The `AIDataSource` deployment step (**Artificial intelligence** category) exports all or selected data sources (`IncludeAll`, `SourceIds`).
+The `AIDataSource` deployment step (**Artificial intelligence** category) exports all or selected data sources (`IncludeAll`, `SourceIds`), without their API keys, passwords and connection strings.
+
+A stored credential is used only for the server it was entered for. Changing the address to another server asks for it again, and a recipe that moves the source without giving the credential removes it and logs a warning.
 
 ### Use a data connection
 

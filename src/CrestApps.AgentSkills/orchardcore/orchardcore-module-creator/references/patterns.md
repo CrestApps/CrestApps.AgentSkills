@@ -284,16 +284,59 @@ public sealed class YourContentHandler : ContentHandlerBase
 }
 ```
 
-## Background Task
+## Job
+
+Work that has to happen once, whatever the number of servers: reminders, renewals, clean-up of database records, calls to other systems. Add `OrchardCore.Jobs` to the dependencies of the feature and reference `OrchardCore.Jobs.Abstractions`. See `orchardcore-jobs`.
 
 ```csharp
-using OrchardCore.BackgroundTasks;
+using OrchardCore.Jobs;
 
 namespace Contoso.YourModule;
 
-[BackgroundTask(Schedule = "*/15 * * * *", Description = "Runs every 15 minutes")]
+public sealed class YourJob : IJob
+{
+    public const string Name = "YourJob";
+
+    private readonly IYourService _yourService;
+
+    public YourJob(IYourService yourService)
+    {
+        _yourService = yourService;
+    }
+
+    public async Task ExecuteAsync(JobExecutionContext context, CancellationToken cancellationToken)
+    {
+        var processed = await _yourService.ProcessAsync(cancellationToken);
+
+        context.LogInformation($"{processed} items were processed.");
+    }
+}
+```
+
+```csharp
+services.AddJob<YourJob>(YourJob.Name, job =>
+{
+    job.Title = LocalizationSource.Create<YourJob>("Your job");
+    job.Description = LocalizationSource.Create<YourJob>("Processes the items that are due.");
+    job.Schedule = "0 * * * *";
+});
+```
+
+## Background Task
+
+Only for work that every server has to do, such as cleaning its own temporary files or memory. It runs on each server of a farm. See `orchardcore-background-tasks`.
+
+```csharp
+using OrchardCore.BackgroundTasks;
+using OrchardCore.Localization;
+
+namespace Contoso.YourModule;
+
+[BackgroundTask(Schedule = "*/15 * * * *", Description = "Deletes the expired temporary files of the server.")]
 public sealed class YourBackgroundTask : IBackgroundTask
 {
+    public static LocalizationSource Title { get; } = LocalizationSource.Create<YourBackgroundTask>("Your background task");
+
     public Task DoWorkAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)
     {
         // Background work implementation

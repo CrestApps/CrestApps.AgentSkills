@@ -233,7 +233,7 @@ The **Generate username** script receives `context` with `userName`, `loginProvi
 
 When `UsersMustValidateEmail` is enabled, an unconfirmed user who signs in with a valid password lands on a page with **Send confirmation email**. The action is offered for about 10 minutes in the same browser (a short-lived cookie, not a sign-in), at most once per minute per user, and, with Rate Limits enabled, 2 requests per minute on the `ResendEmailConfirmation` route (`email-confirmation` policy), counted against the user who passed the password check, not the IP address.
 
-A user also receives at most one password reset email per minute; further requests during that minute show the same confirmation page without sending an email, so the page does not reveal whether the account exists. Linking an external login to an existing account with its password counts a failed password check toward the account lockout, like the login page.
+A user also receives at most one password reset email per minute; further requests during that minute show the same confirmation page without sending an email, so the page does not reveal whether the account exists. Linking an external login to an existing account with its password counts a failed password check toward the account lockout, like the login page. The other login rules apply before any external login is linked, also automatically: an `ILoginFormEvent` that refuses the login, a disabled account or an unconfirmed one prevents the link. `IMembershipService.CheckPasswordAsync` returns `false` for a disabled user.
 
 ### Login, Logout, and Registration Events
 

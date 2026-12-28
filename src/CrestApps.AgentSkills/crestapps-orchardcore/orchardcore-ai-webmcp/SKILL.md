@@ -22,7 +22,7 @@ The `CrestApps.OrchardCore.AI.WebMcp` module is a thin Orchard Core layer over C
 - **Nothing is offered by default.** Tools are selected on the **Exposed tools** card of **Settings > Artificial intelligence** (the MCP server shares it; front-end pages are on the **Availability** card), or with `ExposeAllTools`. Front-end pages are off by default.
 - Only signed-in users with **Use WebMCP tools in the browser** (`UseWebMcpTools`) get the site tools. Anonymous visitors get nothing unless **Offer storefront tools to visitors** is on, and then only selected tools marked safe for anyone (see [Storefront tools](#storefront-tools)). Changing the WebMCP settings needs **Manage the WebMCP settings** (`ManageWebMcpSettings`). Administrators hold both by default.
 - The list holds only the tools the user may pick, and every call is checked again against the tool's own access rule, on the server (see `orchardcore-ai-tools`). A browser agent can never do more than the user.
-- The tool catalog is the same one the MCP Server reads: selectable tools registered with `AddCoreAITool<T>().Selectable()` plus configured tool instances. System and hidden tools are never offered. WebMCP adds no tools of its own to that catalog.
+- The tool catalog is the same one the MCP Server reads: selectable tools registered with `AddCoreAITool<T>().Selectable()` plus configured tool instances. System and hidden tools, and tools or instances that require approval, are never offered. WebMCP adds no tools of its own to that catalog.
 - WebMCP needs a secure context (HTTPS, or `localhost` while developing).
 
 ## WebMCP versus the MCP Server
@@ -46,7 +46,7 @@ A full page (MVC view or Razor page) gets the scripts when the user is signed in
 
 A tool that throws answers `isError: true` with a generic message; details go to the log. A hidden or forbidden tool always answers `404`, so the endpoint does not reveal which tools exist. The module maps Core's endpoints with `MapWebMcpTools()` and replaces Core's access check with `PermissionWebMcpAccessEvaluator`.
 
-Saving the card releases the tenant (Core reads `IOptionsMonitor<WebMcpOptions>`). While **Expose all tools** is on, the card hides the tool lists.
+Saving the card releases the tenant (Core reads `IOptionsMonitor<WebMcpOptions>`). **Expose all tools except destructive and security ones** hides the tool lists while it is on; only a user with **Access any AI tool** can change it.
 
 ### Configuration
 
@@ -73,7 +73,7 @@ The `CrestApps:AI:WebMcp` shell section overrides the stored settings: `ExposeAl
 The **WebMCP tools** part (`WebMcpPart`, property `Tools`) lets each content item pick the tools its own page exposes.
 
 1. Attach **WebMCP tools** to a content type.
-2. On each item, pick the tools. The editor lists only the selectable tools the editor may use; tools another editor picked stay selected.
+2. On each item, pick the tools. The editor lists only the selectable tools the editor may use and that require no approval; tools another editor picked stay selected.
 3. On the item's **Detail** display, signed-in users with `UseWebMcpTools` who may **view** the item get those tools, in addition to the site tools.
 
 | Endpoint | Purpose |
@@ -101,7 +101,7 @@ With **Add page tools** on (default), CrestApps.Core's page tools are registered
 
 ## Storefront tools
 
-**Offer storefront tools to visitors** (`EnableStorefrontTools`, off by default) gives visitors' browser agents a small set of tools on front-end pages. A tool is given only when it is **marked safe for anyone** by the module that registers it **and** selected on the card (or offered by **Expose all tools**). Tool instances, unmarked tools and page tools are never given; admin pages never get storefront tools.
+**Offer storefront tools to visitors** (`EnableStorefrontTools`, off by default) gives visitors' browser agents a small set of tools on front-end pages. A tool is given only when it is **marked safe for anyone** by the module that registers it **and** selected on the card (or offered by the expose-all option). Tool instances, unmarked tools and page tools are never given; admin pages never get storefront tools.
 
 Who gets them: visitors who are not signed in, and signed-in users who don't get the site tools. The page gets only the polyfill and `webmcp.js`, pointed at the storefront endpoints.
 

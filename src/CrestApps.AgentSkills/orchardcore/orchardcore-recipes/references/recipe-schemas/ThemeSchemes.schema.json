@@ -1,0 +1,172 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "const": "ThemeSchemes",
+      "description": "Recipe step discriminator. Must be \u0027ThemeSchemes\u0027."
+    },
+    "Schemes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ItemId": {
+            "type": "string",
+            "description": "The scheme\u0027s 26-character id. Without one, a scheme with the same name is updated, or a new one is added."
+          },
+          "Name": {
+            "type": "string",
+            "description": "The name visitors see in the scheme picker. It is unique."
+          },
+          "Position": {
+            "type": "integer",
+            "description": "The place of the scheme in the picker, lowest first."
+          },
+          "IsDefault": {
+            "type": "boolean",
+            "description": "Whether pages use the scheme until a visitor picks another. One scheme is the default; setting another one clears it."
+          },
+          "Primary": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "The color of buttons and links. Written #RRGGBB."
+          },
+          "Deep": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "The color of the navigation bar and headings. Written #RRGGBB."
+          },
+          "Ink": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "The darkest color, which others are darkened toward when text would be too faint. Written #RRGGBB."
+          },
+          "Accent": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "The color of links in dark mode. Written #RRGGBB."
+          },
+          "LightNavbar": {
+            "type": "boolean",
+            "description": "Whether the navigation bar is light in light mode."
+          },
+          "Hue": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "minimum": 0,
+            "maximum": 360,
+            "description": "The hue of the page, borders and dark surfaces. The deep color\u0027s when null."
+          },
+          "Saturation": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "minimum": 0,
+            "maximum": 1,
+            "description": "How colorful those surfaces are, from 0 (gray) to 1."
+          },
+          "OnPrimary": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "The color of text on the primary color. Picked for its contrast when null. Written #RRGGBB."
+          },
+          "Page": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "The color of the page in light mode, which must be light. Written #RRGGBB."
+          },
+          "Tint": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "The tint of the page\u0027s gradient in light mode. No gradient when null. Written #RRGGBB."
+          },
+          "TintDark": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "The tint of the page\u0027s gradient in dark mode. No gradient when null. Written #RRGGBB."
+          },
+          "FontFamily": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The font of the text: one or more names separated by commas. The visitor\u0027s system font when null."
+          },
+          "HeadingFontFamily": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The font of headings. The font of the text when null."
+          },
+          "FontScale": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "minimum": 0.875,
+            "maximum": 1.125,
+            "description": "The size of the text, where 1 is 16 pixels."
+          },
+          "RadiusScale": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "minimum": 0,
+            "maximum": 1.5,
+            "description": "How round corners are, where 0 is square and 1 is Bootstrap\u0027s own."
+          },
+          "Density": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "minimum": 0.75,
+            "maximum": 1.25,
+            "description": "How much space controls, lists and tables take, where 1 is Bootstrap\u0027s own."
+          },
+          "ContentWidth": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "minimum": 960,
+            "maximum": 2560,
+            "description": "The maximum width of the content in pixels, on a large screen."
+          }
+        },
+        "required": [
+          "Name",
+          "Primary",
+          "Deep",
+          "Ink",
+          "Accent"
+        ],
+        "additionalProperties": true
+      },
+      "description": "The color schemes to add or update."
+    }
+  },
+  "required": [
+    "name",
+    "Schemes"
+  ],
+  "additionalProperties": true
+}

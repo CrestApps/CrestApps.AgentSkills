@@ -192,7 +192,7 @@ Both modules depend only on `CrestApps.OrchardCore.AI` and wrap CrestApps.Core's
 `AddCoreAICartesia()`. Their deployments carry their own connection: under **Artificial intelligence >
 Deployments**, choose **Add deployment**, pick **ElevenLabs** or **Cartesia**, enter the model name (for example
 `eleven_flash_v2_5` or `sonic-2`) and the **API key**, which is stored encrypted in the deployment's
-`Properties.ApiKey` (leaving it blank later keeps it), or comes from an Orchard Core secret named in
+`Properties.ApiKey` (leaving it blank later keeps it, unless the endpoint moves to another server), or comes from an Orchard Core secret named in
 `Properties.SecretReferences.Names.ApiKey` (see `orchardcore-credentials-and-secrets`). The optional **Endpoint** (`Properties.Endpoint`) is only
 for a regional endpoint such as ElevenLabs' `https://api.eu.residency.elevenlabs.io`; the defaults are
 `https://api.elevenlabs.io` and `https://api.cartesia.ai`. A recipe sets the same keys:

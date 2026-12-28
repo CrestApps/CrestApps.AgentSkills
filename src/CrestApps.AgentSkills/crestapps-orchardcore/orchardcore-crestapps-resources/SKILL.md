@@ -73,6 +73,7 @@ All names are registered in `ResourceManagementOptionsConfiguration`, added thro
 | `technical-name-generator` | Script | - | From `@crestapps/ai-chat-ui` |
 | `document-drop-zone` | Script and style | - | From `@crestapps/ai-chat-ui` |
 | `chat-markers` | Script | `chart.js` | `window.CoreAIChatMarkers`, turns `[doc:N]`, `[fig:N]`, `[chart:{...}]`, `[tbl:N]` markers into citations, pictures, charts and tables |
+| `chat-queue` | Script | - | `window.CoreAIChatQueue`, keeps the messages a person sends while a reply is still being written |
 | `chat-image-carousel` | Script and style | - | `window.CoreAIChatImageCarousel`, stacks two or more pictures of one answer into a swipeable carousel |
 | `realtime-audio` | Script | `signalr`, `dompurify` | `window.CoreAIRealtime`, speech-to-speech audio controller |
 | `intl-tel-input` | Script and style | - | intl-tel-input 29.5.3 with utils, jsDelivr fallback |
@@ -86,12 +87,12 @@ All names are registered in `ResourceManagementOptionsConfiguration`, added thro
 | `leaflet-markercluster` | Script | `leaflet` | Leaflet.markercluster 2.0.0, its global build |
 | `leaflet-markercluster-default` | Style | `leaflet` | The cluster styles. The separate `leaflet-markercluster` style is gone |
 | `leaflet-geoman` | Script and style | `leaflet` | Geoman free 2.20.4 drawing tools |
-| `crestapps-map` | Script | `leaflet` | Map wrapper that reads the site's tile settings from the map element, local only |
+| `crestapps-map` | Script | `leaflet` | Map wrapper that reads the site's tile settings from the map element; labels are shown as text; local only |
 | `d3` | Script | - | d3 7.9.0, local only |
 | `d3-flextree` | Script | `d3` | d3-flextree 2.1.2, local only |
 | `d3-org-chart` | Script | `d3`, `d3-flextree` | d3-org-chart 3.1.1, organization charts with zoom, pan, expand and collapse (the staff organization chart, see `orchardcore-staff`), local only |
 
-The AI chat resources come from the `@crestapps/ai-chat-ui` package. Their CDN URLs are built from the shared `AIChatUiCdn.DistUrl` constant (`CrestApps.OrchardCore.Abstractions`, `AIChatUiCdn.Version` is `2.0.0-preview.298` at the time of writing), so one constant moves every chat UI resource; local copies and SRI hashes are updated with it. The `AIChatApp` and `ChatInteractionApp` scripts declare dependencies on `chat-markers`, `chat-image-carousel`, `realtime-audio` and `medium-zoom`, so pages that require those apps need no change.
+The AI chat resources come from the `@crestapps/ai-chat-ui` package. Their CDN URLs are built from the shared `AIChatUiCdn.DistUrl` constant (`CrestApps.OrchardCore.Abstractions`, `AIChatUiCdn.Version` is `2.0.0-preview.304` at the time of writing), so one constant moves every chat UI resource; local copies and SRI hashes are updated with it. The `AIChatApp` and `ChatInteractionApp` scripts declare dependencies on `chat-markers`, `chat-queue`, `chat-image-carousel`, `realtime-audio` and `medium-zoom`, so pages that require those apps need no change.
 
 ## Register resources in Razor
 

@@ -319,8 +319,21 @@ The confirm dialog is Orchard Core TheAdmin's `window.confirmDialog`, not a Cres
 
 | Attribute | Purpose |
 |---|---|
-| `data-title`, `data-message` | Dialog heading and text (rendered as HTML; do not put unencoded user input here) |
+| `data-title`, `data-message` | Dialog heading and text, shown as plain text. Pass names as they are, such as `@T["Delete {0}?", name]`; don't encode them again or use tags |
 | `data-ok-text`, `data-cancel-text` | Button labels |
 | `data-ok-class`, `data-cancel-class` | Button classes, for example `btn-primary` for a non-destructive action |
 
-`data-url-af="RemoveUrl"` alone confirms and then navigates to the `href` (GET), or, without an `href`, submits the closest form with the element's `name`/`value`. Order actions **Cancel** first, secondary actions (`action-bar-secondary`, collapsed into a **More actions** menu on small screens) next, and the main `btn-primary` action last.
+`data-url-af="RemoveUrl"` alone confirms and then navigates to the `href` (GET), or, without an `href`, submits the closest form with the element's `name`/`value`. The form goes to its own address, so never put it on a button with its own `formaction` or `asp-action`; use a link with `RemoveUrl UnsafeUrl` instead. Order actions **Cancel** first, secondary actions (`action-bar-secondary`, collapsed into a **More actions** menu on small screens) next, and the main `btn-primary` action last.
+
+Keep every Orchard Core package on one version: the dialog of an older admin theme writes the texts as HTML.
+
+## Text in scripts
+
+Never put `@T["..."]` inside a quoted script string; a translation or a name can end the string. Serialize it, and fill arguments with a function so `$` in a name stays as it is:
+
+```cshtml
+<script at="Foot">
+    const question = @Json.Serialize(T["Remove {0}?"].Value);
+    const show = name => question.replace('{0}', () => name);
+</script>
+```

@@ -204,7 +204,7 @@ document.Number = number.Text;
 
 ## Recipes and deployment
 
-The `BusinessDocumentTemplates` step (entries in `Templates`) creates or updates templates by `ItemId`; the **Document templates** deployment step exports them in the same shape, without the created, modified and owner members. `PaperSize` is `0` (Default), `1` (Letter) or `2` (A4). With CrestApps Recipes on, the step and the `NumberSeriesSettings` site settings are described to the recipe schema.
+The `BusinessDocumentTemplates` step (entries in `Templates`) creates or updates templates by `ItemId`; the **Document templates** deployment step exports them in the same shape, without the created, modified and owner members. **Number series settings** exports `NumberSeriesSettings`. `PaperSize` is `0` (Default), `1` (Letter) or `2` (A4). With CrestApps Recipes on, the step and the `NumberSeriesSettings` site settings are described to the recipe schema.
 
 ```json
 {

@@ -1,6 +1,6 @@
 ---
 name: orchardcore-ai-a2a-client
-description: Skill for the CrestApps Orchard Core A2A Client feature (CrestApps.OrchardCore.AI.A2A), which connects AI profiles to remote Agent-to-Agent hosts. Covers the Agent to Agent Hosts admin screen, endpoint and agent-card discovery at /.well-known/agent-card.json with A2A 1.0 supportedInterfaces, A2AConnectionMetadata authentication types (Anonymous, ApiKey, Basic, OAuth2ClientCredentials, OAuth2PrivateKeyJwt, OAuth2Mtls, CustomHeaders), the A2AConnection recipe step, encrypted credentials, the ManageA2AConnections permission, assigning A2A connections to AI profiles, profile templates, chat interactions and the AI Completion using Direct Config workflow task, remote agents surfaced as tools through A2AAgentProxyTool, and the listAvailableAgents, findAgentForTask and findToolsForTask functions. Use this skill when requests mention Orchard Core A2A client, agent connections, calling a remote agent, multi-agent orchestration across sites, or troubleshooting remote agents that do not appear.
+description: Skill for the CrestApps Orchard Core A2A Client feature (CrestApps.OrchardCore.AI.A2A), which connects AI profiles to remote Agent-to-Agent hosts. Covers the Agent to Agent Hosts admin screen, endpoint and agent-card discovery at /.well-known/agent-card.json with A2A 1.0 supportedInterfaces, A2AConnectionMetadata authentication types (Anonymous, ApiKey, Basic, OAuth2ClientCredentials, OAuth2PrivateKeyJwt, OAuth2Mtls, CustomHeaders), the A2AConnection recipe step, encrypted credentials, the ManageA2AConnections permission, who may use a connection (A2AConnectionAccessMetadata), assigning A2A connections to AI profiles, profile templates, chat interactions and the AI Completion using Direct Config workflow task, and remote agents surfaced as tools through A2AAgentProxyTool. Use this skill when requests mention Orchard Core A2A client, agent connections, calling a remote agent, multi-agent orchestration across sites, or troubleshooting remote agents that do not appear.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -61,6 +61,17 @@ the A2A host of another CrestApps site, enter that site's address followed by `/
 
 To call an Orchard Core A2A host in `ApiKey` mode, use `ApiKeyHeaderName` `Authorization` and prefix `ApiKey` or `Bearer`.
 
+### Credentials stay with their server
+
+A stored credential is sent only to the server it was entered for. When the scheme, host or port of the endpoint changes, or of the **Token endpoint** for OAuth credentials, enter it again; another path on the same server keeps it. Redirects to another server are not followed. Keeping the same Orchard Core secret for another server needs the **View secrets** permission.
+
+## Who may use a connection
+
+The **Who may use it** card decides who is offered the connection's agents and who may call them, on every path:
+
+- **Who may call it**: by default the holders of `AccessA2AConnection_{connectionId}` (implied by **Access the agents of any A2A connection**), or anyone, signed-in users, or holders of permissions you pick.
+- **What it does**: reaches outside the site by default, so each call asks a person for approval. Choose **reads data** for a connection that only answers questions; approval can then be turned off. Workflows and voice calls, where nobody can approve, need that.
+
 ## Recipe step
 
 The `A2AConnection` step creates connections, or updates the one whose `ItemId` matches. `DisplayText` and `Endpoint` are required, and the endpoint must be an absolute HTTP or HTTPS URL.
@@ -80,6 +91,11 @@ The `A2AConnection` step creates connections, or updates the one whose `ItemId` 
               "ApiKeyHeaderName": "Authorization",
               "ApiKeyPrefix": "ApiKey",
               "ApiKey": "{{AgentHubApiKey}}"
+            },
+            "A2AConnectionAccessMetadata": {
+              "Callers": "SignedInUsers",
+              "Kind": "External",
+              "RequiresApproval": true
             }
           }
         }
@@ -89,7 +105,7 @@ The `A2AConnection` step creates connections, or updates the one whose `ItemId` 
 }
 ```
 
-Secrets supplied in the recipe are encrypted on import. The module registers no deployment step for A2A connections, so recreate them per environment with a recipe.
+Secrets supplied in the recipe are encrypted on import; already encrypted text is not accepted. An update that leaves a credential or `AdditionalHeaders` out keeps the stored ones while the server stays the same (`"AdditionalHeaders": {}` removes all headers). An update that moves the endpoint or token endpoint must bring them again: the stored ones are removed, and the step reports an error when the sign-in needs one. With `OrchardCore.Deployment`, the **A2A connections** deployment step (`A2AConnectionDeploymentStep`) exports every connection as this step, matched by `ItemId`. It leaves out credentials and additional headers and keeps the names of secrets, so prefer Orchard Core secrets for connections you deploy.
 
 ## Assign connections
 
@@ -126,7 +142,8 @@ The client also contributes system functions the orchestrator can use:
 
 | Symptom | Check |
 |---|---|
+| No remote tools appear for some users | The connection's **Who may use it** rule still needs its own permission. Grant it or change the rule. |
 | No remote tools appear | The connection is not selected on the profile, the card fetch failed, or the card was cached before the host changed (wait 15 minutes or re-save the connection). |
-| 401 from the remote host | Authentication type, header name, or prefix does not match what the host expects. |
+| 401 from the remote host | The endpoint moved to another server and the credential was not entered again, or the authentication type, header name, or prefix does not match what the host expects. |
 | Calls reach the wrong URL | Inspect the host's agent card `supportedInterfaces`; the client calls the URL the card advertises. |
 | Validation error on import | `Endpoint` is missing or not an absolute HTTP or HTTPS URL. |

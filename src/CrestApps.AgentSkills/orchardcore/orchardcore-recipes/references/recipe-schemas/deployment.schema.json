@@ -202,6 +202,7 @@
                     "SecuritySettings_SiteSettingsPropertyDeploymentStep",
                     "ServiceLevelPoliciesDeploymentStep",
                     "ShippingZonesDeploymentStep",
+                    "SiteResourcesDeploymentStep",
                     "SiteSettingsDeploymentStep",
                     "SkillsDeploymentStep",
                     "StaffDeploymentStep",
@@ -227,6 +228,7 @@
                     "TelephonyExtensionDeploymentStep",
                     "TelnyxSettingsDeploymentStep",
                     "TelnyxSmsSettingsDeploymentStep",
+                    "ThemeSchemesDeploymentStep",
                     "ThemesDeploymentStep",
                     "TicketBoardsDeploymentStep",
                     "TicketDesksDeploymentStep",
@@ -5152,6 +5154,27 @@
                   "if": {
                     "properties": {
                       "Type": {
+                        "const": "SiteResourcesDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Site resources step. Exports all the site\u0027s stylesheets and scripts. Payload for the \u0027SiteResourcesDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
                         "const": "SiteSettingsDeploymentStep"
                       }
                     },
@@ -5799,6 +5822,27 @@
                       "Step": {
                         "type": "object",
                         "description": "Telnyx SMS settings step. Exports the Telnyx SMS settings, without the secrets they hold. Payload for the \u0027TelnyxSmsSettingsDeploymentStep\u0027 deployment step.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "ThemeSchemesDeploymentStep"
+                      }
+                    },
+                    "required": [
+                      "Type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "Step": {
+                        "type": "object",
+                        "description": "Color schemes of the site theme step. Exports the color schemes visitors can pick from, and which one is the default. Payload for the \u0027ThemeSchemesDeploymentStep\u0027 deployment step.",
                         "additionalProperties": true
                       }
                     }

@@ -374,6 +374,36 @@ Use the `content` recipe step to import content items. Use a deployment plan whe
 - Set `Published` to `true` to publish the item immediately upon import.
 - Part and field data are stored as nested objects matching their technical names.
 
+### Content Version Pruning
+
+Every save or publish of a versionable item leaves the previous version in the database. The `OrchardCore.Contents.VersionPruning` feature deletes the old archived versions, never the latest or the published one. Nothing is deleted until you do the three steps:
+
+1. Enable the feature. It depends on `OrchardCore.Contents` and `OrchardCore.Jobs`.
+2. Select content types in **Settings → Content version pruning** (`ManageContentVersionPruningSettings`), or in a recipe.
+3. Enable the schedule of the **Content version pruning** job (`ContentVersionPruning`, daily at midnight) under **Tools → Jobs → Schedules**. It is disabled by default because pruned versions can't be restored.
+
+```json
+{
+  "steps": [
+    {
+      "name": "Feature",
+      "enable": ["OrchardCore.Contents.VersionPruning"]
+    },
+    {
+      "name": "Settings",
+      "ContentVersionPruningSettings": {
+        "RetentionDays": 90,
+        "VersionsToKeep": 5,
+        "ContentTypes": ["Article", "BlogPost"],
+        "Disabled": false
+      }
+    }
+  ]
+}
+```
+
+`VersionsToKeep` (default 1) versions of each item are kept whatever their age; the others are deleted `RetentionDays` (default 30) after they were modified. Each run tells under **Tools → Jobs → Runs** how many versions it deleted. A schedule customized on the 3.x background task isn't carried over.
+
 ### ContentElement, ContentPart, and ContentField
 
 - `ContentElement` is the base class for all content components. It exposes the parent `ContentItem` reference and JSON data access.

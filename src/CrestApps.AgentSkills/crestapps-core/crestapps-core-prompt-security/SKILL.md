@@ -52,7 +52,7 @@ builder.Services.PostConfigure<PromptSecurityOptions>(options =>
 
 The single-window values are fallbacks: while a tier list is populated, changing only `MaxAnonymousSessionsPerWindow` has no effect. Clear the tiers or lower a tier instead. Tiers apply to anonymous traffic only; authenticated callers use `MaxMessagesPerWindow` and never hit session-start throttling.
 
-In JSON a tier is `{ "Limit": 5, "Window": "00:00:30" }`.
+In JSON a tier is `{ "Limit": 5, "Window": "00:00:30" }`. Tiers read from settings stored with `ExtensibleEntityJsonOptions` replace the defaults. Settings saved by an earlier preview can hold the default tiers more than once; save them again.
 
 ## Rate-Limit Partitions
 

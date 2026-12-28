@@ -263,7 +263,7 @@ This ensures all instances read and write tenant configuration from the same cen
 
 ### Keeping Tenant States in Sync
 
-Shared shell configuration stores tenant settings centrally, but each instance still holds its own running shells. Enable `OrchardCore.Tenants.Distributed` on the Default tenant, with a distributed cache such as `OrchardCore.Redis.Cache`, so that tenant creation, setup, and release on one instance are applied on the others (see `orchardcore-redis` and `orchardcore-tenants`).
+Shared shell configuration stores tenant settings centrally, but each instance still holds its own running shells. Enable `OrchardCore.Tenants.Distributed` on the Default tenant, with a distributed cache such as `OrchardCore.Redis.Cache`, so that tenant creation, setup, and release on one instance, and the options refreshed after a settings change, are applied on the others (see `orchardcore-redis` and `orchardcore-tenants`).
 
 ## Shells, Contexts and Scopes
 

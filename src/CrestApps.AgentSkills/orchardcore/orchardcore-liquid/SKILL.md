@@ -217,6 +217,16 @@ must output stored HTML directly, sanitize it explicitly:
 {{ "Hello {0}!" | t: User.Identity.Name }}
 ```
 
+The `DateTime` and `TimeSpan` shapes render a `<time>` element. The `t` filter
+encodes its output, so add `raw` when an argument is one of these shapes, and
+format the date yourself in an attribute:
+
+```liquid
+{% assign date_time = "DateTime" | shape_new: utc: Model.ContentItem.CreatedUtc | shape_render %}
+{{ "Created {0}" | t: date_time | raw }}
+<span title="{{ Model.ContentItem.CreatedUtc | local | date: "%c" }}">...</span>
+```
+
 Use the `t` filter for localized UI text; it also works in workflow Liquid
 expressions. Use normal Fluid control flow and Orchard filters for content:
 
@@ -419,6 +429,10 @@ also an `IFluidOutput`, so a block can render its statements into it, and its
 
 ## Upgrading from 3.x
 
+- The `DateTime` and `TimeSpan` shapes render a `<time>` element instead of text.
+  Remove a `<time>` you put around them, add `| raw` after a `t` filter that
+  gets one, and format the date with `date` in attributes. To render the text
+  alone everywhere, override both shapes.
 - `RenderLiquid` on `HtmlBodyPart`, `HtmlField`, `MarkdownBodyPart`, and
   `MarkdownField` is gone; Liquid in that source now renders as literal text.
   Tenant startup logs a warning per affected type, part, and field. Move the

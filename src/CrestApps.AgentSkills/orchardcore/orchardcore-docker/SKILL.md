@@ -340,9 +340,11 @@ Target specific .NET base images for different environments:
 | Windows | `mcr.microsoft.com/dotnet/sdk:11.0-nanoserver-ltsc2025` | `mcr.microsoft.com/dotnet/aspnet:11.0-nanoserver-ltsc2025` |
 
 Alpine-based images produce the smallest containers but may have compatibility
-differences. Image resizing uses NetVips; its native libvips binaries come from
-the `NetVips.Native` package, so add the matching `NetVips.Native.<rid>` package
-to the web project when you publish for a runtime it does not cover.
+differences. Images are resized by ImageSharp by default, which is fully managed
+and needs no native library. Only with the optional `OrchardCore.Media.NetVips`
+feature, the native libvips binaries come from the `NetVips.Native` package: add
+the matching `NetVips.Native.<rid>` package to the web project when you publish
+for a runtime it does not cover.
 
 ### Non-Root Containers
 

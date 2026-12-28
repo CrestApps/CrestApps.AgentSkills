@@ -12,11 +12,52 @@
     },
     "AppSecret": {
       "type": "string",
-      "description": "Microsoft application client secret. The step stores the value as given, and Orchard Core decrypts it with the tenant\u0027s Data Protection keys, so a clear value does not work. Prefer a secret: create it with the \u0027Secrets\u0027 step and reference it with \u0027AppSecretSecretName\u0027 in the \u0027MicrosoftAccountSettings\u0027 property of the \u0027Settings\u0027 step."
+      "description": "The Microsoft application (client) secret, protected with the tenant\u0027s ASP.NET Core Data Protection keys. A clear value does not work. In recipes, set \u0027AppSecretSecretName\u0027 instead."
+    },
+    "AppSecretSecretName": {
+      "type": [
+        "null",
+        "string"
+      ],
+      "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Microsoft application (client) secret. It takes precedence over the protected value. The current value is kept when it is omitted, and an empty string stops using a secret. Create the secret with the \u0027Secrets\u0027 recipe step."
     },
     "CallbackPath": {
       "type": "string",
       "description": "Relative callback path that Microsoft redirects back to after sign-in."
+    },
+    "SaveTokens": {
+      "type": "boolean",
+      "description": "Whether to save the access and refresh tokens in the authentication properties. The current value is kept when it is omitted."
+    },
+    "MicrosoftAccountSettings": {
+      "type": "object",
+      "properties": {
+        "AppId": {
+          "type": "string",
+          "description": "Microsoft application (client) ID."
+        },
+        "AppSecret": {
+          "type": "string",
+          "description": "The Microsoft application (client) secret, protected with the tenant\u0027s ASP.NET Core Data Protection keys. A clear value does not work. In recipes, set \u0027AppSecretSecretName\u0027 instead."
+        },
+        "AppSecretSecretName": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Microsoft application (client) secret. It takes precedence over the protected value. The current value is kept when it is omitted, and an empty string stops using a secret. Create the secret with the \u0027Secrets\u0027 recipe step."
+        },
+        "CallbackPath": {
+          "type": "string",
+          "description": "Relative callback path that Microsoft redirects back to after sign-in."
+        },
+        "SaveTokens": {
+          "type": "boolean",
+          "description": "Whether to save the access and refresh tokens in the authentication properties. The current value is kept when it is omitted."
+        }
+      },
+      "additionalProperties": true,
+      "description": "The same properties in a nested object, as deployment plans export them. When it is set, the properties of the step itself are ignored."
     }
   },
   "required": [

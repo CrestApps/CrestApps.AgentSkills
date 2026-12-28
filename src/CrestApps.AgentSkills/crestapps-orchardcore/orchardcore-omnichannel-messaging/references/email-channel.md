@@ -257,8 +257,9 @@ With **Email Omnichannel Automation** enabled:
   email from the last 30 minutes lost to a restart.
 
 Safeguards: the customer's subject reaches the AI inside the customer message
-(one line, 200 characters), never as an instruction; the profile's own tools
-are not offered (only the transfer to a person); a redelivered message is
+(one line, 200 characters), never as an instruction; only the profile's tools a
+visitor may call are offered (as for SMS), plus the transfer to a person; a
+redelivered message is
 answered once; at most five AI messages per conversation per hour, then handoff;
 when the should-respond check cannot decide, nothing is sent. Automated replies
 count against the address's limits and pauses. Usage is recorded under the

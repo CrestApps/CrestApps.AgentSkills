@@ -1,6 +1,6 @@
 ---
 name: orchardcore-ai-mcp-resources
-description: Skill for exposing FTP, FTPS and SFTP files as MCP resources with the CrestApps Orchard Core modules CrestApps.OrchardCore.AI.Mcp.Resources.Ftp and CrestApps.OrchardCore.AI.Mcp.Resources.Sftp, which extend the MCP Server feature. Covers FtpConnectionMetadata and SftpConnectionMetadata fields, the ftp and sftp resource types with the path URI variable, creating resources under Model Context Protocol, Resources, the McpResource recipe step and its limits for connection metadata, encrypted credentials, IMcpResourceHandler export clearing, AddCoreAIFtpMcpResources and AddCoreAISftpMcpResources, and how these differ from the AI File Sources FTP and SFTP connectors used for document ingestion. Use this skill when requests mention MCP FTP resources, MCP SFTP resources, remote file MCP resources, FluentFTP or SSH.NET resources, or troubleshooting file-transfer MCP resources.
+description: Skill for exposing FTP, FTPS and SFTP files as MCP resources with the CrestApps Orchard Core modules CrestApps.OrchardCore.AI.Mcp.Resources.Ftp and CrestApps.OrchardCore.AI.Mcp.Resources.Sftp, which extend the MCP Server feature. Covers FtpConnectionMetadata and SftpConnectionMetadata fields, the ftp and sftp resource types with the path URI variable, creating resources under Model Context Protocol, Resources, the Folder a resource reads under, the SFTP host key fingerprint, the McpResource recipe step, credentials that stay with their server, IMcpResourceHandler export clearing, AddCoreAIFtpMcpResources and AddCoreAISftpMcpResources, and how these differ from the AI File Sources FTP and SFTP connectors used for document ingestion. Use this skill when requests mention MCP FTP resources, MCP SFTP resources, remote file MCP resources, FluentFTP or SSH.NET resources, or troubleshooting file-transfer MCP resources.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -23,7 +23,8 @@ connection metadata, deployment-safe credential handling, and URI patterns.
 - The FTP module registers the source through `AddCoreAIFtpMcpResources`; the SFTP module uses `AddCoreAISftpMcpResources`.
 - `FtpConnectionMetadata` and `SftpConnectionMetadata` now come from CrestApps.Core (`CrestApps.Core.AI.Ftp.Models` and `CrestApps.Core.AI.Sftp.Models`), not from the modules' own `Models` namespaces. The resource editors derive from the shared `FtpConnectionDisplayDriverBase<T>` and `SftpConnectionDisplayDriverBase<T>` in `CrestApps.OrchardCore.AI.FileTransfer.Core`, the same connection editors the AI File Sources connectors use. Stored property names are unchanged.
 - Both sources support one URI variable named `path`, which is the remote file path.
-- Configure resources under **Artificial intelligence > Model context protocol > Resources** (permission `ManageMcpResources`). The `McpResource` recipe step can create the resource entry, but connection metadata is entered in the editor (see below).
+- Configure resources under **Artificial intelligence > Model context protocol > Resources** (permission `ManageMcpResources`), or with the `McpResource` recipe step.
+- A client reads a resource only when it is picked on the **Exposed prompts and resources** card of the MCP server settings and its **Who may use it** rule lets the client in (see `orchardcore-ai-mcp-server`).
 - The modules expose remote file content as resources. They do not provide arbitrary command execution on remote hosts.
 - Install the selected package or packages in the web or startup project.
 - These modules expose single remote files to MCP clients. To ingest a whole FTP or SFTP folder into an AI knowledge base, use the AI File Sources connectors instead (`orchardcore-ai-file-sources`).
@@ -69,15 +70,17 @@ The FTP source is displayed as **FTP/FTPS** and supports `ftp://` resource URIs.
 | Property | Purpose |
 |---|---|
 | `Host` | FTP server hostname or IP address. |
+| `RootPath` | **Folder** the resource reads under, such as `/public/reports`. A request can't leave it. Empty is the server's root, so set one on every resource. |
 | `Port` | Optional port, normally 21 or 990 for implicit FTPS. |
 | `Username` | FTP username. |
 | `Password` | Protected password. |
-| `EncryptionMode` | `None`, `Implicit`, `Explicit`, or `Auto`. |
+| `EncryptionMode` | `Explicit` or `Implicit`. `None` and `Auto` are refused for a connection with a username, because the password could be sent unencrypted, unless the host sets `FtpOptions.AllowUnencrypted`. |
 | `DataConnectionType` | Passive or active data-mode selection such as `AutoPassive`, `PASV`, `EPSV`, or `AutoActive`. |
-| `ValidateAnyCertificate` | Accepts any TLS certificate when true. |
+| `ValidateAnyCertificate` | Accepts any TLS certificate when true. Refused unless the host sets `FtpOptions.AllowAnyCertificate`. |
 | `ConnectTimeout` | Optional connect timeout in seconds. |
 | `ReadTimeout` | Optional read timeout in seconds. |
 | `RetryAttempts` | Optional retry count. |
+| `MaxResourceBytes` | Most bytes one read downloads, 5 MB when not set. Set by a recipe only. |
 
 Prefer explicit or implicit FTPS over plaintext FTP. Set `ValidateAnyCertificate` to
 false in production unless there is a deliberately managed certificate-validation
@@ -91,6 +94,8 @@ The SFTP source is displayed as **SFTP** and supports `sftp://` resource URIs.
 | Property | Purpose |
 |---|---|
 | `Host` | SFTP server hostname or IP address. |
+| `HostKeyFingerprint` | **Host key fingerprint**, required, such as `SHA256:...`. The site connects only to a server that shows this key. Separate several with commas while a key changes. |
+| `RootPath` | **Folder** the resource reads under, as for FTP. |
 | `Port` | Optional SSH port, normally 22. |
 | `Username` | SSH username. |
 | `Password` | Protected password authentication value. |
@@ -101,6 +106,13 @@ The SFTP source is displayed as **SFTP** and supports `sftp://` resource URIs.
 | `ProxyUsername` and `ProxyPassword` | Optional protected proxy credentials. |
 | `ConnectionTimeout` | Optional timeout in seconds. |
 | `KeepAliveInterval` | Optional SSH keep-alive interval in seconds. |
+| `MaxResourceBytes` | Most bytes one read downloads, 5 MB when not set. Set by a recipe only. |
+
+Get the fingerprint with the command below, and compare it with the one the server's owner gives you:
+
+```bash
+ssh-keyscan -p 22 sftp.example.com | ssh-keygen -lf -
+```
 
 Prefer a restricted, passphrase-protected private key over password authentication
 when the remote server supports it. Grant the remote identity read access only to
@@ -122,6 +134,16 @@ approved resource paths.
             "Name": "remote-configuration",
             "Description": "Reads an approved file from the configuration FTP server",
             "MimeType": "application/json"
+          },
+          "Properties": {
+            "FtpConnectionMetadata": {
+              "Host": "ftp.example.com",
+              "Port": 21,
+              "Username": "reader",
+              "EncryptionMode": "Explicit",
+              "RootPath": "/public/configuration"
+            },
+            "SecretReferences": { "Names": { "Password": "ConfigurationFtp.Password" } }
           }
         }
       ]
@@ -138,14 +160,17 @@ and the remainder after the item ID becomes the `path` variable.
 Use the `{path}` template. The FTP and SFTP handlers read only the `path` variable, so a
 static path (no placeholder) reaches the handler with an empty path, and a literal prefix
 such as `config/{path}` is matched but not sent to the server. The handler rejects `.` and
-`..` segments and reads `/{path}` from the server root, so restrict what can be read
-through the remote account's permissions and home directory.
+`..` segments and reads `{path}` under `RootPath`, or from the server root when it is empty. Restrict
+what can be read with the folder and with the remote account's permissions.
 
-**Connection metadata is not imported.** In the current source, the `McpResource` step
-and `McpResourceHandler` read `ItemId`, `Source`, `DisplayText`, and `Resource` only;
-the `Properties` object (and therefore `FtpConnectionMetadata`) is ignored on import.
-Run the recipe to create the resource, then open it in the admin editor and enter the
-host, credentials, and options there. The editor encrypts the password before storing it.
+The step imports `Properties` too, while the FTP or SFTP feature is on:
+
+- Give credentials in clear text (they are encrypted on import) or, better, name an Orchard Core
+  secret in `SecretReferences`. Encrypted text from an export is not accepted.
+- `FtpConnectionMetadata` without a `Host` changes only the settings it brings. With a `Host` it
+  replaces the others, and only a credential it leaves out is kept.
+- A step that moves the resource to another host or port (or, for SFTP, another proxy) must bring the
+  credential or name its secret again. The stored one is removed, and the log says so.
 
 ### Create an SFTP resource recipe
 
@@ -163,6 +188,16 @@ host, credentials, and options there. The editor encrypts the password before st
             "Name": "remote-application-log",
             "Description": "Reads an approved log file from the SFTP server",
             "MimeType": "text/plain"
+          },
+          "Properties": {
+            "SftpConnectionMetadata": {
+              "Host": "sftp.example.com",
+              "Port": 22,
+              "HostKeyFingerprint": "SHA256:...",
+              "Username": "reader",
+              "RootPath": "/public/logs"
+            },
+            "SecretReferences": { "Names": { "Password": "LogsSftp.Password" } }
           }
         }
       ]
@@ -171,9 +206,9 @@ host, credentials, and options there. The editor encrypts the password before st
 }
 ```
 
-As with FTP, `SftpConnectionMetadata` in `Properties` is not applied on import. Enter the
-host and one authentication method in the resource editor after deployment, and never
-include private key material, passphrases, or passwords in recipes.
+A resource imported without `HostKeyFingerprint` never connects. A PEM private key can't use a secret,
+so enter it in the resource editor after the import, and never include key material, passphrases, or
+passwords in recipes kept in source control.
 
 ### Registration and export behavior
 
@@ -188,6 +223,12 @@ Each module adds an editor display driver for `McpResource` and an
 The platform protects credentials at rest through Data Protection. Export clearing is
 defense in depth, not a substitute for secret-management procedures. Imported
 resources need credentials re-entered or injected through an approved secure channel.
+
+### Credentials stay with their server
+
+In the editor, changing the host or the port asks for the password or key again. So does weaker encryption or
+accepting any certificate for FTP, and a new fingerprint or proxy for SFTP. Keeping an Orchard Core secret for another
+server needs the **View secrets** permission.
 
 ### Resource flow
 
@@ -209,8 +250,10 @@ unfiltered logs, or tenant data outside the intended authorization boundary.
 | Resource cannot connect | Check host, port, DNS, firewall, outbound network access, and protocol selection. |
 | FTPS certificate error | Use a trusted certificate and correct encryption mode. Do not broadly enable `ValidateAnyCertificate` in production. |
 | SFTP key authentication fails | Verify key format, key authorization on the server, passphrase, username, and permissions on the server-side `.ssh` files. |
-| Recipe import has blank credentials | Expected behavior. Export handlers deliberately clear sensitive values. Set them securely after import. |
-| Imported resource has no host or port | `Properties` is not read by the `McpResource` step. Enter the connection details in the resource editor. |
+| Recipe import has blank credentials | Expected behavior. Export handlers deliberately clear sensitive values. Set them securely after import, or use secrets. |
+| FTP connection is refused before it connects | It has a username but no `Explicit` or `Implicit` encryption, or it accepts any certificate, which the host doesn't allow. |
+| SFTP connection is refused | `HostKeyFingerprint` is missing or the server shows another key. |
+| Password asked again after an edit | The host, port, encryption, fingerprint or proxy changed. |
 | Resource reads the wrong file | Verify the `ftp://` or `sftp://` URI item ID and normalized remote `path` variable. |
 | Connection drops on long reads | Tune timeouts, retry attempts for FTP, or SFTP keep-alive settings after verifying the server policy. |
 
@@ -220,4 +263,5 @@ unfiltered logs, or tenant data outside the intended authorization boundary.
 - Use least-privilege remote accounts restricted to explicit read-only directories.
 - Use host key and certificate validation in production.
 - Keep passwords, private keys, passphrases, and proxy credentials out of recipes, logs, and source control.
-- Limit MCP resource access through Orchard Core permissions and validate the data classification of every exposed path.
+- Set a **Folder** on every resource.
+- Limit who may read a resource with its **Who may use it** rule, and validate the data classification of every exposed path.

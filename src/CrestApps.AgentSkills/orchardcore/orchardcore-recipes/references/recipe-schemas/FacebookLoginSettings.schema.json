@@ -9,6 +9,10 @@
     "CallbackPath": {
       "type": "string",
       "description": "Relative callback path that Facebook redirects back to after sign-in."
+    },
+    "SaveTokens": {
+      "type": "boolean",
+      "description": "Whether to save the access and refresh tokens in the authentication properties. The current value is kept when it is omitted."
     }
   },
   "required": [

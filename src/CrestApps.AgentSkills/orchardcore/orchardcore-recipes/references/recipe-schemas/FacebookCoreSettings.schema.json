@@ -12,7 +12,14 @@
     },
     "AppSecret": {
       "type": "string",
-      "description": "Facebook application secret. The step stores the value as given, and Orchard Core decrypts it with the tenant\u0027s Data Protection keys, so a clear value does not work. Prefer a secret: create it with the \u0027Secrets\u0027 step and reference it with \u0027AppSecretSecretName\u0027 in the \u0027FacebookSettings\u0027 property of the \u0027Settings\u0027 step."
+      "description": "The Facebook application secret, protected with the tenant\u0027s ASP.NET Core Data Protection keys. A clear value does not work. In recipes, set \u0027AppSecretSecretName\u0027 instead."
+    },
+    "AppSecretSecretName": {
+      "type": [
+        "null",
+        "string"
+      ],
+      "description": "The name of the secret (OrchardCore.Secrets feature) that holds the Facebook application secret. It takes precedence over the protected value. The current value is kept when it is omitted, and an empty string stops using a secret. Create the secret with the \u0027Secrets\u0027 recipe step."
     },
     "SdkJs": {
       "type": "string",
@@ -28,7 +35,7 @@
     },
     "Version": {
       "type": "string",
-      "description": "Facebook Graph API version to target, for example \u0027v20.0\u0027."
+      "description": "Facebook Graph API version to target, for example \u0027v20.0\u0027. Defaults to \u0027v3.2\u0027."
     }
   },
   "required": [

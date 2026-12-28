@@ -16,7 +16,7 @@ With `OrchardCore.Workflows` enabled, CrestApps AI Services adds two completion 
 - **AI Completion using Profile** needs `CrestApps.OrchardCore.AI` and `OrchardCore.Workflows`.
 - **AI Completion using Direct Config** additionally needs `CrestApps.OrchardCore.AI.Chat.Interactions`, because it reuses the chat interaction configuration model and completion pipeline.
 - The chat session events need an enabled chat feature (which brings `CrestApps.OrchardCore.AI.Chat.Core`) plus `OrchardCore.Workflows`. Do not enable `CrestApps.OrchardCore.AI.Chat.Core` directly; enable a public chat feature such as `CrestApps.OrchardCore.AI.Chat`.
-- Both tasks render their prompt with Liquid, save a non-empty reply as an `AIResponseMessage` in `Workflow.Output[ResultPropertyName]` (default `ChatResponse`), and end on **Done**, **Drew blank**, or **Failed**.
+- Both tasks render their prompt with Liquid, save a non-empty reply as an `AIResponseMessage` in `Workflow.Output[ResultPropertyName]` (default `ChatResponse`), and end on **Done**, **Drew Blank**, or **Failed**. Outcome names are matched case-sensitively, so write them exactly like this in a `WorkflowType` recipe.
 - Prefix result names with `AI-` to avoid collisions, and read the text with `.Content`.
 - Prefer the profile task in production so deployment, instructions, and capabilities are governed in one place.
 - Install CrestApps packages in the web/startup project.
@@ -63,7 +63,7 @@ Customer note: {{ Workflow.Input.CustomerNote }}
 | Outcome | When |
 |---|---|
 | **Failed** | Unknown profile, empty rendered prompt, no resolvable chat deployment, or an exception |
-| **Drew blank** | The model returned no text |
+| **Drew Blank** | The model returned no text |
 | **Done** | A reply was stored |
 
 ## AI Completion using Direct Config
@@ -82,15 +82,41 @@ The task owns its configuration. It stores it as an embedded `ChatInteraction` (
 | **Capabilities** | MCP connections | `CrestApps.OrchardCore.AI.Mcp` |
 | **Capabilities** | A2A connections | `CrestApps.OrchardCore.AI.A2A` |
 
-The deployment pickers list deployments by model capability (see `orchardcore-ai-model-capabilities`), not by the removed deployment purpose. Uploaded documents are chunked and indexed against the activity's embedded interaction, so they are retrieved whenever the task runs.
+The deployment pickers list deployments by model capability (see `orchardcore-ai-model-capabilities`), not by the removed deployment purpose. The task does not search uploaded documents, neither its own nor those of the profile: use a data source to give it your content.
 
 | Outcome | When |
 |---|---|
 | **Failed** | Empty rendered prompt, no chat deployment with a valid connection, or an exception |
-| **Drew blank** | The model returned no text |
+| **Drew Blank** | The model returned no text |
 | **Done** | A reply was stored |
 
-Every tool's access rule is checked on each call (see `orchardcore-ai-tools`). A workflow that runs in the background (timer, deferred task) has no caller, so only `AnonymousSafe` tools run there: a tool that needs a permission or a signed-in user is refused. One triggered inside a user's request runs as that user. A tool that asks for approval never runs in a workflow, because nobody can answer. Use a workflow activity instead of a tool for work that needs a permission, and don't grant a manage permission to Anonymous to get around the rule.
+## AI tools in both tasks
+
+The model may call the tools, tool instances, agents and connections of the profile, or the ones ticked on the direct-config task. As in a chat, it also gets the always-available agents, the built-in tools and the search of the chosen data source. The result is the answer after the last tool call; text written before a call, such as "Let me check", is left out.
+
+**Run AI tools as** on the task decides whose permissions the tools get, never those of the user whose action started the workflow:
+
+- **Visitor** (default) - what the Anonymous role may do.
+- A role - exactly its permissions, but not the Authenticated role's. Create a role with only what the task needs. You can pick only a role whose permissions you all hold, and never Administrator. While a task runs as a role you can't pick, you can't change its prompt, nor the profile and agents it uses.
+
+A recipe sets it with `RunToolsAsRoleName`. A role that doesn't exist or may not be used is ignored and logged.
+
+```json
+{
+  "ActivityId": "4summarize00000000000000001",
+  "Name": "AICompletionFromProfileTask",
+  "X": 300,
+  "Y": 100,
+  "Properties": {
+    "ProfileId": "4profile000000000000000001",
+    "PromptTemplate": "Summarize order {{ Workflow.Input.OrderNumber }}.",
+    "ResultPropertyName": "AI-order-summary",
+    "RunToolsAsRoleName": "Order assistant"
+  }
+}
+```
+
+Tools that need a signed-in user, and tools that change security settings, never run here. A tool that asks for approval doesn't run either, because nobody can answer, unless the profile's approval setting lets it run without asking; HTTP API tool instances and MCP connections ask by default. Tools that only ask because they publish run as the role allows. See `orchardcore-ai-tools`.
 
 ## Usage metering
 
@@ -168,7 +194,8 @@ AI Activity**. Behaviour, services and recipes are in `orchardcore-ai-conversati
 |---|---|
 | Direct-config task missing from the activity picker | Enable `CrestApps.OrchardCore.AI.Chat.Interactions`. |
 | Task ends on **Failed** at once | The prompt rendered empty, the profile was deleted, or no chat deployment has a connection. Check the log. |
-| Task ends on **Drew blank** | The model replied with no text; check the deployment and the prompt. |
+| Task ends on **Drew Blank** | The model gave no answer after its last tool call; check the deployment and the prompt. |
+| The model says it can't use a tool | The task runs as **Visitor**, or its role lacks the permission, or the tool asks for approval. |
 | Conversation variable, flow, evaluation, simulation or contact memory activities missing | Enable a chat feature (AI Chat or AI Chat Interactions) so AI Chat Services is on. |
 | Chat events never fire | No chat feature is enabled, data extraction or post-processing is not configured, or the profile filter does not match. |
 | Output is empty in a later activity | The result property name differs, or the read omits `.Content`. |

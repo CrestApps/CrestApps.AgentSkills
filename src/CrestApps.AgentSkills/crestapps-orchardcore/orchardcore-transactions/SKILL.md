@@ -172,7 +172,8 @@ Set `StartCheckoutRequest.References` to one `CheckoutReference` per transaction
 | `AdjustAsync(id, amount, kind, reason)` / `AdjustAsync(id, TransactionAdjustmentRequest)` | `Discount`, `Waiver`, `Credit` or `WriteOff`, never above `OutstandingAmount`; the request form also names the document (`DocumentKind`, `DocumentId`, `DocumentNumber`); nothing left owing makes it `Paid` with `SettlementMethod = "adjusted"` |
 | `ReverseAsync(id, eventId, reason)` | Takes back a payment recorded by hand or an adjustment with a `Reversed` entry, so it is owed again |
 | `SendInvoiceAsync(id)` | Numbers and sends the payment request with the pay link (needs Transaction Reminders; refused for auto-collected) |
-| `RefundAsync(id, amount?, reason)` | Refunds confirmed attempts newest first through `ICheckoutRefundService` (needs Checkout) |
+| `RefundAsync(id, amount?, reason)` | Refunds confirmed attempts newest first through `ICheckoutRefundService` (needs Checkout). Stops at the first refund that fails; refused up front when it would reach a payment with a refund waiting for manual settlement |
+| `CheckRefundAsync(id, amount?)` | Tells whether `RefundAsync` would be refused, without moving money |
 | `ChargeSavedPaymentMethodAsync(id, savedPaymentMethodId)` | Charges what is owed to a payment method its payer, or a party that pays for the payer, kept, without anyone present |
 | `ChargeKeptPaymentMethodAsync(id, sourceSessionId)` | The same with the card a checkout kept (also reaches a guest's card) |
 | `SetRemindersPausedAsync(id, paused)` | The **Pause reminders** button |
@@ -193,7 +194,7 @@ Scheduled charging with retries, customer credit, workflows, webhooks and moving
 | Contract | Raised |
 | --- | --- |
 | `ITransactionPaymentHandler.PaymentRecordedAsync(TransactionPaymentRecordedContext)` | Once per payment applied, however paid |
-| `IPaymentRefundHandler.RefundSucceededAsync(PaymentRefund)` | Once per refund that succeeds |
+| `IPaymentRefundHandler.RefundSucceededAsync(PaymentRefund)` | After a refund that succeeded is saved. Each handler has its own service scope, saved when it returns, and runs again from the start on a conflict, so count a refund (`ItemId`) once. A handler that fails is logged and stops nothing. This is the place to tell the customer |
 | `ITransactionEventHandler` (`TransactionEventHandlerBase`) | `CreatedAsync`, `StatusChangedAsync(transaction, previous, current)`, `CanceledAsync(transaction, reason)`, `BecameOverdueAsync` (once, by the reminder sweep, even when reminders are off), `RefundedAsync(transaction, refund)`, `ReversedAsync(transaction, reversal, reversed)`, `PaymentReturnedAsync(transaction, reversal, payment)` (the bank took a payment back; called again until it succeeds), `AutoChargeDeclinedAsync(transaction, reason, nextAttemptUtc)`, `AutoChargeAbandonedAsync(transaction, reason)`, `AutoChargeHeldAsync(transaction, reason)` |
 
 All but the first four have default implementations that do nothing.

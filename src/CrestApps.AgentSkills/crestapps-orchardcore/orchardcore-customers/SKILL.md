@@ -148,11 +148,11 @@ public sealed class RegistrationPrivacyHandler : ICustomerPrivacyHandler
 
 The `Customers` step adds or updates guest and business customers (matched by `ItemId`, then by a guest's email; account customers come from their user). The **Customers** deployment step (`CustomersDeploymentStep`) writes guest and business customers in the same shape; it is personal data, so an administrator must add it to a plan, and customers with a user account or that were erased or merged are left out.
 
-Store credit, loyalty points and referral codes have their own steps, each with a deployment step (**Store credit**, **Loyalty points**, **Referral codes**). Records are matched by `ItemId`, then by customer (and currency for store credit), and carry their balance or points and activity. Import customers first.
+Store credit, loyalty points and referral codes have their own steps, each with a deployment step (**Store credit**, **Loyalty points**, **Referral codes**). Records are matched by `ItemId`, then by customer (for store credit, by holder and currency), and carry their balance or points and activity. Import customers first.
 
 | Feature | Recipe step | Array | Matched by |
 | --- | --- | --- | --- |
-| Store Credit | `StoreCreditAccounts` | `Accounts` | `ItemId`, then `CustomerId` and `Currency` |
+| Store Credit | `StoreCreditAccounts` | `Accounts` | `ItemId`, then the holder (`CustomerId`, or `PartyKind` and `PartyId` for a party such as a business account) and `Currency` |
 | Loyalty Points | `LoyaltyAccounts` | `Accounts` | `ItemId`, then `CustomerId` |
 | Referrals | `ReferralProfiles` | `Profiles` | `ItemId`, then `CustomerId`; a `Code` another customer uses is refused |
 

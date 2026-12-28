@@ -156,6 +156,29 @@
       ],
       "description": "Controls Orchard cache behavior for the tenant."
     },
+    "A2AHostSettings": {
+      "type": "object",
+      "description": "The agent profiles the A2A host exposes. None are exposed until they are picked; a caller still sees and runs only the agents they may chat with.",
+      "properties": {
+        "ExposeAllAgents": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether every agent profile, including the ones added later, is exposed. When true, Agents is ignored."
+        },
+        "Agents": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The technical names of the agent profiles exposed when ExposeAllAgents is false."
+        },
+        "KeyRoleName": {
+          "type": "string",
+          "description": "The role a client that signs in with the settings key acts as. Leave it out for a visitor. The Administrator role and a role that holds the site owner permission are ignored."
+        }
+      },
+      "additionalProperties": true
+    },
     "AIChatAdminWidgetSettings": {
       "type": "object",
       "description": "Configuration for the AI chat widget displayed in the admin dashboard.",
@@ -189,7 +212,7 @@
           "default": true
         }
       },
-      "additionalProperties": false
+      "additionalProperties": true
     },
     "AIContactMemorySettings": {
       "type": "object",
@@ -3567,7 +3590,14 @@
             "null",
             "string"
           ],
-          "description": "The API key clients send when AuthenticationType is ApiKey. It is used as given (not encrypted), so a recipe should not carry a production key: name a secret in \u0027ApiKeySecretName\u0027 instead."
+          "description": "The API key clients send when AuthenticationType is ApiKey. The site keeps only its SHA-256 hash: the import replaces the key with ApiKeyHash. A recipe should still not carry a production key: name a secret in \u0027ApiKeySecretName\u0027 instead."
+        },
+        "ApiKeyHash": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The SHA-256 hash, in lowercase hexadecimal, of the API key. Set instead of ApiKey to keep the key itself out of the recipe."
         },
         "ApiKeySecretName": {
           "type": [
@@ -3592,6 +3622,63 @@
             "type": "string"
           },
           "description": "The names of the tools and tool instances exposed when ExposeAllTools is false."
+        },
+        "KeyRoleName": {
+          "type": "string",
+          "description": "The role a client that signs in with the settings key acts as. Leave it out for a visitor. The Administrator role and a role that holds the site owner permission are ignored."
+        },
+        "ExposeAllPrompts": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether every prompt, including the ones added later, is exposed. When true, Prompts is ignored."
+        },
+        "Prompts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The names of the prompts exposed when ExposeAllPrompts is false. None by default."
+        },
+        "ExposeAllResources": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether every resource, including the ones added later, is exposed. When true, Resources is ignored."
+        },
+        "Resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The ids of the resources exposed when ExposeAllResources is false. None by default."
+        },
+        "AllowedHosts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The host names the MCP server answers to besides loopback names, such as example.com or *.example.com. Once one is listed, other hosts are refused."
+        },
+        "AllowedOrigins": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The origins a browser may call the MCP server from, such as https://app.example.com."
+        },
+        "OpenIdAudience": {
+          "type": "string",
+          "description": "Another audience an OpenID access token may carry. A token for the MCP server URL is accepted when the site\u0027s base URL or allowed hosts are set."
+        },
+        "OpenIdScopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The scopes MCP clients ask for, published in the protected resource metadata."
+        },
+        "OpenIdAuthorizationServer": {
+          "type": "string",
+          "description": "The issuer published in the protected resource metadata. Leave it out when this site issues the tokens."
         }
       },
       "additionalProperties": true
@@ -5095,7 +5182,7 @@
           "default": 20,
           "minimum": 1,
           "maximum": 200,
-          "description": "The most pages the background task audits each time it runs, every five minutes."
+          "description": "The most pages the background job audits each time it runs, every five minutes."
         },
         "ContentTypes": {
           "type": "array",
@@ -6676,6 +6763,35 @@
         }
       },
       "additionalProperties": false
+    },
+    "ThemeBrandingSettings": {
+      "type": "object",
+      "description": "The logo and the site name in the header of a front-end theme built on Theming, such as the CrestApps theme.",
+      "properties": {
+        "ShowSiteName": {
+          "type": "boolean",
+          "description": "Whether the site\u0027s name is shown. The default is true. It is always shown while there is no logo to show."
+        },
+        "ShowLogo": {
+          "type": "boolean",
+          "description": "Whether the logo is shown. The default is true."
+        },
+        "LogoPath": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The path of the logo in the media library, such as images/logo.png."
+        },
+        "DarkLogoPath": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The path of the logo for dark mode in the media library. When only one of the two logos is set, it is shown in both modes."
+        }
+      },
+      "additionalProperties": true
     },
     "TicketAISettings": {
       "type": [

@@ -78,7 +78,7 @@ Register with `services.AddScoped<IActivityRoutingStrategy, SpanishLineRoutingSt
 ## Reservations and Locks
 
 - Assignment holds a per-queue lock; reservation creation takes the activity lock then the agent lock; accept, reject, cancel and expiry share a per-reservation lock. Leases are 30 seconds and never renewed.
-- Correctness comes from YesSql document-version compare-and-set plus portable unique claim keys (one active queue item per activity, one pending or accepted reservation per activity, one pending reservation per agent). A loser aborts its scope.
+- Correctness comes from YesSql document-version compare-and-set plus portable unique claim keys (one active queue item per activity, one pending or accepted reservation per activity, one pending reservation per agent). A loser aborts its scope. `ReserveAsync` that loses a race for a queue item gets a `ConcurrencyException`, and the offer already made stays.
 - Lock timings are in `CrestApps:ContactCenter:Coordination`. Multi-node needs `OrchardCore.Redis.Lock`; a Redis backplane alone does not make `IDistributedLock` cross-node.
 
 ## Work State

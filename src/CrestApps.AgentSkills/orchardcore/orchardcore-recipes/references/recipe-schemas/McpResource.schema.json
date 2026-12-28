@@ -82,6 +82,10 @@
                     "type": "string",
                     "description": "FTP or FTPS server host name."
                   },
+                  "RootPath": {
+                    "type": "string",
+                    "description": "The folder on the server a resource reads under, such as /public/reports. A request can\u0027t reach outside it. Missing reads from the server\u0027s root."
+                  },
                   "Port": {
                     "type": "integer",
                     "description": "Optional FTP server port. Common defaults are 21 for FTP and 990 for implicit FTPS."
@@ -132,6 +136,14 @@
                   "RetryAttempts": {
                     "type": "integer",
                     "description": "How many times failed FTP operations should be retried."
+                  },
+                  "MaxResourceBytes": {
+                    "type": "integer",
+                    "description": "The most bytes an MCP resource read downloads from this server. A larger file is refused. Missing allows 5 MB."
+                  },
+                  "MaxFileBytes": {
+                    "type": "integer",
+                    "description": "The most bytes of one file that a file source reads from this server. A larger file is not ingested. Missing allows 100 MB."
                   }
                 },
                 "additionalProperties": true
@@ -144,13 +156,17 @@
                     "type": "string",
                     "description": "SFTP server host name."
                   },
+                  "RootPath": {
+                    "type": "string",
+                    "description": "The folder on the server a resource reads under, such as /public/reports. A request can\u0027t reach outside it. Missing reads from the server\u0027s root."
+                  },
                   "Port": {
                     "type": "integer",
                     "description": "Optional SFTP server port. The usual default is 22."
                   },
                   "HostKeyFingerprint": {
                     "type": "string",
-                    "description": "Fingerprint of the server\u0027s host key, such as \u0027SHA256:...\u0027 as \u0027ssh-keygen -lf\u0027 prints it, or several separated by commas. The connection is refused without one, and when the server shows another key."
+                    "description": "Fingerprint of the server\u0027s host key, such as SHA256:..., as ssh-keyscan -p PORT HOST | ssh-keygen -lf - prints it, or several separated by commas. The connection is refused without one, and when the server shows another key."
                   },
                   "Username": {
                     "type": "string",
@@ -201,6 +217,14 @@
                   "KeepAliveInterval": {
                     "type": "integer",
                     "description": "Optional keep-alive interval in seconds to keep idle SFTP sessions active."
+                  },
+                  "MaxResourceBytes": {
+                    "type": "integer",
+                    "description": "The most bytes an MCP resource read downloads from this server. A larger file is refused. Missing allows 5 MB."
+                  },
+                  "MaxFileBytes": {
+                    "type": "integer",
+                    "description": "The most bytes of one file that a file source reads from this server. A larger file is not ingested. Missing allows 100 MB."
                   }
                 },
                 "additionalProperties": true
@@ -231,6 +255,30 @@
                 },
                 "additionalProperties": true,
                 "description": "The secrets the record uses instead of credentials of its own, by the name of the credential. The names are exported; the values never are."
+              },
+              "McpCapabilityAccessMetadata": {
+                "type": "object",
+                "description": "Which clients of the MCP server may list and read the resource. A resource without it needs its own permission (AccessMcpResource_{ItemId}).",
+                "properties": {
+                  "Callers": {
+                    "type": "string",
+                    "enum": [
+                      "Default",
+                      "Anyone",
+                      "SignedInUsers",
+                      "Permissions"
+                    ],
+                    "description": "Who may call: Default (the record\u0027s own permission), Anyone, SignedInUsers, or Permissions (any of the permissions listed)."
+                  },
+                  "Permissions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Names of Orchard Core permissions, any of which lets a caller in, when Callers is Permissions. Unknown names let nobody in."
+                  }
+                },
+                "additionalProperties": true
               }
             },
             "additionalProperties": true
