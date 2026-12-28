@@ -1,6 +1,6 @@
 ---
 name: orchardcore-ai-file-sources
-description: Skill for CrestApps AI File Sources in Orchard Core 4.0 (CrestApps.OrchardCore 3.0). Covers ingesting a folder of files on a schedule into a File AI data source, the per-tenant file-sources folder of the local connector, the FTP, FTPS and SFTP connectors, figure description with the vision slot and the utility slot, the File Source Ingestion background task and Read now, the CrestApps AI FileSources configuration section with FileSourceOptions, the AIFileSources admin list, the ManageFileSources permission, and custom ingestion connectors. Use it for CrestApps.OrchardCore.AI.FileSources, CrestApps.OrchardCore.AI.FileSources.Ftp, CrestApps.OrchardCore.AI.FileSources.Sftp, FileSource, FileSourceMetadata, FileSystemFileSourceMetadata, RemoteFileSourceMetadata, FtpConnectionMetadata, SftpConnectionMetadata, FigureProcessingMode, ITenantFileSourceRoot, IIngestionConnector, AddCoreIngestionConnector, IIngestionRunService, and FileSourceRunBackgroundTask.
+description: Skill for CrestApps AI File Sources in Orchard Core 4.0 (CrestApps.OrchardCore 3.0). Covers ingesting a folder of files on a schedule into a File AI data source, the per-tenant file-sources folder of the local connector, the FTP, FTPS and SFTP connectors, figure description with the vision slot and the utility slot, the File Source Ingestion job and Read now, the CrestApps AI FileSources configuration section with FileSourceOptions, the AIFileSources admin list, the ManageFileSources permission, and custom ingestion connectors. Use it for CrestApps.OrchardCore.AI.FileSources, CrestApps.OrchardCore.AI.FileSources.Ftp, CrestApps.OrchardCore.AI.FileSources.Sftp, FileSource, FileSourceMetadata, FileSystemFileSourceMetadata, RemoteFileSourceMetadata, FtpConnectionMetadata, SftpConnectionMetadata, FigureProcessingMode, ITenantFileSourceRoot, IIngestionConnector, AddCoreIngestionConnector, IIngestionRunService, and FileSourceRunJob.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -99,7 +99,7 @@ another server needs **View secrets**.
 
 ### Scheduling
 
-- **File Source Ingestion** (`FileSourceRunBackgroundTask`, `0 * * * *`) runs per tenant every hour and runs the enabled sources whose interval has elapsed. An interval under 60 minutes still runs at most hourly.
+- **File source ingestion** (`FileSourceRunJob`, `0 * * * *`) runs per tenant every hour and runs the enabled sources whose interval has elapsed. An interval under 60 minutes still runs at most hourly.
 - **Read now** runs one source immediately through `IIngestionRunService`, ignoring the interval. The list shows each source's last run status and counts.
 - Deleting a file source also removes the knowledge it produced.
 
@@ -218,7 +218,7 @@ The display driver returns `null` unless `fileSource.Source` is your connector n
 | *That folder is outside the folder this tenant may read* | Use a path inside `App_Data/Sites/{TenantName}/file-sources`, without `..` or links that leave it. |
 | Every run of an SFTP source fails | `HostKeyFingerprint` is missing, or the server shows another key. |
 | Runs fail after the host changed | Enter the credential of the new server. |
-| Source never runs | It is disabled, its interval has not elapsed, or background tasks are off for the tenant. |
+| Source never runs | It is disabled, its interval has not elapsed, or the **File source ingestion** schedule is off. |
 | Figures not described | No `imageInput` deployment fills the `vision` slot, or **Figures** is `Off`. |
 | PDF or Office files skipped | Enable the PDF or OpenXml extractor feature. |
 | Answers do not cite files | The File data source is not attached to the profile, or its knowledge base has no embedding deployment. |

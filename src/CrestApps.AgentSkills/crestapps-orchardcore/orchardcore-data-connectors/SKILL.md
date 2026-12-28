@@ -24,7 +24,7 @@ Data Connectors connect a tenant to other systems and expose their data sets to 
 
 | Feature | ID | Adds |
 | --- | --- | --- |
-| Data Connectors | `CrestApps.OrchardCore.DataConnectors` | Connections, data sets, the live (`ConnectedData`) and imported (`ImportedData`) data sources, the refresh background task, and **Tools > Data connectors** (**Connections**, **Data Sets**). Depends on `OrchardCore.DataPipelines.Core`. |
+| Data Connectors | `CrestApps.OrchardCore.DataConnectors` | Connections, data sets, the live (`ConnectedData`) and imported (`ImportedData`) data sources, the refresh job, and **Tools > Data connectors** (**Connections**, **Data Sets**). Depends on `OrchardCore.DataPipelines.Core`. |
 | HTTP API Data Connector | `CrestApps.OrchardCore.DataConnectors.Http` | Any HTTP or REST API answering JSON, CSV or JSON Lines. |
 | Elasticsearch Data Connector | `CrestApps.OrchardCore.DataConnectors.Elasticsearch` | Elasticsearch 7 to 9 and OpenSearch indices, aliases and patterns. |
 | Media Files Data Connector | `CrestApps.OrchardCore.DataConnectors.Files` | CSV, JSON, JSON Lines and Excel files in the media library. Depends on `OrchardCore.Media`. |
@@ -40,7 +40,7 @@ Connector technical names (`DataConnectorConstants.Connectors`) are `HttpApi`, `
 | `DataConnection` | One system a tenant reaches: `Connector`, settings in `Properties`, protected secrets. |
 | `ConnectedDataSet` | One resource of a connection: stable technical `Name`, fields, `AccessMode`, `Refresh` settings and import state. |
 | `IDataSetRowStore` | Rows of imported data sets in `{prefix}DataConnectors_Rows`, versioned, stored as JSON. |
-| `IDataSetRefreshService` | `RefreshAsync` and `RefreshDueAsync`; the **Connected Data Set Refresh** background task calls it every minute. |
+| `IDataSetRefreshService` | `RefreshAsync` and `RefreshDueAsync`; the **Connected data set refresh** job calls it every minute. |
 | `IDataConnectionResolver` | Lets other modules reuse a connection instead of storing their own endpoint and credentials. |
 
 Connections, data sets and refresh runs are YesSql documents in the `DataConnectors` collection.

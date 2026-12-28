@@ -1,6 +1,6 @@
 ---
 name: orchardcore-marketing
-description: Skill for the CrestApps Orchard Core Marketing commerce module and how it works with checkout coupons and discounts. Covers CustomerPurchases kept per customer from paid and refunded orders, the purchases backfill, Segment rules by orders, spend, recency and country, Liquid email Campaigns sent through the Outreach engine to customers who accept marketing, scheduled sending, test sends, the protected one-click unsubscribe link, the MarketingSegments and MarketingCampaigns recipe and deployment steps, and pairing campaigns with Checkout coupons limited per customer or generated codes. Use this skill when requests mention Orchard Core email marketing, customer segments, lapsed buyers, marketing campaigns, unsubscribe links, AcceptsMarketing, or promotion codes sent to customers. Strong matches include CrestApps.OrchardCore.Marketing, CustomerPurchases, Segment, SegmentRules, Campaign, CampaignService, UnsubscribeController, MarketingBackgroundTask and ManageMarketing.
+description: Skill for the CrestApps Orchard Core Marketing commerce module and how it works with checkout coupons and discounts. Covers CustomerPurchases kept per customer from paid and refunded orders, the purchases backfill, Segment rules by orders, spend, recency and country, Liquid email Campaigns sent through the Outreach engine to customers who accept marketing, scheduled sending, test sends, the protected one-click unsubscribe link, the MarketingSegments and MarketingCampaigns recipe and deployment steps, and pairing campaigns with Checkout coupons limited per customer or generated codes. Use this skill when requests mention Orchard Core email marketing, customer segments, lapsed buyers, marketing campaigns, unsubscribe links, AcceptsMarketing, or promotion codes sent to customers. Strong matches include CrestApps.OrchardCore.Marketing, CustomerPurchases, Segment, SegmentRules, Campaign, CampaignService, UnsubscribeController, MarketingJob and ManageMarketing.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -34,7 +34,7 @@ You are an Orchard Core expert. Generate accurate setup and extension guidance f
 | Stores | `ICustomerPurchasesStore`, `ISegmentStore`, `ICampaignStore` |
 | Services | `CustomerPurchasesService` (`RecordAsync`, `BackfillAsync`), `CampaignService` (`CanSendAsync`, `ListSenderAddressesAsync`, `FindSenderAddressAsync`, `BulkSendProblemAsync`, `CreateUnsubscribeUrlAsync`, `GetUnsubscribeScope`, `RenderAsync`, `RenderPreviewAsync`, `SendTestAsync`, `StartSendingAsync`, `QueueSendAsync`, `CancelAsync`, `CountAsync`), `CampaignProgressReader` |
 | Order seam filled | `IOrderEventHandler` (`CustomerPurchasesOrderHandler`) |
-| Background task | `MarketingBackgroundTask` (every minute) |
+| Job | `MarketingJob` (every minute) |
 | Unsubscribe | The site's e-mail preferences page (see `orchardcore-consent`); the old `marketing/unsubscribe?token=` links keep working |
 | Permission | `ManageMarketing` (Administrator, Store manager, Marketing) |
 | Admin | **Commerce > Segments** (`marketing/segments`), **Commerce > Campaigns** (`marketing/campaigns`) on the `AdminList` standard |
@@ -63,7 +63,7 @@ You are an Orchard Core expert. Generate accurate setup and extension guidance f
 `CustomerPurchases` (its id is the customer's) holds `OrderCount`, `TotalSpent` (paid orders less refunds, in the store currency, converted with `IShopperCurrency`), `FirstOrderUtc`, `LastOrderUtc`, `Country` (the last order's billing or shipping country), and `OrderIds` and `RefundIds` that make recording idempotent.
 
 - `CustomerPurchasesOrderHandler` calls `CustomerPurchasesService.RecordAsync` when an order is paid or refunded.
-- `MarketingBackgroundTask` backfills orders paid before the feature was enabled, 200 per run, newest first, tracking progress in `PurchasesBackfill`.
+- `MarketingJob` backfills orders paid before the feature was enabled, 200 per run, newest first, tracking progress in `PurchasesBackfill`.
 
 ## Segments
 
@@ -104,7 +104,7 @@ The editor's **Email** card uses the shared e-mail HTML editor with a live previ
 
 Campaigns are sent by the Outreach engine as bulk mail of the Email Messaging Channel, so the address's limits, warm-up, pauses and suppression list apply.
 
-- `MarketingBackgroundTask` starts a scheduled campaign when `ScheduledUtc` passes, and `CampaignService.StartSendingAsync` hands it to the engine as a run (`Campaign.OutreachRunId`).
+- `MarketingJob` starts a scheduled campaign when `ScheduledUtc` passes, and `CampaignService.StartSendingAsync` hands it to the engine as a run (`Campaign.OutreachRunId`).
 - **To a segment**, the `MarketingSegment` audience source pages 50 customers at a time and skips customers who aren't `Active`, don't accept marketing or have no email. **To a mailing list** (with `CrestApps.OrchardCore.MailingLists` on), **Send to** offers **The members of a mailing list**; it goes to the subscribed members as each batch goes out, and the unsubscribe link stops that list. Only people with **Manage mailing lists** can send to one.
 - Consent is asked on `Email` for the `Marketing` purpose before each email, so an unsubscribe recorded mid-run stops it.
 - The HTML goes out as written, with no signature. An email the address's limits hold back counts in `Queued` and shows as waiting to go out.
@@ -172,7 +172,7 @@ Ship coupons between sites with Checkout's `Coupons` recipe step:
 
 ## Monitoring
 
-`MarketingBackgroundTask` reports on the shared `crestapps.background_task.*` instruments (`CrestApps.OrchardCore.Platform` meter): items `started` and `not_started` per campaign, and `skipped` when the site has no base URL. The sends themselves run through Outreach (`orchardcore-outreach`) and the messaging outbox.
+`MarketingJob` reports on the shared `crestapps.background_task.*` instruments (`CrestApps.OrchardCore.Platform` meter): items `started` and `not_started` per campaign, and `skipped` when the site has no base URL. The sends themselves run through Outreach (`orchardcore-outreach`) and the messaging outbox.
 
 ## AI Tools
 

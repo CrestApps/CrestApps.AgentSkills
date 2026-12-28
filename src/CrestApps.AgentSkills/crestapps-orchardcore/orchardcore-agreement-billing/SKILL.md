@@ -27,7 +27,7 @@ You are an Orchard Core expert. Generate accurate setup, recipes and code for th
 
 | Feature | ID | Depends on |
 |---|---|---|
-| Agreement Billing (category Commerce) | `CrestApps.OrchardCore.Agreements.Invoicing` | Agreements, Invoicing, Invoicing Recurring |
+| Agreement billing (category Commerce) | `CrestApps.OrchardCore.Agreements.Invoicing` | Agreements, Invoicing, Invoicing Recurring |
 
 Turning it on also shows top-up prices and milestones in the agreement editors. Money entitlements stay hidden: nothing counts what is billed against them yet.
 
@@ -96,7 +96,7 @@ The settings travel in the `Settings` step (deployment step **Agreement billing 
 - The recurring plans under **Commerce > Recurring invoices** are only the schedule; those pages offer no edit, pause or cancel for them.
 - Taxes are the line's own (`TaxCategoryCode`, `TaxTreatment`) or follow its product.
 - `BillFrom` is the first day billed. Left empty, it is the start, when the agreement started at most 31 days before its billing starts, else today. What was due before it is listed and not billed. It can't change once something is billed, nor can the currency.
-- The **Agreement billing** background task runs hourly (at minute 25).
+- The **Agreement billing** job runs hourly (at minute 25).
 
 ## Collection
 

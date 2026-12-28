@@ -133,7 +133,7 @@ All events use the chat session ID as the workflow correlation ID and accept an 
 | **AI Chat Session Closed** (`AIChatSessionClosedEvent`) | A session closes during extraction processing or by the inactivity close task | `ClosedAtUtc` |
 | **AI Chat Session Post-Processed** (`AIChatSessionPostProcessedEvent`) | Post-session tasks complete for the first time | `Results` |
 
-`DataExtractionChatSessionHandler` raises the extraction and closed events; `PostSessionProcessingChatSessionHandler` raises the post-processed event only when the tasks completed in that run, so it is not delivered twice. The background `AIChatSessionCloseBackgroundTask` raises the closed event for inactive sessions.
+`DataExtractionChatSessionHandler` raises the extraction and closed events; `PostSessionProcessingChatSessionHandler` raises the post-processed event only when the tasks completed in that run, so it is not delivered twice. The background `AIChatSessionCloseJob` raises the closed event for inactive sessions.
 
 ### Field-extraction workflow
 

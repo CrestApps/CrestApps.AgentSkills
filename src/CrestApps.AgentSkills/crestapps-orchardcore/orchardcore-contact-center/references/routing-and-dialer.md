@@ -19,7 +19,7 @@
 - A ringing offer whose pre-dialed leg is refused as unavailable (SIP 480 or 404) with no other credential to ring is reported through `IAgentPreDialCoordinator.OnAgentPhoneUnreachableAsync` and released at once by `IActivityReservationService.ReleaseUnreachableOfferAsync`, as an offer that rang out, with the agent set `Away` (*Phone unreachable*). A busy or declining phone (486, 603), a direct line and a campaign offer still ring out.
 - A disposition recorded on an earlier activity while the agent is on another call, or wrapping up a later one, ends only that activity's wrap-up; the agent's presence is left alone and no queued work is offered to them.
 - The agent bar's state carries `phoneOpen` from `IAgentPhoneStatusProvider` (Telnyx answers from its credentials; `null` when no provider can tell), and warns a signed-in agent with no open phone. Routing reads the same answer (`IAgentPhoneStatusService`): while a provider says no phone is open, queues, campaigns, direct calls and transfers pass the agent over, a warning naming the agent is logged at most every five minutes, and the **Agent availability and wait time** report says *No phone open* (`AgentRoutingIneligibility.NoPhoneOpen`). When no provider can tell, agents are routed as usual.
-- Background tasks recover orphaned state each minute: session cleanup (`AgentSessionCleanupBackgroundTask`), wrap-up deadline and orphaned `Busy` (`OrphanedBusyGracePeriod`) recovery (`AgentAvailabilityRecoveryBackgroundTask`).
+- Jobs recover orphaned state each minute: session cleanup (`AgentSessionCleanupJob`), wrap-up deadline and orphaned `Busy` (`OrphanedBusyGracePeriod`) recovery (`AgentAvailabilityRecoveryJob`).
 - Reason codes (`AgentStateReasonCode`: `Name`, `AppliesTo`, `SortOrder`, `Enabled`) replace the built-in not-ready list in the presence menu. A code that applies to `Break` submits a break request.
 - With **Agent Entitlements** disabled, entitlements are permissive and sign-in grants the chosen queues onto the profile. With it enabled, only granted queues and campaigns are offered, and revoking one prunes live membership immediately.
 
@@ -31,7 +31,7 @@ Key `ActivityQueue` members: `DefaultPriority` (`Lowest` to `Highest`), `Routing
 - Queue groups are catalog and reporting metadata only, with current-membership semantics in reports.
 - Waiting work stays durable when no agent is available. Assignment runs on sign-in, on return to `Available`, on events, and every minute as the backstop.
 - Overflow preserves the original enqueue time for SLA aging and cannot form a cycle.
-- Offer deadlines, overflow hops, max wait and treatment steps are held in process by `IContactCenterDeadlineScheduler` and re-armed at tenant start; minute tasks (`ReservationExpiryBackgroundTask`, `QueueTreatmentBackgroundTask`) are the durable backstop.
+- Offer deadlines, overflow hops, max wait and treatment steps are held in process by `IContactCenterDeadlineScheduler` and re-armed at tenant start; minute jobs (`ReservationExpiryJob`, `QueueTreatmentJob`) are the durable backstop.
 - After a decline, the item is re-offered first to agents who have not declined it, then earlier decliners, then the transferring agent, then the latest decliner. Nobody is held back when they are the only free agent.
 - When an offer that rang out, or an accepted offer whose agent could not be reached, puts a caller who is still on the line back into a regular queue, the release publishes `OfferRequeued` after `AgentReleased`, and `ReofferVoiceWorkHandler` offers the next agent in line at once instead of at the next minute's pass. This also covers a Voicemail or Reject queue that fell back to requeueing. Direct lines and campaign virtual queues are not re-offered this way.
 
@@ -132,7 +132,7 @@ A profile names no queue or campaign. **Load Activities** with the **Dialer** so
 ## Pacing
 
 - `IDialerPacingScheduler` (tenant singleton) paces a campaign queue within about a second of `AgentStateChanged`/`AgentPresenceChanged` to `Available`, `AgentSignedIn`, `AgentReleased`, `DialerAttemptCompleted`, `CallEnded` or `QueueItemAdded`. Requests debounce (`Debounce`, 300 ms) and merge per queue; each run takes `ContactCenterDialerPacing:{queueId}` without waiting and runs `IDialerService.RunCycleAsync`.
-- `DialerPacingBackgroundTask` runs each minute as the backstop (`RequestBackstop`) with a 90-second budget.
+- `DialerPacingJob` runs each minute as the backstop (`RequestBackstop`) with a 90-second budget.
 - Over-dialing uses `IPredictivePacingScheduler`, `PredictiveOverDialPacer` and the pure `PredictiveOverDialCalculator`, which falls back to `ReservedFallback` whenever measurements cannot prove safety. `PredictiveAgentConnector` claims the longest-idle free agent at answer; nobody free means the abandoned-call message (`no_agent_available`).
 - Paced agents stay `Reserved` until a person answers (`AcceptForDialAsync`, then `IAgentPresenceManager.ConnectHeldAgentAsync`). With `DialerAgentParkingEnabled` the agent leg is rung and held while the customer rings, so the answer only joins the two. The join is recorded the moment the bridge succeeds, in its own commit, so the agent is never left *Waiting for a connected call* while talking.
 - The call connects without an **Answer** click. `AgentDesktopSnapshot` and every `AgentPresenceNotification` carry `DialHoldReservationId` (the dial the agent is held for), the soft phone re-reads the snapshot on every connect, and it answers only legs tagged for its own user. The soft phone never renews its credential under a parked or live leg.
@@ -159,11 +159,11 @@ Abandonment is measured per profile from `DialerLiveAnswered` and `DialerCallAba
 
 ## Durable Provider Commands
 
-Dial, answer, connect, voicemail and reject commands are staged with the interaction, event and outbox in one commit, then executed by a fenced, leased state machine (`Pending`, `Claimed`, `Sent`, `OutcomeUnknown`, `Confirmed`, `Compensating`, terminal). HTTP 408, 429, 5xx and timeouts become `OutcomeUnknown` and are reconciled, never blindly retried. `ProviderCommandRecoveryBackgroundTask` re-evaluates pending dials against current policy each minute.
+Dial, answer, connect, voicemail and reject commands are staged with the interaction, event and outbox in one commit, then executed by a fenced, leased state machine (`Pending`, `Claimed`, `Sent`, `OutcomeUnknown`, `Confirmed`, `Compensating`, terminal). HTTP 408, 429, 5xx and timeouts become `OutcomeUnknown` and are reconciled, never blindly retried. `ProviderCommandRecoveryJob` re-evaluates pending dials against current policy each minute.
 
 ## Callbacks
 
-`CallbackRequest` records contact, destination, optional campaign and queue, due window, attempts, status and notes. `CallbackDispatchBackgroundTask` promotes due requests into outbound `Callback` activities and enqueues them when a queue is set, at the queue's default priority, where they are offered like a preview call. The attempt limit, cool-down and not-in-service check still apply, and the agent who takes the callback dispositions it. A queue's callback offer (`Treatment.CallbackDtmfKey`) schedules one while the caller keeps their place; it needs the Outbound Dialer. Workflows use **Schedule Callback** or **Schedule Dialer Retry**.
+`CallbackRequest` records contact, destination, optional campaign and queue, due window, attempts, status and notes. `CallbackDispatchJob` promotes due requests into outbound `Callback` activities and enqueues them when a queue is set, at the queue's default priority, where they are offered like a preview call. The attempt limit, cool-down and not-in-service check still apply, and the agent who takes the callback dispositions it. A queue's callback offer (`Treatment.CallbackDtmfKey`) schedules one while the caller keeps their place; it needs the Outbound Dialer. Workflows use **Schedule Callback** or **Schedule Dialer Retry**.
 
 ## Outbound Lines
 

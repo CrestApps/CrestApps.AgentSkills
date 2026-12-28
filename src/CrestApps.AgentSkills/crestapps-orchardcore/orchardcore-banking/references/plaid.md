@@ -89,7 +89,7 @@ Releasing a batch (`PlaidTransferDisbursementProvider.SubmitAsync`):
 
 With CrestApps Recipes on, `PlaidTransferSettingsSchema` describes the settings to the `Settings` step.
 
-**Settlements and returns.** `PlaidTransferEventSync` reads `/transfer/event/sync` from the last event id it saved (in the `Plaid` collection), under the distributed lock `Plaid:TransferEvents`, when Plaid sends `TRANSFER: TRANSFER_EVENTS_UPDATE` (`PlaidTransferWebhookHandler`, an `IPlaidWebhookHandler`) and every 30 minutes (background task **Plaid transfer events**, `PlaidTransferEventSyncBackgroundTask`). It finds each credit transfer's disbursement by trace number: `settled` or `funds_available` settles a `Submitted` one, `returned` marks it `Returned` with the bank's return code, `failed` and `cancelled` close it as `Failed` or `Canceled`. A released batch with nothing left `Submitted` or `Batched` is then settled. Set the Transfer webhook in the Plaid dashboard; without it, the timer still catches up.
+**Settlements and returns.** `PlaidTransferEventSync` reads `/transfer/event/sync` from the last event id it saved (in the `Plaid` collection), under the distributed lock `Plaid:TransferEvents`, when Plaid sends `TRANSFER: TRANSFER_EVENTS_UPDATE` (`PlaidTransferWebhookHandler`, an `IPlaidWebhookHandler`) and every 30 minutes (job **Plaid transfer events**, `PlaidTransferEventSyncJob`). It finds each credit transfer's disbursement by trace number: `settled` or `funds_available` settles a `Submitted` one, `returned` marks it `Returned` with the bank's return code, `failed` and `cancelled` close it as `Failed` or `Canceled`. A released batch with nothing left `Submitted` or `Batched` is then settled. Set the Transfer webhook in the Plaid dashboard; without it, the timer still catches up.
 
 ## HTTP
 
@@ -136,4 +136,4 @@ public sealed class BankFeedWebhookHandler : IPlaidWebhookHandler
 
 ## Another host
 
-`AddPlaidCore()` registers everything except `IPlaidCredentialsProvider` (reads `PlaidSettings` and the secret, registered only when no other provider is) and `IPlaidLinkSite` (builds the link token request from the current request), which the module provides and another host can replace. `AddPlaidTransferCore()`, called after it, registers the Plaid Transfer disbursement provider, the transfer event sync and its webhook handler; the module's Transfer startup adds the settings card and the background task.
+`AddPlaidCore()` registers everything except `IPlaidCredentialsProvider` (reads `PlaidSettings` and the secret, registered only when no other provider is) and `IPlaidLinkSite` (builds the link token request from the current request), which the module provides and another host can replace. `AddPlaidTransferCore()`, called after it, registers the Plaid Transfer disbursement provider, the transfer event sync and its webhook handler; the module's Transfer startup adds the settings card and the job.

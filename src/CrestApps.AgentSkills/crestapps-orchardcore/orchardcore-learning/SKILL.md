@@ -299,7 +299,7 @@ The `LearningEnrollments` step imports enrollments with progress. Users are matc
 | Notifications | Enrolled, Enrollment request declined, Course due soon, Course overdue, Completion needs review, Enrollment request to approve (types in `LearningConstants.NotificationTypes`). |
 | Other | Audit Trail (manual changes and exports), Personal Data (export and erasure), Staff (Instructor capability, **Learning** section on the staff profile), Advanced SEO (schema.org `Course`). |
 
-## Background Tasks and Settings
+## Jobs and Settings
 
 | Task | Schedule | Does |
 |---|---|---|

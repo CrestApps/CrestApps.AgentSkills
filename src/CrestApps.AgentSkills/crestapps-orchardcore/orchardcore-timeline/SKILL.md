@@ -134,7 +134,7 @@ With `OrchardCore.Notifications` on, `@username` in an entry sends the `Timeline
 
 | Task or step | Does |
 |---|---|
-| **Remove files no timeline entry kept** (`TimelineOrphanFilesBackgroundTask`, hourly at minute 17) | Removes files of record kinds with a timeline access provider that no entry keeps, a day after upload |
+| **Remove files no timeline entry kept** (`TimelineOrphanFilesJob`, hourly at minute 17) | Removes files of record kinds with a timeline access provider that no entry keeps, a day after upload |
 | `Timeline.DeleteRecords` resumable step | Deletes a content item's (and a ticket's) timeline when the item is removed for good, retried until done |
 | `Timeline.IndexFiles` resumable step | Indexed the files of existing entries when the files index shipped |
 

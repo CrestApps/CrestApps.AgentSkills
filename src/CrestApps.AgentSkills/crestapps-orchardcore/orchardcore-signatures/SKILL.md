@@ -132,7 +132,7 @@ public sealed class ContractSignedObserver : ISignatureObserver
 // Startup: services.AddSignatureObserver<ContractSignedObserver>();
 ```
 
-`IContractStore` stands for your own store. Observers (`RequestedAsync`, `SignedAsync`, `DeclinedAsync`, `RevokedAsync`) run after the answer is saved, each in a scope of its own. One that throws is told again by the background task for about a week, so be idempotent. Return `true` from `RunsAfterResponse` for slow work.
+`IContractStore` stands for your own store. Observers (`RequestedAsync`, `SignedAsync`, `DeclinedAsync`, `RevokedAsync`) run after the answer is saved, each in a scope of its own. One that throws is told again by the job for about a week, so be idempotent. Return `true` from `RunsAfterResponse` for slow work.
 
 | Seam | Register with | Use it to |
 |---|---|---|

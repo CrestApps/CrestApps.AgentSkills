@@ -244,7 +244,7 @@ Register with
 `services.TryAddEnumerable(ServiceDescriptor.Scoped<IOmnichannelProcessor, WhatsAppOmnichannelProcessor>());`
 and also register the channel in `ActivityChannelOptions` (see
 `orchardcore-omnichannel-management`) so loads and filters offer it. The
-management feature's `AutomatedActivitiesProcessorBackgroundTask` dispatches
+management feature's `AutomatedActivitiesProcessorJob` dispatches
 due automated activities to the processor whose `Channel` matches. Throw
 `OmnichannelActivityDeferredException` when the address is at a sending limit
 and `OmnichannelActivityRefusedException` when the destination can never be

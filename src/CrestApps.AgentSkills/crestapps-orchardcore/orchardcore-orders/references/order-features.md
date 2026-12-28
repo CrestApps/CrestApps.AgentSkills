@@ -56,7 +56,7 @@ Point of Sale department lines (`ContentType` `PosDepartment`) have the departme
 
 ## Recovery emails
 
-`CheckoutRecoveryBackgroundTask` (every 15 minutes) emails a buyer once when an order awaits payment untouched or was canceled because they left, older than `RecoveryDelayHours` and within a week, with a signed `orders/resume/{token}` link (14 days) that resumes the checkout or rebuilds the cart. Requires the site's **Base URL**.
+`CheckoutRecoveryJob` (every 15 minutes) emails a buyer once when an order awaits payment untouched or was canceled because they left, older than `RecoveryDelayHours` and within a week, with a signed `orders/resume/{token}` link (14 days) that resumes the checkout or rebuilds the cart. Requires the site's **Base URL**.
 
 ## Gift cards
 

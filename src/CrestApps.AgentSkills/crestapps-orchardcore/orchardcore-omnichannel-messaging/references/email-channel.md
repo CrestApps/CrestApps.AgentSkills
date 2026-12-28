@@ -124,7 +124,7 @@ Fill **IMAP server**, **IMAP user name**, **IMAP password**, **Folder**
 (`INBOX`), **Once received** (**Mark it as read** or **Mark it as read and move
 it to a folder**), **On first connect** (unread mail of the last N days; 0
 reads only new mail) and **Trusted authentication server**. The **Email Mailbox
-Reader** background task (every minute) reads each mailbox, backs off up to
+Reader** job (every minute) reads each mailbox, backs off up to
 once an hour on errors and shows the last error on the card. Mail over 30 MB or
 unreadable mail is left unread and logged.
 

@@ -416,7 +416,7 @@ services.Configure<SubjectActionOptions>(options =>
   create `Automated` activities driven by a Chat profile with **Start the
   conversation automatically**, plus an optional cadence and Business Hours
   schedule (see [references/cadences.md](references/cadences.md)).
-- `AutomatedActivitiesProcessorBackgroundTask` (`* * * * *`) skips numbers
+- `AutomatedActivitiesProcessorJob` (`* * * * *`) skips numbers
   known not in service, asks each `IAutomatedActivityScreener` for the channel
   (email cancels suppressed addresses), then dispatches due `NotStated` or
   `Scheduled` automated activities to the `IOmnichannelProcessor` for their
@@ -648,7 +648,7 @@ records.
 
 ## Monitoring
 
-`OmnichannelTelemetry` (`CrestApps.OrchardCore.Omnichannel.Core`) publishes the meter and activity source `CrestApps.OrchardCore.Omnichannel` (matched by `CrestApps.OrchardCore.*`, see `orchardcore-opentelemetry`) for bulk loads: `crestapps.omnichannel.batch.load.duration` (`outcome`, `trigger`), `.load.page.duration`, `.load.records` (`result`: `loaded`, `duplicate`, `opted_out`, `no_destination`, `not_in_service`, `lead_or_contact`, `over_limit`; never counted in preview), `.load.stalled` (gauge from the watchdog sweep) and `.load.preview.duration`. Spans: `crestapps.omnichannel.batch.load` (tag `crestapps.omnichannel.batch.id`), `crestapps.omnichannel.batch.load.preview` and the deferred `crestapps.deferred.omnichannel_batch_load`, linked to the request that started the load. The five Omnichannel.Managements background tasks report on `crestapps.background_task.*`, and a load run opens a `BatchId` log scope.
+`OmnichannelTelemetry` (`CrestApps.OrchardCore.Omnichannel.Core`) publishes the meter and activity source `CrestApps.OrchardCore.Omnichannel` (matched by `CrestApps.OrchardCore.*`, see `orchardcore-opentelemetry`) for bulk loads: `crestapps.omnichannel.batch.load.duration` (`outcome`, `trigger`), `.load.page.duration`, `.load.records` (`result`: `loaded`, `duplicate`, `opted_out`, `no_destination`, `not_in_service`, `lead_or_contact`, `over_limit`; never counted in preview), `.load.stalled` (gauge from the watchdog sweep) and `.load.preview.duration`. Spans: `crestapps.omnichannel.batch.load` (tag `crestapps.omnichannel.batch.id`), `crestapps.omnichannel.batch.load.preview` and the deferred `crestapps.deferred.omnichannel_batch_load`, linked to the request that started the load. The five Omnichannel.Managements jobs report on `crestapps.background_task.*`, and a load run opens a `BatchId` log scope.
 
 ## Upgrading from 2.x
 

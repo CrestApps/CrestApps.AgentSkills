@@ -1,6 +1,6 @@
 ---
 name: orchardcore-ai-web-crawlers
-description: Skill for CrestApps AI Web Crawlers in Orchard Core 4.0 (CrestApps.OrchardCore 3.0). Covers the Web AI data source, strategy-based web crawlers with the built-in Sitemap strategy, sitemap discovery from robots.txt, include and exclude URL patterns, page limits, concurrency and timeouts, incremental re-crawls with per-page crawl state, the hourly Web Crawler Re-index task and Synchronize now, citations that link back to the page, the AIWebCrawlers admin list, the ManageWebCrawlers permission, WebCrawlerOptions defaults, and custom crawl strategies. Use it for CrestApps.OrchardCore.AI.WebCrawlers, WebCrawler, SitemapWebCrawlerMetadata, IWebCrawlerStrategy, WebCrawlerStrategyOptions, IWebCrawlerReindexPlanner, IWebCrawlerReindexService, IWebCrawlerStore, IWebCrawlStateStore, WebCrawlerReferenceLinkResolver, and WebCrawlerReindexBackgroundTask.
+description: Skill for CrestApps AI Web Crawlers in Orchard Core 4.0 (CrestApps.OrchardCore 3.0). Covers the Web AI data source, strategy-based web crawlers with the built-in Sitemap strategy, sitemap discovery from robots.txt, include and exclude URL patterns, page limits, concurrency and timeouts, incremental re-crawls with per-page crawl state, the hourly Web Crawler Re-index task and Synchronize now, citations that link back to the page, the AIWebCrawlers admin list, the ManageWebCrawlers permission, WebCrawlerOptions defaults, and custom crawl strategies. Use it for CrestApps.OrchardCore.AI.WebCrawlers, WebCrawler, SitemapWebCrawlerMetadata, IWebCrawlerStrategy, WebCrawlerStrategyOptions, IWebCrawlerReindexPlanner, IWebCrawlerReindexService, IWebCrawlerStore, IWebCrawlStateStore, WebCrawlerReferenceLinkResolver, and WebCrawlerReindexJob.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -84,7 +84,7 @@ Patterns are .NET regular expressions, one per line, matched against the full UR
 ### Synchronization
 
 - **Synchronize now** re-crawls one site, diffs the discovered pages against the recorded crawl state, and queues only new, changed, and removed pages.
-- **Web Crawler Re-index** (`WebCrawlerReindexBackgroundTask`, `0 * * * *`) evaluates enabled crawlers hourly and re-indexes the ones that are due.
+- **Web crawler re-index** (`WebCrawlerReindexJob`, `0 * * * *`) evaluates enabled crawlers hourly and re-indexes the ones that are due.
 - Creating, updating, or deleting a crawler queues a full sync of its target Web data source.
 - Per-page state (last modified, change frequency, content hash) makes re-crawls incremental, and a transient block that returns no pages leaves the knowledge base untouched instead of wiping it.
 

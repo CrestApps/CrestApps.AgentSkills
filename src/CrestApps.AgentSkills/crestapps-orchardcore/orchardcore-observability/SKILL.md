@@ -1,6 +1,6 @@
 ---
 name: orchardcore-observability
-description: Skill for OpenTelemetry traces, metrics and logs of the CrestApps Orchard Core modules. Covers turning collection on with Orchard Core AddOpenTelemetry and HasOtlpEndpoint, the CrestApps.OrchardCore.* and CrestApps.Core* sources and meters, AICompletionService gen_ai telemetry, IncludeTenantName and the orchardcore.tenant.name tag, the naming, outcome and banned-tag rules, the shared helpers in CrestApps.OrchardCore.Diagnostics (TelemetryScope, BackgroundTaskTelemetry, MeasuredTaskRun, DeferredWork, RetryTelemetry, TraceContextPropagation, CrestAppsEventIds), the meter of each area, and instrumenting a custom module. Use this skill when requests mention CrestApps telemetry, OTLP, the Aspire dashboard, a missing CrestApps metric or span, background task health, or adding instruments to a module built on CrestApps.OrchardCore. Strong matches include CrestAppsOrchardCoreTelemetry, TelemetryScope, MeasuredTaskRun and crestapps.background_task.outcomes.
+description: Skill for OpenTelemetry traces, metrics and logs of the CrestApps Orchard Core modules. Covers turning collection on with Orchard Core AddOpenTelemetry and HasOtlpEndpoint, the CrestApps.OrchardCore.* and CrestApps.Core* sources and meters, AICompletionService gen_ai telemetry, IncludeTenantName and the orchardcore.tenant.name tag, the naming, outcome and banned-tag rules, the shared helpers in CrestApps.OrchardCore.Diagnostics (TelemetryScope, BackgroundTaskTelemetry, MeasuredTaskRun, DeferredWork, RetryTelemetry, TraceContextPropagation, CrestAppsEventIds), the meter of each area, and instrumenting a custom module. Use this skill when requests mention CrestApps telemetry, OTLP, the Aspire dashboard, a missing CrestApps metric or span, job health, or adding instruments to a module built on CrestApps.OrchardCore. Strong matches include CrestAppsOrchardCoreTelemetry, TelemetryScope, MeasuredTaskRun and crestapps.background_task.outcomes.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -102,15 +102,15 @@ Meter and source `CrestApps.OrchardCore.Platform`:
 
 | Instrument | What it measures |
 | --- | --- |
-| `crestapps.background_task.outcomes` | Background task runs that did not end `ok` (`error`, `skipped`, `skipped_lease`, `cancelled`, `timeout`, `budget_exceeded`), including failures a task logged and swallowed |
+| `crestapps.background_task.outcomes` | Runs of jobs and background tasks that did not end `ok` (`error`, `skipped`, `skipped_lease`, `cancelled`, `timeout`, `budget_exceeded`), including failures a task logged and swallowed |
 | `crestapps.background_task.items` | Items a run processed, by `result` |
 | `crestapps.background_task.last_success` | Unix time of the last run without an error; alert when it falls behind |
-| `crestapps.background_task.lock.utilization` | Run duration divided by the task's lock expiration; near 1 the lock can expire mid-run |
+| `crestapps.background_task.lock.utilization` | Run duration divided by the lock expiration of the job or task; near 1 the lock can expire mid-run |
 | `crestapps.deferred_task.duration` | Deferred tasks queued with `DeferredWork.Add` (span `crestapps.deferred.<name>`) |
 | `crestapps.retry.attempts` | Retries of the solution's own retry loops (`area`, `reason`, `attempt` capped at 5) |
 | `crestapps.background.pacer.gate_wait`, `.pause` | Time bulk batches wait for, and hold, the shared pacing gate |
 
-Orchard Core already records `orchardcore.background_task.duration` and a span for every background task run.
+Orchard Core already records `orchardcore.background_task.duration` and a span for every background task run. Runs of jobs are under **Tools > Jobs > Runs** instead. The `task` tag is the class name, such as `TransactionReminderJob`.
 
 ## Instrumenting a module
 
@@ -162,19 +162,22 @@ public sealed class InvoiceSyncService
 
 `TelemetryScope` records the duration with `outcome` and the tenant tag when disposed. `AddMetricTag` adds a bounded tag to both the metric and the span, `SetSpanTag` to the span only, `SetOutcome` sets a bounded area value, `Fail(reason)` fails without an exception. `TelemetryScope.StartLinked(source, name, duration, traceParent)` starts a span linked to queued work.
 
-Background tasks and deferred work:
+Jobs and deferred work:
 
 ```csharp
-public sealed class InvoiceSyncBackgroundTask : IBackgroundTask
+using CrestApps.OrchardCore.Diagnostics;
+using CrestApps.OrchardCore.Jobs;
+using Microsoft.Extensions.DependencyInjection;
+
+public sealed class InvoiceSyncJob : ExclusiveJob
 {
-    public Task DoWorkAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)
-        => this.RunAsync(run => SyncDueAsync(serviceProvider, run, cancellationToken));
+    public const string Name = "InvoiceSync";
 
-    private static async Task SyncDueAsync(IServiceProvider serviceProvider, MeasuredTaskRun run, CancellationToken cancellationToken)
+    public override TimeSpan LockExpiration => TimeSpan.FromMinutes(5);
+
+    protected override async Task ExecuteAsync(IServiceProvider serviceProvider, MeasuredTaskRun run, CancellationToken cancellationToken)
     {
-        var processed = 0;
-
-        // ... the work ...
+        var processed = await serviceProvider.GetRequiredService<IInvoiceSyncService>().SyncDueAsync(cancellationToken);
 
         if (processed == 0)
         {
@@ -188,7 +191,8 @@ public sealed class InvoiceSyncBackgroundTask : IBackgroundTask
 }
 ```
 
-- `this.RunAsync(...)` (`BackgroundTaskTelemetry`) feeds the platform background task instruments and reads the lock expiration from the task's `[BackgroundTask]` attribute. Call `run.ReportError(ex)` for an error you catch and swallow so the run is not counted as healthy; `run.SkipForLease()` when another node holds the work; `run.BudgetExceeded()` when the run stopped at its time or item budget.
+- A job that derives from `ExclusiveJob` (see `orchardcore-crestapps-jobs`) feeds the platform instruments by itself. Call `run.ReportError(ex)` for an error you catch and swallow, so the run fails once its work is saved, and `run.BudgetExceeded()` when it stopped at its time or item budget.
+- A background task calls `this.RunAsync(run => ...)` (`BackgroundTaskTelemetry`) in `DoWorkAsync`, which reads the lock expiration from its `[BackgroundTask]` attribute.
 - `DeferredWork.Add("invoice_sync", async scope => { ... })` replaces `ShellScope.AddDeferredTask` when the deferred work should be measured and linked to the request.
 - `TraceContextPropagation.Capture()` returns the current `traceparent` to store with queued work; `TraceContextPropagation.StartLinkedActivity(source, name, traceParent)` starts the span that handles it later.
 - `RetryTelemetry.RecordRetry(area, reason, attempt)` counts one retry of your own loop.

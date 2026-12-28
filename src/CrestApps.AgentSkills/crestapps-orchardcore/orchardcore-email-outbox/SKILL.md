@@ -1,6 +1,6 @@
 ---
 name: orchardcore-email-outbox
-description: Skill for the CrestApps Orchard Core E-mail Outbox module (CrestApps.OrchardCore.EmailOutbox) and templated e-mails. Covers the dependency-only feature, ITemplatedEmailOutbox.SendAsync that stores an e-mail, tries it at once and retries it with a back-off, TemplatedEmail and TemplatedEmailContent, outbox results and statuses, ITemplatedEmailOutboxObserver, ITemplatedEmailOutboxStore for privacy erasure, the once-only ITemplatedEmailSender, e-mail kinds a site can rewrite in Liquid with AddTemplatedEmailKind and ITemplatedEmailTemplateSource, the background task, retention, and the tenant start failure a second registration of the outbox causes. Use this skill when requests mention sending an e-mail that must not be lost, a durable or transactional e-mail outbox, retrying failed e-mail, confirmation or notice e-mails from code, or rewriting a module's e-mail templates. Strong matches include TemplatedEmailOutboxConstants, AddTemplatedEmailOutboxObserver, AddTemplatedEmails and TemplatedEmailTemplatesEditor.
+description: Skill for the CrestApps Orchard Core E-mail Outbox module (CrestApps.OrchardCore.EmailOutbox) and templated e-mails. Covers the dependency-only feature, ITemplatedEmailOutbox.SendAsync that stores an e-mail, tries it at once and retries it with a back-off, TemplatedEmail and TemplatedEmailContent, outbox results and statuses, ITemplatedEmailOutboxObserver, ITemplatedEmailOutboxStore for privacy erasure, the once-only ITemplatedEmailSender, e-mail kinds a site can rewrite in Liquid with AddTemplatedEmailKind and ITemplatedEmailTemplateSource, the job, retention, and the tenant start failure a second registration of the outbox causes. Use this skill when requests mention sending an e-mail that must not be lost, a durable or transactional e-mail outbox, retrying failed e-mail, confirmation or notice e-mails from code, or rewriting a module's e-mail templates. Strong matches include TemplatedEmailOutboxConstants, AddTemplatedEmailOutboxObserver, AddTemplatedEmails and TemplatedEmailTemplatesEditor.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -88,11 +88,11 @@ The build function runs in the e-mail's culture. Return `null` from it to skip t
 | Status | Meaning |
 |---|---|
 | `Sent` | The e-mail service took it |
-| `Queued` | The first try failed; the background task tries again |
+| `Queued` | The first try failed; the job tries again |
 | `Skipped` | No address, no e-mail service, or the build function returned `null`; nothing is stored |
 | `Abandoned` | Given up after six tries |
 
-The retries come 5 minutes, 15 minutes, 1 hour, 4 hours and 12 hours apart. The background task **Send templated e-mails** runs every minute. Sent and abandoned e-mails are deleted after 30 days by the daily data retention task (policy `TemplatedEmailOutbox`). They are stored in the `TemplatedEmails` YesSql collection.
+The retries come 5 minutes, 15 minutes, 1 hour, 4 hours and 12 hours apart. The job **Send templated e-mails** runs every five minutes. Sent and abandoned e-mails are deleted after 30 days by the daily data retention task (policy `TemplatedEmailOutbox`). They are stored in the `TemplatedEmails` YesSql collection.
 
 ## Observers and Erasure
 

@@ -216,7 +216,7 @@ The Web source registers its own resolver, so crawled pages link back to their U
 - Orchard Core raises `IDocumentIndexHandler` notifications after provider upserts and deletes; the module bridges them into `IAIDataSourceIndexingQueue`.
 - `OrchardAIDataSourceIndexingQueue` batches the request's work and runs it after the response in a background job, through `IAIDataSourceIndexingService`.
 - Synchronizing a source index profile queues a full re-sync of every data source that reads it; synchronizing a knowledge base index re-syncs the data sources that write to it.
-- `DataSourceAlignmentBackgroundTask` (**AI Data Source Alignment**, `0 2 * * *`) repairs drift every night.
+- `DataSourceAlignmentJob` (**AI data source alignment**, `0 2 * * *`) repairs drift every night.
 - Creating or updating a data source queues a full sync; deleting one removes its chunks with `IDataSourceContentManager.DeleteByDataSourceIdAsync`.
 - External `Elasticsearch`, `AzureAISearch`, and `PostgreSQL` sources are not touched by Orchard content events. Re-sync them with **Sync index** or the nightly task.
 

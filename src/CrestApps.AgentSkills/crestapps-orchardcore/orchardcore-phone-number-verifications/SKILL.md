@@ -1,6 +1,6 @@
 ---
 name: orchardcore-phone-number-verifications
-description: Skill for verifying and revalidating phone numbers on Orchard Core content items with pluggable providers. Covers the dependency-only CrestApps.OrchardCore.PhoneNumbers.Verifications feature and its AbstractApi, Veriphone and Twilio provider features, provider configuration and permissions, PhoneNumberVerificationPart, provider results, resilient provider HTTP clients that never replay unsafe requests, background revalidation, SQL indexing, the Phone Verifications Queue admin list, the Reports integration and PhoneNumberVerifications data source, and Omnichannel contact integration through IContactMethodsAccessor. Use this skill when requests mention Orchard Core phone verification, phone validation APIs, verification queues or revalidation. Strong matches include work with CrestApps.OrchardCore.PhoneNumbers.Verifications, IPhoneNumberVerificationManager, IPhoneNumberVerificationProvider, PhoneNumberVerificationPart, PhoneNumberVerificationResult, and PhoneNumberRevalidationBackgroundTask.
+description: Skill for verifying and revalidating phone numbers on Orchard Core content items with pluggable providers. Covers the dependency-only CrestApps.OrchardCore.PhoneNumbers.Verifications feature and its AbstractApi, Veriphone and Twilio provider features, provider configuration and permissions, PhoneNumberVerificationPart, provider results, resilient provider HTTP clients that never replay unsafe requests, background revalidation, SQL indexing, the Phone Verifications Queue admin list, the Reports integration and PhoneNumberVerifications data source, and Omnichannel contact integration through IContactMethodsAccessor. Use this skill when requests mention Orchard Core phone verification, phone validation APIs, verification queues or revalidation. Strong matches include work with CrestApps.OrchardCore.PhoneNumbers.Verifications, IPhoneNumberVerificationManager, IPhoneNumberVerificationProvider, PhoneNumberVerificationPart, PhoneNumberVerificationResult, and PhoneNumberRevalidationJob.
 license: Apache-2.0
 metadata:
   author: CrestApps Team
@@ -25,7 +25,7 @@ You are an Orchard Core expert. Generate accurate code, settings, recipes, and i
 - Do not equate a transport/provider failure with `Invalid`; failures are retryable.
 - Use `IPhoneNumberVerificationProvider` to add a provider and give it a stable provider key.
 - Add provider settings as a site display driver rather than application-wide static configuration.
-- Let the built-in background task throttle and revalidate due records.
+- Let the built-in job throttle and revalidate due records.
 - Register provider HTTP clients with `AddStandardResilienceHandler(options => options.Retry.DisableForUnsafeHttpMethods())` so a lost response never replays a paid lookup.
 - Install external-provider packages and CrestApps packages in the web/startup project.
 - All recipe JSON must be wrapped in `{ "steps": [...] }`.
@@ -69,7 +69,7 @@ Enable exactly the provider features that the tenant can configure. The framewor
 | `PhoneNumberVerificationPart` | Persists normalized verification data on a content item |
 | `PhoneNumberVerificationPartExtensions` | Reads and updates the part and serialized result |
 | `IPhoneNumberVerificationHandler` | Receives verification lifecycle notifications |
-| `PhoneNumberRevalidationBackgroundTask` | Finds due records and processes revalidation |
+| `PhoneNumberRevalidationJob` | Finds due records and processes revalidation |
 
 Provider keys identify a provider independently of its display name. The built-in keys are exposed through `PhoneNumberVerificationsConstants.Providers`.
 
@@ -175,7 +175,7 @@ The raw provider response can be retained in `VerificationResultJson`, but UI an
 
 ## Background Revalidation and Queue
 
-`PhoneNumberRevalidationBackgroundTask` runs every five minutes. It locates due records, processes bounded throttled batches, and uses distributed locking so multiple instances do not duplicate work.
+`PhoneNumberRevalidationJob` runs every five minutes. It locates due records, processes bounded throttled batches, and uses distributed locking so multiple instances do not duplicate work.
 
 After the configured maximum consecutive failures, a record is shown as **Needs attention** and stops automatic retries. Administrators with the appropriate permission can requeue a single item, selected items, or all matching failed records from the **Tools > Phone verifications queue**.
 

@@ -89,7 +89,7 @@ Results are `StockChangeResult`; errors are `NotFound`, `InvalidQuantity`, `Busy
 
 ## Orders and availability
 
-With Orders on, `InventoryOrderEventHandler` reserves on **Created** for `HoldMinutes` (refusing the order with *Only 1 of Mug left.* when short), sells on **Paid** in the checkout's unit of work (reporting lines sold over what was left with `ReportOversold`), releases on **Canceled** (restocking a paid order when asked), restocks on a full **Refunded** when asked, re-holds on **Lines changed**, and restocks returned lines on **Returned**. `ExpiredStockHoldsBackgroundTask` releases expired holds every five minutes. Before the buyer pays, `InventoryHoldPaymentGate` renews the holds; when they ran out and the units are gone, the payment is refused before any provider is charged.
+With Orders on, `InventoryOrderEventHandler` reserves on **Created** for `HoldMinutes` (refusing the order with *Only 1 of Mug left.* when short), sells on **Paid** in the checkout's unit of work (reporting lines sold over what was left with `ReportOversold`), releases on **Canceled** (restocking a paid order when asked), restocks on a full **Refunded** when asked, re-holds on **Lines changed**, and restocks returned lines on **Returned**. `ExpiredStockHoldsJob` releases expired holds every five minutes. Before the buyer pays, `InventoryHoldPaymentGate` renews the holds; when they ran out and the units are gone, the payment is refused before any provider is charged.
 
 `InventoryAvailabilityProvider` answers availability across all locations; when a request names a cart, that cart's own holds count as available to it. Uncounted products are left out and can always be bought. With Product Bundles, `BundleAvailabilityProvider` answers for bundles from their parts.
 

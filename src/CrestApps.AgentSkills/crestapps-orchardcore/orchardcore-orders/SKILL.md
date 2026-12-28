@@ -81,7 +81,7 @@ Orders (new in CrestApps.OrchardCore 3.0) checks a cart out through the Checkout
 | Paid | Checkout completed |
 | Canceled | `CancelReason`: `Replaced`, `PaymentFailed`, `CheckoutCanceled`, `CheckoutExpired`, `Abandoned`, `Unavailable`, `CanceledByStore`, `Declined` (a declined quote), `Rejected` |
 
-Refunds are tracked beside the status in `Order.Refunds`, `RefundedAmount` and `RefundStatus` (`PartiallyRefunded`, `Refunded`). `AbandonedOrdersBackgroundTask` cancels stale unpaid orders every 15 minutes.
+Refunds are tracked beside the status in `Order.Refunds`, `RefundedAmount` and `RefundStatus` (`PartiallyRefunded`, `Refunded`). `AbandonedOrdersJob` cancels stale unpaid orders every 15 minutes.
 
 ## Order events
 

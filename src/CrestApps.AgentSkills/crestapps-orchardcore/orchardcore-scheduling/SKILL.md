@@ -134,7 +134,7 @@ Groups are picked in order and never take the same resource twice; the appointme
 | `RescheduleAsync(appointment, startUtc, resourceId, actor, selfService)` | Move; keeps resources when all are still free and valid |
 | `CancelAsync(appointment, reason, actor, selfService)` | Cancel and free the time (offered to the waitlist) |
 | `CompleteAsync(appointment, noShow, actor)` | Took place, or no-show |
-| `ExpireHoldsAsync()` | End holds that ran out (background task every minute) |
+| `ExpireHoldsAsync()` | End holds that ran out (job every minute) |
 
 For an appointment with a `SessionId`, `IAppointmentService` hands off to the session service: confirming a held place accepts the offer, cancelling gives the place to the session's waitlist, completing records attendance, and rescheduling is refused (register in another session instead).
 
@@ -211,7 +211,7 @@ if (result.Waitlisted)
 }
 ```
 
-A registration is an `Appointment` with `SessionId` (one per person for every meeting); the session's single calendar event sits on its first resource's calendar with the registered people as attendees. Changes reach `IAppointmentObserver` after commit, with `WaitlistSlotAvailable` when a place frees up. The appointment holds background task also calls `ExpireOffersAsync` every minute. The full member list, waitlist modes and attendance are in [references/scheduling-sessions.md](references/scheduling-sessions.md).
+A registration is an `Appointment` with `SessionId` (one per person for every meeting); the session's single calendar event sits on its first resource's calendar with the registered people as attendees. Changes reach `IAppointmentObserver` after commit, with `WaitlistSlotAvailable` when a place frees up. The appointment holds job also calls `ExpireOffersAsync` every minute. The full member list, waitlist modes and attendance are in [references/scheduling-sessions.md](references/scheduling-sessions.md).
 
 ## Extension Points
 

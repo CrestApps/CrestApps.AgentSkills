@@ -75,7 +75,7 @@ public sealed class SeatInvitationObserver : IAccountInvitationObserver
 // services.AddAccountInvitationObserver<SeatInvitationObserver>();
 ```
 
-`ExpiredAsync` runs from `AccountInvitationExpiryBackgroundTask` (schedule `25 * * * *`), which calls `ExpireDueAsync`.
+`ExpiredAsync` runs from `AccountInvitationExpiryJob` (schedule `25 * * * *`), which calls `ExpireDueAsync`.
 
 ## Workflow Activities
 
