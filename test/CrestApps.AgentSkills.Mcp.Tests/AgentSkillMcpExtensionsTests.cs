@@ -131,6 +131,29 @@ public sealed class AgentSkillMcpExtensionsTests : IDisposable
     }
 
     [Fact]
+    public async Task AddAgentSkills_ServesTheFiles_WhenTheHostEmptiesTheResourceCollection()
+    {
+        WriteSkill("alpha");
+
+        // The CrestApps MCP server drops the collection, so only its own handlers decide what is listed.
+        await using var session = await ConnectAsync(builder =>
+        {
+            builder
+                .WithListResourcesHandler((_, _) => ValueTask.FromResult(new ListResourcesResult()))
+                .WithReadResourceHandler((request, _) => throw new McpException($"Unknown resource '{request.Params!.Uri}'."))
+                .AddAgentSkills(options => options.Path = _root);
+            builder.Services.PostConfigure<McpServerOptions>(server => server.ResourceCollection = null);
+        });
+
+        var skill = Assert.Single(await session.ListSkillsAsync());
+
+        Assert.Contains("# alpha", await session.ReadAsync(skill, skill.Uri));
+        Assert.Empty(await session.Client.ListResourcesAsync(cancellationToken: TestContext.Current.CancellationToken));
+        await Assert.ThrowsAnyAsync<McpException>(async () => await session.Client.ReadResourceAsync(
+            "skill://alpha/missing.md", cancellationToken: TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     public void AddAgentSkills_MissingDirectory_AddsNothing()
     {
         var services = new ServiceCollection();

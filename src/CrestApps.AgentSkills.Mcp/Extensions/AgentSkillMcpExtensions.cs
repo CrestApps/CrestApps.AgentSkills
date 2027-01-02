@@ -73,15 +73,28 @@ public static class AgentSkillMcpExtensions
         // Add the files to the server's resource collection instead of registering them in the
         // service container. A host that lists the McpServerResource services in its own
         // resources/list handler would otherwise return every file twice.
+        var resources = packages
+            .SelectMany(package => package.Resources)
+            .ToDictionary(resource => resource.ProtocolResource!.Uri, StringComparer.Ordinal);
+
         builder.Services.Configure<McpServerOptions>(server =>
         {
             server.ResourceCollection ??= [];
 
-            foreach (var resource in packages.SelectMany(package => package.Resources))
+            foreach (var resource in resources.Values)
             {
                 server.ResourceCollection.TryAdd(resource);
             }
         });
+
+        // A host can empty the resource collection to control what resources/list returns, as the
+        // CrestApps MCP server does. The files of a listed skill must stay readable there too.
+        builder.WithRequestFilters(filters => filters.AddReadResourceFilter(next => (request, cancellationToken) =>
+            request.MatchedPrimitive is null
+                && request.Params?.Uri is { } uri
+                && resources.TryGetValue(uri, out var resource)
+                    ? resource.ReadAsync(request, cancellationToken)
+                    : next(request, cancellationToken)));
 
         return builder;
     }

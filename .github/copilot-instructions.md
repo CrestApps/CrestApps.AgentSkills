@@ -190,7 +190,7 @@ For release builds, override the version (for example via CI) and publish with `
 
 - `AddAgentSkills` reads the skill directories when the server is configured and registers each one with the MCP Skills extension.
 - `AgentSkillPackageLoader` keeps one copy of each skill directory per process, so tenants share the files.
-- The files are added to `McpServerOptions.ResourceCollection`, not to the service container. Hosts that list the `McpServerResource` services themselves would otherwise return every file twice.
+- The files are added to `McpServerOptions.ResourceCollection`, not to the service container. Hosts that list the `McpServerResource` services themselves would otherwise return every file twice. A read filter also serves the files when a host empties that collection, as the CrestApps MCP server does.
 - Skills are listed in registration order. `ListFirst` changes the order, and the index skill names the skills that come later.
 
 ### MCP Registration API
