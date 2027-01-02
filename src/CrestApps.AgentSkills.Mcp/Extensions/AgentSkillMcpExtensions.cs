@@ -1,75 +1,20 @@
-using CrestApps.AgentSkills.Mcp.Abstractions;
-using CrestApps.AgentSkills.Mcp.Providers;
 using CrestApps.AgentSkills.Mcp.Services;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
+using ModelContextProtocol.Extensions.Skills;
+using ModelContextProtocol.Server;
 
 namespace CrestApps.AgentSkills.Mcp.Extensions;
 
 /// <summary>
-/// Extension methods for registering Agent Skills with an MCP server
-/// or with the dependency injection container.
+/// Extension methods for serving Agent Skills from an MCP server.
 /// </summary>
 public static class AgentSkillMcpExtensions
 {
     private const string DefaultSkillsRelativePath = ".agents/skills";
 
     /// <summary>
-    /// Registers the Agent Skill services (<see cref="IAgentSkillFilesStore"/>,
-    /// <see cref="IMcpPromptProvider"/>, and <see cref="IMcpResourceProvider"/>)
-    /// as singletons in the DI container. Does <b>not</b> eagerly load or attach them to an MCP server.
-    /// The consumer is responsible for resolving providers and attaching them as needed.
-    /// </summary>
-    /// <param name="services">The service collection.</param>
-    /// <returns>The service collection for chaining.</returns>
-    public static IServiceCollection AddAgentSkillServices(this IServiceCollection services)
-    {
-        return services.AddAgentSkillServices(_ => { });
-    }
-
-    /// <summary>
-    /// Registers the Agent Skill services (<see cref="IAgentSkillFilesStore"/>,
-    /// <see cref="IMcpPromptProvider"/>, and <see cref="IMcpResourceProvider"/>)
-    /// as singletons in the DI container with optional configuration.
-    /// Does <b>not</b> eagerly load or attach them to an MCP server.
-    /// </summary>
-    /// <param name="services">The service collection.</param>
-    /// <param name="configure">A delegate to configure skill options.</param>
-    /// <returns>The service collection for chaining.</returns>
-    public static IServiceCollection AddAgentSkillServices(
-        this IServiceCollection services,
-        Action<AgentSkillOptions> configure)
-    {
-        ArgumentNullException.ThrowIfNull(services);
-        ArgumentNullException.ThrowIfNull(configure);
-
-        // Register the options through the standard options pipeline so that
-        // IOptions<AgentSkillOptions> is resolvable and consumers can post-configure.
-        services.Configure(configure);
-
-        // Resolve the skills path lazily from the configured options.
-        services.AddSingleton<IAgentSkillFilesStore>(sp =>
-        {
-            var options = sp.GetRequiredService<IOptions<AgentSkillOptions>>().Value;
-            var skillsPath = options.Path
-                ?? Path.Combine(AppContext.BaseDirectory, DefaultSkillsRelativePath);
-
-            return new DefaultAgentSkillFilesStore(skillsPath);
-        });
-        services.AddSingleton<IMcpPromptProvider, SkillPromptProvider>();
-        services.AddSingleton<IMcpResourceProvider, SkillResourceProvider>();
-
-        return services;
-    }
-
-    /// <summary>
-    /// Registers Agent Skills as MCP prompts and resources.
-    /// Skills are loaded at runtime from the configured skills directory.
-    /// The <see cref="IAgentSkillFilesStore"/>, <see cref="IMcpPromptProvider"/>,
-    /// and <see cref="IMcpResourceProvider"/> are registered as singletons.
-    /// Prompts and resources are loaded directly during configuration and registered
-    /// with the MCP server builder.
+    /// Serves the Agent Skills in the default skills directory with the MCP Skills extension
+    /// (<c>io.modelcontextprotocol/skills</c>).
     /// </summary>
     /// <param name="builder">The MCP server builder.</param>
     /// <returns>The builder for chaining.</returns>
@@ -79,14 +24,15 @@ public static class AgentSkillMcpExtensions
     }
 
     /// <summary>
-    /// Registers Agent Skills as MCP prompts and resources
-    /// with optional configuration. Prompts and resources are loaded directly
-    /// during configuration (without building a service provider) and registered
-    /// with the MCP server builder.
+    /// Serves Agent Skills with the MCP Skills extension (<c>io.modelcontextprotocol/skills</c>).
+    /// Every file of a skill is served as written, at <c>skill://&lt;skill-name&gt;/&lt;file-path&gt;</c>.
+    /// The files are read once per process, when this method is called.
+    /// A skills directory that does not exist adds no skills.
     /// </summary>
     /// <param name="builder">The MCP server builder.</param>
-    /// <param name="configure">A delegate to configure skill options.</param>
+    /// <param name="configure">A delegate to configure the skill options.</param>
     /// <returns>The builder for chaining.</returns>
+    /// <exception cref="InvalidDataException">A skill is not valid.</exception>
     public static IMcpServerBuilder AddAgentSkills(
         this IMcpServerBuilder builder,
         Action<AgentSkillOptions> configure)
@@ -94,34 +40,48 @@ public static class AgentSkillMcpExtensions
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentNullException.ThrowIfNull(configure);
 
-        // Register the common services (file store, prompt provider, resource provider).
-        builder.Services.AddAgentSkillServices(configure);
-
-        // Resolve the skills path directly -- no service provider build needed.
         var options = new AgentSkillOptions();
         configure(options);
+
         var skillsPath = options.Path
             ?? Path.Combine(AppContext.BaseDirectory, DefaultSkillsRelativePath);
 
-        // Load prompts/resources directly at configuration time.
-        // These are temporary instances for config-time loading only;
-        // the DI-registered singletons (with proper loggers) are used at runtime.
-        var fileStore = new DefaultAgentSkillFilesStore(skillsPath);
-        var optionsAccessor = Options.Create(options);
-        var promptProvider = new SkillPromptProvider(fileStore, NullLogger<SkillPromptProvider>.Instance, optionsAccessor);
-        var resourceProvider = new SkillResourceProvider(fileStore, NullLogger<SkillResourceProvider>.Instance, optionsAccessor);
+        var packages = AgentSkillPackageLoader.Load(skillsPath, options.IncludeSkill).ToList();
 
-        var prompts = promptProvider.GetPromptsAsync().GetAwaiter().GetResult();
-        if (prompts.Count > 0)
+        if (packages.Count == 0)
         {
-            builder.WithPrompts(prompts);
+            return builder;
         }
 
-        var resources = resourceProvider.GetResourcesAsync().GetAwaiter().GetResult();
-        if (resources.Count > 0)
+        if (options.ListFirst is not null)
         {
-            builder.WithResources(resources);
+            // The server lists the skills in registration order.
+            var first = packages.Where(package => options.ListFirst(package.Skill.ProtocolSkill!.Name!)).ToList();
+            var others = packages.Except(first).ToList();
+
+            if (others.Count > 0 && options.IndexSkillName is not null)
+            {
+                first.Add(AgentSkillPackageLoader.CreateIndex(
+                    options.IndexSkillName, options.IndexSkillDescription, others));
+            }
+
+            packages = [.. first, .. others];
         }
+
+        builder.WithSkills(packages.Select(package => package.Skill));
+
+        // Add the files to the server's resource collection instead of registering them in the
+        // service container. A host that lists the McpServerResource services in its own
+        // resources/list handler would otherwise return every file twice.
+        builder.Services.Configure<McpServerOptions>(server =>
+        {
+            server.ResourceCollection ??= [];
+
+            foreach (var resource in packages.SelectMany(package => package.Resources))
+            {
+                server.ResourceCollection.TryAdd(resource);
+            }
+        });
 
         return builder;
     }
