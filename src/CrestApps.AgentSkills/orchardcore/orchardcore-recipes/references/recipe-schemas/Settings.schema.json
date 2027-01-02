@@ -592,7 +592,7 @@
                 "null",
                 "string"
               ],
-              "description": "The server\u0027s SHA-256 host key fingerprint, or none to accept any."
+              "description": "The server\u0027s host key fingerprint: SHA256:... or the older MD5:... form, several separated by commas. Required to push: the push doesn\u0027t run without it, and stops when the server shows another key."
             },
             "RemoteFolder": {
               "type": "string",
@@ -1257,6 +1257,19 @@
           "type": "integer",
           "default": 7,
           "description": "How many days after checkout the transfer is due. 0 records the balance without a due date."
+        },
+        "RequireSignedIn": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether only a signed-in buyer may use this method. Defaults to false."
+        },
+        "MaxOrderAmount": {
+          "type": [
+            "null",
+            "number"
+          ],
+          "minimum": 0,
+          "description": "The largest order total that may use this method, or null for no limit."
         }
       },
       "additionalProperties": true
@@ -1315,6 +1328,19 @@
             "string"
           ],
           "description": "What the buyer is told at checkout, for example which payments the courier takes."
+        },
+        "RequireSignedIn": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether only a signed-in buyer may use this method. Defaults to false."
+        },
+        "MaxOrderAmount": {
+          "type": [
+            "null",
+            "number"
+          ],
+          "minimum": 0,
+          "description": "The largest order total that may use this method, or null for no limit."
         }
       },
       "additionalProperties": true
@@ -3710,6 +3736,23 @@
       "additionalProperties": false,
       "description": "Holds the key that signs the resizing tokens of media URLs."
     },
+    "MembershipSettings": {
+      "type": "object",
+      "description": "Which roles a membership purchase may grant.",
+      "properties": {
+        "GrantableRoles": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "The only roles a membership product may put its buyer in. When empty, any role but Anonymous, Authenticated and Administrator may be granted."
+        }
+      },
+      "additionalProperties": true
+    },
     "MemoryMetadata": {
       "type": "object",
       "description": "Configuration for user memory in chat interactions.",
@@ -4324,6 +4367,43 @@
             "string"
           ],
           "description": "The identifier of the payment term (Payment Terms feature) a Pay Later balance follows when the payer has no term of their own on their billing profile. Empty uses NetTermDays."
+        },
+        "RequireSignedIn": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether only a signed-in buyer may pay later. Defaults to true."
+        },
+        "MaxOrderAmount": {
+          "type": [
+            "null",
+            "number"
+          ],
+          "minimum": 0,
+          "description": "The largest order total that may be paid later, or null for no limit."
+        }
+      },
+      "additionalProperties": true
+    },
+    "PaymentProtectionSettings": {
+      "type": "object",
+      "description": "What the store does when card payments are declined across the store far more often than usual.",
+      "properties": {
+        "OnDeclineSpike": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "Notify",
+                "RequireSignIn",
+                "PauseGuestCards"
+              ]
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "default": "Notify",
+          "description": "What happens while the store-wide decline limit is reached. Notify only records a payment issue for the staff, RequireSignIn makes guests sign in to pay by card, and PauseGuestCards offers guests and new customers only other ways to pay."
         }
       },
       "additionalProperties": true
@@ -6172,6 +6252,45 @@
             "string"
           ],
           "description": "The schema provisioned sites are created in, when the provider supports one."
+        },
+        "AllowCustomPrefix": {
+          "type": "boolean",
+          "description": "Whether a buyer may choose the site\u0027s URL prefix. When false, the prefix is the site\u0027s name."
+        },
+        "AllowCustomDomains": {
+          "type": "boolean",
+          "description": "Whether a buyer may make the site answer on host names of their own."
+        },
+        "AllowPrefixOnStoreHost": {
+          "type": "boolean",
+          "description": "Whether a sold site may answer on a prefix of this site\u0027s own address, with no host of its own. Such a site runs in this site\u0027s origin and receives its cookies, so it is off unless chosen."
+        },
+        "ReservedPrefixes": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "URL prefixes no sold site may take. The admin prefix is always reserved; null uses the built-in list."
+        },
+        "ReservedHosts": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Host names no sold site may take, such as the operator\u0027s own. The default tenant\u0027s hosts are always reserved."
+        },
+        "BaseDomain": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The domain under which each sold site gets its own host, {name}.{BaseDomain}, when buyers may not name their own."
         }
       },
       "additionalProperties": true
