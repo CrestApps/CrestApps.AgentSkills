@@ -43,7 +43,7 @@ Use `.recipe.json`, not arbitrary `.json`, for discovered extension recipes. Rec
 
 ### Recipe schema references
 
-- `references/recipe-schemas/recipe.schema.json` — full recipe document schema.
+- `references/recipe-schemas/recipe.schema.json` — recipe document schema; references the step schemas with `$ref`.
 - `references/recipe-schemas/index.json` — step-name to schema mapping.
 - `references/recipe-schemas/*.schema.json` — per-step contracts.
 - `references/recipe-schemas/README.md` — schema usage guidance.
