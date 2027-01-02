@@ -63,6 +63,10 @@
             ],
             "description": "The tax identifier of a business customer."
           },
+          "TaxIdVerified": {
+            "type": "boolean",
+            "description": "Whether an administrator verified the tax identifier. Only a verified number lets a business customer\u0027s purchases be reverse charged."
+          },
           "IsTaxExempt": {
             "type": "boolean",
             "description": "Whether the customer is exempt from tax."

@@ -31,6 +31,10 @@
             ],
             "description": "The location\u0027s address, as one line of text."
           },
+          "ShowToShoppers": {
+            "type": "boolean",
+            "description": "Whether shoppers see whether products are in stock at the location, with its name and address, such as a shop. Leave it false for a warehouse. Defaults to false."
+          },
           "Position": {
             "type": "integer",
             "description": "The location\u0027s place in the list: orders take units from the first locations first."

@@ -127,6 +127,15 @@
             "minimum": 1,
             "maximum": 3600,
             "description": "How many seconds a signed request\u0027s Timestamp may be from the store\u0027s clock; 300 when empty."
+          },
+          "AcpSignatureVersion": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "minimum": 1,
+            "maximum": 2,
+            "description": "What its ACP signatures cover: 2 signs timestamp.METHOD.path. followed by the canonical body; 1 or empty, the body only."
           }
         },
         "required": [

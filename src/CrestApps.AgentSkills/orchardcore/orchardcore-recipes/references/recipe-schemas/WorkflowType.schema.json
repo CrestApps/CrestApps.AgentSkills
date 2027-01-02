@@ -31126,7 +31126,7 @@
                           }
                         },
                         "additionalProperties": true,
-                        "description": "Properties for the \u0027SubscribedTenantFailedSetupEvent\u0027 workflow event. Category: Subscriptions. Starts when setting up the tenant provisioned for a subscription is abandoned. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
+                        "description": "Properties for the \u0027SubscribedTenantFailedSetupEvent\u0027 workflow event. Category: Subscriptions. Starts when setting up the tenant provisioned for a subscription is abandoned, or is refused until a person acts. Outcomes usable as \u0027Transitions[].SourceOutcomeName\u0027: Done."
                       }
                     }
                   }
