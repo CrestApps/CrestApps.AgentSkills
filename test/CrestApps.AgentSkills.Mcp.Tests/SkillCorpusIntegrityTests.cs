@@ -1,5 +1,6 @@
-using CrestApps.AgentSkills.Mcp.Services;
+using System.Text.Json;
 using System.Text.RegularExpressions;
+using ModelContextProtocol.Extensions.Skills;
 using Xunit;
 
 namespace CrestApps.AgentSkills.Mcp.Tests;
@@ -13,6 +14,10 @@ namespace CrestApps.AgentSkills.Mcp.Tests;
 public sealed partial class SkillCorpusIntegrityTests
 {
     private const int MaxDescriptionLength = 1024;
+
+    // The limits that the MCP Skills extension requires every client to support.
+    private const int MaxFilesPerSkill = 512;
+    private const long MaxBytesPerSkill = 16 * 1024 * 1024;
 
     private static readonly string[] _sourceRoots =
     [
@@ -42,16 +47,14 @@ public sealed partial class SkillCorpusIntegrityTests
 
         Assert.True(File.Exists(skillFile), $"Missing SKILL.md in '{skillDirectory}'.");
 
-        var content = File.ReadAllText(skillFile);
+        // Throws when the MCP Skills extension cannot serve the skill.
+        var skill = McpServerSkillPackage.CreateFromDirectory(skillDirectory).Skill.ProtocolSkill!;
+        var description = skill.Description;
 
-        Assert.True(
-            SkillFrontMatterParser.TryParse(content, out var name, out var description, out _),
-            $"SKILL.md in '{expectedName}' has invalid front-matter (must open and close with '---').");
-
-        Assert.Equal(expectedName, name);
+        Assert.Equal(expectedName, skill.Name);
         Assert.False(string.IsNullOrWhiteSpace(description), $"Skill '{expectedName}' has an empty description.");
         Assert.True(
-            description.Length <= MaxDescriptionLength,
+            description!.Length <= MaxDescriptionLength,
             $"Skill '{expectedName}' description has {description.Length} characters; the maximum is {MaxDescriptionLength}.");
     }
 
@@ -59,12 +62,8 @@ public sealed partial class SkillCorpusIntegrityTests
     [MemberData(nameof(AllSkillDirectories))]
     public void Skill_DescriptionHasNoUnsafeColon(string skillDirectory)
     {
-        var skillFile = Path.Combine(skillDirectory, "SKILL.md");
         var expectedName = Path.GetFileName(skillDirectory);
-
-        var content = File.ReadAllText(skillFile);
-
-        Assert.True(SkillFrontMatterParser.TryParse(content, out _, out var description, out _));
+        var description = McpServerSkillPackage.CreateFromDirectory(skillDirectory).Skill.ProtocolSkill!.Description!;
 
         // An unquoted YAML scalar that contains ": " (colon followed by a space) can be
         // misparsed as a nested mapping. Descriptions in this corpus are intentionally plain
@@ -72,6 +71,45 @@ public sealed partial class SkillCorpusIntegrityTests
         Assert.False(
             description.Contains(": ", StringComparison.Ordinal),
             $"Skill '{expectedName}' description contains an unsafe ': ' sequence: {description}");
+    }
+
+    [Theory]
+    [MemberData(nameof(AllSkillDirectories))]
+    public void Skill_IsWithinTheSkillsExtensionLimits(string skillDirectory)
+    {
+        var files = new DirectoryInfo(skillDirectory).GetFiles("*", SearchOption.AllDirectories);
+        var size = files.Sum(file => file.Length);
+
+        Assert.True(
+            files.Length <= MaxFilesPerSkill,
+            $"Skill '{Path.GetFileName(skillDirectory)}' has {files.Length} files; the maximum is {MaxFilesPerSkill}.");
+        Assert.True(
+            size <= MaxBytesPerSkill,
+            $"Skill '{Path.GetFileName(skillDirectory)}' has {size} bytes; the maximum is {MaxBytesPerSkill}.");
+    }
+
+    [Fact]
+    public void RecipeSchema_ReferencesEveryStepSchema()
+    {
+        var schemas = Path.Combine(
+            LocateSkillsRoot(), "orchardcore", "orchardcore-recipes", "references", "recipe-schemas");
+
+        using var index = JsonDocument.Parse(File.ReadAllText(Path.Combine(schemas, "index.json")));
+        using var root = JsonDocument.Parse(File.ReadAllText(Path.Combine(schemas, "recipe.schema.json")));
+
+        var expected = index.RootElement.GetProperty("Steps").EnumerateArray()
+            .Select(step => step.GetProperty("File").GetString()!)
+            .Order(StringComparer.Ordinal);
+
+        // The root schema references the step schemas instead of repeating them, so it stays small.
+        var referenced = root.RootElement.GetProperty("properties").GetProperty("steps").GetProperty("items")
+            .GetProperty("allOf").EnumerateArray()
+            .Select(rule => rule.GetProperty("then").TryGetProperty("$ref", out var file) ? file.GetString()! : "(inline schema)")
+            .Order(StringComparer.Ordinal)
+            .ToList();
+
+        Assert.Equal(expected, referenced);
+        Assert.All(referenced, file => Assert.True(File.Exists(Path.Combine(schemas, file)), $"Missing '{file}'."));
     }
 
     [Fact]

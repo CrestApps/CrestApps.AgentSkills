@@ -9,7 +9,7 @@ Shared **AI agent skills** and MCP tooling for .NET applications, Orchard Core s
 | Project | README | Purpose |
 |---|---|---|
 | `CrestApps.AgentSkills` | [`src/CrestApps.AgentSkills/README.md`](src/CrestApps.AgentSkills/README.md) | Canonical skill source roots grouped by owning project. |
-| `CrestApps.AgentSkills.Mcp` | [`src/CrestApps.AgentSkills.Mcp/README.md`](src/CrestApps.AgentSkills.Mcp/README.md) | Generic MCP skill engine for any .NET app. |
+| `CrestApps.AgentSkills.Mcp` | [`src/CrestApps.AgentSkills.Mcp/README.md`](src/CrestApps.AgentSkills.Mcp/README.md) | Serves Agent Skills from any .NET MCP server with the MCP Skills extension. |
 | `CrestApps.AgentSkills.OrchardCore` | [`src/CrestApps.AgentSkills.OrchardCore/README.md`](src/CrestApps.AgentSkills.OrchardCore/README.md) | Dev-time package that copies Orchard Core and CrestApps OrchardCore skills into `.agents/skills`. |
 | `CrestApps.AgentSkills.Mcp.OrchardCore` | [`src/CrestApps.AgentSkills.Mcp.OrchardCore/README.md`](src/CrestApps.AgentSkills.Mcp.OrchardCore/README.md) | Runtime MCP package that bundles Orchard Core and CrestApps OrchardCore skills. |
 
@@ -32,10 +32,10 @@ dotnet add package CrestApps.AgentSkills.Mcp
 ```
 
 ```csharp
-builder.Services.AddMcpServer(mcp =>
-{
-    mcp.AddAgentSkills();
-});
+builder.Services
+    .AddMcpServer()
+    .WithHttpTransport()
+    .AddAgentSkills();
 ```
 
 ### Orchard Core local AI authoring
@@ -68,11 +68,13 @@ dotnet add package CrestApps.AgentSkills.Mcp.OrchardCore
 ```
 
 ```csharp
-builder.Services.AddMcpServer(mcp =>
-{
-    mcp.AddOrchardCoreSkills();
-});
+builder.Services
+    .AddMcpServer()
+    .WithHttpTransport()
+    .AddOrchardCoreSkills();
 ```
+
+The MCP packages use the [MCP Skills extension](https://modelcontextprotocol.io/extensions/skills/overview) (SEP-2640) from version 2.0. See [Upgrade from 1.x](src/CrestApps.AgentSkills.Mcp/README.md#upgrade-from-1x).
 
 ## Copilot CLI plugins
 

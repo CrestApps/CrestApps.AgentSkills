@@ -5,7 +5,7 @@
 
     Copies the packaged skill files into the consuming application's build output and
     publish output under ".agents/skills". That is exactly where the runtime loader
-    looks for them, because AddOrchardCoreAgentSkillServices() defaults the skills
+    looks for them, because AddOrchardCoreSkills() defaults the skills
     directory to "<AppContext.BaseDirectory>/.agents/skills".
 
     Why this is not done with NuGet "contentFiles":

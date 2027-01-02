@@ -4,19 +4,14 @@
 		<TargetFrameworks>net11.0</TargetFrameworks>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<PackageId>CrestApps.AgentSkills.Mcp.OrchardCore</PackageId>
-		<Description>Exposes Orchard Core agent skills to MCP servers at runtime. Loads skills from the package output and registers them as MCP prompts and resources. Built on top of CrestApps.AgentSkills.Mcp.</Description>
+		<Description>Serves the Orchard Core agent skills from an MCP server with the MCP Skills extension (SEP-2640). Bundles the skills and copies them to the application output. Built on top of CrestApps.AgentSkills.Mcp.</Description>
 		<PackageProjectUrl>https://github.com/CrestApps/CrestApps.AgentSkills</PackageProjectUrl>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<Nullable>enable</Nullable>
-		<NoWarn>$(NoWarn);NU5104</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\CrestApps.AgentSkills.Mcp\CrestApps.AgentSkills.Mcp.csproj" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<PackageReference Include="CrestApps.Core.AI.Mcp" />
 	</ItemGroup>
 
 	<!-- Pack skill files under skills/ in the nupkg rather than contentFiles/.

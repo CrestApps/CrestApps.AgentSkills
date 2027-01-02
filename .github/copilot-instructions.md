@@ -23,11 +23,10 @@ CrestApps.AgentSkills contains shared AI agent skills and MCP tooling for .NET a
    - Not packable — purely a source container referenced by the other packages and plugin bundles
 
 2. **`CrestApps.AgentSkills.Mcp`** - Generic MCP engine
-   - Framework-agnostic skill parser and MCP provider
-   - Supports `.md` (front-matter) and `.yaml`/`.yml` skill formats
-   - Key interfaces: `IAgentSkillFilesStore`, `IMcpPromptProvider`, `IMcpResourceProvider`
-   - Key implementations: `DefaultAgentSkillFilesStore`, `SkillPromptProvider`, `SkillResourceProvider`
-   - Key parsers: `SkillFrontMatterParser`, `SkillYamlParser`, `SkillFileParser`
+   - Framework-agnostic; serves skill directories as written with the MCP Skills extension (SEP-2640)
+   - Uses the experimental `ModelContextProtocol.Extensions.Skills` package; keep its types out of the public API
+   - Entry point: `AgentSkillMcpExtensions.AddAgentSkills`, configured with `AgentSkillOptions`
+   - `AgentSkillPackageLoader` reads each skill directory once per process
    - No bundled skills — expects consumer to provide skill directory
 
 3. **`CrestApps.AgentSkills.OrchardCore`** - Dev-time skill distributor
@@ -38,8 +37,8 @@ CrestApps.AgentSkills contains shared AI agent skills and MCP tooling for .NET a
 4. **`CrestApps.AgentSkills.Mcp.OrchardCore`** - Runtime MCP server for Orchard Core
    - Extends `CrestApps.AgentSkills.Mcp` with Orchard Core–specific convenience wrappers
    - Bundles both `orchardcore/` and `crestapps-orchardcore/`, packed under `skills/` and copied to the consuming app's build and publish output at `.agents/skills/` by a `buildTransitive` targets file (not `contentFiles`, which NuGet drops for transitive references)
-   - Entry point: `OrchardCoreSkillMcpExtensions` (`AddOrchardCoreSkills`, `AddOrchardCoreAgentSkillServices`)
-   - Services registered as singletons for caching
+   - Entry point: `OrchardCoreSkillMcpExtensions` (`AddOrchardCoreSkills`)
+   - `OrchardCoreSkillDefaults.FirstSkills` names the skills that come first in the list (at most 99)
 
 **Tests**: `test/CrestApps.AgentSkills.Mcp.Tests/`, `test/CrestApps.AgentSkills.Mcp.OrchardCore.Tests/`
 
@@ -58,10 +57,10 @@ dotnet test -c Release --no-build --verbosity normal
 dotnet test -c Release --no-build test/CrestApps.AgentSkills.Mcp.Tests/
 
 # Run a specific test class
-dotnet test -c Release --no-build --filter "FullyQualifiedName~SkillFrontMatterParserTests"
+dotnet test -c Release --no-build --filter "FullyQualifiedName~AgentSkillMcpExtensionsTests"
 
 # Run a specific test method
-dotnet test -c Release --no-build --filter "FullyQualifiedName~SkillFrontMatterParserTests.TryParse_ValidFrontMatter_ReturnsTrueAndExtractsFields"
+dotnet test -c Release --no-build --filter "FullyQualifiedName~AgentSkillMcpExtensionsTests.AddAgentSkills_ServesEveryFileAsWritten"
 ```
 
 **Note**: Tests use xUnit v3 (`xunit.v3`). Test classes follow the pattern `<Subject>Tests.cs` with the `sealed` modifier.
@@ -77,6 +76,7 @@ Each skill directory under `src/CrestApps.AgentSkills/orchardcore/`, `src/CrestA
 - **`name` field**: Must exactly match the directory name (e.g., `orchardcore-content-types`)
 - **Front-matter**: Must start with `---` and contain closing `---`
 - **References**: Optional `references/` subdirectory for additional `.md` files (not `examples/`)
+- **Size**: Keep each skill within `512` files and `16 MiB`, the limits of the MCP Skills extension
 - **Description length**: Keep `description` under the `1024` character limit
 
 ### Front-Matter Safety Rules
@@ -170,8 +170,8 @@ For release builds, override the version (for example via CI) and publish with `
 
 - All package versions are centrally managed in `Directory.Packages.props`
 - Key dependencies:
-  - `ModelContextProtocol` (0.8.0-preview.1) - MCP C# SDK
-  - `YamlDotNet` (18.1.2) - YAML parsing
+  - `ModelContextProtocol` (2.5.0) - MCP C# SDK
+  - `ModelContextProtocol.Extensions.Skills` (2.5.0) - MCP Skills extension; update it together with `ModelContextProtocol`
   - `Microsoft.Extensions.Logging.Abstractions` (11.0.0) - Logging abstractions
   - `xunit.v3` (3.2.2) - Testing framework
 
@@ -183,45 +183,29 @@ For release builds, override the version (for example via CI) and publish with `
 - All classes must be `sealed` unless explicitly designed for inheritance
 - Use file-scoped namespaces
 - Enable nullable reference types (`<Nullable>enable</Nullable>`)
-- Prefix interfaces with `I` (e.g., `IAgentSkillFilesStore`)
+- Prefix interfaces with `I` (e.g., `ISkillLoader`)
 - After completing work, clean up the code by removing any unused services injected through dependency injection, as well as any unused `using` statements
 
 ### MCP Architecture Pattern
 
-Services are registered as **singletons** with caching for performance:
-
-- `IAgentSkillFilesStore` - File system abstraction (implementation: `DefaultAgentSkillFilesStore`)
-- `IMcpPromptProvider` - Skill body content → MCP prompts, cached after first call (implementation: `SkillPromptProvider`)
-- `IMcpResourceProvider` - Skill files + references → MCP resources, cached after first call (implementation: `SkillResourceProvider`)
-
-Parsers are static utility classes:
-
-- `SkillFrontMatterParser` - Extracts YAML from `.md` front-matter
-- `SkillYamlParser` - Parses `.yaml`/`.yml` files
-- `SkillFileParser` - Unified parser that detects format and delegates
+- `AddAgentSkills` reads the skill directories when the server is configured and registers each one with the MCP Skills extension.
+- `AgentSkillPackageLoader` keeps one copy of each skill directory per process, so tenants share the files.
+- The files are added to `McpServerOptions.ResourceCollection`, not to the service container. Hosts that list the `McpServerResource` services themselves would otherwise return every file twice. A read filter also serves the files when a host empties that collection, as the CrestApps MCP server does.
+- Skills are listed in registration order. `ListFirst` changes the order, and the index skill names the skills that come later.
 
 ### MCP Registration API
 
 **Generic (any .NET app), from `CrestApps.AgentSkills.Mcp`:**
 
 ```csharp
-// Register services only (without attaching to an MCP server)
-services.AddAgentSkillServices();
-services.AddAgentSkillServices(options => options.Path = "/path/to/skills");
-
-// Register services and attach prompts/resources to the MCP server builder
-builder.AddAgentSkills();
-builder.AddAgentSkills(options => options.Path = "/path/to/skills");
+services.AddMcpServer().AddAgentSkills();
+services.AddMcpServer().AddAgentSkills(options => options.Path = "/path/to/skills");
 ```
 
 **Orchard Core–specific wrappers, from `CrestApps.AgentSkills.Mcp.OrchardCore`:**
 
 ```csharp
-// Register services only
-services.AddOrchardCoreAgentSkillServices();
-
-// Register services and attach prompts/resources to the MCP server builder
-builder.AddOrchardCoreSkills();
+services.AddMcpServer().AddOrchardCoreSkills();
 ```
 
 ### Working with Skills

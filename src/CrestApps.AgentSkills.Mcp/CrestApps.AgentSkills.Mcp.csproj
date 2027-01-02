@@ -4,15 +4,17 @@
 		<TargetFrameworks>net11.0</TargetFrameworks>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<PackageId>CrestApps.AgentSkills.Mcp</PackageId>
-		<Description>A generic, reusable MCP engine that discovers and exposes Agent Skills as MCP Prompts and Resources. Supports Markdown (.md) and YAML (.yaml/.yml) skill formats. Framework-agnostic and independent of Orchard Core.</Description>
+		<Description>Serves Agent Skills from any .NET MCP server with the MCP Skills extension (SEP-2640). Each skill directory is served as written, with all of its files. Framework-agnostic and independent of Orchard Core.</Description>
 		<PackageProjectUrl>https://github.com/CrestApps/CrestApps.AgentSkills</PackageProjectUrl>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<Nullable>enable</Nullable>
+		<!-- The MCP Skills extension package is experimental. Its types stay out of this package's public API. -->
+		<NoWarn>$(NoWarn);MCPEXP005</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<PackageReference Include="ModelContextProtocol" />
-		<PackageReference Include="YamlDotNet" />
+		<PackageReference Include="ModelContextProtocol.Extensions.Skills" />
 	</ItemGroup>
 
 	<ItemGroup>
